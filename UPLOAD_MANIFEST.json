@@ -16859,6 +16859,12 @@
     "web/telemetry.js": {
       "sha256": "f9eb604dd4b7f579e58cb63d7245aa10678cd1bed5c93cc7ae0c1531149fc113",
       "size": 3597
+    },
+    "diagnostics/2026-11-03/rdp/freerdp-client/usr/share/doc/freerdp3-x11/changelog.Debian.gz": {
+      "sha256": "18752cd8c9188014f00a31401380f64cbc0fd02c2690bc11aa43be23f20ea6fe",
+      "size": 43,
+      "type": "symlink",
+      "target": "../libfreerdp-client3-3/changelog.Debian.gz"
     }
   },
   "excluded_paths": [
@@ -17070,5 +17076,7 @@
     "local_backups/before_robot_sync_20261104T143809/tests/__pycache__/test_wifi_startup.cpython-313.pyc",
     "local_backups/before_robot_sync_20261104T143809/tests/__pycache__/test_zlac_wheel_control.cpython-313.pyc",
     "local_backups/before_robot_sync_20261104T143809/tests/__pycache__/web_test_support.cpython-313.pyc"
-  ]
+  ],
+  "updated_at": "2026-11-04T15:27:29.286995+08:00",
+  "symlink_checksum_note": "SHA256 for a symlink covers the UTF-8 link target text, as stored by Git, not dereferenced bytes."
 }
