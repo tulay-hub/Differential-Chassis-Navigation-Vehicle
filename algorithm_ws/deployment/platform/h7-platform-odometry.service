@@ -1,0 +1,25 @@
+[Unit]
+Description=H7 platform independent odometry component
+PartOf=h7-platform.target
+After=car-base-ros2.service
+Requires=car-base-ros2.service
+Conflicts=car-raw-encoder-odom.service car-encoder-imu-fusion.service
+StartLimitIntervalSec=90
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=norco
+Group=norco
+WorkingDirectory=/home/norco/algorithm_ws
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/bin/bash /home/norco/algorithm_ws/scripts/platform/component.sh odometry
+Restart=on-failure
+RestartSec=3
+KillSignal=SIGINT
+KillMode=control-group
+TimeoutStartSec=45
+TimeoutStopSec=15
+
+[Install]
+WantedBy=h7-platform.target

@@ -1,0 +1,54 @@
+{
+  "status": "applied_verified",
+  "router_mode": "wisp",
+  "router_lan": "192.168.30.1",
+  "host": {
+    "status": "host_applied",
+    "backup": "/home/norco/car_controller/logs/source_backups/router_lan_host_20261103T173014",
+    "company_preserved": true,
+    "company_ip": "10.10.24.172",
+    "radar_preserved": true,
+    "services_preserved": true,
+    "wired_control": "192.168.30.66",
+    "mdns_interfaces": [
+      "p2p0",
+      "wlan0",
+      "eth0"
+    ],
+    "motion_commands_sent": false
+  },
+  "client": {
+    "internet_reachable": true,
+    "resolved_addresses": [
+      "192.168.30.66"
+    ],
+    "web": [
+      {
+        "host": "norco.local",
+        "http": 200,
+        "bytes": 42582
+      },
+      {
+        "host": "192.168.30.66",
+        "http": 200,
+        "bytes": 42582
+      }
+    ],
+    "control_route": {
+      "dst": "192.168.30.66",
+      "dev": "wlo1",
+      "prefsrc": "192.168.30.149",
+      "flags": [],
+      "uid": 1000,
+      "cache": []
+    },
+    "ssh_hostname": "norco",
+    "dhcp_server": "192.168.30.1",
+    "router_company_uplink_reachable": true
+  },
+  "operator_company_fallback": false,
+  "company_wifi_disabled": false,
+  "motion_commands_sent": false,
+  "company_disconnect_test_performed": false,
+  "recovery_watcher_active": false
+}

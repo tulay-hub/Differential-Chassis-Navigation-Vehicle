@@ -1,0 +1,12 @@
+{
+  "backup": "/home/norco/car_controller/logs/source_backups/before_autostart_20261020T120030.tar.gz",
+  "hashes": {
+    "scripts/start_operator.sh": "28bc4d50fea052a81d36529238744fb268c075bea3410f30a41d10cb9b6797c4",
+    "scripts/start_operator.py": "686c72f66d2ef7a766c7e7a65e077c826dea0fee89c6e733d84b42843f3e641b",
+    "scripts/ensure_base_service.py": "3f9ddc97f0de13e51a4e1702d95cc09c78e70e9d62ad591fbc871dbf33dbacb7",
+    "car_base/launcher.py": "1fc9979b69ad09af4ff6dd075c0e82fa5f7db806acae9e8bcb06ebc64d50b056",
+    "tests/test_service_startup.py": "2d69c7a9490e2186bea228feb6a7dcc4b5cf9543ec4c8fe3c78cf8971ad81496",
+    "tests/integration_service_startup.py": "f08be02e63458f0b06828b4df3f4a0cd5f06e44e6d050822f581609995ad55c8",
+    "README.md": "fd8b9de3581ec3375aa34106040b9eac0b431de29c2ceac872168027c47d8ee5"
+  }
+}

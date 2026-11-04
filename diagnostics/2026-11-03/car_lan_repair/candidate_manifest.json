@@ -1,0 +1,88 @@
+{
+  "status": "applied_verified",
+  "router_mode_verified": true,
+  "router_mode_candidate": "wisp",
+  "router_current_admin": "10.10.24.67",
+  "router_current_mode": "universal_repeater",
+  "router_mac": "d8:32:14:e3:d5:60",
+  "planned_router_lan": "192.168.30.1/24",
+  "existing_car_control": "192.168.30.66/24",
+  "planned_dhcp_pool": [
+    "192.168.30.100",
+    "192.168.30.200"
+  ],
+  "company_ip_before": "10.10.24.172",
+  "files": {
+    "avahi-daemon.conf": {
+      "target": "/etc/avahi/avahi-daemon.conf",
+      "baseline_sha256": "61c6bbfe13ba86f17f0a62fdb5eb43617b6786e50a6af28872ae9eb33ac5b988",
+      "candidate_sha256": "1c0aeb8183522de2eeb3975e5b68b1c455c5fd29ab251aa35a56308682a2ac99"
+    },
+    "web_network.json": {
+      "target": "/home/norco/car_controller/config/web_network.json",
+      "baseline_sha256": "64a5d6dcc9a99deb97886748b4588069a0e4d9091b56dd5b45c5776ffb3452e4",
+      "candidate_sha256": "5a79cbfcb2f2213d3eb053d0cb14933497500a8e934a24a71f87d9c7f0cee16e"
+    }
+  },
+  "helpers": {
+    "readonly_router.py": "69037fb21ea6e7e45804b3e439a992820563ad5a54e7c3a57673ae5e0389a63b",
+    "router_protocol.py": "5c08b32509ce4b7f36a3a312c8c11e7b6541833f32b5f610d5a999b7d9b07499",
+    "apply_host_config.py": "cba4697858249d9593e6d5a6eda752b7f5e5052168d7028d80e2f340eeb0e61b",
+    "configure_router_lan.py": "40c3c73a7c8f4af8dc52e2fd806a07ab9e822c3ae9300b65acd9422b065fa154"
+  },
+  "router_backup_sha256": "f508d621dac0eb3035fddba344a0c352c4ffe68de3ee03a692f814905aa83701",
+  "verification": {
+    "status": "applied_verified",
+    "router_mode": "wisp",
+    "router_lan": "192.168.30.1",
+    "host": {
+      "status": "host_applied",
+      "backup": "/home/norco/car_controller/logs/source_backups/router_lan_host_20261103T173014",
+      "company_preserved": true,
+      "company_ip": "10.10.24.172",
+      "radar_preserved": true,
+      "services_preserved": true,
+      "wired_control": "192.168.30.66",
+      "mdns_interfaces": [
+        "p2p0",
+        "wlan0",
+        "eth0"
+      ],
+      "motion_commands_sent": false
+    },
+    "client": {
+      "internet_reachable": true,
+      "resolved_addresses": [
+        "192.168.30.66"
+      ],
+      "web": [
+        {
+          "host": "norco.local",
+          "http": 200,
+          "bytes": 42582
+        },
+        {
+          "host": "192.168.30.66",
+          "http": 200,
+          "bytes": 42582
+        }
+      ],
+      "control_route": {
+        "dst": "192.168.30.66",
+        "dev": "wlo1",
+        "prefsrc": "192.168.30.149",
+        "flags": [],
+        "uid": 1000,
+        "cache": []
+      },
+      "ssh_hostname": "norco",
+      "dhcp_server": "192.168.30.1",
+      "router_company_uplink_reachable": true
+    },
+    "operator_company_fallback": false,
+    "company_wifi_disabled": false,
+    "motion_commands_sent": false,
+    "company_disconnect_test_performed": false,
+    "recovery_watcher_active": false
+  }
+}

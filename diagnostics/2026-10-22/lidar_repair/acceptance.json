@@ -1,0 +1,42 @@
+{
+  "status": "deployed_and_verified",
+  "backup": "/home/norco/car_controller/logs/source_backups/lidar_transport_20261022T110831",
+  "duration_s": 60.0250198979993,
+  "matched_frames": 1200,
+  "payload_mismatches": 0,
+  "rmem_max": 8388608,
+  "rmem_default": 212992,
+  "rx_buffer_errors_added": 0,
+  "driver_runtime_service": "car-livox-runtime.service",
+  "driver_autostart_added": false,
+  "topics": {
+    "/livox/lidar_192_168_1_116": {
+      "count": 601,
+      "hz": 9.999499308237121,
+      "max_gap_s": 0.10929661899990606,
+      "median_age_s": 0.10806798934936523,
+      "max_age_s": 0.11977744102478027
+    },
+    "/livox/points_116": {
+      "count": 600,
+      "hz": 9.998667534832178,
+      "max_gap_s": 0.11138132099949871,
+      "median_age_s": 0.11339008808135986,
+      "max_age_s": 0.12750983238220215
+    },
+    "/livox/lidar_192_168_1_197": {
+      "count": 600,
+      "hz": 9.998483878978925,
+      "max_gap_s": 0.11046938599974965,
+      "median_age_s": 0.11583125591278076,
+      "max_age_s": 0.12799978256225586
+    },
+    "/livox/points_197": {
+      "count": 600,
+      "hz": 9.998373873820576,
+      "max_gap_s": 0.10989920900010475,
+      "median_age_s": 0.11962747573852539,
+      "max_age_s": 0.13334107398986816
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "web/h7_gateway_ui.js:confirmationReasons": true,
+  "web/h7_gateway_ui.js:updateLocalization": true,
+  "web/h7_gateway_ui.js:refreshLocalization": true,
+  "web/h7_gateway_ui.js:load": true,
+  "web/h7_gateway_ui.js:pickInitial": true,
+  "web/h7_gateway_ui.js:setInitial": true,
+  "web/h7_gateway_ui.js:initial": true,
+  "web/h7_gateway_ui.js:global": true,
+  "web/h7_gateway_ui.js:confirm": true,
+  "web/h7_gateway_ui.js:renderOverlay": true,
+  "web/navigation.js:confirmedLocalizationFresh": true,
+  "web/navigation.js:localizationNotice": true,
+  "web/navigation.js:displayAlignment": true
+}

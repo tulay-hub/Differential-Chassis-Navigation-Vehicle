@@ -1,0 +1,11 @@
+{
+  "supervision_timeout_s": 1.0,
+  "position_tolerance_m": 0.02,
+  "stall_timeout_s": 4.0,
+  "startup_grace_s": 3.0,
+  "turn_enter_rad": 0.35,
+  "turn_exit_rad": 0.12,
+  "distance_progress_m": 0.001,
+  "angle_progress_rad": 0.01,
+  "max_timeout_s": 180.0
+}

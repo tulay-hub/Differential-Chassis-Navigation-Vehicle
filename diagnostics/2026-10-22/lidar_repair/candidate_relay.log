@@ -1,0 +1,3 @@
+[INFO] [1792638320.621251506] [lidar_transport_candidate]: DDS transport profile: /home/norco/car_controller/logs/lidar_transport_candidate_20261022T110453/config/lidar_fastdds.xml
+[INFO] [1792638320.664427656] [lidar_transport_candidate]: Serialized frame relay: {'input': '/livox/lidar_192_168_1_116', 'output': '/livox/points_116', 'frame': 'lidar_front_left_scan'}
+[INFO] [1792638320.666270642] [lidar_transport_candidate]: Serialized frame relay: {'input': '/livox/lidar_192_168_1_197', 'output': '/livox/points_197', 'frame': 'lidar_rear_right_scan'}

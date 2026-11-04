@@ -1,0 +1,98 @@
+[
+  {
+    "port": "/dev/ttyVIZ2",
+    "baud": 9600,
+    "address": 1,
+    "function_code": 3,
+    "register": "0x0200",
+    "request_hex": "01030200000185b2",
+    "rx_bytes": 0,
+    "rx_hex": "",
+    "crc_valid_register": null,
+    "e09_uart_frames": []
+  },
+  {
+    "port": "/dev/ttyVIZ2",
+    "baud": 115200,
+    "address": 1,
+    "function_code": 3,
+    "register": "0x0200",
+    "request_hex": "01030200000185b2",
+    "rx_bytes": 0,
+    "rx_hex": "",
+    "crc_valid_register": null,
+    "e09_uart_frames": []
+  },
+  {
+    "port": "/dev/ttyVIZ3",
+    "baud": 9600,
+    "address": 1,
+    "function_code": 3,
+    "register": "0x0200",
+    "request_hex": "01030200000185b2",
+    "rx_bytes": 0,
+    "rx_hex": "",
+    "crc_valid_register": null,
+    "e09_uart_frames": []
+  },
+  {
+    "port": "/dev/ttyVIZ3",
+    "baud": 115200,
+    "address": 1,
+    "function_code": 3,
+    "register": "0x0200",
+    "request_hex": "01030200000185b2",
+    "rx_bytes": 0,
+    "rx_hex": "",
+    "crc_valid_register": null,
+    "e09_uart_frames": []
+  },
+  {
+    "port": "/dev/ttyS4",
+    "baud": 9600,
+    "address": 1,
+    "function_code": 3,
+    "register": "0x0200",
+    "request_hex": "01030200000185b2",
+    "rx_bytes": 0,
+    "rx_hex": "",
+    "crc_valid_register": null,
+    "e09_uart_frames": []
+  },
+  {
+    "port": "/dev/ttyS4",
+    "baud": 115200,
+    "address": 1,
+    "function_code": 3,
+    "register": "0x0200",
+    "request_hex": "01030200000185b2",
+    "rx_bytes": 0,
+    "rx_hex": "",
+    "crc_valid_register": null,
+    "e09_uart_frames": []
+  },
+  {
+    "port": "/dev/ttyS7",
+    "baud": 9600,
+    "address": 1,
+    "function_code": 3,
+    "register": "0x0200",
+    "request_hex": "01030200000185b2",
+    "rx_bytes": 0,
+    "rx_hex": "",
+    "crc_valid_register": null,
+    "e09_uart_frames": []
+  },
+  {
+    "port": "/dev/ttyS7",
+    "baud": 115200,
+    "address": 1,
+    "function_code": 3,
+    "register": "0x0200",
+    "request_hex": "01030200000185b2",
+    "rx_bytes": 0,
+    "rx_hex": "",
+    "crc_valid_register": null,
+    "e09_uart_frames": []
+  }
+]

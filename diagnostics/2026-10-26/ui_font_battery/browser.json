@@ -1,0 +1,33 @@
+{
+  "battery": {
+    "text": "65%",
+    "title": "电池电量（电压估算）65%，当前 52.00 V；按40V=0%、58.4V=100%线性估算"
+  },
+  "diagnosticLabel": "距上次驱动反馈",
+  "fonts": [
+    {
+      "family": "ui-monospace, SFMono-Regular, Consolas, monospace",
+      "id": "xValue",
+      "size": "24px",
+      "weight": "600"
+    },
+    {
+      "family": "ui-monospace, SFMono-Regular, Consolas, monospace",
+      "id": "leftRpm",
+      "size": "21px",
+      "weight": "600"
+    },
+    {
+      "family": "Inter, \"Noto Sans CJK SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+      "id": "diagnosticFeedback",
+      "size": "16px",
+      "weight": "700"
+    }
+  ],
+  "theme": "light",
+  "viewport": {
+    "height": 720,
+    "overflow": false,
+    "width": 1280
+  }
+}

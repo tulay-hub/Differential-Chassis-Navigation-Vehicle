@@ -1,0 +1,13 @@
+{
+  "passed": 7,
+  "checks": [
+    "both pages move the same editor and retain ordered draft points without sending motion or writes",
+    "task points use persistent map IDs and editing a point updates the shared route",
+    "duplicate save clicks share one pending transaction and do not duplicate tasks",
+    "execution waits for readiness, persists the shared task and uses only the Nav2 task API",
+    "map switches cannot silently discard unsaved navigation points",
+    "clearing or creating a task immediately removes the previous goal and preview",
+    "normal navigation UI has one task editor and no duplicate legacy route execution surface"
+  ],
+  "simulated_only": true
+}

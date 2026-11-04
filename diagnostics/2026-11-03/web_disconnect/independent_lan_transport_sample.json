@@ -1,0 +1,194 @@
+{
+  "origin": "http://norco.local:8080",
+  "http": [
+    {
+      "ms": 209.4,
+      "bytes": 177158,
+      "trail_points": 2692,
+      "state": "DISABLED"
+    },
+    {
+      "ms": 29.8,
+      "bytes": 3124,
+      "trail_points": 0,
+      "state": "DISABLED"
+    },
+    {
+      "ms": 30.5,
+      "bytes": 3125,
+      "trail_points": 0,
+      "state": "DISABLED"
+    },
+    {
+      "ms": 13.4,
+      "bytes": 3122,
+      "trail_points": 0,
+      "state": "DISABLED"
+    },
+    {
+      "ms": 38.5,
+      "bytes": 3124,
+      "trail_points": 0,
+      "state": "DISABLED"
+    },
+    {
+      "ms": 16.5,
+      "bytes": 3125,
+      "trail_points": 0,
+      "state": "DISABLED"
+    },
+    {
+      "ms": 39.2,
+      "bytes": 3125,
+      "trail_points": 0,
+      "state": "DISABLED"
+    },
+    {
+      "ms": 17.7,
+      "bytes": 3125,
+      "trail_points": 0,
+      "state": "DISABLED"
+    },
+    {
+      "ms": 42.7,
+      "bytes": 3126,
+      "trail_points": 0,
+      "state": "DISABLED"
+    },
+    {
+      "ms": 27.6,
+      "bytes": 3125,
+      "trail_points": 0,
+      "state": "DISABLED"
+    },
+    {
+      "ms": 23.5,
+      "bytes": 3124,
+      "trail_points": 0,
+      "state": "DISABLED"
+    },
+    {
+      "ms": 10.7,
+      "bytes": 3125,
+      "trail_points": 0,
+      "state": "DISABLED"
+    },
+    {
+      "ms": 8.6,
+      "bytes": 3124,
+      "trail_points": 0,
+      "state": "DISABLED"
+    },
+    {
+      "ms": 43.8,
+      "bytes": 3127,
+      "trail_points": 0,
+      "state": "DISABLED"
+    },
+    {
+      "ms": 95.9,
+      "bytes": 3125,
+      "trail_points": 0,
+      "state": "DISABLED"
+    },
+    {
+      "ms": 16.4,
+      "bytes": 3126,
+      "trail_points": 0,
+      "state": "DISABLED"
+    },
+    {
+      "ms": 27.7,
+      "bytes": 3123,
+      "trail_points": 0,
+      "state": "DISABLED"
+    },
+    {
+      "ms": 22.1,
+      "bytes": 3124,
+      "trail_points": 0,
+      "state": "DISABLED"
+    },
+    {
+      "ms": 24.8,
+      "bytes": 3125,
+      "trail_points": 0,
+      "state": "DISABLED"
+    },
+    {
+      "ms": 7.5,
+      "bytes": 3125,
+      "trail_points": 0,
+      "state": "DISABLED"
+    },
+    {
+      "ms": 57.0,
+      "bytes": 3126,
+      "trail_points": 0,
+      "state": "DISABLED"
+    },
+    {
+      "ms": 33.2,
+      "bytes": 3125,
+      "trail_points": 0,
+      "state": "DISABLED"
+    },
+    {
+      "ms": 9.7,
+      "bytes": 3125,
+      "trail_points": 0,
+      "state": "DISABLED"
+    },
+    {
+      "ms": 109.4,
+      "bytes": 3125,
+      "trail_points": 0,
+      "state": "DISABLED"
+    },
+    {
+      "ms": 7.8,
+      "bytes": 3124,
+      "trail_points": 0,
+      "state": "DISABLED"
+    },
+    {
+      "ms": 23.9,
+      "bytes": 3126,
+      "trail_points": 0,
+      "state": "DISABLED"
+    },
+    {
+      "ms": 34.8,
+      "bytes": 3126,
+      "trail_points": 0,
+      "state": "DISABLED"
+    },
+    {
+      "ms": 26.4,
+      "bytes": 3125,
+      "trail_points": 0,
+      "state": "DISABLED"
+    },
+    {
+      "ms": 29.4,
+      "bytes": 3125,
+      "trail_points": 0,
+      "state": "DISABLED"
+    },
+    {
+      "ms": 28.2,
+      "bytes": 3127,
+      "trail_points": 0,
+      "state": "DISABLED"
+    }
+  ],
+  "sse": {
+    "result": "completed",
+    "messages": 194,
+    "max_interval_ms": 222.0,
+    "max_estimated_age_ms": 120.6,
+    "late_messages_over_500ms": 0
+  },
+  "motion_requests_sent": false,
+  "network": "independent_tenda_lan"
+}

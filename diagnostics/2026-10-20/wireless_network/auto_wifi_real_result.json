@@ -1,0 +1,8 @@
+{
+  "automatic_wifi_connect": "PASS",
+  "new_password_saved_and_authenticated": "PASS",
+  "ssh_and_service_reuse": "PASS",
+  "state": "DISABLED",
+  "enabled": false,
+  "shared_https": "HTTP/2 200 "
+}

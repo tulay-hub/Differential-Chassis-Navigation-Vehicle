@@ -1,0 +1,24 @@
+{
+  "host": "norco",
+  "server": "10.10.24.172:3389",
+  "username": "norco",
+  "backup": "/home/norco/.local/state/norco-rdp-backups/20261103-151237",
+  "credentials_file": "/home/norco/.config/norco-rdp/credentials.json",
+  "loader": "/home/norco/.local/libexec/norco-rdp-load-credentials.py",
+  "dropin": "/home/norco/.config/systemd/user/gnome-remote-desktop.service.d/10-norco-credentials.conf",
+  "certificate": "/home/norco/.local/share/gnome-remote-desktop/norco-rdp.crt",
+  "fingerprint": "sha256 Fingerprint=0E:54:2C:E6:1A:31:43:B8:F0:89:A8:F5:03:7A:23:6A:BB:0D:DA:4A:A5:5A:DB:70:77:2A:11:1C:96:29:E5:56",
+  "rdp_status": "RDP:\n\tStatus: enabled\n\tTLS certificate: /home/norco/.local/share/gnome-remote-desktop/norco-rdp.crt\n\tTLS key: /home/norco/.local/share/gnome-remote-desktop/norco-rdp.key\n\tView-only: no\n\tUsername: (hidden)\n\tPassword: (hidden)\nVNC:\n\tStatus: disabled\n\tAuth method: prompt\n\tView-only: yes\n\tPassword: (empty)",
+  "services": {
+    "car-base-controller": "active",
+    "car-base-ros2": "active",
+    "car-robot-description": "active",
+    "car-web-controller": "active",
+    "norco-vnc": "active"
+  },
+  "listeners": "State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess\nLISTEN 0      0                  *:3389            *:*",
+  "local_credentials_file": "/home/tulay/.config/norco_car/rdp_credentials.json",
+  "remmina_profile": "/home/tulay/.local/share/remmina/group_rdp_norco_wireless.remmina",
+  "auth_after_restart_exit_code": 0,
+  "auth_after_restart_passed": true
+}

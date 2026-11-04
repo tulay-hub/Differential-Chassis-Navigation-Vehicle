@@ -1,0 +1,31 @@
+{
+  "clientWidth": 375,
+  "items": [
+    {
+      "height": 24,
+      "id": "batteryIndicator",
+      "right": 189.71875,
+      "whiteSpace": "nowrap"
+    },
+    {
+      "height": 32,
+      "id": "stopButton",
+      "right": 275,
+      "whiteSpace": "nowrap"
+    },
+    {
+      "height": 32,
+      "id": "estopButton",
+      "right": 334,
+      "whiteSpace": "nowrap"
+    },
+    {
+      "height": 32,
+      "id": "logoutButton",
+      "right": 365,
+      "whiteSpace": "nowrap"
+    }
+  ],
+  "scrollWidth": 375,
+  "width": 390
+}

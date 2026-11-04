@@ -1,0 +1,55 @@
+--- local/car_base/h7_gateway_core.py
++++ algorithm/h7_gateway_core.py
+@@ -9,11 +9,14 @@
+ import time
+ import uuid
+ 
+-from .map_store import MapConflict, read_gray_png
+-from .navigation_data import map_resource
++from car_base.map_store import MapConflict, read_gray_png
++from car_base.navigation_data import map_resource
+ 
+ REQUEST_ID=re.compile(r'^[A-Za-z0-9_-]{8,80}$')
+ TERMINAL={'SUCCEEDED','CANCELED','ABORTED','FAILED','REJECTED'}
++CARTOGRAPHER_NODES=frozenset({'h7_cartographer','h7_cartographer_grid',
++                            'cartographer_node','cartographer_occupancy_grid_node'})
++MAPPING_NODES=CARTOGRAPHER_NODES | {'slam_toolbox'}
+ 
+ 
+ def number(value,name):
+@@ -150,7 +153,7 @@
+     active=lambda name:snapshot.get('lifecycle',{}).get(name,{}).get('label')=='active'
+     map_loaded=(localization_owned and resolved is not None and ros_map_matches(resolved,snapshot.get('map')) and
+                 len(pubs)==1 and pubs[0].get('node')=='map_server' and
+-                active('map_server') and active('amcl') and 'slam_toolbox' not in nodes)
++                active('map_server') and active('amcl') and not (MAPPING_NODES & nodes))
+     data=bool(snapshot.get('data_ready')) and inputs and map_loaded
+     initialized=bool(localization.get('initialized')) and map_loaded
+     converged=(initialized and data and bool(localization.get('covariance_ok')) and
+@@ -181,7 +184,7 @@
+     """Bound one Nav2 leg even when browser supervision remains connected."""
+     def __init__(self,goal_timeout_s,no_progress_timeout_s,now=None):
+         self.started=time.monotonic() if now is None else now
+-        self.last_progress=self.started;self.best=None
++        self.last_progress=self.started;self.best=None;self.rotation_baseline=None
+         self.goal_timeout=float(goal_timeout_s);self.no_progress_timeout=float(no_progress_timeout_s)
+ 
+     def observe(self,distance,now=None):
+@@ -189,6 +192,17 @@
+         now=time.monotonic() if now is None else now
+         if self.best is None or distance<self.best-.03:
+             self.best=float(distance);self.last_progress=now
++
++    def observe_rotation(self,yaw,now=None):
++        """Actual rotation counts as progress; fixed headings and jitter do not."""
++        if not finite_number(yaw):return
++        now=time.monotonic() if now is None else now
++        if self.rotation_baseline is None:
++            self.rotation_baseline=float(yaw)
++            return
++        delta=math.atan2(math.sin(yaw-self.rotation_baseline),math.cos(yaw-self.rotation_baseline))
++        if abs(delta)>.10:
++            self.rotation_baseline=float(yaw);self.last_progress=now
+ 
+     def reason(self,now=None):
+         now=time.monotonic() if now is None else now

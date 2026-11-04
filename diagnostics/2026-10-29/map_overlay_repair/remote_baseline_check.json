@@ -1,0 +1,25 @@
+{
+  "hashes": {
+    "scripts/navigation_view_bridge.py": "9a6e74c73ec020f586bd3a60bc4dbb57471046f7a050ecabe6ff657d40ca7b27",
+    "config/navigation_view.json": "1c355502e45dd5f35c8b862481245f526507d05a94bc277e4388cf55984d21b7",
+    "car_base/navigation_data.py": "27f1254a3c859c868acc92c06a8a0b7ace8e03339355ebd78af3eb7ede970583",
+    "car_base/map_store.py": "899e3670ffc362c1b371b75498d57e68e66dfe42caa126484934dceb30862793",
+    "car_base/web_server.py": "2fa11b6109fe94abd3496f8ea8ca30a996b6e0ba5e0bb2457b1bf8f30a0a2396",
+    "car_base/h7_gateway_runtime.py": "e54013904b52723990d8e03a82ad29d2e525a2ea3a4554b836b09dfb228a3d24",
+    "car_base/h7_ros_adapter.py": "fe85a40abe878d6d84992050d40e0867acdfc00568e13b690c4487f67e0edafc",
+    "car_base/api_contract.py": "18cbdc094f33f9df5fafa422fe39c3d83620f1831383f4f24ce48156e27f9ee7",
+    "config/navigation_position_only.xml": null,
+    "web/index.html": "be6c830a6bbb8e5e7e0d7f80b4a4ba1a2d7ac5e4b9c25653082b184ded8423d9",
+    "web/style.css": "2269f49b61ce9671cac1644c893ce7743e46bff4352b3368fd8b48cf47ba9172",
+    "web/app.js": "902e684787a12fbe4fcde0e619f9bd2f14149dd51708d17b09e2fafa1130359e",
+    "web/navigation.js": "b4f691f120a108148b5c76e6397f6d4370fed6b9ef0916b35fc6cf2f8412a6ed",
+    "web/map_manager.js": "3809108d035afa3039f570601427ac00781b2797308a80d855112e6bbeb8469c",
+    "web/h7_gateway_ui.js": "4ed0640f1c7b704863599abbb14a6c960442e56a193991366812cd0d7b67044e",
+    "web/console.js": "31786b0139cee4084d46d26bc78c4cd2ffa2d497cb2e1cf57d8c973f509b8853",
+    "docs/api_v1.md": "2f08cd4daffad296ececf04e5982d524a7adec329dcc4e13be7cf6bbdbc710f5",
+    "docs/openapi_v1.json": "8725279f18e7b597957dba9e0130681318748a310ee8abf432a28402fc3d955f",
+    "docs/map_overlay_tasks_20261029.md": null
+  },
+  "conflicts": [],
+  "navigation_sha256": "e225daacbd989acf13624cdaf8c49cf9b3ce2cbcce5ec456ec99a4b860f5d14f"
+}

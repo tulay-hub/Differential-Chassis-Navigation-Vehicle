@@ -1,0 +1,984 @@
+{
+  "checked_at": "2026-10-22T10:33:52.161054+08:00",
+  "duration_s": 20.000063795000187,
+  "topics": {
+    "/livox/imu_192_168_1_197": {
+      "frames": {
+        "livox_frame": 3999
+      },
+      "samples": [
+        {
+          "acceleration": [
+            -0.051479995250701904,
+            0.012546087615191936,
+            0.996846616268158
+          ],
+          "angular_velocity": [
+            -0.011601611971855164,
+            0.009490324184298515,
+            -0.001697435975074768
+          ],
+          "acceleration_norm": 0.9982538607943054,
+          "finite": true,
+          "orientation_covariance_first": 0.0
+        },
+        {
+          "acceleration": [
+            -0.047573745250701904,
+            0.014743353240191936,
+            0.985616147518158
+          ],
+          "angular_velocity": [
+            -0.009471084922552109,
+            0.009490324184298515,
+            -0.001697435975074768
+          ],
+          "acceleration_norm": 0.9868737598854673,
+          "finite": true,
+          "orientation_covariance_first": 0.0
+        },
+        {
+          "acceleration": [
+            -0.038052260875701904,
+            0.013766790740191936,
+            0.987569272518158
+          ],
+          "angular_velocity": [
+            -0.0073405541479587555,
+            0.009490324184298515,
+            -0.002762705087661743
+          ],
+          "acceleration_norm": 0.9883979801209027,
+          "finite": true,
+          "orientation_covariance_first": 0.0
+        },
+        {
+          "acceleration": [
+            -0.034634292125701904,
+            0.0015597594901919365,
+            0.991963803768158
+          ],
+          "angular_velocity": [
+            -0.008405819535255432,
+            0.008425058797001839,
+            -0.0038279742002487183
+          ],
+          "acceleration_norm": 0.9925694711338388,
+          "finite": true,
+          "orientation_covariance_first": 0.0
+        },
+        {
+          "acceleration": [
+            -0.031460464000701904,
+            -0.008938287384808064,
+            1.0068563222885132
+          ],
+          "angular_velocity": [
+            -0.005210023373365402,
+            0.004164001438766718,
+            -0.0038279742002487183
+          ],
+          "acceleration_norm": 1.0073873671576705,
+          "finite": true,
+          "orientation_covariance_first": 0.0
+        },
+        {
+          "acceleration": [
+            -0.037075698375701904,
+            -0.009426568634808064,
+            1.0112508535385132
+          ],
+          "angular_velocity": [
+            -0.0073405541479587555,
+            0.006294530350714922,
+            -0.0006321817636489868
+          ],
+          "acceleration_norm": 1.011974187609864,
+          "finite": true,
+          "orientation_covariance_first": 0.0
+        },
+        {
+          "acceleration": [
+            -0.047085464000701904,
+            9.491568198427558e-05,
+            1.0088094472885132
+          ],
+          "angular_velocity": [
+            -0.011601611971855164,
+            0.007359794806689024,
+            -0.002762705087661743
+          ],
+          "acceleration_norm": 1.0099076942313607,
+          "finite": true,
+          "orientation_covariance_first": 0.0
+        },
+        {
+          "acceleration": [
+            -0.050503432750701904,
+            0.009128118865191936,
+            0.998067319393158
+          ],
+          "angular_velocity": [
+            -0.011601611971855164,
+            0.008425058797001839,
+            -0.001697435975074768
+          ],
+          "acceleration_norm": 0.9993859581334259,
+          "finite": true,
+          "orientation_covariance_first": 0.0
+        },
+        {
+          "acceleration": [
+            -0.046108901500701904,
+            0.011813665740191936,
+            0.984395444393158
+          ],
+          "angular_velocity": [
+            -0.009471084922552109,
+            0.009490324184298515,
+            -0.0006321817636489868
+          ],
+          "acceleration_norm": 0.9855455263141452,
+          "finite": true,
+          "orientation_covariance_first": 0.0
+        },
+        {
+          "acceleration": [
+            -0.039517104625701904,
+            0.013034368865191936,
+            0.989522397518158
+          ],
+          "angular_velocity": [
+            -0.008405819535255432,
+            0.010555587708950043,
+            -0.001697435975074768
+          ],
+          "acceleration_norm": 0.9903969262471466,
+          "finite": true,
+          "orientation_covariance_first": 0.0
+        },
+        {
+          "acceleration": [
+            -0.034634292125701904,
+            0.0010714782401919365,
+            0.991963803768158
+          ],
+          "angular_velocity": [
+            -0.006275288760662079,
+            0.008425058797001839,
+            -0.002762705087661743
+          ],
+          "acceleration_norm": 0.9925688239325575,
+          "finite": true,
+          "orientation_covariance_first": 0.0
+        },
+        {
+          "acceleration": [
+            -0.033657729625701904,
+            -0.0072293030098080635,
+            1.0051473379135132
+          ],
+          "angular_velocity": [
+            -0.0073405541479587555,
+            0.008425058797001839,
+            -0.002762705087661743
+          ],
+          "acceleration_norm": 1.0057366834814105,
+          "finite": true,
+          "orientation_covariance_first": 0.0
+        }
+      ],
+      "duplicates": 0,
+      "backward_stamps": 0,
+      "count": 3999,
+      "received_hz": 199.91912734247757,
+      "receive_gap_s": {
+        "min": 0.0004103339997527655,
+        "median": 0.004768130000002202,
+        "p95": 0.006804196000302909,
+        "max": 0.02101657699995485
+      },
+      "stamp_gap_s": {
+        "min": 4.6253204345703125e-05,
+        "median": 0.004962801933288574,
+        "p95": 0.005925655364990234,
+        "max": 0.01999640464782715
+      },
+      "age_s": {
+        "min": 0.0002295970916748047,
+        "median": 0.0004215240478515625,
+        "p95": 0.0033740997314453125,
+        "max": 0.016550064086914062
+      },
+      "last_receive_age_s": 0.0006089390003580775,
+      "points": null,
+      "publishers": [
+        {
+          "name": "livox_lidar_publisher",
+          "namespace": "/",
+          "reliability": "ReliabilityPolicy.RELIABLE"
+        }
+      ]
+    },
+    "/livox/imu_192_168_1_116": {
+      "frames": {
+        "livox_frame": 4000
+      },
+      "samples": [
+        {
+          "acceleration": [
+            0.027594570070505142,
+            0.018400829285383224,
+            0.9881481528282166
+          ],
+          "angular_velocity": [
+            0.0011115483939647675,
+            -0.003498239442706108,
+            0.014110937714576721
+          ],
+          "acceleration_norm": 0.9887046185558062,
+          "finite": true,
+          "orientation_covariance_first": 0.0
+        },
+        {
+          "acceleration": [
+            0.030524257570505142,
+            0.0008227038197219372,
+            0.9957165122032166
+          ],
+          "angular_velocity": [
+            0.0032420773059129715,
+            -0.006694033741950989,
+            0.014110937714576721
+          ],
+          "acceleration_norm": 0.9961846113125538,
+          "finite": true,
+          "orientation_covariance_first": 0.0
+        },
+        {
+          "acceleration": [
+            0.030524257570505142,
+            0.0008227038197219372,
+            0.9957165122032166
+          ],
+          "angular_velocity": [
+            0.0032420773059129715,
+            -0.006694033741950989,
+            0.014110937714576721
+          ],
+          "acceleration_norm": 0.9961846113125538,
+          "finite": true,
+          "orientation_covariance_first": 0.0
+        },
+        {
+          "acceleration": [
+            0.018317226320505142,
+            0.002043406944721937,
+            1.0059704780578613
+          ],
+          "angular_velocity": [
+            4.628486931324005e-05,
+            -0.008824562653899193,
+            0.015176206827163696
+          ],
+          "acceleration_norm": 1.0061393039813027,
+          "finite": true,
+          "orientation_covariance_first": 0.0
+        },
+        {
+          "acceleration": [
+            0.018317226320505142,
+            0.002043406944721937,
+            1.0059704780578613
+          ],
+          "angular_velocity": [
+            4.628486931324005e-05,
+            -0.008824562653899193,
+            0.015176206827163696
+          ],
+          "acceleration_norm": 1.0061393039813027,
+          "finite": true,
+          "orientation_covariance_first": 0.0
+        },
+        {
+          "acceleration": [
+            0.018073085695505142,
+            0.020109813660383224,
+            0.9908336997032166
+          ],
+          "angular_velocity": [
+            -0.002084244042634964,
+            -0.003498239442706108,
+            0.014110937714576721
+          ],
+          "acceleration_norm": 0.9912025330373083,
+          "finite": true,
+          "orientation_covariance_first": 0.0
+        },
+        {
+          "acceleration": [
+            0.018073085695505142,
+            0.020109813660383224,
+            0.9908336997032166
+          ],
+          "angular_velocity": [
+            -0.002084244042634964,
+            -0.003498239442706108,
+            0.015176206827163696
+          ],
+          "acceleration_norm": 0.9912025330373083,
+          "finite": true,
+          "orientation_covariance_first": 0.0
+        },
+        {
+          "acceleration": [
+            0.03516292944550514,
+            0.014982860535383224,
+            0.9898571372032166
+          ],
+          "angular_velocity": [
+            0.0032420773059129715,
+            -0.004563504830002785,
+            0.013045676052570343
+          ],
+          "acceleration_norm": 0.990594806058037,
+          "finite": true,
+          "orientation_covariance_first": 0.0
+        },
+        {
+          "acceleration": [
+            0.03516292944550514,
+            0.014982860535383224,
+            0.9898571372032166
+          ],
+          "angular_velocity": [
+            0.0032420773059129715,
+            -0.004563504830002785,
+            0.013045676052570343
+          ],
+          "acceleration_norm": 0.990594806058037,
+          "finite": true,
+          "orientation_covariance_first": 0.0
+        },
+        {
+          "acceleration": [
+            0.026862148195505142,
+            -0.002106983680278063,
+            1.0027966499328613
+          ],
+          "angular_velocity": [
+            0.0011115483939647675,
+            -0.007759297266602516,
+            0.016241468489170074
+          ],
+          "acceleration_norm": 1.003158579439201,
+          "finite": true,
+          "orientation_covariance_first": 0.0
+        },
+        {
+          "acceleration": [
+            0.026862148195505142,
+            -0.002106983680278063,
+            1.0027966499328613
+          ],
+          "angular_velocity": [
+            0.0011115483939647675,
+            -0.007759297266602516,
+            0.016241468489170074
+          ],
+          "acceleration_norm": 1.003158579439201,
+          "finite": true,
+          "orientation_covariance_first": 0.0
+        },
+        {
+          "acceleration": [
+            0.014166834764182568,
+            0.006926219444721937,
+            1.0005993843078613
+          ],
+          "angular_velocity": [
+            -0.002084244042634964,
+            -0.007759297266602516,
+            0.016241468489170074
+          ],
+          "acceleration_norm": 1.0007236379741928,
+          "finite": true,
+          "orientation_covariance_first": 0.0
+        }
+      ],
+      "duplicates": 0,
+      "backward_stamps": 0,
+      "count": 4000,
+      "received_hz": 199.97123473544835,
+      "receive_gap_s": {
+        "min": 0.0005800680000902503,
+        "median": 0.004991961000087031,
+        "p95": 0.006478730000253563,
+        "max": 0.02087950200029809
+      },
+      "stamp_gap_s": {
+        "min": 4.1961669921875e-05,
+        "median": 0.004896879196166992,
+        "p95": 0.005913972854614258,
+        "max": 0.019662857055664062
+      },
+      "age_s": {
+        "min": 0.00025463104248046875,
+        "median": 0.0004241466522216797,
+        "p95": 0.002590179443359375,
+        "max": 0.014085531234741211
+      },
+      "last_receive_age_s": 3.703800030052662e-05,
+      "points": null,
+      "publishers": [
+        {
+          "name": "livox_lidar_publisher",
+          "namespace": "/",
+          "reliability": "ReliabilityPolicy.RELIABLE"
+        }
+      ]
+    },
+    "/livox/lidar_192_168_1_116": {
+      "frames": {
+        "livox_frame": 197
+      },
+      "samples": [
+        {
+          "stamp": 1792636412.080828,
+          "buffer_bytes": 516672,
+          "finite_xyz": 523,
+          "nonzero_xyz": 481,
+          "sampled": 523,
+          "ranges_m": {
+            "min": 0.815980990231565,
+            "median": 4.301658502571924,
+            "p95": 8.201162769982965,
+            "max": 16.35707638567651
+          }
+        },
+        {
+          "stamp": 1792636412.1808171,
+          "buffer_bytes": 519168,
+          "finite_xyz": 512,
+          "nonzero_xyz": 465,
+          "sampled": 512,
+          "ranges_m": {
+            "min": 0.2810978539045883,
+            "median": 4.227305201426825,
+            "p95": 8.310011318658361,
+            "max": 17.008584665378148
+          }
+        },
+        {
+          "stamp": 1792636412.2807896,
+          "buffer_bytes": 521664,
+          "finite_xyz": 515,
+          "nonzero_xyz": 457,
+          "sampled": 515,
+          "ranges_m": {
+            "min": 0.838605403191806,
+            "median": 4.138971193911968,
+            "p95": 8.07663721465932,
+            "max": 16.12984395492017
+          }
+        }
+      ],
+      "duplicates": 0,
+      "backward_stamps": 0,
+      "fields": [
+        {
+          "name": "x",
+          "offset": 0,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "y",
+          "offset": 4,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "z",
+          "offset": 8,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "intensity",
+          "offset": 12,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "tag",
+          "offset": 16,
+          "datatype": 2,
+          "count": 1
+        },
+        {
+          "name": "line",
+          "offset": 17,
+          "datatype": 2,
+          "count": 1
+        },
+        {
+          "name": "timestamp",
+          "offset": 18,
+          "datatype": 8,
+          "count": 1
+        }
+      ],
+      "count": 197,
+      "received_hz": 9.848777421926735,
+      "receive_gap_s": {
+        "min": 0.0965769609997551,
+        "median": 0.10004453850001482,
+        "p95": 0.1018576619999294,
+        "max": 0.2014723040001627
+      },
+      "stamp_gap_s": {
+        "min": 0.09108233451843262,
+        "median": 0.09998881816864014,
+        "p95": 0.10045266151428223,
+        "max": 0.20013785362243652
+      },
+      "age_s": {
+        "min": 0.09697747230529785,
+        "median": 0.1069490909576416,
+        "p95": 0.10819554328918457,
+        "max": 0.11002111434936523
+      },
+      "last_receive_age_s": 0.07263963100012916,
+      "points": {
+        "min": 19776,
+        "median": 19968,
+        "p95": 20160,
+        "max": 20160
+      },
+      "publishers": [
+        {
+          "name": "livox_lidar_publisher",
+          "namespace": "/",
+          "reliability": "ReliabilityPolicy.RELIABLE"
+        }
+      ]
+    },
+    "/livox/lidar_192_168_1_197": {
+      "frames": {
+        "livox_frame": 199
+      },
+      "samples": [
+        {
+          "stamp": 1792636412.0803878,
+          "buffer_bytes": 521664,
+          "finite_xyz": 515,
+          "nonzero_xyz": 477,
+          "sampled": 515,
+          "ranges_m": {
+            "min": 1.0420796639136214,
+            "median": 4.442531008522984,
+            "p95": 8.397907797764008,
+            "max": 15.452032513394546
+          }
+        },
+        {
+          "stamp": 1792636412.1806004,
+          "buffer_bytes": 519168,
+          "finite_xyz": 512,
+          "nonzero_xyz": 469,
+          "sampled": 512,
+          "ranges_m": {
+            "min": 1.0041290118463693,
+            "median": 4.224185079510424,
+            "p95": 8.476052804840819,
+            "max": 16.853448008671993
+          }
+        },
+        {
+          "stamp": 1792636412.2804213,
+          "buffer_bytes": 519168,
+          "finite_xyz": 512,
+          "nonzero_xyz": 475,
+          "sampled": 512,
+          "ranges_m": {
+            "min": 0.13336416063264325,
+            "median": 4.36384111056776,
+            "p95": 7.787117928082387,
+            "max": 15.488599863644481
+          }
+        }
+      ],
+      "duplicates": 0,
+      "backward_stamps": 0,
+      "fields": [
+        {
+          "name": "x",
+          "offset": 0,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "y",
+          "offset": 4,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "z",
+          "offset": 8,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "intensity",
+          "offset": 12,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "tag",
+          "offset": 16,
+          "datatype": 2,
+          "count": 1
+        },
+        {
+          "name": "line",
+          "offset": 17,
+          "datatype": 2,
+          "count": 1
+        },
+        {
+          "name": "timestamp",
+          "offset": 18,
+          "datatype": 8,
+          "count": 1
+        }
+      ],
+      "count": 199,
+      "received_hz": 9.950769401636595,
+      "receive_gap_s": {
+        "min": 0.09015891000035481,
+        "median": 0.09984797000015533,
+        "p95": 0.10384661799980677,
+        "max": 0.20149825999988025
+      },
+      "stamp_gap_s": {
+        "min": 0.09081840515136719,
+        "median": 0.1000063419342041,
+        "p95": 0.1008915901184082,
+        "max": 0.20086073875427246
+      },
+      "age_s": {
+        "min": 0.10017251968383789,
+        "median": 0.11256885528564453,
+        "p95": 0.11530303955078125,
+        "max": 0.12252044677734375
+      },
+      "last_receive_age_s": 0.06777599099996223,
+      "points": {
+        "min": 19872,
+        "median": 19968,
+        "p95": 20064,
+        "max": 20160
+      },
+      "publishers": [
+        {
+          "name": "livox_lidar_publisher",
+          "namespace": "/",
+          "reliability": "ReliabilityPolicy.RELIABLE"
+        }
+      ]
+    },
+    "/livox/points_116": {
+      "frames": {
+        "lidar_front_left_scan": 28
+      },
+      "samples": [
+        {
+          "stamp": 1792636412.8808641,
+          "buffer_bytes": 519168,
+          "finite_xyz": 512,
+          "nonzero_xyz": 462,
+          "sampled": 512,
+          "ranges_m": {
+            "min": 0.40709090071842335,
+            "median": 4.139159927081545,
+            "p95": 8.207920354109906,
+            "max": 16.238242787815576
+          }
+        },
+        {
+          "stamp": 1792636413.2808256,
+          "buffer_bytes": 521664,
+          "finite_xyz": 515,
+          "nonzero_xyz": 462,
+          "sampled": 515,
+          "ranges_m": {
+            "min": 0.7904897339728506,
+            "median": 4.138498707191857,
+            "p95": 7.843649062551843,
+            "max": 13.741034338233952
+          }
+        },
+        {
+          "stamp": 1792636413.589262,
+          "buffer_bytes": 519168,
+          "finite_xyz": 512,
+          "nonzero_xyz": 460,
+          "sampled": 512,
+          "ranges_m": {
+            "min": 0.2893250681079129,
+            "median": 4.108332367518727,
+            "p95": 8.245194498993747,
+            "max": 15.950452084711591
+          }
+        }
+      ],
+      "duplicates": 0,
+      "backward_stamps": 0,
+      "fields": [
+        {
+          "name": "x",
+          "offset": 0,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "y",
+          "offset": 4,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "z",
+          "offset": 8,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "intensity",
+          "offset": 12,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "tag",
+          "offset": 16,
+          "datatype": 2,
+          "count": 1
+        },
+        {
+          "name": "line",
+          "offset": 17,
+          "datatype": 2,
+          "count": 1
+        },
+        {
+          "name": "timestamp",
+          "offset": 18,
+          "datatype": 8,
+          "count": 1
+        }
+      ],
+      "count": 28,
+      "received_hz": 1.5427660224234818,
+      "receive_gap_s": {
+        "min": 0.09984856200026115,
+        "median": 0.4014861830000882,
+        "p95": 1.5984782479999922,
+        "max": 1.7998535490000904
+      },
+      "stamp_gap_s": {
+        "min": 0.10003066062927246,
+        "median": 0.3999924659729004,
+        "p95": 1.5913803577423096,
+        "max": 1.7999889850616455
+      },
+      "age_s": {
+        "min": 0.10250663757324219,
+        "median": 0.1129220724105835,
+        "p95": 0.11471939086914062,
+        "max": 0.11689496040344238
+      },
+      "last_receive_age_s": 1.6680672680004136,
+      "points": {
+        "min": 19776,
+        "median": 19968.0,
+        "p95": 20160,
+        "max": 20160
+      },
+      "publishers": [
+        {
+          "name": "lidar_frame_bridge_v3",
+          "namespace": "/",
+          "reliability": "ReliabilityPolicy.BEST_EFFORT"
+        }
+      ]
+    },
+    "/livox/points_197": {
+      "frames": {
+        "lidar_rear_right_scan": 31
+      },
+      "samples": [
+        {
+          "stamp": 1792636412.8804169,
+          "buffer_bytes": 519168,
+          "finite_xyz": 512,
+          "nonzero_xyz": 472,
+          "sampled": 512,
+          "ranges_m": {
+            "min": 0.3384760044165612,
+            "median": 4.342385591726895,
+            "p95": 8.250811962356904,
+            "max": 15.512947764621334
+          }
+        },
+        {
+          "stamp": 1792636413.2804015,
+          "buffer_bytes": 519168,
+          "finite_xyz": 512,
+          "nonzero_xyz": 468,
+          "sampled": 512,
+          "ranges_m": {
+            "min": 0.3656131856087122,
+            "median": 4.383259129236911,
+            "p95": 8.18875860779237,
+            "max": 15.867579186452074
+          }
+        },
+        {
+          "stamp": 1792636413.5804684,
+          "buffer_bytes": 519168,
+          "finite_xyz": 512,
+          "nonzero_xyz": 463,
+          "sampled": 512,
+          "ranges_m": {
+            "min": 0.18222513465078166,
+            "median": 4.218038559430801,
+            "p95": 7.735281621434435,
+            "max": 15.583622527753834
+          }
+        }
+      ],
+      "duplicates": 0,
+      "backward_stamps": 0,
+      "fields": [
+        {
+          "name": "x",
+          "offset": 0,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "y",
+          "offset": 4,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "z",
+          "offset": 8,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "intensity",
+          "offset": 12,
+          "datatype": 7,
+          "count": 1
+        },
+        {
+          "name": "tag",
+          "offset": 16,
+          "datatype": 2,
+          "count": 1
+        },
+        {
+          "name": "line",
+          "offset": 17,
+          "datatype": 2,
+          "count": 1
+        },
+        {
+          "name": "timestamp",
+          "offset": 18,
+          "datatype": 8,
+          "count": 1
+        }
+      ],
+      "count": 31,
+      "received_hz": 1.5875443604649933,
+      "receive_gap_s": {
+        "min": 0.09966250199977367,
+        "median": 0.4517459645001054,
+        "p95": 1.3973651790001895,
+        "max": 1.8018211160001556
+      },
+      "stamp_gap_s": {
+        "min": 0.09995460510253906,
+        "median": 0.4499703645706177,
+        "p95": 1.3998541831970215,
+        "max": 1.7999904155731201
+      },
+      "age_s": {
+        "min": 0.11408329010009766,
+        "median": 0.11854672431945801,
+        "p95": 0.12023568153381348,
+        "max": 0.12066316604614258
+      },
+      "last_receive_age_s": 0.2645263720000912,
+      "points": {
+        "min": 19872,
+        "median": 19968,
+        "p95": 20064,
+        "max": 20064
+      },
+      "publishers": [
+        {
+          "name": "lidar_frame_bridge_v3",
+          "namespace": "/",
+          "reliability": "ReliabilityPolicy.BEST_EFFORT"
+        }
+      ]
+    }
+  },
+  "tf": {
+    "lidar_front_left_scan": {
+      "ok": true,
+      "xyz_m": [
+        0.24241010009240813,
+        0.2004545059117031,
+        0.214217442302833
+      ],
+      "quaternion_xyzw": [
+        0.006387267592646622,
+        0.010245839432012903,
+        0.923785794716031,
+        -0.382719258815002
+      ]
+    },
+    "lidar_rear_right_scan": {
+      "ok": true,
+      "xyz_m": [
+        -0.23225067032011998,
+        -0.21378620941786838,
+        0.21555268068118616
+      ],
+      "quaternion_xyzw": [
+        -0.006000725117653099,
+        0.019903890083058273,
+        0.3064137619185644,
+        0.9516713891698843
+      ]
+    }
+  },
+  "nodes": [
+    "lidar_frame_bridge_v3",
+    "livox_lidar_publisher",
+    "norco_car_base_bridge",
+    "robot_state_publisher",
+    "tulay_lidar_readonly_check"
+  ],
+  "read_only": true
+}

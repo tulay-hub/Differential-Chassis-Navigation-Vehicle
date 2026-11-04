@@ -1,0 +1,16 @@
+{
+  "created_at": "2026-10-28T10:58:21.229576",
+  "workspace": "/home/norco/algorithm_ws",
+  "baseline": "/home/norco/algorithm_ws/baseline/20261028_105821",
+  "host": "norco",
+  "ip": "10.10.24.188",
+  "arch": "aarch64",
+  "ros_distro": "humble",
+  "nav2_version": "1.1.20",
+  "slam_toolbox_version": "2.6.10",
+  "activation": "source_opt_in_verified_default_binary",
+  "algorithm_changes": "none",
+  "build_packages": 21,
+  "offline_checks": "passed",
+  "physical_test": "stationary_inputs_passed; initial_pose_and_road_test_deferred_by_user"
+}

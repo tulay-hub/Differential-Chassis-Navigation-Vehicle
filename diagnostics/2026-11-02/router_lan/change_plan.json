@@ -1,0 +1,55 @@
+{
+  "router": {
+    "model": "AC10 V6",
+    "firmware": "V16.03.61.05_cn",
+    "mac": "d8:32:14:e3:d5:60",
+    "mode_before": "client+ap / 万能中继",
+    "mode_after": "wisp",
+    "current_management": "10.10.24.50",
+    "configured_before": "192.168.0.1",
+    "management_after": "192.168.30.1",
+    "lan_mask": "255.255.255.0",
+    "dhcp_after": [
+      "192.168.30.100",
+      "192.168.30.200"
+    ],
+    "upstream_ssid_kept": "灵心巧手",
+    "upstream_credentials": "保留当前值，不显示、不写入切换参数文件",
+    "client_ssids_kept": [
+      "Tenda_E3D560",
+      "Tenda_E3D560_5G"
+    ]
+  },
+  "host": {
+    "company_wifi": "p2p0保持原连接及默认路由",
+    "wired_control": "eth0原192.168.30.66/24保持不变",
+    "radar": "eth2原192.168.1.50/24保持不变",
+    "hotspot": "NORCO-CAR原192.168.66.1保持不变",
+    "mdns_change": "allow-interfaces=p2p0,wlan0,eth0",
+    "web_record_change": {
+      "router_admin_ip": "192.168.30.1",
+      "router_mode": "wisp"
+    }
+  },
+  "sequence": [
+    "正式写入前通过公司地址重新核对停稳、控制权和文件基线",
+    "路由器模式切换到WISP并重启",
+    "电脑重新连接腾达，取得192.168.0.x",
+    "路由器LAN改为192.168.30.1，DHCP池30.100–200",
+    "电脑重新取得30.x，验证同一MAC/型号/模式",
+    "小车备份并更新Avahi及网页网络记录，仅重启Avahi",
+    "验证norco.local解析30.66、网页与SSH走车载LAN、公司默认路由与原服务保持"
+  ],
+  "rollback": [
+    "目标身份已确认时，按原始路由器配置备份恢复；上传不自动重试",
+    "小车端配置验证失败时恢复原文件并重启Avahi",
+    "若长期失联，定时器只将操作电脑切回已有公司Wi-Fi配置；不关闭小车公司Wi-Fi"
+  ],
+  "evidence": {
+    "router_backup_bytes": 18327,
+    "router_backup_sha256": "59993a91cd6d3638fcd71afef33209c57776f224299e555baa83cdb13d36cc0c",
+    "offline_tests_passed": 15,
+    "host_precheck_log": "host_precheck_final.json",
+    "applied": false
+  }
+}

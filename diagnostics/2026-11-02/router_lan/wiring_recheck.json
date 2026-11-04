@@ -1,0 +1,32 @@
+{
+  "physical_wiring_user_confirmed_after_swap": {
+    "eth0": "Tenda LAN",
+    "eth2": "dual radar"
+  },
+  "radar_ping_verified": {
+    "192.168.1.116": {
+      "interface": "eth2",
+      "sent": 2,
+      "received": 2,
+      "avg_ms": 1.753
+    },
+    "192.168.1.197": {
+      "interface": "eth2",
+      "sent": 2,
+      "received": 2,
+      "avg_ms": 1.338
+    }
+  },
+  "router": {
+    "deviceName": "ac10v6",
+    "lanIP": "10.10.24.127",
+    "lanMAC": "d8:32:14:e3:d5:60",
+    "workMode": "client+ap",
+    "lineup": "0|0|0",
+    "wl24gName": "Tenda_E3D560",
+    "wl5gName": "Tenda_E3D560_5G"
+  },
+  "company_wifi_ip": "10.10.24.172",
+  "company_default_route_preserved": true,
+  "network_configuration_changed_this_recheck": false
+}

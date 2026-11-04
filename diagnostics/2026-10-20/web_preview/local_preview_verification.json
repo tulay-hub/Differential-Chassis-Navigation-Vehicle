@@ -1,0 +1,11 @@
+{
+  "relative_assets": [
+    "./style.css",
+    "./app.js"
+  ],
+  "branding": "灵心tulay",
+  "local_preview_requests": 0,
+  "local_preview_poll_timers": 0,
+  "disabled_controls": 19,
+  "checks": "passed"
+}

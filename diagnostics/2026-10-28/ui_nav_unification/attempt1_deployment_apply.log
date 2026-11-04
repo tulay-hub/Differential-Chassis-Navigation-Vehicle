@@ -1,0 +1,43 @@
+{"event": "precheck_passed", "base": {"state": "DISABLED", "owner": null, "feedback_age_s": 0.012027230000057898, "physical_feedback_rpm": [0.0, -0.0], "physical_target_rpm": [0.0, -0.0], "process_id": 4066}, "gateway": {"mode": "INPUTS_READY", "active_job": null, "operation_job": null, "managed_processes": {"mapping": false, "localization": false, "navigation": false}}, "services": {"h7-web-gateway.service": {"MainPID": "1005", "ActiveState": "active", "UnitFileState": "enabled"}, "car-web-controller.service": {"MainPID": "4034", "ActiveState": "active", "UnitFileState": "enabled"}, "car-base-controller.service": {"MainPID": "4066", "ActiveState": "active", "UnitFileState": "transient"}, "car-base-ros2.service": {"MainPID": "982", "ActiveState": "active", "UnitFileState": "enabled"}, "car-navigation-view.service": {"MainPID": "987", "ActiveState": "active", "UnitFileState": "enabled"}, "car-raw-encoder-odom.service": {"MainPID": "16071", "ActiveState": "active", "UnitFileState": "static"}, "car-robot-description.service": {"MainPID": "995", "ActiveState": "active", "UnitFileState": "enabled"}, "car-lidar-frames.service": {"MainPID": "997", "ActiveState": "active", "UnitFileState": "enabled"}}, "imu_service": {"MainPID": "0", "ActiveState": "inactive", "UnitFileState": "disabled"}, "external_processes": {"16148": {"executable": "livox_ros_driver2_node", "start_ticks": "69933"}, "16195": {"executable": "dual_fusion_cpp", "start_ticks": "71096"}, "16697": {"executable": "pointcloud_to_laserscan_node", "start_ticks": "71385"}, "72894": {"executable": "cartographer_node", "start_ticks": "356848"}, "72896": {"executable": "cartographer_occupancy_grid_node", "start_ticks": "356848"}, "74678": {"executable": "rviz2", "start_ticks": "366490"}}, "nodes": ["/cartographer/h7_cartographer", "/cartographer/h7_cartographer_grid", "/cartographer/transform_listener_impl_55860f8e30", "/cartographer_rviz", "/dual_lidar_fusion", "/h7_web_gateway", "/lidar_frame_bridge_v3", "/livox_lidar_publisher", "/norco_car_base_bridge", "/pointcloud_to_laserscan", "/raw_encoder_odom", "/robot_state_publisher", "/transform_listener_impl_5578adef90", "/transform_listener_impl_5592ef82c0", "/transform_listener_impl_55ac1c6f70", "/tulay_navigation_view"], "odom_publishers": "Type: nav_msgs/msg/Odometry\n\nPublisher count: 1\n\nNode name: raw_encoder_odom\nNode namespace: /\nTopic type: nav_msgs/msg/Odometry\nEndpoint type: PUBLISHER\nGID: 01.0f.54.26.c7.3e.8e.93.00.00.00.00.00.00.11.03.00.00.00.00.00.00.00.00\nQoS profile:\n  Reliability: RELIABLE\n  History (Depth): UNKNOWN\n  Durability: VOLATILE\n  Lifespan: Infinite\n  Deadline: Infinite\n  Liveliness: AUTOMATIC\n  Liveliness lease duration: Infinite\n\n"}
+{"event": "deployment_failed", "error": "<urlopen error [Errno 111] Connection refused>", "backup": "/home/norco/car_controller/logs/source_backups/ui_navigation_workspace_20261029T111441", "rolled_back": true, "rollback_errors": []}
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/urllib/request.py", line 1348, in do_open
+    h.request(req.get_method(), req.selector, req.data, headers,
+  File "/usr/lib/python3.10/http/client.py", line 1312, in request
+    self._send_request(method, url, body, headers, encode_chunked)
+  File "/usr/lib/python3.10/http/client.py", line 1358, in _send_request
+    self.endheaders(body, encode_chunked=encode_chunked)
+  File "/usr/lib/python3.10/http/client.py", line 1307, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+  File "/usr/lib/python3.10/http/client.py", line 1067, in _send_output
+    self.send(msg)
+  File "/usr/lib/python3.10/http/client.py", line 1005, in send
+    self.connect()
+  File "/usr/lib/python3.10/http/client.py", line 971, in connect
+    self.sock = self._create_connection(
+  File "/usr/lib/python3.10/socket.py", line 845, in create_connection
+    raise err
+  File "/usr/lib/python3.10/socket.py", line 833, in create_connection
+    sock.connect(sa)
+ConnectionRefusedError: [Errno 111] Connection refused
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/norco/car_controller/logs/ui_workspace_deploy_20261029T111346/deploy_ui_workspace.py", line 216, in <module>
+    if __name__=='__main__':main()
+  File "/home/norco/car_controller/logs/ui_workspace_deploy_20261029T111346/deploy_ui_workspace.py", line 193, in main
+    result=verify(manifest,before,data_before);result.update(backup=str(backup),project_files=len(FILES),external_files=1,bundle_sha256=args.sha256)
+  File "/home/norco/car_controller/logs/ui_workspace_deploy_20261029T111346/deploy_ui_workspace.py", line 159, in verify
+    with opener.open(origin+path,timeout=5) as response:data=response.read()
+  File "/usr/lib/python3.10/urllib/request.py", line 519, in open
+    response = self._open(req, data)
+  File "/usr/lib/python3.10/urllib/request.py", line 536, in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+  File "/usr/lib/python3.10/urllib/request.py", line 496, in _call_chain
+    result = func(*args)
+  File "/usr/lib/python3.10/urllib/request.py", line 1377, in http_open
+    return self.do_open(http.client.HTTPConnection, req)
+  File "/usr/lib/python3.10/urllib/request.py", line 1351, in do_open
+    raise URLError(err)
+urllib.error.URLError: <urlopen error [Errno 111] Connection refused>

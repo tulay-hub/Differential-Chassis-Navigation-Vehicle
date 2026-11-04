@@ -1,0 +1,9 @@
+{
+  "concurrency": 12,
+  "requests": 36,
+  "median_ms": 4.01,
+  "p95_ms": 1050.63,
+  "max_ms": 1053.54,
+  "all_http_200": true,
+  "real_motion_commands_sent": false
+}

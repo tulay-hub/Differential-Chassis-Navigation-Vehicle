@@ -1,0 +1,37 @@
+{
+  "status": "deployed_verified_no_motion_test",
+  "feature": "bridge_status_age_1s",
+  "files": {
+    "/home/norco/algorithm_ws/src/web/h7_web_gateway/h7_web_gateway/h7_ros_adapter.py": {
+      "baseline_sha256": "6e35435095bfe6938d666c0281e721ce2f1cc0be2dc67545318f51855e17227c",
+      "candidate_sha256": "4befeaaa3469c0eae06a66b769a965b09ac947dc3c8e8b9aea5e16004c48af66"
+    },
+    "/home/norco/algorithm_ws/build/h7_web_gateway/h7_web_gateway/h7_ros_adapter.py": {
+      "baseline_sha256": "6e35435095bfe6938d666c0281e721ce2f1cc0be2dc67545318f51855e17227c",
+      "candidate_sha256": "4befeaaa3469c0eae06a66b769a965b09ac947dc3c8e8b9aea5e16004c48af66"
+    }
+  },
+  "actual_file_count": 1,
+  "restart_services": [
+    "car-web-controller.service",
+    "h7-platform.service"
+  ],
+  "expected_active_map": {
+    "map_id": "836e555e08ee47efaaa47f00751c2f58",
+    "map_revision": 1,
+    "name": "test1103v2"
+  },
+  "no_motion_requests": true,
+  "database_schema_changes": false,
+  "requires_end_of_current_localization_navigation": true,
+  "old_timeout_s": 0.5,
+  "new_timeout_s": 1.0,
+  "validation": {
+    "python": 356,
+    "bridge_age_boundary_tests": 5
+  },
+  "backup": "/home/norco/car_controller/logs/source_backups/bridge_status_1s_20261103T175459",
+  "installed_method_checks_passed": true,
+  "last_verified_gateway_mode": "GLOBAL_SEARCHING",
+  "last_verified_base_state": "DISABLED"
+}

@@ -1,0 +1,11 @@
+--- deployed/navigation.yaml
++++ candidate/navigation.yaml
+@@ -128,7 +128,7 @@
+     odom_topic: /odom
+     transform_tolerance: 0.3
+     bt_loop_duration: 20
+-    default_server_timeout: 20
++    default_server_timeout: 1000
+     wait_for_service_timeout: 1000
+     plugin_lib_names:
+     - nav2_compute_path_to_pose_action_bt_node

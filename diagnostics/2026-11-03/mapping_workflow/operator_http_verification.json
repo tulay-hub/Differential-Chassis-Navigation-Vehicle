@@ -1,0 +1,30 @@
+[
+  {
+    "origin": "http://10.10.24.172:8080",
+    "ok": true,
+    "checks": {
+      "web/index.html": "sha256_match",
+      "web/style.css": "sha256_match",
+      "web/app.js": "sha256_match",
+      "web/navigation.js": "sha256_match",
+      "web/map_manager.js": "sha256_match",
+      "web/h7_gateway_ui.js": "sha256_match",
+      "/api/v1/mapping/captures/latest": 401,
+      "/api/v1/status": 401
+    }
+  },
+  {
+    "origin": "http://norco.local:8080",
+    "ok": true,
+    "checks": {
+      "web/index.html": "sha256_match",
+      "web/style.css": "sha256_match",
+      "web/app.js": "sha256_match",
+      "web/navigation.js": "sha256_match",
+      "web/map_manager.js": "sha256_match",
+      "web/h7_gateway_ui.js": "sha256_match",
+      "/api/v1/mapping/captures/latest": 401,
+      "/api/v1/status": 401
+    }
+  }
+]

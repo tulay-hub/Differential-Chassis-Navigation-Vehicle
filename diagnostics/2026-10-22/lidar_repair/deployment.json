@@ -1,0 +1,21 @@
+{
+  "backup": "/home/norco/car_controller/logs/source_backups/lidar_transport_20261022T110831",
+  "files": {
+    "car_base/lidar_frames.py": {
+      "existed": true,
+      "sha256": "3f06168528e91e718489570cabf604a2dc82f1c9ab9c0c26e932921f84a071ee"
+    },
+    "config/lidar_fastdds.xml": {
+      "existed": false,
+      "sha256": "0086d2b250ccb2887ef0a8dbdcea215de9cf98efde0b5b0f69ace0f26cb136f6"
+    },
+    "deployment/60-car-lidar-dds.conf": {
+      "existed": false,
+      "sha256": "5842b9b94b453fba32d99d78b80d7d9aef0b60ff1257db1bd976f612f6bfc14e"
+    }
+  },
+  "runtime_rmem_max_before_test": 212992,
+  "sysctl_existed": false,
+  "sysctl_apply": "net.core.rmem_max = 8388608",
+  "service_active": "active"
+}

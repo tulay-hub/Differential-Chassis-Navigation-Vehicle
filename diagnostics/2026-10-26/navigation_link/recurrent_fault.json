@@ -1,0 +1,41 @@
+{
+  "fusion_status": {
+    "wheel": 13820,
+    "imu": 99558,
+    "candidate": 41283,
+    "output": 19932,
+    "imu_rejected": 0,
+    "healthy": false,
+    "restart_required": true,
+    "fault_reason": "input gap over 2s",
+    "wheel_age_s": 0.07426885300083086,
+    "imu_age_s": 0.004038111001136713,
+    "executor": "multi_threaded_3_latest",
+    "publish_max_s": {
+      "imu": 0.036331817998870974,
+      "wheel": 0.028093528999306727,
+      "odom": 0.02657360599914682,
+      "tf": 0.027375377001590095,
+      "status": 0.019212792001781054
+    },
+    "raw_imu_count": 235920,
+    "max_raw_imu_gap_s": 3.564937426999677,
+    "raw_imu_age_s": 0.001207495999551611,
+    "output_topic": "/odom",
+    "publish_tf": true
+  },
+  "fusion_log": [
+    "2026-10-26T16:10:23+0800 norco bash[322486]: [INFO] [launch]: Default logging verbosity is set to INFO",
+    "2026-10-26T16:10:23+0800 norco bash[322486]: [INFO] [python3-1]: process started with pid [322575]",
+    "2026-10-26T16:10:23+0800 norco bash[322486]: [INFO] [ekf_node-2]: process started with pid [322577]",
+    "2026-10-26T16:21:31+0800 norco bash[322486]: [python3-1] [ERROR] [1793002891.240470395] [encoder_imu_io]: Odometry fault latched: {\"healthy\": false, \"restart_required\": true, \"fault_reason\": \"input gap over 2s\", \"wheel_age_s\": 0.074663651001174, \"imu_age_s\": 2.4177829420004855}",
+    "2026-10-26T16:21:32+0800 norco bash[322486]: [python3-1] [WARN] [1793002892.349202948] [encoder_imu_io]: Raw 116 IMU callback gap: 3.565s",
+    "2026-10-26T16:23:20+0800 norco bash[322486]: [python3-1] [WARN] [1793003000.529331233] [encoder_imu_io]: Raw 116 IMU callback gap: 2.270s",
+    "2026-10-26T16:28:51+0800 norco bash[322486]: [python3-1] [WARN] [1793003331.861961813] [encoder_imu_io]: Raw 116 IMU callback gap: 2.191s"
+  ],
+  "services": {
+    "car-base-ros2.service": "973\nMon 2026-10-26 11:05:42 CST",
+    "car-encoder-imu-fusion.service": "322486\nMon 2026-10-26 16:10:21 CST",
+    "car-web-controller.service": "322531\nMon 2026-10-26 16:10:21 CST"
+  }
+}

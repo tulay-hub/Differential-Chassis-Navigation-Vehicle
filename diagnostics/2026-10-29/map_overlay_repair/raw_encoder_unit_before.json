@@ -1,0 +1,6 @@
+{
+  "path": "/etc/systemd/system/car-raw-encoder-odom.service",
+  "sha256": "31d08a120e0871025d3eca8a67197e099217550ed2c819d9feebeb17702e7419",
+  "boot_link_exists": false,
+  "boot_link_target": null
+}

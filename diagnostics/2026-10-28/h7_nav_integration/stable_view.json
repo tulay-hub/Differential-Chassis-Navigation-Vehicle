@@ -1,0 +1,79 @@
+{
+  "stable_seconds": 30,
+  "service": {
+    "MainPID": "306504",
+    "NRestarts": "0",
+    "ActiveState": "active"
+  },
+  "all_available": true,
+  "ready_samples": 0,
+  "samples": 31,
+  "latest": {
+    "second": 30,
+    "pid": "306504",
+    "restarts": "0",
+    "available": true,
+    "data_ready": false,
+    "map": true,
+    "pose": false,
+    "scan_age_s": null,
+    "diagnostic_levels": [
+      0
+    ],
+    "cloud_sources": [
+      "/scan_merged"
+    ]
+  },
+  "gateway": {
+    "mode": "IDLE",
+    "active_map": null,
+    "localization": {
+      "initialized": false,
+      "covariance_ok": false,
+      "stable": false,
+      "scan_alignment": {
+        "passes": false,
+        "samples": 0,
+        "ratio": 0
+      },
+      "operator_confirmed": false,
+      "method": null
+    },
+    "readiness": {
+      "inputs_ready": true,
+      "map_loaded": false,
+      "localization_initialized": false,
+      "localization_converged": false,
+      "navigation_nodes_active": false,
+      "motion_owner_available": true,
+      "can_send_goal": false,
+      "reasons": [
+        "加载地图与当前版本不一致或定位节点未激活",
+        "AMCL 尚未初始化",
+        "定位尚未完成稳定、扫描贴合及人工核对",
+        "受管理 Nav2 节点、动作服务或速度发布者未就绪"
+      ],
+      "velocity_bridge_ready": true
+    },
+    "active_job": null,
+    "operation_job": null,
+    "control_epoch": 0,
+    "base_control": {
+      "state": "DISABLED",
+      "reason": "等待指令",
+      "owner": null,
+      "feedback_age_s": 0.08838877100060927,
+      "allow_motion": true
+    },
+    "bridge": {
+      "source_id": "a014bdad9f8b",
+      "age_s": 0.09278448499753722
+    },
+    "managed_processes": {
+      "mapping": false,
+      "localization": false,
+      "navigation": false
+    },
+    "warning": "当前 Nav2 配置未接入实时障碍物层；软件停止不能替代硬件急停。"
+  }
+}

@@ -1,0 +1,2080 @@
+--- /home/norco/algorithm_ws/build/h7_web_gateway/h7_web_gateway/h7_gateway_core.py (installed baseline)
++++ /home/norco/algorithm_ws/build/h7_web_gateway/h7_web_gateway/h7_gateway_core.py (candidate)
+@@ -0,0 +1,290 @@
++"""ROS-independent contracts for map identity, goal validation and job tracking."""
++import hashlib
++import json
++import math
++from pathlib import Path
++import re
++import sqlite3
++import threading
++import time
++import uuid
++
++from car_base.map_store import MapConflict, read_gray_png
++from car_base.navigation_data import map_resource
++
++REQUEST_ID=re.compile(r'^[A-Za-z0-9_-]{8,80}$')
++TERMINAL={'SUCCEEDED','CANCELED','ABORTED','FAILED','REJECTED'}
++CARTOGRAPHER_NODES=frozenset({'h7_cartographer','h7_cartographer_grid',
++                            'cartographer_node','cartographer_occupancy_grid_node'})
++MAPPING_NODES=CARTOGRAPHER_NODES | {'slam_toolbox'}
++
++
++def number(value,name):
++    if isinstance(value,bool) or not isinstance(value,(int,float)) or not math.isfinite(value):
++        raise ValueError(name+'必须是有限数字')
++    return float(value)
++
++
++def request_id(value):
++    if not isinstance(value,str) or not REQUEST_ID.fullmatch(value):
++        raise ValueError('request_id 必须为 8～80 位字母、数字、下划线或横线')
++    return value
++
++
++def map_identity(identity,revision):
++    if not isinstance(identity,str) or not re.fullmatch('[a-f0-9]{32}',identity):raise ValueError('地图 ID 无效')
++    if type(revision) is not int or revision<1:raise ValueError('地图版本无效')
++    return {'map_id':identity,'map_revision':revision}
++
++
++def validate_pose(value):
++    if not isinstance(value,dict) or set(value)!={'x_m','y_m','yaw_rad'}:raise ValueError('位姿需要 x_m、y_m 和 yaw_rad')
++    pose={name:number(value[name],name) for name in ('x_m','y_m','yaw_rad')}
++    if abs(pose['yaw_rad'])>math.pi+1e-9:raise ValueError('朝向需在 -π 至 π 弧度之间')
++    return pose
++
++
++def cell_value(meta,pixels,x,y):
++    """Read a map-frame point from top-down grayscale pixels, honoring origin yaw."""
++    x,y=number(x,'x_m'),number(y,'y_m');origin=meta['origin'];a=origin['yaw_rad'];r=meta['resolution_m']
++    dx,dy=x-origin['x_m'],y-origin['y_m'];c,s=math.cos(a),math.sin(a)
++    col=math.floor((c*dx+s*dy)/r);row=math.floor((-s*dx+c*dy)/r)
++    w,h=meta['width'],meta['height']
++    if not 0<=col<w or not 0<=row<h:raise ValueError('位置在地图范围之外')
++    return pixels[(h-1-row)*w+col]
++
++
++def occupancy(gray):
++    probability=(255-gray)/255.0
++    return 100 if probability>.65 else 0 if probability<.196 else -1
++
++
++def require_free(meta,pixels,pose):
++    value=occupancy(cell_value(meta,pixels,pose['x_m'],pose['y_m']))
++    if value!=0:raise ValueError('目标位于未知或占据区域')
++
++
++def resolve_map(store,identity,revision):
++    """Resolve only a registered immutable revision and verify every exported byte."""
++    ident=map_identity(identity,revision);meta=store.get(identity,revision)
++    if meta['frame_id']!='map':raise ValueError('地图坐标系必须为 map')
++    paths=store.artifact_paths(identity,revision)
++    if paths is None:raise ValueError('尚未配置 ROS 地图目录')
++    image=store.image(identity,revision);width,height,pixels=read_gray_png(image)
++    if (width,height)!=(meta['width'],meta['height']):raise ValueError('地图尺寸与数据库不一致')
++    origin=meta['origin'];pgm=('P5\n'+str(width)+' '+str(height)+'\n255\n').encode()+pixels
++    yaml=('image: '+json.dumps(Path(paths['pgm']).name)+'\nresolution: '+str(meta['resolution_m'])+
++          '\norigin: '+json.dumps([origin['x_m'],origin['y_m'],origin['yaw_rad']])+
++          '\nnegate: 0\noccupied_thresh: 0.65\nfree_thresh: 0.196\n').encode()
++    expected={'yaml':yaml,'pgm':pgm,'png':image}
++    directory=Path(paths['directory']).resolve(strict=True)
++    for kind,data in expected.items():
++        target=Path(paths[kind])
++        if target.is_symlink() or target.resolve(strict=True).parent!=directory or target.read_bytes()!=data:
++            raise MapConflict('地图文件与所选数据库版本不一致：'+kind)
++    # nav2_map_server defaults to trinary mode; its loaded grid can differ from
++    # the continuous SLAM snapshot even when this is the same map revision.
++    cells=[occupancy(v) for row in range(height-1,-1,-1) for v in pixels[row*width:(row+1)*width]]
++    live_meta,_=map_resource(width,height,meta['resolution_m'],
++        [origin['x_m'],origin['y_m'],origin['yaw_rad']],'map',cells)
++    return {**ident,'name':meta['name'],'yaml_path':paths['yaml'],'yaml_sha256':hashlib.sha256(yaml).hexdigest(),
++            'pgm_sha256':hashlib.sha256(pgm).hexdigest(),'expected_grid_digest':live_meta['occupancy_digest'],
++            'metadata':meta,'pixels':pixels}
++
++
++def ros_map_matches(resolved,live):
++    """Compare trinary cells exactly and allow only ROS float representation noise."""
++    if not isinstance(live,dict):return False
++    meta=resolved['metadata'];a=meta['origin'];b=live.get('origin') or {}
++    try:
++        if (live.get('frame_id')!='map' or live['width']!=meta['width'] or live['height']!=meta['height'] or
++            live.get('occupancy_digest')!=resolved['expected_grid_digest']):return False
++        if abs(number(live['resolution_m'],'resolution')-meta['resolution_m'])>1e-6:return False
++        if any(abs(number(b[k],k)-a[k])>1e-5 for k in ('x_m','y_m')):return False
++        delta=number(b['yaw_rad'],'yaw')-a['yaw_rad']
++        return abs(math.atan2(math.sin(delta),math.cos(delta)))<=1e-5
++    except (KeyError,TypeError,ValueError):return False
++
++
++def scan_alignment(resolved,scan,distance_m=.18):
++    """Estimate whether map-frame scan endpoints are near occupied map cells.
++
++    A numeric score helps flag an obviously wrong pose; it does not establish
++    localization correctness in repeated or symmetric environments.
++    """
++    points=(scan or {}).get('points') or [];meta=resolved['metadata'];pixels=resolved['pixels']
++    resolution=meta['resolution_m'];radius=min(8,max(1,math.ceil(distance_m/resolution)))
++    hit=considered=0
++    for point in points[::max(1,math.ceil(len(points)/300))]:
++        if not isinstance(point,(tuple,list)) or len(point)<2:continue
++        try:
++            x,y=number(point[0],'x'),number(point[1],'y');considered+=1
++            matched=False
++            for iy in range(-radius,radius+1):
++                if matched:break
++                for ix in range(-radius,radius+1):
++                    if math.hypot(ix,iy)*resolution>distance_m:continue
++                    try:matched=occupancy(cell_value(meta,pixels,x+ix*resolution,y+iy*resolution))==100
++                    except ValueError:continue
++                    if matched:break
++            if matched:hit+=1
++        except ValueError:continue
++    return {'samples':considered,'matched':hit,'ratio':hit/considered if considered else 0.0,
++            'passes':considered>=20 and hit/considered>=.55}
++
++
++def stable_pose(samples,seconds=2.0,position_m=.08,yaw_rad=.12):
++    """Require a window of map poses, while tolerating an unchanged stationary pose."""
++    if len(samples)<3 or samples[-1][0]-samples[0][0]<seconds:return False
++    first=samples[0][1]
++    for _,pose in samples:
++        if math.hypot(pose['x_m']-first['x_m'],pose['y_m']-first['y_m'])>position_m:return False
++        delta=pose['yaw_rad']-first['yaw_rad']
++        if abs(math.atan2(math.sin(delta),math.cos(delta)))>yaw_rad:return False
++    return True
++
++
++def readiness(snapshot,resolved,localization,localization_owned,navigation_owned,base,interlock,active_job=None):
++    """Build independent readiness flags; unknown evidence never implies ready."""
++    inputs=bool(snapshot.get('available')) and all(snapshot.get('inputs',{}).get(n,{}).get('ok')
++                                                     for n in ('scan','odom','odom_tf'))
++    nodes={n.get('name') for n in snapshot.get('nodes',[])}
++    pubs=snapshot.get('publishers',{}).get('/map',[])
++    active=lambda name:snapshot.get('lifecycle',{}).get(name,{}).get('label')=='active'
++    map_loaded=(localization_owned and resolved is not None and ros_map_matches(resolved,snapshot.get('map')) and
++                len(pubs)==1 and pubs[0].get('node')=='map_server' and
++                active('map_server') and active('amcl') and not (MAPPING_NODES & nodes))
++    data=bool(snapshot.get('data_ready')) and inputs and map_loaded
++    initialized=bool(localization.get('initialized')) and map_loaded
++    converged=(initialized and data and bool(localization.get('covariance_ok')) and
++               bool(localization.get('scan_alignment',{}).get('passes')) and
++               bool(localization.get('operator_confirmed')))
++    command_publishers=snapshot.get('publishers',{}).get('/cmd_vel',[])
++    nav_nodes=(navigation_owned and len(command_publishers)==1 and command_publishers[0].get('node')=='velocity_smoother' and all(active(n) for n in
++                 ('controller_server','planner_server','bt_navigator','velocity_smoother')) and
++               all(snapshot.get('actions',{}).get(n) for n in ('navigate_to_pose','compute_path_to_pose')))
++    age=base.get('feedback_age_s');base_free=(base.get('state')=='DISABLED' and base.get('owner') is None and
++                          base.get('allow_motion') is True and finite_number(age) and 0<=age<=.3)
++    motion_available=base_free and active_job is None and interlock.get('mode') in ('legacy','stopped')
++    flags={'inputs_ready':inputs,'map_loaded':bool(map_loaded),'localization_initialized':initialized,
++           'localization_converged':converged,'navigation_nodes_active':bool(nav_nodes),
++           'motion_owner_available':motion_available}
++    flags['can_send_goal']=all(flags.values())
++    labels={'inputs_ready':'扫描、里程计或 TF 不新鲜','map_loaded':'加载地图与当前版本不一致或定位节点未激活',
++            'localization_initialized':'AMCL 尚未初始化','localization_converged':('定位确认已保留，等待当前定位数据与扫描贴合恢复' if localization.get('operator_confirmed') else '请先完成本地图首次定位与实车位姿确认'),
++            'navigation_nodes_active':'受管理 Nav2 节点、动作服务或速度发布者未就绪','motion_owner_available':'底盘反馈、停车或控制权未就绪'}
++    return {**flags,'reasons':[label for key,label in labels.items() if not flags[key]]}
++
++
++def finite_number(value):
++    return type(value) in (int,float) and math.isfinite(value)
++
++
++class ProgressWatchdog:
++    """Bound one Nav2 leg even when browser supervision remains connected."""
++    def __init__(self,goal_timeout_s,no_progress_timeout_s,now=None):
++        self.started=time.monotonic() if now is None else now
++        self.last_progress=self.started;self.best=None
++        self.goal_timeout=float(goal_timeout_s);self.no_progress_timeout=float(no_progress_timeout_s)
++
++    def observe(self,distance,now=None):
++        if not finite_number(distance) or distance<0:return
++        now=time.monotonic() if now is None else now
++        if self.best is None or distance<self.best-.03:
++            self.best=float(distance);self.last_progress=now
++
++    def reason(self,now=None):
++        now=time.monotonic() if now is None else now
++        if now-self.started>self.goal_timeout:return '导航单点运行超时'
++        if now-self.last_progress>self.no_progress_timeout:return '导航长时间没有进展'
++        return None
++
++
++class JobRegistry:
++    """Persistent jobs plus bounded transition events; no automatic replay."""
++    EVENT_LIMIT=5000
++    def __init__(self,path=None,limit=10000):
++        self.lock=threading.RLock();self.limit=limit
++        if path is not None:Path(path).parent.mkdir(parents=True,exist_ok=True)
++        self.db=sqlite3.connect(str(path) if path is not None else ':memory:',timeout=5,check_same_thread=False)
++        self.db.executescript('''CREATE TABLE IF NOT EXISTS jobs(
++            job_id TEXT PRIMARY KEY,request_id TEXT NOT NULL UNIQUE,fingerprint TEXT NOT NULL,
++            state TEXT NOT NULL,record TEXT NOT NULL);
++            CREATE TABLE IF NOT EXISTS job_events(event_id INTEGER PRIMARY KEY AUTOINCREMENT,
++                job_id TEXT NOT NULL,at_s REAL NOT NULL,state TEXT NOT NULL,detail TEXT NOT NULL);
++            CREATE INDEX IF NOT EXISTS job_events_job ON job_events(job_id,event_id);''')
++        with self.db:
++            for identity,state,record in self.db.execute('SELECT job_id,state,record FROM jobs').fetchall():
++                if state not in TERMINAL:
++                    job=json.loads(record);job.update(state='ABORTED',finished_at=time.time(),reason='网关重启，旧任务不会自动重发')
++                    self._event(job)
++                    self.db.execute('UPDATE jobs SET state=?,record=? WHERE job_id=?',('ABORTED',json.dumps(job,ensure_ascii=False),identity))
++
++    def _event(self,job):
++        detail={k:job[k] for k in ('reason','point_index','point_count','lap','completed_points','target_name','wait_s','wait_remaining_s','task_name') if k in job}
++        self.db.execute('INSERT INTO job_events(job_id,at_s,state,detail) VALUES(?,?,?,?)',
++                        (job['job_id'],time.time(),job['state'],json.dumps(detail,ensure_ascii=False,allow_nan=False)))
++        job['event_count']=job.get('event_count',0)+1
++        self.db.execute('DELETE FROM job_events WHERE job_id=? AND event_id < COALESCE((SELECT event_id FROM job_events WHERE job_id=? ORDER BY event_id DESC LIMIT 1 OFFSET ?),0)',(job['job_id'],job['job_id'],self.EVENT_LIMIT-1))
++        self.db.execute('DELETE FROM job_events WHERE event_id <= (SELECT COALESCE(MAX(event_id),0)-100000 FROM job_events)')
++
++    def create(self,kind,req_id,payload):
++        request_id(req_id)
++        fingerprint=hashlib.sha256(json.dumps([kind,payload],sort_keys=True,separators=(',',':'),allow_nan=False).encode()).hexdigest()
++        with self.lock,self.db:
++            prior=self.db.execute('SELECT fingerprint,record FROM jobs WHERE request_id=?',(req_id,)).fetchone()
++            if prior:
++                if prior[0]!=fingerprint:raise MapConflict('request_id 已用于不同请求')
++                return json.loads(prior[1]),False
++            if self.db.execute('SELECT count(*) FROM jobs').fetchone()[0]>=self.limit:raise ValueError('任务记录已满')
++            identity='job-'+uuid.uuid4().hex
++            job={'job_id':identity,'request_id':req_id,'kind':kind,'state':'PENDING','created_at':time.time()}
++            self._event(job)
++            self.db.execute('INSERT INTO jobs VALUES(?,?,?,?,?)',(identity,req_id,fingerprint,'PENDING',json.dumps(job,ensure_ascii=False)))
++            return dict(job),True
++
++    def update(self,identity,state,**fields):
++        with self.lock,self.db:
++            row=self.db.execute('SELECT record FROM jobs WHERE job_id=?',(identity,)).fetchone()
++            if not row:raise ValueError('任务不存在')
++            job=json.loads(row[0])
++            if job['state'] in TERMINAL:return dict(job)
++            transition=state!=job['state'] or any(k in fields and fields[k]!=job.get(k) for k in ('point_index','lap'))
++            job.update(state=state,updated_at=time.time(),**fields)
++            if state in ('RUNNING','GOAL_PENDING','EXECUTING'):job.setdefault('started_at',time.time())
++            if state in TERMINAL:job['finished_at']=time.time()
++            if transition:self._event(job)
++            self.db.execute('UPDATE jobs SET state=?,record=? WHERE job_id=?',(state,json.dumps(job,ensure_ascii=False,allow_nan=False),identity))
++            return dict(job)
++
++    def get(self,identity):
++        with self.lock:
++            row=self.db.execute('SELECT record FROM jobs WHERE job_id=?',(identity,)).fetchone()
++            if not row:raise ValueError('任务不存在')
++            return json.loads(row[0])
++
++    def history(self,limit=20,cursor=None,map_id=None):
++        if type(limit) is not int or not 1<=limit<=50:raise ValueError('记录条数需为1～50')
++        if cursor is not None and (not isinstance(cursor,str) or not cursor.isdigit() or not 0<int(cursor)<2**63):raise ValueError('记录分页游标无效')
++        if map_id is not None and (not isinstance(map_id,str) or not re.fullmatch('[a-f0-9]{32}',map_id)):raise ValueError('地图ID无效')
++        found=[]
++        with self.lock:
++            query=self.db.execute('SELECT rowid,record FROM jobs WHERE rowid<? ORDER BY rowid DESC',(int(cursor) if cursor else 2**63-1,))
++            for rowid,record in query:
++                job=json.loads(record)
++                if job.get('kind')!='navigate' or (map_id is not None and job.get('map_id')!=map_id):continue
++                summary={k:v for k,v in job.items() if k not in ('plan','feedback','stop_context','wait_token')}
++                found.append((rowid,summary))
++                if len(found)>limit:break
++        return {'runs':[v for _,v in found[:limit]],'next_cursor':str(found[limit-1][0]) if len(found)>limit else None}
++
++    def detail(self,identity):
++        with self.lock:
++            job=self.get(identity)
++            if job.get('kind')!='navigate':raise ValueError('该记录不是导航任务')
++            rows=self.db.execute('SELECT event_id,at_s,state,detail FROM job_events WHERE job_id=? ORDER BY event_id DESC LIMIT 200',(identity,)).fetchall()
++            events=[{'event_id':i,'at_s':at,'state':state,**json.loads(detail)} for i,at,state,detail in reversed(rows)]
++            return {'job':job,'events':events,'events_truncated':job.get('event_count',len(events))>len(events)}
++
++    def close(self):
++        with self.lock:self.db.close()
+--- /home/norco/algorithm_ws/build/h7_web_gateway/h7_web_gateway/h7_gateway_runtime.py (installed baseline)
++++ /home/norco/algorithm_ws/build/h7_web_gateway/h7_web_gateway/h7_gateway_runtime.py (candidate)
+@@ -0,0 +1,671 @@
++"""H7 navigation orchestration, independent from ROS imports and HTTP workers."""
++from collections import deque
++from concurrent.futures import ThreadPoolExecutor
++import copy
++import os
++import math
++from pathlib import Path
++import re
++import threading
++import time
++import uuid
++from itertools import cycle,islice
++from car_base.task_steps import normalize_steps
++
++from .h7_gateway_core import (CARTOGRAPHER_NODES, MAPPING_NODES, TERMINAL, ProgressWatchdog, map_identity, number, readiness, require_free,
++                              resolve_map, scan_alignment, stable_pose, validate_pose)
++from .h7_gateway_client import GatewayError
++
++class GatewayRuntime:
++    def __init__(self, store, cache, ros, processes, interlock, jobs, base_status, services=None):
++        self.store, self.cache, self.ros, self.processes = store, cache, ros, processes
++        self.interlock, self.jobs, self.base_status = interlock, jobs, base_status
++        self.services=services
++        self.lock = threading.RLock()
++        self.pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix='h7-job')
++        self.mode = 'IDLE'
++        self.resolved = None
++        self.localization = self._new_localization()
++        # Retention is limited by elapsed time in _refresh_localization. A
++        # sample-count cap can discard the required two-second window when
++        # several web clients or a diagnostic reader query status frequently.
++        self.poses = deque()
++        self.confirmed_pose = None
++        self.confirmed_localization_process = None
++        self.active_job = None
++        self.active_leg = None
++        self.arrival_wait = None
++        self.continued_waits = deque(maxlen=128)
++        self.operation_job = None
++        self.deadline = 0
++        self.cancel_event = threading.Event()
++        self.last_nomotion = 0
++        self.last_scan_check = 0
++        self.closed = False
++
++    @staticmethod
++    def _new_localization():
++        return {'initialized': False, 'covariance_ok': False, 'stable': False,
++                'scan_alignment': {'passes': False, 'samples': 0, 'ratio': 0},
++                'operator_confirmed': False, 'method': None}
++
++    def _base(self):
++        try:
++            return self.base_status()
++        except (OSError, RuntimeError, ValueError) as error:
++            return {'state': 'OFFLINE', 'owner': None, 'feedback_age_s': None,
++                    'allow_motion': False, 'communication_error': str(error)[:200]}
++
++    def _refresh_localization(self, snapshot, base):
++        if not self.resolved:
++            return
++        evidence = self.ros.localization_evidence()
++        self.localization['initialized'] = bool(evidence.get('initialized'))
++        self.localization['covariance_ok'] = bool(evidence.get('covariance_ok'))
++        self.localization['particles'] = evidence.get('particles',[])
++        pose = snapshot.get('pose')
++        stationary = (base.get('state') == 'DISABLED' and base.get('owner') is None and
++                      base.get('feedback_age_s') is not None and base['feedback_age_s'] <= .3)
++        now = time.monotonic()
++        if self.localization.get('operator_confirmed'):
++            process = self.processes.identity('localization')
++            if process is None or process != self.confirmed_localization_process:
++                self.localization['operator_confirmed'] = False
++                self.confirmed_pose = None
++                self.confirmed_localization_process = None
++                self.poses.clear()
++        if stationary and pose and snapshot.get('data_ready') and not self.active_job:
++            self.poses.append((now, dict(pose)))
++            while self.poses and now-self.poses[0][0] > 4:
++                self.poses.popleft()
++            self.localization['stable'] = stable_pose(self.poses)
++            if now-self.last_scan_check>=.5:
++                self.localization['scan_alignment'] = scan_alignment(self.resolved, snapshot.get('scan'))
++                self.last_scan_check=now
++        elif not self.active_job:
++            self.poses.clear()
++            self.localization['stable'] = False
++
++    def status(self):
++        with self.lock:
++            snap = self.cache.snapshot()
++            base = self._base()
++            self._refresh_localization(snap, base)
++            flags = readiness(snap, self.resolved, self.localization, self.processes.running('localization'),self.processes.running('navigation'),
++                              base, self.interlock.read(), self.active_job or self.operation_job)
++            bridge=self.ros.bridge_identity()
++            bridge_pubs=snap.get('publishers',{}).get('/base_controller/status',[])
++            flags['velocity_bridge_ready']=bool(bridge.get('source_id')) and len(bridge_pubs)==1 and bridge_pubs[0].get('node')=='norco_car_base_bridge'
++            if not flags['velocity_bridge_ready']:
++                flags['can_send_goal']=False;flags['reasons'].append('底盘 ROS 控制桥来源或状态已过期')
++            if self.ros.unresolved():
++                flags['can_send_goal']=False;flags['motion_owner_available']=False
++                flags['reasons'].append('上次导航取消未确认，需停止并重新启动受管理的导航进程')
++            identity = None if self.resolved is None else {k:self.resolved[k] for k in ('map_id','map_revision','name')}
++            return {'platform': {'root': os.environ.get('H7_PLATFORM_ROOT'), 'release': os.environ.get('H7_PLATFORM_RELEASE'), 'algorithm_mode': 'source'}, 'mode': self.mode, 'active_map': identity, 'localization': copy.deepcopy(self.localization),
++                    'readiness': flags, 'active_job': self.active_job, 'operation_job': self.operation_job,
++                    'control_epoch': self.interlock.read().get('epoch'),
++                    'base_control':{k:base.get(k) for k in ('state','reason','owner','feedback_age_s','allow_motion','communication_error')},
++                    'bridge':bridge,
++                    'managed_processes': {n:self.processes.running(n) for n in ('driver','fusion','scan','mapping','localization','navigation')},
++                    'warning': '当前 Nav2 配置未接入实时障碍物层；软件停止不能替代硬件急停。'}
++
++    def _identity(self, value):
++        return map_identity(value.get('map_id'), value.get('map_revision'))
++
++    def _same_map(self, value):
++        identity = self._identity(value)
++        if not self.resolved or any(self.resolved[k] != v for k,v in identity.items()):
++            raise ValueError('地图身份与当前加载版本不一致')
++        return identity
++
++    def _parked(self):
++        base = self._base(); age = base.get('feedback_age_s')
++        if (base.get('state') != 'DISABLED' or base.get('owner') is not None or
++                not isinstance(age,(float,int)) or isinstance(age,bool) or age < 0 or age > .3):
++            raise ValueError('请先停车并等待新鲜底盘反馈及控制权释放')
++        return base
++
++    def _ensure_inputs(self):
++        snap = self.cache.snapshot()
++        if not snap.get('available') or not all(snap.get('inputs',{}).get(n,{}).get('ok') for n in ('scan','odom','odom_tf')):
++            raise ValueError('扫描、里程计或 odom TF 未就绪；请先准备并检查真实传感器输入')
++        return snap
++
++    def _no_foreign_nodes(self, snap, names):
++        found = sorted({n.get('name') for n in snap.get('nodes',[])} & set(names))
++        if found:
++            raise ValueError('检测到其他窗口运行的节点：'+', '.join(found)+'；请先由其负责人结束')
++
++    def _wait(self, predicate, seconds, process_name=None):
++        end = time.monotonic()+seconds
++        while time.monotonic() < end:
++            if self.closed:
++                raise RuntimeError('网关正在关闭')
++            if process_name and not self.processes.running(process_name):
++                raise RuntimeError('受管理进程已退出，请检查网关日志')
++            if predicate():
++                return
++            time.sleep(.2)
++        raise TimeoutError('等待 ROS 节点或地图超时，请检查网关日志和输入状态')
++
++    def _stop_owned(self, name):
++        if self.processes.running(name):
++            self.processes.stop(name)
++            self._wait(lambda: not self.processes.running(name), 8)
++
++    def _prepare_inputs(self,value):
++        if not self.services:raise RuntimeError('公共输入服务未配置')
++        base=self._parked()
++        speeds=base.get('physical_feedback_rpm')
++        if not isinstance(speeds,list) or len(speeds)!=2 or any(type(x) not in (int,float) or not math.isfinite(x) or abs(x)>.2 for x in speeds):
++            raise ValueError('轮速反馈未确认停稳，不能启动里程计')
++        self.mode='STARTING_INPUTS'
++        for name in ('car-base-ros2.service','car-robot-description.service'):
++            self.services.start(name)
++        odom=self.ros.publishers_for('/odom')
++        if len(odom)>1 or (odom and odom[0]['node']!='raw_encoder_odom'):
++            raise ValueError('/odom 已有其他来源或多个发布者，不会自动替换')
++        if not odom:
++            if self.services.active('car-encoder-imu-fusion.service'):
++                raise ValueError('编码器/IMU 融合服务仍运行，不会自动切换里程计')
++            self.services.start('h7-platform-odometry.service')
++            self._wait(lambda:len(self.ros.publishers_for('/odom'))==1,15)
++        if self.ros.publishers_for('/odom')[0]['node']!='raw_encoder_odom':raise ValueError('里程计来源不匹配')
++        topics=('/livox/lidar_192_168_1_116','/livox/lidar_192_168_1_197')
++        counts=[len(self.ros.publishers_for(t)) for t in topics]
++        if any(n>1 for n in counts):raise ValueError('雷达话题存在重复发布者')
++        if not self.processes.running('driver'):
++            if any(counts) or 'livox_lidar_publisher' in self.ros.node_names():
++                raise ValueError('雷达输入不属于统一平台服务，请停止旧驱动')
++            self.processes.start('driver')
++        self._wait(lambda:all(len(self.ros.publishers_for(t))==1 for t in topics),25)
++        cloud=self.ros.publishers_for('/points_merged')
++        if len(cloud)>1:raise ValueError('雷达融合输出存在重复发布者')
++        if cloud and not self.processes.running('fusion'):raise ValueError('检测到旧融合进程，请先停止')
++        if not cloud:
++            if 'dual_lidar_fusion' in self.ros.node_names():raise ValueError('已有雷达融合节点但尚无输出，请检查该节点')
++            self.processes.start('fusion')
++            self._wait(lambda:len(self.ros.publishers_for('/points_merged'))==1,20,'fusion')
++        scan=self.ros.publishers_for('/scan_merged')
++        if len(scan)>1:raise ValueError('二维扫描存在重复发布者')
++        if scan and not self.processes.running('scan'):raise ValueError('检测到旧扫描进程，请先停止')
++        if not scan:
++            if 'pointcloud_to_laserscan' in self.ros.node_names():raise ValueError('已有扫描节点但尚无输出，请检查该节点')
++            self.processes.start('scan')
++        self._wait(lambda:all(self.cache.snapshot().get('inputs',{}).get(n,{}).get('ok')
++                              for n in ('odom','odom_tf','scan')),25)
++        self.mode='INPUTS_READY';return {'mode':self.mode,'scan_topic':'/scan_merged'}
++
++    def _stop_modes(self,value):
++        self._parked()
++        if self.processes.running('mapping'):
++            raise ValueError('请先保存并停止建图')
++        self._clear_modes()
++        return {'mode':self.mode}
++
++    def _stop_inputs(self,value):
++        self._parked()
++        if any(self.processes.running(n) for n in ('mapping','localization','navigation')):
++            raise ValueError('请先结束建图、定位和导航模式，再停止传感器输入')
++        for name in ('scan','fusion','driver'):
++            self.processes.stop(name)
++        self.mode='IDLE'
++        return {'mode':self.mode,'inputs_stopped':True}
++
++    def _clear_modes(self):
++        self.interlock.stop('模式切换')
++        owned_navigation=self.processes.running('navigation')
++        for name in ('navigation','localization','mapping'):
++            self._stop_owned(name)
++        if owned_navigation:
++            self._wait(lambda:not ({n.get('name') for n in self.cache.snapshot().get('nodes',[])} &
++                                  {'controller_server','planner_server','bt_navigator','velocity_smoother'}),8)
++            self.ros.clear_unresolved()
++        self.resolved = None
++        self.localization = self._new_localization()
++        self.confirmed_pose = None
++        self.poses.clear()
++        self.mode = 'IDLE'
++
++    def _mode_mapping(self, value):
++        self._parked();snap=self._ensure_inputs()
++        reset = value.get('reset',False)
++        if type(reset) is not bool: raise ValueError('reset 必须为布尔值')
++        if self.processes.running('mapping') and not reset:
++            self.mode='MAPPING';return {'mode':self.mode}
++        if not self.processes.running('mapping'):
++            self._no_foreign_nodes(snap,MAPPING_NODES)
++        self._clear_modes()
++        self._wait(lambda:not ({n.get('name') for n in self.cache.snapshot().get('nodes',[])} &
++                               ({'slam_toolbox','amcl','map_server','bt_navigator'}|CARTOGRAPHER_NODES)),8)
++        snap=self._ensure_inputs()
++        self._no_foreign_nodes(snap, {'slam_toolbox','amcl','map_server','bt_navigator'}|CARTOGRAPHER_NODES)
++        self.mode='STARTING_MAPPING';self.processes.start('mapping')
++        def mapped():
++            snap=self.cache.snapshot();publishers=snap.get('publishers',{}).get('/map',[])
++            return (snap.get('mapping',{}).get('engine')=='cartographer' and
++                    snap.get('mapping',{}).get('running') and (snap.get('map') or {}).get('source_topic')=='/map' and
++                    len(publishers)==1 and publishers[0].get('node')=='h7_cartographer_grid')
++        self._wait(mapped,30,'mapping')
++        self.mode='MAPPING';return {'mode':self.mode}
++
++    def _mode_stop_mapping(self, value):
++        self._parked()
++        if not self.processes.running('mapping'):
++            raise ValueError('没有由网页网关管理的建图进程')
++        self._stop_owned('mapping')
++        # A process exit precedes the telemetry graph refresh. Do not report
++        # stop complete while the next localization request would still see
++        # our departed mapper as a foreign TF publisher.
++        self._wait(lambda:not (MAPPING_NODES & {n.get('name') for n in self.cache.snapshot().get('nodes',[])}),8)
++        self.mode='IDLE';return {'mode':self.mode}
++
++    def _mode_localization(self, value):
++        identity=self._identity(value)
++        if (self.resolved and all(self.resolved[k] == v for k,v in identity.items())
++                and self.processes.running('localization')):
++            return {'mode':self.mode,'active_map':identity,'already_loaded':True,
++                    'localization_confirmation_retained':bool(self.localization.get('operator_confirmed'))}
++        resolved=resolve_map(self.store,identity['map_id'],identity['map_revision'])
++        self._parked();snap=self._ensure_inputs()
++        if not self.processes.running('mapping'):
++            self._no_foreign_nodes(snap,CARTOGRAPHER_NODES)
++        self._clear_modes()
++        self._wait(lambda:not ({n.get('name') for n in self.cache.snapshot().get('nodes',[])} &
++                               ({'slam_toolbox','amcl','map_server','bt_navigator'}|CARTOGRAPHER_NODES)),8)
++        self._no_foreign_nodes(self._ensure_inputs(), {'slam_toolbox','amcl','map_server','bt_navigator'}|CARTOGRAPHER_NODES)
++        self.mode='LOADING_MAP';self.processes.start('localization',[resolved['yaml_path']])
++        def loaded():
++            snap=self.cache.snapshot(); from .h7_gateway_core import ros_map_matches
++            pubs=snap.get('publishers',{}).get('/map',[])
++            return (ros_map_matches(resolved,snap.get('map')) and len(pubs)==1 and pubs[0].get('node')=='map_server' and
++                    all(snap.get('lifecycle',{}).get(n,{}).get('label')=='active' for n in ('amcl','map_server')))
++        self._wait(loaded,35,'localization')
++        self.resolved=resolved;self.ros.clear_localization();self.localization=self._new_localization()
++        self.mode='LOCALIZING';return {'mode':self.mode,'active_map':identity}
++
++    def _mode_navigation(self,value):
++        self._same_map(value);self._parked();snap=self._ensure_inputs()
++        self._no_foreign_nodes(snap,CARTOGRAPHER_NODES)
++        if not self.status()['readiness']['map_loaded'] or not snap.get('data_ready'):
++            raise ValueError('需要已加载的地图和有效地图位姿')
++        if self.processes.running('navigation'):return {'mode':self.mode}
++        self._no_foreign_nodes(snap,{'slam_toolbox','controller_server','planner_server','bt_navigator','velocity_smoother'})
++        self.mode='STARTING_NAVIGATION';self.processes.start('navigation')
++        self._wait(lambda:self.status()['readiness']['navigation_nodes_active'],45,'navigation')
++        self.mode='NAVIGATION_READY';return {'mode':self.mode}
++
++    def _worker(self, job_id, op, value):
++        tracked=('driver','fusion','scan','mapping','localization','navigation')
++        before={name:self.processes.identity(name) for name in tracked}
++        previous_mode=self.mode
++        try:
++            self.jobs.update(job_id,'RUNNING')
++            result={'inputs_start':self._prepare_inputs,'inputs_stop':self._stop_inputs,'modes_stop':self._stop_modes,'mapping_start':self._mode_mapping,'mapping_stop':self._mode_stop_mapping,
++                    'localization_start':self._mode_localization,'navigation_start':self._mode_navigation,
++                    'initial_pose':self._initial_pose,'global_localization':self._global_localization,
++                    'preview':self._preview}[op](value)
++            self.jobs.update(job_id,'SUCCEEDED',result=result)
++        except Exception as error:
++            cleanup_errors=[]
++            for name in reversed(tracked):
++                current=self.processes.identity(name)
++                if current is not None and current!=before[name]:
++                    try:self.processes.stop(name)
++                    except Exception:cleanup_errors.append(name)
++            if op=='localization_start':self.resolved=None;self.localization=self._new_localization();self.confirmed_pose=None
++            if cleanup_errors:error=RuntimeError(str(error)+'；以下受管理进程清理失败：'+', '.join(cleanup_errors))
++            self.mode=previous_mode if op in ('preview','initial_pose','global_localization') else 'ERROR'
++            self.jobs.update(job_id,'FAILED',reason=str(error))
++        finally:
++            with self.lock:
++                if self.operation_job==job_id:self.operation_job=None
++
++    def _submit(self, op, value):
++        with self.lock:
++            if self.closed:raise ValueError('网关已关闭')
++            job,created=self.jobs.create(op,value.get('request_id'),value)
++            if not created:return job
++            if self.active_job or self.operation_job:
++                return self.jobs.update(job['job_id'],'REJECTED',reason='当前已有任务或模式切换')
++            self.operation_job=job['job_id']
++            self.pool.submit(self._worker,job['job_id'],op,dict(value))
++            return job
++
++    def _initial_pose(self,value):
++        self._same_map(value);self._parked();pose=validate_pose(value.get('pose'))
++        require_free(self.resolved['metadata'],self.resolved['pixels'],pose)
++        std=value.get('std',{'x_m':.25,'y_m':.25,'yaw_rad':.2})
++        if not isinstance(std,dict) or set(std)!={'x_m','y_m','yaw_rad'}:raise ValueError('初始位姿标准差格式无效')
++        std={k:number(v,k) for k,v in std.items()}
++        if any(not .01<=v<=2 for v in std.values()):raise ValueError('初始位姿标准差需在 0.01 至 2 之间')
++        if not self.status()['readiness']['map_loaded']:raise ValueError('定位地图尚未就绪')
++        self.localization=self._new_localization();self.poses.clear()
++        self.confirmed_pose=None
++        self.ros.initial_pose(pose,std);self.localization['method']='initial_pose';self.mode='INITIAL_POSE_SET'
++        return {'accepted':True}
++
++    def _global_localization(self,value):
++        self._same_map(value);self._parked()
++        if not self.status()['readiness']['map_loaded']:raise ValueError('定位地图尚未就绪')
++        self.localization=self._new_localization();self.poses.clear()
++        self.confirmed_pose=None
++        self.ros.global_localization();self.localization['method']='global';self.mode='GLOBAL_SEARCHING'
++        return {'accepted':True}
++
++    def _confirm_localization(self,value):
++        self._same_map(value);self._parked();status=self.status();loc=status['localization']
++        if not (loc['initialized'] and loc['covariance_ok'] and loc['stable'] and loc['scan_alignment']['passes']
++                and status['readiness']['map_loaded'] and self.cache.snapshot().get('data_ready')):
++            raise ValueError('需先完成定位初始化、稳定与扫描贴合检查')
++        if value.get('observed') is not True:raise ValueError('请先核对实车与地图的位置和朝向')
++        process = self.processes.identity('localization')
++        if process is None:raise ValueError('定位进程未运行，请重新加载地图')
++        self.confirmed_localization_process = process
++        self.confirmed_pose=dict(self.cache.snapshot()['pose'])
++        self.localization['operator_confirmed']=True;self.mode='LOCALIZATION_READY';return {'confirmed':True}
++
++    def _target(self,value):
++        self._same_map(value);raw=value.get('pose');optional=isinstance(raw,dict) and raw.get('yaw_rad') is None
++        pose=validate_pose({**raw,'yaw_rad':0.} if optional else raw)
++        if optional:
++            current=self.cache.snapshot().get('pose') or {};angle=current.get('yaw_rad',0.)
++            pose.update(yaw_rad=None,planning_yaw_rad=angle if type(angle) in (int,float) and math.isfinite(angle) else 0.)
++        require_free(self.resolved['metadata'],self.resolved['pixels'],pose)
++        return pose
++
++    def _preview(self,value):
++        target=self._target(value);status=self.status()
++        if not (status['readiness']['map_loaded'] and status['readiness']['localization_converged'] and status['readiness']['navigation_nodes_active']):
++            raise ValueError('地图、定位或规划服务未就绪')
++        result=self.ros.preview(target)
++        self._same_map(value)
++        return {**result,**self._identity(value)}
++
++    def _start_motion(self,value,targets,loops=1,task=None):
++        with self.lock:
++            if type(loops) is not int or not 0<=loops<=20 or not 1<=len(targets)<=20:
++                raise ValueError('导航任务需要 1 至 20 个点，循环次数为 0 至 20')
++            job,created=self.jobs.create('navigate',value.get('request_id'),value)
++            if not created:return job
++            options=normalize_steps(task['waypoint_ids'],task.get('steps')) if task else [{'waypoint_id':None,'wait_s':0.,'require_continue':False} for _ in targets]
++            names=task.get('target_names',[]) if task else []
++            arrivals=[{**step,'target_name':names[i] if i<len(names) else '地图目标'} for i,step in enumerate(options)]
++            self.jobs.update(job['job_id'],'PENDING',map_id=value['map_id'],map_revision=value['map_revision'],task_id=task.get('id') if task else None,
++                task_name=task.get('name') if task else '单点导航',map_name=(self.resolved or {}).get('name'),
++                plan=[{**step,'pose':dict(targets[i])} for i,step in enumerate(arrivals)])
++            status=self.status()
++            if not status['readiness']['can_send_goal']:
++                return self.jobs.update(job['job_id'],'REJECTED',reason='；'.join(status['readiness']['reasons']))
++            epoch=value.get('control_epoch')
++            if type(epoch) is not int or epoch!=status['control_epoch']:
++                return self.jobs.update(job['job_id'],'REJECTED',reason='控制状态已变化，请重新发起目标')
++            supervision=value.get('supervision_timeout_s',3)
++            if type(supervision) not in (int,float) or not math.isfinite(supervision) or not 1<=supervision<=60:
++                return self.jobs.update(job['job_id'],'REJECTED',reason='监督超时需为 1 至 60 秒')
++            total=value.get('goal_timeout_s',600);progress=value.get('no_progress_timeout_s',120)
++            if type(total) not in (int,float) or not math.isfinite(total) or not 30<=total<=3600:
++                return self.jobs.update(job['job_id'],'REJECTED',reason='单点最长时间需为 30 至 3600 秒')
++            if type(progress) not in (int,float) or not math.isfinite(progress) or not 10<=progress<=600:
++                return self.jobs.update(job['job_id'],'REJECTED',reason='无进展超时需为 10 至 600 秒')
++            try:self.interlock.reserve(epoch,job['job_id'])
++            except ValueError as error:return self.jobs.update(job['job_id'],'REJECTED',reason=str(error))
++            self.active_job=job['job_id'];self.deadline=time.monotonic()+supervision
++            self.supervision=float(supervision);self.cancel_event=threading.Event();self.mode='GOAL_PENDING'
++            job=self.jobs.update(job['job_id'],'GOAL_PENDING',map_id=value['map_id'],map_revision=value['map_revision'],point_count=len(targets),loops=loops,total_points=len(targets)*loops if loops else None)
++            self.pool.submit(self._motion_worker,job['job_id'],epoch,targets,float(total),float(progress),loops,arrivals)
++            return job
++
++    @staticmethod
++    def _control_issue(status):
++        base=status['base_control'];bridge=status['bridge'];age=base.get('feedback_age_s')
++        if base.get('state') in ('FAULT','ESTOP','OFFLINE'):
++            return 'BASE_'+base['state'], '底盘故障、急停或状态连接中断：'+str(base.get('communication_error') or base.get('reason') or base['state'])
++        if base.get('allow_motion') is not True:
++            return 'MOTION_DISABLED','底盘当前禁止运动'
++        if type(age) not in (int,float) or not 0<=age<=.3:
++            return 'BASE_FEEDBACK_STALE','底盘反馈超过 0.3 秒或无有效反馈，导航已停止'
++        if not status['readiness']['velocity_bridge_ready']:
++            return 'VELOCITY_BRIDGE_STALE','底盘 ROS 控制桥状态过期或发布来源异常，导航已停止'
++        if base.get('owner') is not None and base['owner']!=bridge.get('source_id'):
++            return 'FOREIGN_OWNER','底盘控制权被其他来源占用，导航已停止'
++        return None
++
++    def _navigation_failure_reason(self, started_wall):
++        """Humble NavigateToPose has no error detail; use this managed leg's log."""
++        try:
++            path=Path(self.processes.log_directory)/'navigation.log'
++            with path.open('rb') as stream:
++                stream.seek(0,2);size=stream.tell();stream.seek(max(0,size-65536))
++                text=stream.read(65536).decode('utf-8',errors='replace')
++            messages=[]
++            for line in text.splitlines():
++                stamp=re.search(r'\[(\d{10}\.\d+)\]',line)
++                if stamp and float(stamp[1])>=started_wall and ('[WARN]' in line or '[ERROR]' in line):
++                    messages.append(line)
++            if any('detected collision ahead' in line for line in messages):
++                return '预计运动轨迹与地图障碍物碰撞，导航已停止'
++            if any('Failed to make progress' in line for line in messages):
++                return '小车在规定时间内未取得足够进展，导航已停止'
++            if any('Controller patience exceeded' in line for line in messages):
++                return '控制器持续无法生成有效速度，导航已停止'
++            if any('Failed to create' in line and 'path' in line.lower() for line in messages):
++                return '规划器无法生成有效路径，导航已停止'
++        except (OSError,AttributeError,TypeError,ValueError):
++            pass
++        return 'Nav2 返回任务失败，请检查导航日志'
++
++    def _settle_localization_after_motion(self):
++        """Keep approval for this map/localization process across completed motion.
++
++        A missing observation can block readiness, but it does not require the
++        operator to repeat initialization when that observation recovers.
++        """
++        try:
++            self._refresh_localization(self.cache.snapshot(), self._base())
++        except (OSError, RuntimeError, ValueError, KeyError):
++            pass
++        return bool(self.localization.get('operator_confirmed'))
++
++    def _arrival_guard(self,job_id,epoch):
++        if self.closed:return '网关关闭，等待任务已结束'
++        if self.cancel_event.is_set() or self.active_job!=job_id:return '用户已取消任务'
++        if time.monotonic()>self.deadline:return '等待期间网页监督超时'
++        authority=self.interlock.read()
++        if authority.get('mode')!='pending' or authority.get('epoch')!=epoch or authority.get('task_id')!=job_id:return '等待期间控制授权已撤销'
++        state=self.status();r=state['readiness'];base=state['base_control'];age=base.get('feedback_age_s')
++        if base.get('state') in ('FAULT','ESTOP','OFFLINE') or base.get('allow_motion') is not True:return '等待期间底盘故障、急停或禁止运动'
++        if type(age) not in (float,int) or not 0<=age<=.3:return '等待期间底盘反馈过期'
++        if base.get('owner') not in (None,state.get('bridge',{}).get('source_id')):return '等待期间控制权被其他来源占用'
++        if not all(r.get(k) for k in ('inputs_ready','map_loaded','localization_converged','navigation_nodes_active','velocity_bridge_ready')) or not self.cache.snapshot().get('data_ready'):return '等待期间定位、传感器或导航数据失效'
++        return None
++
++    def _wait_after_arrival(self,job_id,epoch,step,fields):
++        seconds=step['wait_s'];manual=step['require_continue']
++        if not seconds and not manual:return None
++        self.mode='WAITING_ARRIVAL'
++        self.jobs.update(job_id,'SETTLING',**fields,reason='已到达，等待本车停止后开始停留',wait_s=seconds,wait_token=None)
++        settle_until=time.monotonic()+5
++        while True:
++            issue=self._arrival_guard(job_id,epoch)
++            if issue:return issue
++            base=self._base()
++            if base.get('state')=='DISABLED' and base.get('owner') is None:break
++            if time.monotonic()>settle_until:return '到点后5秒内未确认停止'
++            self.cancel_event.wait(.05)
++        if seconds:
++            end=time.monotonic()+seconds;last=None
++            while True:
++                issue=self._arrival_guard(job_id,epoch)
++                if issue:return issue
++                remaining=max(0,end-time.monotonic());whole=math.ceil(remaining)
++                if whole!=last:
++                    self.jobs.update(job_id,'WAITING_TIME',**fields,reason='到点定时停留',wait_s=seconds,wait_remaining_s=remaining,wait_token=None);last=whole
++                if remaining<=0:break
++                self.cancel_event.wait(min(.1,remaining))
++        if manual:
++            token=uuid.uuid4().hex;waiting={'job_id':job_id,'token':token,'event':threading.Event()}
++            with self.lock:
++                self.arrival_wait=waiting
++                self.jobs.update(job_id,'WAITING_OPERATOR',**fields,reason='已到达，等待人工继续',wait_token=token,wait_remaining_s=0)
++            try:
++                while True:
++                    issue=self._arrival_guard(job_id,epoch)
++                    if issue:return issue
++                    if waiting['event'].wait(.1):
++                        return self._arrival_guard(job_id,epoch)
++            finally:
++                with self.lock:
++                    if self.arrival_wait is waiting:self.arrival_wait=None
++        return self._arrival_guard(job_id,epoch)
++
++    def _continue_task(self,value):
++        job_id=value.get('job_id');token=value.get('wait_token')
++        if not isinstance(token,str) or not re.fullmatch('[a-f0-9]{32}',token):raise ValueError('当前步骤的继续令牌无效')
++        with self.lock:
++            key=(job_id,token)
++            if key in self.continued_waits:return {'accepted':True,'duplicate':True}
++            waiting=self.arrival_wait
++            if self.active_job!=job_id or not waiting or waiting['job_id']!=job_id or waiting['token']!=token:raise ValueError('该等待步骤已结束或当前尚未等待人工继续')
++            authority=self.interlock.read();issue=self._arrival_guard(job_id,authority.get('epoch'))
++            if issue:raise ValueError(issue)
++            self.continued_waits.append(key)
++            self.jobs.update(job_id,'CONTINUING',reason='已人工放行当前点',wait_token=None,wait_remaining_s=0)
++            waiting['event'].set();return {'accepted':True,'duplicate':False}
++
++    def _navigation_log(self):
++        try:
++            path=Path(self.processes.log_directory)/'navigation.log'
++            if path.is_symlink():raise ValueError('日志路径无效')
++            with path.open('rb') as stream:
++                stream.seek(0,2);size=stream.tell();stream.seek(max(0,size-65536));text=stream.read(65536).decode('utf-8',errors='replace')
++            text=re.sub(r'\x1b\[[0-?]*[ -/]*[@-~]','',text)
++            text=re.sub(r'(?im)^.*(?:password|authorization|cookie|token)\s*[:=].*$', '[REDACTED sensitive log line]',text)
++            lines=text.splitlines()
++            return {'available':True,'source':'navigation.log','text':'\n'.join(lines[-200:]),'truncated':size>65536 or len(lines)>200,'updated_at_s':path.stat().st_mtime}
++        except (OSError,ValueError,AttributeError):return {'available':False,'source':'navigation.log','text':'尚无可读取的 Nav2 运行日志；任务事件与停止原因仍可查看。','truncated':False}
++
++    def _motion_worker(self,job_id,epoch,targets,goal_timeout,no_progress_timeout,loops=1,arrivals=None):
++        terminal='ABORTED';reason='导航未完成';stop_context={}
++        try:
++            arrivals=arrivals or [{'wait_s':0.,'require_continue':False,'target_name':'地图目标'} for _ in targets]
++            route=cycle(targets)
++            if loops:route=islice(route,len(targets)*loops)
++            for index,target in enumerate(route):
++                if self.cancel_event.is_set():terminal='CANCELED';reason='目标已取消';break
++                fields={'point_index':index%len(targets)+1,'point_count':len(targets),'lap':index//len(targets)+1,'loops':loops,'completed_points':index}
++                fields.update(target_name=arrivals[index%len(targets)]['target_name'])
++                self.active_leg=(job_id,index)
++                self.jobs.update(job_id,'GOAL_PENDING',**fields,reason='提交导航目标',wait_token=None,wait_remaining_s=0)
++                self.mode='GOAL_PENDING'
++                watchdog=ProgressWatchdog(goal_timeout,no_progress_timeout);stop_reason=[];leg_started=time.time()
++                saw_bridge_owner=[False]
++                def supervise():
++                    if self.cancel_event.is_set():stop_reason[:]=['用户已请求取消'];return False
++                    if time.monotonic()>self.deadline:stop_reason[:]=['网页监督超时'];return False
++                    issue=watchdog.reason()
++                    if issue:stop_reason[:]=[issue];return False
++                    snap=self.cache.snapshot();status=self.status();r=status['readiness'];base=status['base_control'];bridge=status['bridge']
++                    age=base.get('feedback_age_s');owner=base.get('owner');bridge_id=bridge.get('source_id')
++                    control_issue=self._control_issue(status)
++                    if control_issue:
++                        if not stop_context:
++                            stop_context.update(code=control_issue[0],base=dict(base),bridge=dict(bridge),wall_time=time.time())
++                            stop_reason[:]=[control_issue[1]]
++                        return False
++                    if owner==bridge_id:saw_bridge_owner[0]=True
++                    elif saw_bridge_owner[0] and base.get('reason') not in ('零速指令',):
++                        stop_reason[:]=['底盘控制权已中断'];return False
++                    if not (r['inputs_ready'] and r['map_loaded'] and r['navigation_nodes_active'] and snap.get('data_ready')):
++                        stop_reason[:]=['定位、传感器或导航状态失效'];return False
++                    pending=self.interlock.read()
++                    if pending.get('mode')=='pending':return pending.get('epoch')==epoch and pending.get('task_id')==job_id
++                    return self.interlock.heartbeat(epoch,job_id)
++                def feedback(info,leg=(job_id,index),progress=fields,guard=watchdog):
++                    if self.cancel_event.is_set() or self.active_leg!=leg:return
++                    guard.observe(info.get('distance_remaining_m'))
++                    self.jobs.update(job_id,'EXECUTING',**progress,feedback=info)
++                def accepted(goal_uuid,leg=(job_id,index),progress=fields):
++                    if self.cancel_event.is_set() or self.active_leg!=leg:return
++                    self.mode='EXECUTING'
++                    self.jobs.update(job_id,'EXECUTING',**progress,reason='导航执行中',goal_uuid=goal_uuid)
++                result=self.ros.navigate(target,feedback,supervise,lambda:self.interlock.activate(epoch,job_id),accepted)
++                if result!='SUCCEEDED':
++                    terminal=result if result in TERMINAL else 'ABORTED'
++                    reason=stop_reason[0] if stop_reason else (self._navigation_failure_reason(leg_started) if terminal=='ABORTED' else '导航被取消或未完成')
++                    break
++                if self.cancel_event.is_set():terminal='CANCELED';reason='用户已请求取消';break
++                if not self.interlock.hold(epoch,job_id):terminal='CANCELED';reason='导航控制授权已撤销';break
++                self.active_leg=None
++                arrived={**fields,'completed_points':index+1}
++                self.jobs.update(job_id,'ARRIVED',**arrived,reason='目标已到达')
++                issue=self._wait_after_arrival(job_id,epoch,arrivals[index%len(targets)],arrived)
++                if issue:terminal='CANCELED';reason=issue;break
++            else:terminal='SUCCEEDED';reason='已完成全部目标'
++        except Exception as error:reason=str(error)
++        finally:
++            try:self.interlock.stop(reason)
++            except (OSError,RuntimeError):pass
++            with self.lock:
++                self.active_leg=None
++                retained=self._settle_localization_after_motion()
++                if self.active_job==job_id:self.active_job=None
++                self.mode='NAVIGATION_READY' if self.processes.running('navigation') else 'IDLE'
++            self.jobs.update(job_id,terminal,wait_token=None,wait_remaining_s=0,reason=reason,stop_context=stop_context,
++                             localization_confirmation_retained=retained)
++
++    def dispatch(self,op,value):
++        if op=='status':return self.status()
++        if op=='run_history':return self.jobs.history(value.get('limit',20),value.get('cursor'),value.get('map_id'))
++        if op=='run_detail':return self.jobs.detail(value.get('job_id'))
++        if op=='navigation_log':return self._navigation_log()
++        if op=='continue_task':return self._continue_task(value)
++        if op=='activity':
++            with self.lock:return {'active_job':self.active_job,'operation_job':self.operation_job,'unresolved':self.ros.unresolved()}
++        if op=='manual_control':
++            with self.lock:
++                if self.active_job or self.operation_job or self.ros.unresolved():
++                    raise ValueError('导航任务或模式切换尚未结束')
++                return {'accepted':True,'localization_confirmation_retained':bool(self.localization.get('operator_confirmed'))}
++        if op=='job':return self.jobs.get(value.get('job_id'))
++        if op in ('inputs_start','inputs_stop','modes_stop','mapping_start','mapping_stop','localization_start','navigation_start','initial_pose','global_localization','preview'):return self._submit(op,value)
++        if op=='cancel':
++            with self.lock:
++                self.interlock.stop('用户停止或取消')
++                self.cancel_event.set()
++                if self.active_job:self.jobs.update(self.active_job,'CANCELING',reason='已请求取消，等待导航终态')
++                self.ros.cancel()
++                return {'requested':True,'active_job':self.active_job}
++        if op=='heartbeat':
++            with self.lock:
++                if value.get('job_id')!=self.active_job or self.cancel_event.is_set():raise ValueError('任务已结束或取消')
++                self.deadline=time.monotonic()+self.supervision;return {'accepted':True}
++        with self.lock:
++            # Let identical motion requests reach the persistent idempotency
++            # table even while that same job is still executing.
++            if op=='goal':return self._start_motion(value,[self._target(value)])
++            if op=='task':
++                identity=self._same_map(value);tasks=self.store.tasks(identity['map_id'])
++                task=next((t for t in tasks if t['id']==value.get('task_id')),None)
++                if not task or task['needs_review'] or task['map_revision']!=identity['map_revision']:raise ValueError('任务不存在或地图版本需要复核')
++                if type(task['loops']) is not int or not 0<=task['loops']<=20:raise ValueError('地图导航任务循环次数需在 0 至 20 之间')
++                points={p['id']:p for p in self.store.waypoints(identity['map_id'])};targets=[]
++                for point_id in task['waypoint_ids']:
++                    p=points.get(point_id)
++                    if not p:raise ValueError('任务点已不存在')
++                    targets.append(self._target({**identity,'pose':{'x_m':p['x'],'y_m':p['y'],'yaw_rad':p['yaw']}}))
++                return self._start_motion(value,targets,task['loops'],{**task,'target_names':[points[i]['name'] for i in task['waypoint_ids']]})
++            if self.active_job or self.operation_job:raise ValueError('当前已有任务或模式切换')
++            if op=='confirm_localization':return self._confirm_localization(value)
++            if op=='nomotion_update':
++                self._same_map(value);self._parked()
++                if time.monotonic()-self.last_nomotion<2:raise ValueError('静止更新请求过于频繁')
++                self.ros.nomotion_update();self.last_nomotion=time.monotonic();return {'accepted':True}
++            raise ValueError('未知网关操作')
++
++    def close(self):
++        self.closed=True;self.cancel_event.set()
++        try:self.interlock.stop('网关关闭')
++        except (OSError,RuntimeError):pass
++        self.ros.cancel();self.pool.shutdown(wait=True);self.processes.close();self.jobs.close()
+--- /home/norco/algorithm_ws/src/web/h7_web_gateway/h7_web_gateway/h7_gateway_core.py (installed baseline)
++++ /home/norco/algorithm_ws/src/web/h7_web_gateway/h7_web_gateway/h7_gateway_core.py (candidate)
+@@ -201,19 +201,32 @@
+ 
+ 
+ class JobRegistry:
+-    """Persistent idempotency and terminal states; no implicit resubmission."""
++    """Persistent jobs plus bounded transition events; no automatic replay."""
++    EVENT_LIMIT=5000
+     def __init__(self,path=None,limit=10000):
+         self.lock=threading.RLock();self.limit=limit
+-        if path is not None:Path(path).parent.mkdir(parents=True,exist_ok=True,mode=0o750)
++        if path is not None:Path(path).parent.mkdir(parents=True,exist_ok=True)
+         self.db=sqlite3.connect(str(path) if path is not None else ':memory:',timeout=5,check_same_thread=False)
+-        self.db.execute('''CREATE TABLE IF NOT EXISTS jobs(
++        self.db.executescript('''CREATE TABLE IF NOT EXISTS jobs(
+             job_id TEXT PRIMARY KEY,request_id TEXT NOT NULL UNIQUE,fingerprint TEXT NOT NULL,
+-            state TEXT NOT NULL,record TEXT NOT NULL)''')
++            state TEXT NOT NULL,record TEXT NOT NULL);
++            CREATE TABLE IF NOT EXISTS job_events(event_id INTEGER PRIMARY KEY AUTOINCREMENT,
++                job_id TEXT NOT NULL,at_s REAL NOT NULL,state TEXT NOT NULL,detail TEXT NOT NULL);
++            CREATE INDEX IF NOT EXISTS job_events_job ON job_events(job_id,event_id);''')
+         with self.db:
+             for identity,state,record in self.db.execute('SELECT job_id,state,record FROM jobs').fetchall():
+                 if state not in TERMINAL:
+                     job=json.loads(record);job.update(state='ABORTED',finished_at=time.time(),reason='网关重启，旧任务不会自动重发')
++                    self._event(job)
+                     self.db.execute('UPDATE jobs SET state=?,record=? WHERE job_id=?',('ABORTED',json.dumps(job,ensure_ascii=False),identity))
++
++    def _event(self,job):
++        detail={k:job[k] for k in ('reason','point_index','point_count','lap','completed_points','target_name','wait_s','wait_remaining_s','task_name') if k in job}
++        self.db.execute('INSERT INTO job_events(job_id,at_s,state,detail) VALUES(?,?,?,?)',
++                        (job['job_id'],time.time(),job['state'],json.dumps(detail,ensure_ascii=False,allow_nan=False)))
++        job['event_count']=job.get('event_count',0)+1
++        self.db.execute('DELETE FROM job_events WHERE job_id=? AND event_id < COALESCE((SELECT event_id FROM job_events WHERE job_id=? ORDER BY event_id DESC LIMIT 1 OFFSET ?),0)',(job['job_id'],job['job_id'],self.EVENT_LIMIT-1))
++        self.db.execute('DELETE FROM job_events WHERE event_id <= (SELECT COALESCE(MAX(event_id),0)-100000 FROM job_events)')
+ 
+     def create(self,kind,req_id,payload):
+         request_id(req_id)
+@@ -226,6 +239,7 @@
+             if self.db.execute('SELECT count(*) FROM jobs').fetchone()[0]>=self.limit:raise ValueError('任务记录已满')
+             identity='job-'+uuid.uuid4().hex
+             job={'job_id':identity,'request_id':req_id,'kind':kind,'state':'PENDING','created_at':time.time()}
++            self._event(job)
+             self.db.execute('INSERT INTO jobs VALUES(?,?,?,?,?)',(identity,req_id,fingerprint,'PENDING',json.dumps(job,ensure_ascii=False)))
+             return dict(job),True
+ 
+@@ -235,8 +249,11 @@
+             if not row:raise ValueError('任务不存在')
+             job=json.loads(row[0])
+             if job['state'] in TERMINAL:return dict(job)
+-            job.update(state=state,**fields)
++            transition=state!=job['state'] or any(k in fields and fields[k]!=job.get(k) for k in ('point_index','lap'))
++            job.update(state=state,updated_at=time.time(),**fields)
++            if state in ('RUNNING','GOAL_PENDING','EXECUTING'):job.setdefault('started_at',time.time())
+             if state in TERMINAL:job['finished_at']=time.time()
++            if transition:self._event(job)
+             self.db.execute('UPDATE jobs SET state=?,record=? WHERE job_id=?',(state,json.dumps(job,ensure_ascii=False,allow_nan=False),identity))
+             return dict(job)
+ 
+@@ -246,5 +263,28 @@
+             if not row:raise ValueError('任务不存在')
+             return json.loads(row[0])
+ 
++    def history(self,limit=20,cursor=None,map_id=None):
++        if type(limit) is not int or not 1<=limit<=50:raise ValueError('记录条数需为1～50')
++        if cursor is not None and (not isinstance(cursor,str) or not cursor.isdigit() or not 0<int(cursor)<2**63):raise ValueError('记录分页游标无效')
++        if map_id is not None and (not isinstance(map_id,str) or not re.fullmatch('[a-f0-9]{32}',map_id)):raise ValueError('地图ID无效')
++        found=[]
++        with self.lock:
++            query=self.db.execute('SELECT rowid,record FROM jobs WHERE rowid<? ORDER BY rowid DESC',(int(cursor) if cursor else 2**63-1,))
++            for rowid,record in query:
++                job=json.loads(record)
++                if job.get('kind')!='navigate' or (map_id is not None and job.get('map_id')!=map_id):continue
++                summary={k:v for k,v in job.items() if k not in ('plan','feedback','stop_context','wait_token')}
++                found.append((rowid,summary))
++                if len(found)>limit:break
++        return {'runs':[v for _,v in found[:limit]],'next_cursor':str(found[limit-1][0]) if len(found)>limit else None}
++
++    def detail(self,identity):
++        with self.lock:
++            job=self.get(identity)
++            if job.get('kind')!='navigate':raise ValueError('该记录不是导航任务')
++            rows=self.db.execute('SELECT event_id,at_s,state,detail FROM job_events WHERE job_id=? ORDER BY event_id DESC LIMIT 200',(identity,)).fetchall()
++            events=[{'event_id':i,'at_s':at,'state':state,**json.loads(detail)} for i,at,state,detail in reversed(rows)]
++            return {'job':job,'events':events,'events_truncated':job.get('event_count',len(events))>len(events)}
++
+     def close(self):
+         with self.lock:self.db.close()
+--- /home/norco/algorithm_ws/src/web/h7_web_gateway/h7_web_gateway/h7_gateway_runtime.py (installed baseline)
++++ /home/norco/algorithm_ws/src/web/h7_web_gateway/h7_web_gateway/h7_gateway_runtime.py (candidate)
+@@ -8,7 +8,9 @@
+ import re
+ import threading
+ import time
++import uuid
+ from itertools import cycle,islice
++from car_base.task_steps import normalize_steps
+ 
+ from .h7_gateway_core import (CARTOGRAPHER_NODES, MAPPING_NODES, TERMINAL, ProgressWatchdog, map_identity, number, readiness, require_free,
+                               resolve_map, scan_alignment, stable_pose, validate_pose)
+@@ -32,6 +34,8 @@
+         self.confirmed_localization_process = None
+         self.active_job = None
+         self.active_leg = None
++        self.arrival_wait = None
++        self.continued_waits = deque(maxlen=128)
+         self.operation_job = None
+         self.deadline = 0
+         self.cancel_event = threading.Event()
+@@ -379,12 +383,18 @@
+         self._same_map(value)
+         return {**result,**self._identity(value)}
+ 
+-    def _start_motion(self,value,targets,loops=1):
++    def _start_motion(self,value,targets,loops=1,task=None):
+         with self.lock:
+             if type(loops) is not int or not 0<=loops<=20 or not 1<=len(targets)<=20:
+                 raise ValueError('导航任务需要 1 至 20 个点，循环次数为 0 至 20')
+             job,created=self.jobs.create('navigate',value.get('request_id'),value)
+             if not created:return job
++            options=normalize_steps(task['waypoint_ids'],task.get('steps')) if task else [{'waypoint_id':None,'wait_s':0.,'require_continue':False} for _ in targets]
++            names=task.get('target_names',[]) if task else []
++            arrivals=[{**step,'target_name':names[i] if i<len(names) else '地图目标'} for i,step in enumerate(options)]
++            self.jobs.update(job['job_id'],'PENDING',map_id=value['map_id'],map_revision=value['map_revision'],task_id=task.get('id') if task else None,
++                task_name=task.get('name') if task else '单点导航',map_name=(self.resolved or {}).get('name'),
++                plan=[{**step,'pose':dict(targets[i])} for i,step in enumerate(arrivals)])
+             status=self.status()
+             if not status['readiness']['can_send_goal']:
+                 return self.jobs.update(job['job_id'],'REJECTED',reason='；'.join(status['readiness']['reasons']))
+@@ -404,7 +414,7 @@
+             self.active_job=job['job_id'];self.deadline=time.monotonic()+supervision
+             self.supervision=float(supervision);self.cancel_event=threading.Event();self.mode='GOAL_PENDING'
+             job=self.jobs.update(job['job_id'],'GOAL_PENDING',map_id=value['map_id'],map_revision=value['map_revision'],point_count=len(targets),loops=loops,total_points=len(targets)*loops if loops else None)
+-            self.pool.submit(self._motion_worker,job['job_id'],epoch,targets,float(total),float(progress),loops)
++            self.pool.submit(self._motion_worker,job['job_id'],epoch,targets,float(total),float(progress),loops,arrivals)
+             return job
+ 
+     @staticmethod
+@@ -458,16 +468,96 @@
+             pass
+         return bool(self.localization.get('operator_confirmed'))
+ 
+-    def _motion_worker(self,job_id,epoch,targets,goal_timeout,no_progress_timeout,loops=1):
++    def _arrival_guard(self,job_id,epoch):
++        if self.closed:return '网关关闭，等待任务已结束'
++        if self.cancel_event.is_set() or self.active_job!=job_id:return '用户已取消任务'
++        if time.monotonic()>self.deadline:return '等待期间网页监督超时'
++        authority=self.interlock.read()
++        if authority.get('mode')!='pending' or authority.get('epoch')!=epoch or authority.get('task_id')!=job_id:return '等待期间控制授权已撤销'
++        state=self.status();r=state['readiness'];base=state['base_control'];age=base.get('feedback_age_s')
++        if base.get('state') in ('FAULT','ESTOP','OFFLINE') or base.get('allow_motion') is not True:return '等待期间底盘故障、急停或禁止运动'
++        if type(age) not in (float,int) or not 0<=age<=.3:return '等待期间底盘反馈过期'
++        if base.get('owner') not in (None,state.get('bridge',{}).get('source_id')):return '等待期间控制权被其他来源占用'
++        if not all(r.get(k) for k in ('inputs_ready','map_loaded','localization_converged','navigation_nodes_active','velocity_bridge_ready')) or not self.cache.snapshot().get('data_ready'):return '等待期间定位、传感器或导航数据失效'
++        return None
++
++    def _wait_after_arrival(self,job_id,epoch,step,fields):
++        seconds=step['wait_s'];manual=step['require_continue']
++        if not seconds and not manual:return None
++        self.mode='WAITING_ARRIVAL'
++        self.jobs.update(job_id,'SETTLING',**fields,reason='已到达，等待本车停止后开始停留',wait_s=seconds,wait_token=None)
++        settle_until=time.monotonic()+5
++        while True:
++            issue=self._arrival_guard(job_id,epoch)
++            if issue:return issue
++            base=self._base()
++            if base.get('state')=='DISABLED' and base.get('owner') is None:break
++            if time.monotonic()>settle_until:return '到点后5秒内未确认停止'
++            self.cancel_event.wait(.05)
++        if seconds:
++            end=time.monotonic()+seconds;last=None
++            while True:
++                issue=self._arrival_guard(job_id,epoch)
++                if issue:return issue
++                remaining=max(0,end-time.monotonic());whole=math.ceil(remaining)
++                if whole!=last:
++                    self.jobs.update(job_id,'WAITING_TIME',**fields,reason='到点定时停留',wait_s=seconds,wait_remaining_s=remaining,wait_token=None);last=whole
++                if remaining<=0:break
++                self.cancel_event.wait(min(.1,remaining))
++        if manual:
++            token=uuid.uuid4().hex;waiting={'job_id':job_id,'token':token,'event':threading.Event()}
++            with self.lock:
++                self.arrival_wait=waiting
++                self.jobs.update(job_id,'WAITING_OPERATOR',**fields,reason='已到达，等待人工继续',wait_token=token,wait_remaining_s=0)
++            try:
++                while True:
++                    issue=self._arrival_guard(job_id,epoch)
++                    if issue:return issue
++                    if waiting['event'].wait(.1):
++                        return self._arrival_guard(job_id,epoch)
++            finally:
++                with self.lock:
++                    if self.arrival_wait is waiting:self.arrival_wait=None
++        return self._arrival_guard(job_id,epoch)
++
++    def _continue_task(self,value):
++        job_id=value.get('job_id');token=value.get('wait_token')
++        if not isinstance(token,str) or not re.fullmatch('[a-f0-9]{32}',token):raise ValueError('当前步骤的继续令牌无效')
++        with self.lock:
++            key=(job_id,token)
++            if key in self.continued_waits:return {'accepted':True,'duplicate':True}
++            waiting=self.arrival_wait
++            if self.active_job!=job_id or not waiting or waiting['job_id']!=job_id or waiting['token']!=token:raise ValueError('该等待步骤已结束或当前尚未等待人工继续')
++            authority=self.interlock.read();issue=self._arrival_guard(job_id,authority.get('epoch'))
++            if issue:raise ValueError(issue)
++            self.continued_waits.append(key)
++            self.jobs.update(job_id,'CONTINUING',reason='已人工放行当前点',wait_token=None,wait_remaining_s=0)
++            waiting['event'].set();return {'accepted':True,'duplicate':False}
++
++    def _navigation_log(self):
++        try:
++            path=Path(self.processes.log_directory)/'navigation.log'
++            if path.is_symlink():raise ValueError('日志路径无效')
++            with path.open('rb') as stream:
++                stream.seek(0,2);size=stream.tell();stream.seek(max(0,size-65536));text=stream.read(65536).decode('utf-8',errors='replace')
++            text=re.sub(r'\x1b\[[0-?]*[ -/]*[@-~]','',text)
++            text=re.sub(r'(?im)^.*(?:password|authorization|cookie|token)\s*[:=].*$', '[REDACTED sensitive log line]',text)
++            lines=text.splitlines()
++            return {'available':True,'source':'navigation.log','text':'\n'.join(lines[-200:]),'truncated':size>65536 or len(lines)>200,'updated_at_s':path.stat().st_mtime}
++        except (OSError,ValueError,AttributeError):return {'available':False,'source':'navigation.log','text':'尚无可读取的 Nav2 运行日志；任务事件与停止原因仍可查看。','truncated':False}
++
++    def _motion_worker(self,job_id,epoch,targets,goal_timeout,no_progress_timeout,loops=1,arrivals=None):
+         terminal='ABORTED';reason='导航未完成';stop_context={}
+         try:
++            arrivals=arrivals or [{'wait_s':0.,'require_continue':False,'target_name':'地图目标'} for _ in targets]
+             route=cycle(targets)
+             if loops:route=islice(route,len(targets)*loops)
+             for index,target in enumerate(route):
+                 if self.cancel_event.is_set():terminal='CANCELED';reason='目标已取消';break
+                 fields={'point_index':index%len(targets)+1,'point_count':len(targets),'lap':index//len(targets)+1,'loops':loops,'completed_points':index}
++                fields.update(target_name=arrivals[index%len(targets)]['target_name'])
+                 self.active_leg=(job_id,index)
+-                self.jobs.update(job_id,'GOAL_PENDING',**fields)
++                self.jobs.update(job_id,'GOAL_PENDING',**fields,reason='提交导航目标',wait_token=None,wait_remaining_s=0)
+                 self.mode='GOAL_PENDING'
+                 watchdog=ProgressWatchdog(goal_timeout,no_progress_timeout);stop_reason=[];leg_started=time.time()
+                 saw_bridge_owner=[False]
+@@ -499,13 +589,19 @@
+                 def accepted(goal_uuid,leg=(job_id,index),progress=fields):
+                     if self.cancel_event.is_set() or self.active_leg!=leg:return
+                     self.mode='EXECUTING'
+-                    self.jobs.update(job_id,'EXECUTING',**progress,goal_uuid=goal_uuid)
++                    self.jobs.update(job_id,'EXECUTING',**progress,reason='导航执行中',goal_uuid=goal_uuid)
+                 result=self.ros.navigate(target,feedback,supervise,lambda:self.interlock.activate(epoch,job_id),accepted)
+                 if result!='SUCCEEDED':
+                     terminal=result if result in TERMINAL else 'ABORTED'
+                     reason=stop_reason[0] if stop_reason else (self._navigation_failure_reason(leg_started) if terminal=='ABORTED' else '导航被取消或未完成')
+                     break
++                if self.cancel_event.is_set():terminal='CANCELED';reason='用户已请求取消';break
+                 if not self.interlock.hold(epoch,job_id):terminal='CANCELED';reason='导航控制授权已撤销';break
++                self.active_leg=None
++                arrived={**fields,'completed_points':index+1}
++                self.jobs.update(job_id,'ARRIVED',**arrived,reason='目标已到达')
++                issue=self._wait_after_arrival(job_id,epoch,arrivals[index%len(targets)],arrived)
++                if issue:terminal='CANCELED';reason=issue;break
+             else:terminal='SUCCEEDED';reason='已完成全部目标'
+         except Exception as error:reason=str(error)
+         finally:
+@@ -516,11 +612,15 @@
+                 retained=self._settle_localization_after_motion()
+                 if self.active_job==job_id:self.active_job=None
+                 self.mode='NAVIGATION_READY' if self.processes.running('navigation') else 'IDLE'
+-            self.jobs.update(job_id,terminal,reason=reason,stop_context=stop_context,
++            self.jobs.update(job_id,terminal,wait_token=None,wait_remaining_s=0,reason=reason,stop_context=stop_context,
+                              localization_confirmation_retained=retained)
+ 
+     def dispatch(self,op,value):
+         if op=='status':return self.status()
++        if op=='run_history':return self.jobs.history(value.get('limit',20),value.get('cursor'),value.get('map_id'))
++        if op=='run_detail':return self.jobs.detail(value.get('job_id'))
++        if op=='navigation_log':return self._navigation_log()
++        if op=='continue_task':return self._continue_task(value)
+         if op=='activity':
+             with self.lock:return {'active_job':self.active_job,'operation_job':self.operation_job,'unresolved':self.ros.unresolved()}
+         if op=='manual_control':
+@@ -555,7 +655,7 @@
+                     p=points.get(point_id)
+                     if not p:raise ValueError('任务点已不存在')
+                     targets.append(self._target({**identity,'pose':{'x_m':p['x'],'y_m':p['y'],'yaw_rad':p['yaw']}}))
+-                return self._start_motion(value,targets,task['loops'])
++                return self._start_motion(value,targets,task['loops'],{**task,'target_names':[points[i]['name'] for i in task['waypoint_ids']]})
+             if self.active_job or self.operation_job:raise ValueError('当前已有任务或模式切换')
+             if op=='confirm_localization':return self._confirm_localization(value)
+             if op=='nomotion_update':
+--- /home/norco/car_controller/car_base/api_contract.py (installed baseline)
++++ /home/norco/car_controller/car_base/api_contract.py (candidate)
+@@ -90,6 +90,11 @@
+                          ('/api/v1/navigation/goals/{job_id}','读取地图导航动作反馈及终态')]:
+         paths[path]={'get':operation(summary)}
+         if '{job_id}' in path:paths[path]['get']['parameters']=[{'name':'job_id','in':'path','required':True,'schema':{'type':'string','pattern':'^job-[a-f0-9]{32}$'}}]
++    paths['/api/v1/navigation/runs']={'get':operation('分页读取持久化导航任务记录；只读')}
++    paths['/api/v1/navigation/runs']['get']['parameters']=[{'name':'limit','in':'query','schema':{'type':'integer','minimum':1,'maximum':50,'default':20}},{'name':'cursor','in':'query','schema':{'type':'string'}},{'name':'map_id','in':'query','schema':{'type':'string'}}]
++    paths['/api/v1/navigation/runs/{job_id}']={'get':operation('读取任务计划快照、到点/等待/放行事件及错误停止原因')}
++    paths['/api/v1/navigation/runs/{job_id}']['get']['parameters']=[{'name':'job_id','in':'path','required':True,'schema':{'type':'string','pattern':'^job-[a-f0-9]{32}$'}}]
++    paths['/api/v1/navigation/log']={'get':operation('读取固定 Nav2 日志尾部，最多64KiB/200行；只读')}
+     image=paths['/api/v1/maps/current/image']['get']
+     image['parameters']=[{'name':'version','in':'query','schema':{'type':'string','pattern':'^[a-f0-9]{64}$'},'description':'地图版本；省略时使用当前地图'}]
+     paths['/api/v1/navigation/status']['get']['parameters']=[{'name':'scan_points','in':'query','schema':{'type':'integer','enum':[0,1],'default':1},'description':'0 只返回扫描年龄与点数；点坐标从 pointcloud 接口读取，避免重复传输'}]
+@@ -130,7 +135,12 @@
+     body('MapEdits',['expected_revision','strokes'],{'expected_revision':{'type':'integer','minimum':1},'strokes':{'type':'array','maxItems':100,'items':{'type':'object','required':['x_m','y_m','radius_m','kind'],'properties':{'x_m':{'type':'number'},'y_m':{'type':'number'},'radius_m':{'type':'number','minimum':.01,'maximum':1},'kind':{'type':'string','enum':['occupied','free','unknown']}}}}})
+     body('MapRename',['name'],{'name':{'type':'string','maxLength':80}})
+     body('Waypoint',['map_id','map_revision','name','x_m','y_m'],{'id':{'type':'string'},'map_id':{'type':'string'},'map_revision':{'type':'integer'},'name':{'type':'string'},'x_m':{'type':'number'},'y_m':{'type':'number'},'yaw_rad':{'type':'number','nullable':True},'kind':{'type':'string','enum':['navigation','station','charge']}})
++    schemas['Waypoint']['properties'].update({
++        'auto_name':{'type':'boolean','default':False,'description':'新建时由服务端事务内分配本地图唯一的任务点序号；请求重试应复用同一个id。'},
++        'create_only':{'type':'boolean','default':False,'description':'只新建，已有同id且内容一致时幂等返回；不覆盖不同内容。'},
++        'expected_edit_token':{'type':'string','description':'修改已有点位时必须使用上次读取返回的edit_token；冲突409，刷新后重新编辑。'}})
+     body('TaskDraft',['map_id','map_revision','name','waypoint_ids'],{'id':{'type':'string'},'map_id':{'type':'string'},'map_revision':{'type':'integer'},'name':{'type':'string'},'waypoint_ids':{'type':'array','maxItems':20,'items':{'type':'string'}},'loops':{'type':'integer','minimum':0,'maximum':20,'description':'每圈按点位顺序执行；1–20 为圈数，0 为持续循环，受监督心跳及逐点超时保护'}})
++    schemas['TaskDraft']['properties']['steps']={'type':'array','minItems':1,'maxItems':20,'description':'与waypoint_ids逐一对应；省略则到点直接继续','items':{'type':'object','required':['waypoint_id'],'properties':{'waypoint_id':{'type':'string'},'wait_s':{'type':'number','minimum':0,'maximum':3600,'default':0},'require_continue':{'type':'boolean','default':False}}}}
+     body('ArchiveWaypoint',['map_id'],{'map_id':{'type':'string'}})
+     body('ArchiveMap',['expected_revision'],{'expected_revision':{'type':'integer','minimum':1}})
+     body('RestoreMap',[],{'name':{'type':'string','maxLength':80}})
+@@ -165,7 +175,10 @@
+         ('/api/v1/navigation/goals','提交 Nav2 地图目标','H7GoalRequest'),('/api/v1/navigation/tasks','执行已保存地图任务','H7TaskRequest')]:
+         paths[path]={'post':operation(title,schema)}
+         paths[path]['post']['responses']['202']={'description':'任务已提交，通过 job_id 查询最终状态'}
+-    paths['/api/v1/navigation/tasks']['post']['description']='执行已保存的同地图版本任务，依次提交 NavigateToPose；使用任务草稿的 loops（0 为持续循环，1–20 为有限圈数）。每点成功后关闭速度授权，下一目标接受后重新授权；取消或监督超时会终止循环，不自动恢复。'
++    paths['/api/v1/navigation/tasks']['post']['description']='按保存的步骤与loops导航；到达成功后关闭该段速度授权，按步骤停留并可等待人工继续。等待期间保留监督；取消、故障或断线超时结束任务，不自动恢复运动。'
++    body('H7Continue',['wait_token'],{'wait_token':{'type':'string','pattern':'^[a-f0-9]{32}$'}})
++    paths['/api/v1/navigation/tasks/{job_id}/continue']={'post':operation('仅任务所属网页会话可放行当前人工等待步骤；重复令牌幂等','H7Continue')}
++    paths['/api/v1/navigation/tasks/{job_id}/continue']['post']['parameters']=[{'name':'job_id','in':'path','required':True,'schema':{'type':'string','pattern':'^job-[a-f0-9]{32}$'}}]
+     for path,title,schema in [('/api/v1/localization/nomotion-update','请求 AMCL 静止更新','H7MapIdentity'),('/api/v1/localization/confirm','人工核对实车位置并确认','H7Confirm'),
+                        ('/api/v1/navigation/goals/{job_id}/heartbeat','刷新任务监督心跳','Csrf'),('/api/v1/navigation/goals/{job_id}/cancel','请求全局停车并撤销导航授权','Csrf')]:
+         paths[path]={'post':operation(title,schema)}
+--- /home/norco/car_controller/car_base/map_store.py (installed baseline)
++++ /home/norco/car_controller/car_base/map_store.py (candidate)
+@@ -16,6 +16,7 @@
+ import unicodedata
+ import zipfile
+ import zlib
++from .task_steps import normalize_steps
+ 
+ DEFAULT_STORE=Path(__file__).resolve().parents[1]/'data/map_workspace'
+ 
+@@ -129,7 +130,15 @@
+               CREATE TABLE IF NOT EXISTS versions(map_id TEXT NOT NULL,revision INTEGER NOT NULL,meta TEXT NOT NULL,png BLOB NOT NULL,pixels BLOB NOT NULL,PRIMARY KEY(map_id,revision),FOREIGN KEY(map_id) REFERENCES maps(id));
+               CREATE TABLE IF NOT EXISTS waypoints(id TEXT PRIMARY KEY,map_id TEXT NOT NULL,name TEXT NOT NULL,x REAL NOT NULL,y REAL NOT NULL,yaw REAL,kind TEXT NOT NULL,archived INTEGER NOT NULL DEFAULT 0,FOREIGN KEY(map_id) REFERENCES maps(id));
+               CREATE TABLE IF NOT EXISTS tasks(id TEXT PRIMARY KEY,map_id TEXT NOT NULL,name TEXT NOT NULL,points TEXT NOT NULL,loops INTEGER NOT NULL,map_revision INTEGER NOT NULL,archived INTEGER NOT NULL DEFAULT 0,FOREIGN KEY(map_id) REFERENCES maps(id));
+-            ''');db.commit();self.initialized=True
++              CREATE TABLE IF NOT EXISTS task_step_options(task_id TEXT NOT NULL,step_index INTEGER NOT NULL,wait_s REAL NOT NULL DEFAULT 0,require_continue INTEGER NOT NULL DEFAULT 0,waypoint_id TEXT NOT NULL,PRIMARY KEY(task_id,step_index),FOREIGN KEY(task_id) REFERENCES tasks(id));
++            ''')
++            columns={r[1] for r in db.execute('PRAGMA table_info(task_step_options)')}
++            if 'waypoint_id' not in columns:
++                db.execute('ALTER TABLE task_step_options ADD COLUMN waypoint_id TEXT')
++                for row in db.execute('SELECT o.task_id,o.step_index,t.points FROM task_step_options o JOIN tasks t ON t.id=o.task_id').fetchall():
++                    ids=json.loads(row['points'])
++                    if 0<=row['step_index']<len(ids):db.execute('UPDATE task_step_options SET waypoint_id=? WHERE task_id=? AND step_index=?',(ids[row['step_index']],row['task_id'],row['step_index']))
++            db.commit();self.initialized=True
+         try:
+             with db:yield db
+         finally:db.close()
+@@ -241,7 +250,13 @@
+     def waypoints(self,identity):
+         with self.lock,self.db() as db:
+             self._active_map(db,identity)
+-            return [dict(row) for row in db.execute('SELECT * FROM waypoints WHERE map_id=? AND archived=0 ORDER BY rowid',(identity,))]
++            return [self._point_value(row) for row in db.execute('SELECT * FROM waypoints WHERE map_id=? AND archived=0 ORDER BY rowid',(identity,))]
++
++    @staticmethod
++    def _point_value(row):
++        value=dict(row)
++        value['edit_token']=hashlib.sha256(json.dumps(value,sort_keys=True,ensure_ascii=False,separators=(',',':')).encode()).hexdigest()
++        return value
+ 
+     def save_waypoint(self,value):
+         identity=value['map_id'];x,y=numeric(value['x_m']),numeric(value['y_m']);angle=value.get('yaw_rad')
+@@ -250,18 +265,37 @@
+         kind=value.get('kind','navigation')
+         if kind not in ('navigation','station','charge'):raise ValueError('点位类型无效')
+         with self.lock,self.db() as db:
++            db.execute('BEGIN IMMEDIATE')
+             meta,_=self._active_map(db,identity)
+             if value.get('map_revision')!=meta['revision']:raise MapConflict('地图已更新，请刷新点位编辑器')
+             o=meta['origin'];dx,dy=x-o['x_m'],y-o['y_m'];a=o['yaw_rad'];u=(math.cos(a)*dx+math.sin(a)*dy)/meta['resolution_m'];v=(-math.sin(a)*dx+math.cos(a)*dy)/meta['resolution_m']
+             if not 0<=u<meta['width'] or not 0<=v<meta['height']:raise ValueError('点位超出地图范围')
+             point_id=value.get('id') or uuid.uuid4().hex
+             if not isinstance(point_id,str) or not re.fullmatch('[a-f0-9]{32}',point_id):raise ValueError('点位ID无效')
+-            prior=db.execute('SELECT map_id FROM waypoints WHERE id=?',(point_id,)).fetchone()
++            prior=db.execute('SELECT * FROM waypoints WHERE id=?',(point_id,)).fetchone()
+             if prior and prior['map_id']!=identity:raise ValueError('不能将其他地图的点位移入当前地图')
++            if prior and prior['archived']:raise MapConflict('此点位已被移除，请刷新点位库；不会自动恢复旧点位')
++            automatic=value.get('auto_name',False)
++            if not isinstance(automatic,bool):raise ValueError('auto_name 必须为布尔值')
++            names=[dict(row) for row in db.execute('SELECT id,name FROM waypoints WHERE map_id=? AND archived=0',(identity,))]
++            if automatic:
++                if prior:name=prior['name']
++                else:
++                    occupied={name_key(row['name']) for row in names};number=1
++                    while name_key('任务点 '+str(number)) in occupied:number+=1
++                    name='任务点 '+str(number)
++            else:name=name_text(value['name'])
++            same=prior and all(prior[k]==v for k,v in {'name':name,'x':x,'y':y,'yaw':angle,'kind':kind}.items())
++            if prior and not same:
++                if value.get('create_only'):raise MapConflict('点位已存在，请刷新后编辑')
++                if value.get('expected_edit_token')!=self._point_value(prior)['edit_token']:raise MapConflict('点位已被其他客户端修改，或页面版本过旧；请刷新点位库后重新编辑')
++            # Keep legacy duplicate names editable without rewriting IDs or task references.
++            if not prior or name!=prior['name']:
++                if any(row['id']!=point_id and name_key(row['name'])==name_key(name) for row in names):raise MapConflict('本地图的点位名称已存在，请使用其他名称')
+             if not prior and db.execute('SELECT count(*) FROM waypoints WHERE map_id=? AND archived=0',(identity,)).fetchone()[0]>=200:raise ValueError('一张地图最多200个点位')
+             db.execute('INSERT INTO waypoints VALUES(?,?,?,?,?,?,?,0) ON CONFLICT(id) DO UPDATE SET name=excluded.name,x=excluded.x,y=excluded.y,yaw=excluded.yaw,kind=excluded.kind,archived=0',
+-                       (point_id,identity,name_text(value['name']),x,y,angle,kind))
+-            return dict(db.execute('SELECT * FROM waypoints WHERE id=?',(point_id,)).fetchone())
++                       (point_id,identity,name,x,y,angle,kind))
++            return self._point_value(db.execute('SELECT * FROM waypoints WHERE id=?',(point_id,)).fetchone())
+ 
+     def archive_waypoint(self,identity,point_id):
+         with self.lock,self.db() as db:
+@@ -272,13 +306,17 @@
+             meta,_=self._active_map(db,identity);result=[]
+             valid={r['id'] for r in db.execute('SELECT id FROM waypoints WHERE map_id=? AND archived=0',(identity,))}
+             for row in db.execute('SELECT * FROM tasks WHERE map_id=? AND archived=? ORDER BY rowid',(identity,int(archived))):
+-                task=dict(row);task['waypoint_ids']=json.loads(task.pop('points'));task['needs_review']=task['map_revision']!=meta['revision'] or not set(task['waypoint_ids'])<=valid;task['execution_enabled']=False;result.append(task)
++                task=dict(row);task['waypoint_ids']=json.loads(task.pop('points'))
++                options={r['step_index']:r for r in db.execute('SELECT * FROM task_step_options WHERE task_id=?',(task['id'],)) if 0<=r['step_index']<len(task['waypoint_ids']) and r['waypoint_id']==task['waypoint_ids'][r['step_index']]}
++                task['steps']=normalize_steps(task['waypoint_ids'],[{'waypoint_id':identity,'wait_s':options[i]['wait_s'] if i in options else 0,'require_continue':bool(options[i]['require_continue']) if i in options else False} for i,identity in enumerate(task['waypoint_ids'])])
++                task['needs_review']=task['map_revision']!=meta['revision'] or not set(task['waypoint_ids'])<=valid;task['execution_enabled']=False;result.append(task)
+             return result
+ 
+     def save_task(self,value):
+         points=value['waypoint_ids'];loops=value.get('loops',1)
+         if not isinstance(points,list) or not 1<=len(points)<=20 or not all(isinstance(p,str) for p in points):raise ValueError('任务需包含1～20个点位')
+         if type(loops) is not int or not 0<=loops<=20:raise ValueError('循环次数需为0～20的整数')
++        steps=normalize_steps(points,value.get('steps'))
+         with self.lock,self.db() as db:
+             db.execute('BEGIN IMMEDIATE');meta,_=self._active_map(db,value['map_id'])
+             if value.get('map_revision')!=meta['revision']:raise MapConflict('地图已更新，请刷新任务编辑器')
+@@ -286,12 +324,20 @@
+             if not set(points)<=valid:raise ValueError('任务包含其他地图或已移除的点位')
+             task_id=value.get('id') or uuid.uuid4().hex
+             if not isinstance(task_id,str) or not re.fullmatch('[a-f0-9]{32}',task_id):raise ValueError('任务ID无效')
+-            prior=db.execute('SELECT map_id,name,archived FROM tasks WHERE id=?',(task_id,)).fetchone()
++            prior=db.execute('SELECT map_id,name,archived,points FROM tasks WHERE id=?',(task_id,)).fetchone()
+             if prior and prior['map_id']!=value['map_id']:raise ValueError('任务地图不匹配')
+             if prior and prior['archived']:raise ValueError('任务已移入回收站，请先恢复')
++            if prior and 'steps' not in value:
++                previous=json.loads(prior['points']);stored={r['step_index']:r for r in db.execute('SELECT * FROM task_step_options WHERE task_id=?',(task_id,))}
++                if previous==points:
++                    steps=normalize_steps(points,[{'waypoint_id':identity,'wait_s':stored[i]['wait_s'] if i in stored and stored[i]['waypoint_id']==identity else 0,'require_continue':bool(stored[i]['require_continue']) if i in stored and stored[i]['waypoint_id']==identity else False} for i,identity in enumerate(points)])
++                elif any(r['wait_s'] or r['require_continue'] for r in stored.values()):
++                    raise MapConflict('此任务含到点等待规则，请刷新新版网页后再调整步骤')
+             if not prior or name_key(prior['name'])!=name_key(value['name']):self._unique_name(db,value['name'],'task',task_id,value['map_id'])
+             db.execute('INSERT INTO tasks VALUES(?,?,?,?,?,?,0) ON CONFLICT(id) DO UPDATE SET name=excluded.name,points=excluded.points,loops=excluded.loops,map_revision=excluded.map_revision',
+                        (task_id,value['map_id'],name_text(value['name']),json.dumps(points),loops,meta['revision']))
++            db.execute('DELETE FROM task_step_options WHERE task_id=?',(task_id,))
++            db.executemany('INSERT INTO task_step_options VALUES(?,?,?,?,?)',[(task_id,i,step['wait_s'],int(step['require_continue']),step['waypoint_id']) for i,step in enumerate(steps)])
+             return task_id
+ 
+     def archive_task(self,identity,task_id):
+--- /home/norco/car_controller/car_base/task_steps.py (installed baseline)
++++ /home/norco/car_controller/car_base/task_steps.py (candidate)
+@@ -0,0 +1,22 @@
++"""Backward-compatible per-occurrence arrival settings, shared with the gateway."""
++import math
++
++
++def normalize_steps(waypoint_ids, steps=None):
++    if not isinstance(waypoint_ids, list) or not 1 <= len(waypoint_ids) <= 20:
++        raise ValueError('任务需包含1～20个步骤')
++    if steps is None:
++        steps = [{'waypoint_id': identity} for identity in waypoint_ids]
++    if not isinstance(steps, list) or len(steps) != len(waypoint_ids):
++        raise ValueError('步骤设置必须与任务点位逐一对应')
++    result = []
++    for identity, step in zip(waypoint_ids, steps):
++        if not isinstance(step, dict) or step.get('waypoint_id') != identity:
++            raise ValueError('步骤点位或顺序不匹配')
++        seconds, manual = step.get('wait_s', 0), step.get('require_continue', False)
++        if type(seconds) not in (int, float) or not math.isfinite(seconds) or not 0 <= seconds <= 3600:
++            raise ValueError('到点停留需为0～3600秒的有限数字')
++        if type(manual) is not bool:
++            raise ValueError('人工继续必须为布尔值')
++        result.append({'waypoint_id': identity, 'wait_s': float(seconds), 'require_continue': manual})
++    return result
+--- /home/norco/car_controller/car_base/web_server.py (installed baseline)
++++ /home/norco/car_controller/car_base/web_server.py (candidate)
+@@ -166,7 +166,7 @@
+             mapping_capture=None;capture_warning=None
+             if op in ('goal','task') and self.lease:
+                 raise ValueError('网页手动控制尚未释放，请先停车')
+-            if op=='heartbeat' and self.gateway_sessions.get(value.get('job_id'))!=identity:
++            if op in ('heartbeat','continue_task') and self.gateway_sessions.get(value.get('job_id'))!=identity:
+                 raise ValueError('当前网页会话不持有该导航任务')
+             if op in ('inputs_start','inputs_stop','modes_stop','mapping_start','mapping_stop','localization_start','navigation_start'):
+                 if self.lease:raise ValueError('网页手动控制尚未释放，请先停车')
+@@ -692,6 +692,7 @@
+                      "/navigation.js": ("navigation.js", "text/javascript; charset=utf-8"),
+                      "/map_manager.js": ("map_manager.js", "text/javascript; charset=utf-8"),
+                      "/h7_gateway_ui.js": ("h7_gateway_ui.js", "text/javascript; charset=utf-8"),
++                     "/task_log.js": ("task_log.js", "text/javascript; charset=utf-8"),
+                      "/style.css": ("style.css", "text/css; charset=utf-8")}
+             if path.path in files:
+                 name, mime = files[path.path]
+@@ -717,6 +718,16 @@
+                                       'managed':bool(gateway.get('managed_processes',{}).get('mapping'))})
+             if route=='/api/v1/maps/importable':
+                 return self.send(200,{'maps':list_ros_maps(self.app.maps.export_directory)})
++            run_match=re.fullmatch(r'/api/v1/navigation/runs/(job-[a-f0-9]{32})',route)
++            if route in ('/api/v1/navigation/runs','/api/v1/navigation/log') or run_match:
++                try:
++                    if run_match:return self.send(200,self.app.gateway.call('run_detail',{'job_id':run_match.group(1)}))
++                    if route.endswith('/log'):return self.send(200,self.app.gateway.call('navigation_log',{}))
++                    query=parse_qs(path.query);raw=query.get('limit',['20'])[0]
++                    if not raw.isdigit():raise ValueError('记录条数无效')
++                    return self.send(200,self.app.gateway.call('run_history',{'limit':int(raw),'cursor':query.get('cursor',[None])[0],'map_id':query.get('map_id',[None])[0]}))
++                except GatewayUnavailable:return self.send(503,{'error':'ROS 网关未连接'})
++                except (GatewayError,ValueError) as error:return self.send(400,{'error':str(error)})
+             job_match=re.fullmatch(r'/api/v1/(?:jobs|navigation/goals)/(job-[a-f0-9]{32})',route)
+             if job_match:
+                 try:return self.send(200,self.app.gateway.call('job',{'job_id':job_match.group(1)}))
+@@ -813,6 +824,11 @@
+                 '/api/v1/localization/confirm':'confirm_localization','/api/v1/navigation/start':'navigation_start',
+                 '/api/v1/navigation/preview':'preview','/api/v1/navigation/goals':'goal',
+                 '/api/v1/navigation/tasks':'task'}
++            continue_match=re.fullmatch(r'/api/v1/navigation/tasks/(job-[a-f0-9]{32})/continue',path)
++            if continue_match:
++                try:return self.send(200,self.app.gateway_operation(identity,'continue_task',{'job_id':continue_match.group(1),'wait_token':value.get('wait_token')}))
++                except GatewayUnavailable:return self.send(503,{'error':'ROS 网关未连接'})
++                except (GatewayError,ValueError) as error:return self.send(409,{'error':str(error)})
+             match=re.fullmatch(r'/api/v1/navigation/goals/(job-[a-f0-9]{32})/(cancel|heartbeat)',path)
+             if match:
+                 if match.group(2)=='cancel':
+--- /home/norco/car_controller/web/h7_gateway_ui.js (installed baseline)
++++ /home/norco/car_controller/web/h7_gateway_ui.js (candidate)
+@@ -108,10 +108,14 @@
+   async watch(id,motion,token){
+     while(token===this.watchToken){
+       try{
+-        const job=await api('/api/v1/jobs/'+id,null,{timeoutMs:1800});
++        const data=await api('/api/v1/jobs/'+id,null,{timeoutMs:1800}),job={...data,job_id:data.job_id || id};
+         this.jobView=job;
+-        const states={PENDING:'等待受理',RUNNING:'正在处理',GOAL_PENDING:'等待导航接受',EXECUTING:'导航中',CANCELING:'正在取消',SUCCEEDED:'已完成',CANCELED:'已取消',ABORTED:'已中止',FAILED:'失败',REJECTED:'未受理'};
++        const states={PENDING:'等待受理',RUNNING:'正在处理',GOAL_PENDING:'等待导航接受',EXECUTING:'导航中',ARRIVED:'已到达',SETTLING:'到点停车中',WAITING_TIME:'定时停留',WAITING_OPERATOR:'等待人工继续',CONTINUING:'已人工放行',CANCELING:'正在取消',SUCCEEDED:'已完成',CANCELED:'已取消',ABORTED:'已中止',FAILED:'失败',REJECTED:'未受理'};
+         this.byId('navigationTaskStatus').textContent=(states[job.state] || job.state)+(job.point_index?' · 第 '+job.point_index+(job.point_count?'/'+job.point_count:'')+' 点':'')+(job.lap?' · 第 '+job.lap+' 圈':'')+(job.feedback?.distance_remaining_m!==undefined?' · 剩余 '+job.feedback.distance_remaining_m.toFixed(2)+' m':'')+(job.reason?' · '+job.reason:'');
++        if(job.state==='WAITING_TIME')this.byId('navigationTaskStatus').textContent+=' · 剩余 '+Math.ceil(job.wait_remaining_s || 0)+' 秒';
++        const canContinue=motion && this.activeJob===id && job.state==='WAITING_OPERATOR' && Boolean(job.wait_token);
++        this.byId('continueTask').disabled=!canContinue;this.byId('continueTask').classList.toggle('hidden',!canContinue);
++        window.TulayTaskLog?.onJob(job);
+         if(['SUCCEEDED','CANCELED','ABORTED','FAILED','REJECTED'].includes(job.state)){
+           if(motion && this.activeJob===id){clearInterval(this.heartbeatTimer);this.activeJob=null;}
+           if(job.state==='SUCCEEDED' && job.kind==='preview' && job.result){
+@@ -128,6 +132,13 @@
+       await new Promise(resolve=>setTimeout(resolve,500));
+     }
+   },
++  async continueTask(){
++    const job=this.jobView;
++    if(!job || this.activeJob!==job.job_id || job.state!=='WAITING_OPERATOR' || !job.wait_token)throw new Error('当前页面没有可放行的等待步骤');
++    this.byId('continueTask').disabled=true;
++    const result=await api('/api/v1/navigation/tasks/'+job.job_id+'/continue',{wait_token:job.wait_token},{timeoutMs:1800});
++    toast(result.duplicate?'该步骤已放行':'已放行当前点，继续任务');
++  },
+   async mapping(reset){
+     if(reset && !window.confirm('重新建图会结束当前由网页启动的 SLAM，请先保存需要保留的地图。继续吗？'))return;
+     if(!window.TulayNavigation.showLiveMap())return;
+@@ -256,6 +267,7 @@
+     bind('nomotionUpdate',async()=>{await this.simpleLocalization('/api/v1/localization/nomotion-update');toast('已请求静止更新');});
+     bind('confirmLocalization',()=>this.confirm());bind('previewNavGoal',()=>this.preview());bind('executeNavGoal',()=>window.TulayMapManager.executeCurrent());bind('cancelNavGoal',()=>this.cancel());
+     bind('openNavigationPreparation',()=>this.showPreparation());
++    bind('continueTask',()=>this.continueTask());
+     document.addEventListener('visibilitychange',()=>{if(document.hidden)this.onHidden();});window.addEventListener('pagehide',()=>this.onHidden());
+     const menus=[...document.querySelectorAll('.map-tool-menu')];
+     const fitMenu=menu=>{
+--- /home/norco/car_controller/web/index.html (installed baseline)
++++ /home/norco/car_controller/web/index.html (candidate)
+@@ -2,7 +2,7 @@
+ <html lang="zh-CN" data-theme="light">
+ <head>
+   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+-  <title>灵心tulay · 小车控制台</title><link rel="stylesheet" href="./style.css?v=1.0.0-localization">
++  <title>灵心tulay · 小车控制台</title><link rel="stylesheet" href="./style.css?v=1.0.0-task-point-sync-body">
+ </head>
+ <body>
+ <section id="loginView" class="login-view">
+@@ -159,18 +159,20 @@
+         <div class="task-editor-main">
+           <form id="mapTaskForm" class="task-identity-form"><label>任务名称<input id="mapTaskName" maxlength="80" placeholder="例如：车间巡检" required></label><label>循环次数<input id="mapTaskLoops" type="number" min="0" max="20" value="1" required></label><button id="saveNavigationTask" type="submit">保存任务</button></form>
+           <div class="route-controls"><button id="editRoute" aria-pressed="false" disabled>地图加点</button><button id="addCurrentWaypoint" type="button" disabled>添加小车当前点位</button><button id="snapGrid" aria-pressed="false" disabled>网格吸附：关</button><button id="undoRoute" disabled>撤销末点</button><button id="clearRoute" disabled>清空步骤</button></div>
++          <p class="task-arrival-hint">每点可设置停留时间；勾选“人工继续”后，停留结束还需点击放行。0 秒且未勾选则直接继续。</p>
+           <div id="mapTaskSteps" class="manager-steps navigation-task-steps">尚未加入导航点</div>
+           <details class="task-library"><summary>已保存的导航任务</summary><div id="mapTaskList" class="manager-list">暂无任务</div></details>
+         </div>
+         <div class="task-point-editor">
+-          <div class="task-point-heading"><h3>导航点</h3><button id="newWaypoint" type="button">新点位</button></div>
++          <div class="task-point-heading"><h3>导航点</h3><button id="refreshWaypoints" type="button">刷新点位</button><button id="newWaypoint" type="button">新点位</button></div>
++          <p id="waypointEditStatus" class="task-arrival-hint">点击地图标记或点位库可编辑；地图加点立即保存，任务草稿刷新可恢复。</p>
+           <form id="waypointForm" class="manager-form"><label>点位名称<input id="waypointName" maxlength="80" required></label><label>类型<select id="waypointKind"><option value="navigation">导航点</option><option value="station">工作站</option><option value="charge">充电点</option></select></label><label>X / m<input id="waypointX" type="number" step="0.001" required></label><label>Y / m<input id="waypointY" type="number" step="0.001" required></label><label>朝向方式<select id="waypointHeadingMode"><option value="none">不指定最终朝向</option><option value="fixed">指定最终朝向</option></select></label><label>角度 / °<input id="waypointYaw" type="number" min="-180" max="180" step="0.1" value="0" disabled></label><button id="addWaypointToTask" type="button">加入任务</button><button type="submit">保存点位</button></form>
+           <details class="task-library"><summary>地图点位库</summary><div id="waypointList" class="manager-list">暂无点位</div></details>
+         </div>
+       </div>
+       <details id="navigationTaskSettings" class="navigation-task-settings"><summary>任务设置 <span>连接监督与超时</span></summary><div class="task-settings-fields"><label>断线监督 / 秒<input id="pointSupervisionSeconds" type="number" min="1" max="30" step="0.5" value="5"></label><label>单点最长 / 秒<input id="navGoalTimeout" type="number" min="30" max="3600" step="10" value="600"></label><label>无进展 / 秒<input id="navProgressTimeout" type="number" min="10" max="600" step="10" value="120"></label></div><p id="pointSupervisionHint">超过所设时间未收到网页监督消息时取消任务。</p></details>
+       <div class="navigation-preparation"><span id="navigationPreparationHint">执行前需加载地图、确认定位并启动 Nav2。</span><div class="popover-actions"><span id="navigationEngineStatus">导航未启动</span><button id="openNavigationPreparation" type="button">查看定位步骤</button><button id="startNav2" type="button">启动导航</button></div></div>
+-      <div class="navigation-task-footer"><div><b id="h7GoalLabel">尚未选择导航点</b><p id="navigationTaskStatus">点击地图只添加任务点，执行需明确操作。</p></div><div class="task-execution-actions"><button id="previewNavGoal" type="button" disabled>预览当前点</button><button id="executeNavGoal" class="primary" type="button" disabled>执行导航任务</button><button id="cancelNavGoal" type="button" disabled>取消任务</button></div></div>
++      <div class="navigation-task-footer"><div><b id="h7GoalLabel">尚未选择导航点</b><p id="navigationTaskStatus">点击地图只添加任务点，执行需明确操作。</p></div><div class="task-execution-actions"><button id="openNavigationLog" type="button">导航日志</button><button id="continueTask" class="primary hidden" type="button" disabled>继续当前点</button><button id="previewNavGoal" type="button" disabled>预览当前点</button><button id="executeNavGoal" class="primary" type="button" disabled>执行导航任务</button><button id="cancelNavGoal" type="button" disabled>取消任务</button></div></div>
+       <p class="navigation-task-note">Nav2 按地图障碍物规划绕行；实时障碍物层尚未接入。0 次为持续循环，可随时取消。</p>
+     </section>
+     </div>
+@@ -255,7 +257,16 @@
+     </section>
+     <footer><span>坐标：X 向前、Y 向左；角速度正值左转。里程计存在累计误差。</span><span id="updateLabel">--</span></footer>
+   </main>
++  <dialog id="navigationLogDialog" class="nav-log-dialog" aria-labelledby="navLogTitle">
++    <div class="nav-log-header"><div><h2 id="navLogTitle">导航日志与停止原因</h2><p>任务记录 · 到点等待 · 人工放行 · Nav2 运行日志</p></div><button id="closeNavigationLog" type="button" aria-label="关闭导航日志">关闭</button></div>
++    <div class="nav-log-toolbar"><label>执行记录<select id="navRunSelect" aria-label="选择导航执行记录"></select></label><button id="refreshNavigationLog" type="button">刷新</button><button id="moreNavigationRuns" type="button" disabled>更早记录</button></div>
++    <div id="navLogError" class="nav-log-error" role="status"></div>
++    <div class="nav-log-body"><section><h3>当前记录与停止原因</h3><div id="navRunSummary" class="nav-run-summary">等待读取</div><h3>执行过程</h3><ol id="navRunEvents" class="nav-run-events"></ol><p id="navRunEventsHint" class="field-hint"></p></section>
++      <section><h3>Nav2 运行日志 <span id="navRawLogSource"></span></h3><pre id="navRawLog">等待读取</pre><p class="nav-log-note">运行日志显示当前导航进程的最近内容；历史任务以左侧事件和停止原因为准。</p></section></div>
++    <div class="nav-log-footer"><span>只读查看；关闭窗口不影响导航任务。</span><button id="navLogStop" class="danger" type="button">请求停车</button></div>
++  </dialog>
+   <div id="toast" class="toast hidden" role="alert"></div>
+ </div>
+-<script src="./telemetry.js"></script><script src="./console.js"></script><script src="./app.js?v=1.0.0-localization"></script><script src="./navigation.js?v=1.0.0-localization"></script><script src="./map_manager.js?v=1.0.0-localization"></script><script src="./h7_gateway_ui.js?v=1.0.0-localization"></script>
++<script src="./telemetry.js"></script><script src="./console.js"></script><script src="./app.js?v=1.0.0-task-point-sync-body"></script><script src="./navigation.js?v=1.0.0-task-point-sync-body"></script><script src="./map_manager.js?v=1.0.0-task-point-sync-body"></script><script src="./h7_gateway_ui.js?v=1.0.0-task-point-sync-body"></script>
++<script src="./task_log.js?v=1.0.0-task-point-sync-body"></script>
+ </body></html>
+--- /home/norco/car_controller/web/map_manager.js (installed baseline)
++++ /home/norco/car_controller/web/map_manager.js (candidate)
+@@ -1,15 +1,16 @@
+ 'use strict';
+ // One map-bound navigation task model and one editor shared by both workspaces.
+ window.TulayMapManager={
+-  maps:[],map:null,image:null,points:[],tasks:[],steps:[],strokes:[],pointId:null,taskId:null,
++  maps:[],map:null,image:null,points:[],tasks:[],steps:[],stepOptions:[],strokes:[],pointId:null,taskId:null,
+   camera:{x:0,y:0,scale:40},drag:null,active:false,picking:false,taskDirty:false,selectedStep:0,
+   byId(id){return document.getElementById(id);},
+   async attempt(action){try{return await action();}catch(error){toast(error.message);return null;}},
+   button(text,action){const b=document.createElement('button');b.type='button';b.textContent=text;b.addEventListener('click',()=>this.attempt(action));return b;},
+   key(map=this.map){return map?map.id+':'+map.revision:'';},
+   nameKey(value){return String(value).normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();},
+-  locked(){return Boolean(this.savePromise || window.TulayH7?.activeJob || window.TulayNavigation?.liveValue?.gateway?.active_job);},
+-  editable(){return Boolean(this.map && this.map.revision===(this.map.latest_revision ?? this.map.revision) && !this.locked());},
++  editingBlocked(){return Boolean(this.savePromise || window.TulayH7?.activeJob || window.TulayNavigation?.liveValue?.gateway?.active_job);},
++  locked(){return Boolean(this.pointWrites || this.editingBlocked());},
++  editable(){return Boolean(this.map && this.map.revision===(this.map.latest_revision ?? this.map.revision) && !this.editingBlocked());},
+   mapOnDrive(){return Boolean(this.map && this.key()===this.key(window.TulayNavigation?.savedMap));},
+   id(){return Array.from({length:32},()=>Math.floor(Math.random()*16).toString(16)).join('');},
+   setup(){
+@@ -32,9 +33,10 @@
+       const value=await api('/api/v1/maps/'+identity);
+       if(window.TulayNavigation.selectSaved(value.map))this.byId('openMapPanel').classList.add('hidden');
+     }));
+-    this.byId('returnLiveMap').addEventListener('click',()=>{window.TulayNavigation.selectSaved(null);this.byId('openMapPanel').classList.add('hidden');});
++    this.byId('returnLiveMap').addEventListener('click',()=>{if(window.TulayNavigation.selectSaved(null)){try{localStorage.removeItem('tulay-last-task-map');}catch(_){}}this.byId('openMapPanel').classList.add('hidden');});
+     this.byId('mapRenderMode').addEventListener('change',()=>window.TulayNavigation.setMode(this.byId('mapRenderMode').value));
+-    this.byId('refreshMapCatalog').addEventListener('click',()=>this.attempt(()=>this.refreshCatalog()));
++    this.byId('refreshMapCatalog').addEventListener('click',()=>this.attempt(async()=>{await this.refreshCatalog();await this.refreshWorkspace();}));
++    this.byId('refreshWaypoints').addEventListener('click',()=>this.attempt(()=>this.refreshWorkspace()));
+     this.byId('managedMapSelect').addEventListener('change',()=>this.attempt(()=>this.open(this.byId('managedMapSelect').value)));
+     this.byId('viewManagedOnDrive').addEventListener('click',()=>this.showOnDrive());
+     this.byId('taskReturnToMap').addEventListener('click',event=>{event.preventDefault();this.showOnDrive();});
+@@ -73,11 +75,60 @@
+       else if(tool!=='point')this.editAt(event);
+       this.drag.x=event.clientX;this.drag.y=event.clientY;this.draw();
+     });
+-    this.canvas.addEventListener('pointerup',()=>{this.drag=null;});this.canvas.addEventListener('pointercancel',()=>{this.drag=null;});
++    this.canvas.addEventListener('pointerup',event=>{
++      const drag=this.drag;this.drag=null;
++      if(drag && this.byId('mapEditTool').value==='pan' && Math.hypot(event.clientX-drag.startX,event.clientY-drag.startY)<5){
++        const b=this.canvas.getBoundingClientRect(),p=this.world(event.clientX-b.left,event.clientY-b.top);this.selectAt(p,this.camera.scale);
++      }
++    });this.canvas.addEventListener('pointercancel',()=>{this.drag=null;});
+     this.canvas.addEventListener('wheel',event=>{event.preventDefault();this.camera.scale=Math.max(2,Math.min(800,this.camera.scale*Math.exp(-event.deltaY*.001)));this.draw();},{passive:false});
+     this.newTask();
+-  },
+-  applyDriveSource(){window.TulayNavigation.activate();setTimeout(()=>resizeMap(),0);},
++    document.addEventListener('visibilitychange',()=>{if(!document.hidden)this.attempt(()=>this.refreshWorkspace({quiet:true}));});
++    this.syncTimer=setInterval(()=>{if(!document.hidden && typeof authenticated!=='undefined' && authenticated && this.map)this.attempt(()=>this.refreshWorkspace({quiet:true}));},5000);
++  },
++  applyDriveSource(){window.TulayNavigation.activate();this.attempt(()=>this.restoreWorkspace());setTimeout(()=>resizeMap(),0);},
++  async restoreWorkspace(){
++    if(this.map || this.restorePromise)return this.restorePromise;
++    let last;try{last=JSON.parse(localStorage.getItem('tulay-last-task-map') || 'null');}catch(_){return;}
++    if(!last?.id || !Number.isInteger(last.revision))return;
++    this.restorePromise=this.open(last.id,last.revision,true).catch(error=>{toast('上次地图无法恢复：'+error.message);}).finally(()=>{this.restorePromise=null;});return this.restorePromise;
++  },
++  draftKey(){return 'tulay-navigation-draft:'+this.key();},
++  rememberDraft(){
++    if(!this.map || this.restoring)return;
++    const key=this.draftKey(),text=JSON.stringify({taskId:this.taskId,steps:this.steps,options:this.steps.map((id,i)=>this.arrivalOptions(i)),name:this.byId('mapTaskName').value,loops:this.byId('mapTaskLoops').value,dirty:this.taskDirty});
++    if(key===this.lastDraftKey && text===this.lastDraftText)return;
++    try{localStorage.setItem(key,text);this.lastDraftKey=key;this.lastDraftText=text;}
++    catch(_){if(!this.storageWarning){this.storageWarning=true;toast('浏览器无法保存任务草稿，请及时保存任务；已保存点位不受影响');}}
++  },
++  restoreDraft(){
++    let draft;try{draft=JSON.parse(localStorage.getItem(this.draftKey()) || 'null');}catch(_){return;}
++    if(!draft || !Array.isArray(draft.steps) || draft.steps.length>20 || typeof draft.name!=='string')return;
++    const kept=draft.steps.map((id,i)=>({id,option:draft.options?.[i]})).filter(v=>this.points.some(p=>p.id===v.id));
++    this.steps=kept.map(v=>v.id);this.stepOptions=kept.map(v=>({wait_s:Number.isFinite(v.option?.wait_s)?Math.max(0,Math.min(3600,v.option.wait_s)):0,require_continue:v.option?.require_continue===true}));
++    this.taskId=this.tasks.some(t=>t.id===draft.taskId)?draft.taskId:null;this.taskDirty=Boolean(draft.dirty || kept.length!==draft.steps.length || (draft.taskId && !this.taskId));
++    this.byId('mapTaskName').value=draft.name.slice(0,80);this.byId('mapTaskLoops').value=/^(?:[0-9]|1[0-9]|20)$/.test(String(draft.loops))?draft.loops:'1';
++    if(this.taskId && draft.dirty===false)this.applyTask(this.tasks.find(t=>t.id===this.taskId));
++    if(kept.length!==draft.steps.length)toast('任务草稿中已移除的点位已清理，请检查并重新保存任务');
++  },
++  async refreshWorkspace({quiet=false}={}){
++    if(!this.map || this.pointWrites || this.savePromise || this.syncBusy)return;
++    const key=this.key(),serial=this.openSerial,mutation=this.workspaceMutation;this.syncBusy=true;
++    try{
++      const [p,t]=await Promise.all([api('/api/v1/maps/'+this.map.id+'/waypoints',null,{priority:'low'}),api('/api/v1/maps/'+this.map.id+'/tasks',null,{priority:'low'})]);
++      if(key!==this.key() || serial!==this.openSerial || mutation!==this.workspaceMutation || this.pointWrites || this.savePromise)return;
++      const changed=JSON.stringify(this.points)!==JSON.stringify(p.waypoints) || JSON.stringify(this.tasks)!==JSON.stringify(t.tasks);
++      const priorTask=this.tasks.find(t=>t.id===this.taskId);
++      this.points=p.waypoints;this.tasks=t.tasks;
++      if(this.taskId && !this.taskDirty && !this.editingBlocked()){
++        const task=this.tasks.find(t=>t.id===this.taskId);
++        if(!task){this.taskId=null;this.taskDirty=true;}
++        else if(JSON.stringify(task)!==JSON.stringify(priorTask))this.applyTask(task);
++      }
++      if(changed){this.paintPoints();this.paintTasks();this.paintSteps();this.draw();window.TulayDriveMap?.draw();}
++      if(!quiet){this.newPoint();toast('点位库与任务列表已刷新，可重新选择并编辑');}
++    }catch(error){if(!quiet)throw error;}finally{this.syncBusy=false;}
++  },
+   activate(){this.active=true;if(this.picking)this.byId('mapEditTool').value='point';this.resize();this.attempt(async()=>{await this.refreshCatalog();if(!this.map && this.maps.length)await this.open(this.maps[0].id);});},
+   deactivate(){this.active=false;},
+   showOnDrive(){
+@@ -141,13 +192,14 @@
+   },
+   async open(identity,revision=null,approved=false){
+     if(!identity)return;
+-    if(this.map?.id===identity && (revision===null || this.map.revision===revision)){this.refreshControls();return this.map;}
++    if(this.map?.id===identity && (revision===null || this.map.revision===revision)){await this.refreshWorkspace();this.refreshControls();return this.map;}
+     const next={id:identity,revision};if(!approved && !this.canChangeMap(next))return null;
+     const serial=(this.openSerial || 0)+1;this.openSerial=serial;
+     const query=revision===null?'':'?revision='+revision;
+     const [m,p,t]=await Promise.all([api('/api/v1/maps/'+identity+query),api('/api/v1/maps/'+identity+'/waypoints'),api('/api/v1/maps/'+identity+'/tasks')]);
+     if(serial!==this.openSerial)return null;
+-    this.map=m.map;this.image=null;this.points=p.waypoints;this.tasks=t.tasks;this.strokes=[];this.pendingPoint=null;this.picking=false;this.taskDirty=false;this.newPoint();this.newTask();
++    this.restoring=true;this.map=m.map;this.image=null;this.points=p.waypoints;this.tasks=t.tasks;this.strokes=[];this.pendingPoint=null;this.picking=false;this.taskDirty=false;this.newPoint();this.newTask();this.restoreDraft();this.restoring=false;
++    try{localStorage.setItem('tulay-last-task-map',JSON.stringify({id:this.map.id,revision:this.map.revision}));}catch(_){}
+     this.byId('managerMapEmpty').textContent='地图图像读取中';this.byId('managerMapEmpty').classList.remove('hidden');
+     this.byId('managedMapTitle').textContent=this.map.name;this.byId('managedMapName').value=this.map.name;
+     this.byId('managedMapMeta').textContent='版本 '+this.map.revision+' · '+this.map.width+' × '+this.map.height+' · '+this.map.resolution_m.toFixed(3)+' m/格';
+@@ -155,12 +207,12 @@
+     const key=this.key();this.loadingKey=key;const image=new Image();
+     image.onload=()=>{if(this.loadingKey!==key)return;this.image=image;this.byId('managerMapEmpty').classList.add('hidden');this.fit();};
+     image.onerror=()=>{if(this.loadingKey===key)toast('地图图像读取失败');};image.src=this.map.image_url;
+-    this.paintPoints();this.paintTasks();this.draw();
++    this.paintPoints();this.paintTasks();this.paintSteps();this.draw();
+     if(this.key(window.TulayNavigation?.savedMap)!==key)window.TulayNavigation.selectSaved(this.map);
+     return this.map;
+   },
+   updatePointHeading(){const fixed=this.byId('waypointHeadingMode').value==='fixed';this.byId('waypointYaw').disabled=!fixed;this.byId('waypointYaw').required=fixed;},
+-  newPoint(){this.pointId=null;this.pendingPoint=null;for(const id of ['waypointName','waypointX','waypointY'])this.byId(id).value='';this.byId('waypointYaw').value='0';this.byId('waypointHeadingMode').value='none';this.updatePointHeading();this.byId('waypointKind').value='navigation';this.draw();},
++  newPoint(){this.pointId=null;this.pointEditToken=null;this.pendingPoint=null;for(const id of ['waypointName','waypointX','waypointY'])this.byId(id).value='';this.byId('waypointYaw').value='0';this.byId('waypointHeadingMode').value='none';this.updatePointHeading();this.byId('waypointKind').value='navigation';this.byId('waypointEditStatus').textContent='新点位 · 保存后可跨客户端使用';this.draw();},
+   newPointYaw(current=null){
+     const mode=this.byId('goalHeadingMode').value;if(mode==='none')return null;
+     if(mode==='fixed'){
+@@ -173,7 +225,7 @@
+   addCurrentPoint(){
+     const view=window.TulayDriveMap?.view?.(),pose=view?.currentPose?.();
+     if(!view?.fresh || !window.TulayNavigation?.canOverlay?.() || !pose || ![pose.x,pose.y].every(Number.isFinite))throw new Error('请先完成地图定位或手动显示对齐，并等待新鲜里程计');
+-    this.addDrivePoint({x_m:pose.x,y_m:pose.y,yaw_rad:this.newPointYaw(pose)});
++    return this.addDrivePoint({x_m:pose.x,y_m:pose.y,yaw_rad:this.newPointYaw(pose)});
+   },
+   pointFromForm(){
+     if(!this.editable())throw new Error('请先打开当前版本地图，任务执行时不能编辑');
+@@ -182,11 +234,12 @@
+     if(fields.some(value=>value==='') || fields.some(value=>!Number.isFinite(Number(value))))throw new Error('请填写有效的 X、Y 和朝向');
+     const [x,y,degrees]=fields.map(Number);if(fixed && (degrees < -180 || degrees > 180))throw new Error('朝向需在 -180 至 180 度');
+     if(!this.inside({x,y}))throw new Error('点位超出地图范围');
+-    return {id:this.pointId || this.id(),name:this.byId('waypointName').value.trim() || '任务点 '+(this.steps.length+1),x,y,yaw:fixed?degrees*Math.PI/180:null,kind:this.byId('waypointKind').value};
++    return {id:this.pointId || this.id(),name:this.byId('waypointName').value.trim(),x,y,yaw:fixed?degrees*Math.PI/180:null,kind:this.byId('waypointKind').value};
+   },
+   selectPoint(identity,index=null){
+     const point=this.points.find(p=>p.id===identity);if(!point)return;
+-    this.pointId=identity;if(index!==null)this.selectedStep=index;else this.selectedStep=this.steps.indexOf(identity);
++    this.pointId=identity;this.pointEditToken=point.edit_token;if(index!==null)this.selectedStep=index;else this.selectedStep=this.steps.indexOf(identity);
++    this.byId('waypointEditStatus').textContent='编辑 '+point.name+' · '+identity.slice(0,6)+' · 修改后点击保存点位';
+     this.byId('waypointName').value=point.name;this.byId('waypointX').value=Number(point.x.toFixed(3));this.byId('waypointY').value=Number(point.y.toFixed(3));
+     this.byId('waypointYaw').value=point.yaw===null?'':Number((point.yaw*180/Math.PI).toFixed(1));this.byId('waypointKind').value=point.kind;
+     this.byId('waypointHeadingMode').value=point.yaw===null?'none':'fixed';this.updatePointHeading();
+@@ -195,45 +248,65 @@
+     this.paintSteps();this.draw();window.TulayDriveMap?.draw();
+   },
+   upsertPoint(point){const index=this.points.findIndex(p=>p.id===point.id);if(index<0)this.points.push(point);else this.points[index]=point;},
+-  addFormPoint(){if(this.steps.length>=20)throw new Error('一条任务最多20个点');const point=this.pointFromForm();this.upsertPoint({...point,_draft:true});this.appendStep(point.id);this.paintPoints();},
++  pointLabel(point){return point.name+((this.pointNameCounts?.get(this.nameKey(point.name)) || 0)>1?' · '+point.id.slice(0,6)+'（原有重名）':'');},
++  selectAt(p,scale){
++    if(!this.map || !Number.isFinite(scale) || scale<=0)return false;
++    const hit=this.points.map(point=>({point,d:Math.hypot(point.x-p.x,point.y-p.y)*scale})).filter(v=>v.d<=14).sort((a,b)=>a.d-b.d)[0];
++    if(!hit)return false;this.selectPoint(hit.point.id);this.byId('taskPanel').scrollIntoView?.({block:'nearest',behavior:'smooth'});return true;
++  },
++  enqueuePoint(action){
++    this.workspaceMutation=(this.workspaceMutation || 0)+1;
++    this.pointWrites=(this.pointWrites || 0)+1;this.refreshControls();
++    const pending=(this.pointQueue || Promise.resolve()).catch(()=>{}).then(action);
++    const done=pending.finally(()=>{this.pointWrites--;this.refreshControls();});this.pointQueue=done;return done;
++  },
++  async writePoint(point,{automatic=false,createOnly=false,token=null}={}){
++    const key=this.key(),request={id:point.id,map_id:this.map.id,map_revision:this.map.revision,name:point.name,auto_name:automatic,create_only:createOnly,expected_edit_token:token,x_m:point.x,y_m:point.y,yaw_rad:point.yaw,kind:point.kind};
++    let result;try{result=await api('/api/v1/waypoints',request);}catch(error){if(error.status)throw error;result=await api('/api/v1/waypoints',request);}
++    if(this.key()!==key)throw new Error('点位已保存，但地图已切换，请重新打开原地图查看');
++    this.upsertPoint(result.waypoint);this.paintPoints();return result.waypoint;
++  },
++  addFormPoint(){
++    if(this.steps.length>=20)throw new Error('一条任务最多20个点');const point=this.pointFromForm(),token=this.pointEditToken,createOnly=!this.pointId;
++    return this.enqueuePoint(async()=>{if(this.steps.length>=20)throw new Error('一条任务最多20个点');const saved=await this.writePoint(point,{automatic:!point.name,createOnly,token});this.appendStep(saved.id);});
++  },
+   addDrivePoint(pose){
+     if(this.steps.length>=20)throw new Error('一条任务最多20个点');
+     if(!this.editable() || !this.mapOnDrive())throw new Error('请先打开保存地图再添加导航点');
+     if(!this.inside({x:pose.x_m,y:pose.y_m}))throw new Error('点位超出地图范围');
+     if(pose.yaw_rad!==null && !Number.isFinite(pose.yaw_rad))throw new Error('请选择有效的导航点朝向');
+-    const point={id:this.id(),name:'任务点 '+(this.steps.length+1),x:Number(pose.x_m.toFixed(3)),y:Number(pose.y_m.toFixed(3)),yaw:pose.yaw_rad,kind:'navigation',_draft:true};
+-    this.upsertPoint(point);this.appendStep(point.id);this.paintPoints();
++    const point={id:this.id(),name:'',x:Number(pose.x_m.toFixed(3)),y:Number(pose.y_m.toFixed(3)),yaw:pose.yaw_rad,kind:'navigation'};
++    return this.enqueuePoint(async()=>{if(this.steps.length>=20)throw new Error('一条任务最多20个点');const saved=await this.writePoint(point,{automatic:true,createOnly:true});this.appendStep(saved.id);});
+   },
+   appendStep(identity){
+     if(!this.editable())throw new Error('当前不能编辑导航任务');if(this.steps.length>=20)throw new Error('一条任务最多20个点');
+-    this.steps.push(identity);this.selectedStep=this.steps.length-1;this.taskDirty=true;
++    this.steps.push(identity);this.stepOptions.push({wait_s:0,require_continue:false});this.selectedStep=this.steps.length-1;this.taskDirty=true;
+     if(!this.byId('mapTaskName').value.trim()){
+       let name='导航任务',number=2;while(this.tasks.some(task=>this.nameKey(task.name)===this.nameKey(name)))name='导航任务 '+number++;
+       this.byId('mapTaskName').value=name;
+     }
+-    this.selectPoint(identity,this.selectedStep);toast('已添加第 '+this.steps.length+' 个导航点');
+-  },
+-  async savePoint(){
+-    const point=this.pointFromForm();
+-    this.pointId=point.id;
+-    const result=await api('/api/v1/waypoints',{id:point.id,map_id:this.map.id,map_revision:this.map.revision,name:point.name,x_m:point.x,y_m:point.y,yaw_rad:point.yaw,kind:point.kind});
+-    this.upsertPoint(result.waypoint);this.pointId=result.waypoint.id;this.paintPoints();this.paintSteps();this.draw();toast('导航点已保存');
++    this.selectPoint(identity,this.selectedStep);toast('点位已保存，已加入第 '+this.steps.length+' 步；任务请另行保存');
++  },
++  savePoint(){
++    if(this.pointWrites)throw new Error('正在保存点位，请稍候');const point=this.pointFromForm(),token=this.pointEditToken,createOnly=!this.pointId;
++    return this.enqueuePoint(async()=>{const saved=await this.writePoint(point,{automatic:!point.name,createOnly,token});this.selectPoint(saved.id);this.paintSteps();toast('导航点已保存，两处地图已同步');});
+   },
+   paintPoints(){
++    this.pointNameCounts=new Map();for(const point of this.points){const key=this.nameKey(point.name);this.pointNameCounts.set(key,(this.pointNameCounts.get(key) || 0)+1);}
+     const list=this.byId('waypointList');list.replaceChildren();
+     if(!this.points.length){list.textContent='暂无点位，可在任意地图视图中添加。';return;}
+     for(const point of this.points){const row=document.createElement('div');row.className='manager-list-row';
+-      row.append(this.button(point.name+(point._draft?' · 未保存':''),()=>this.selectPoint(point.id)),
++      row.append(this.button(this.pointLabel(point),()=>this.selectPoint(point.id)),
+         this.button('加入任务',()=>this.appendStep(point.id)),this.button('移除',async()=>{
+           if(this.locked())throw new Error('任务执行中不能移除点位');
+           if(!point._draft)await api('/api/v1/waypoints/'+point.id+'/archive',{map_id:this.map.id});
+-          this.points=this.points.filter(p=>p.id!==point.id);this.steps=this.steps.filter(id=>id!==point.id);this.taskDirty=true;
++          this.points=this.points.filter(p=>p.id!==point.id);const kept=this.steps.map((id,i)=>({id,options:this.arrivalOptions(i)})).filter(v=>v.id!==point.id);this.steps=kept.map(v=>v.id);this.stepOptions=kept.map(v=>v.options);this.taskDirty=true;
+           this.paintPoints();this.paintSteps();this.draw();
+         }));list.append(row);
+     }
+   },
+   newTask(){
+-    this.taskId=null;this.steps=[];this.selectedStep=0;this.taskDirty=false;this.picking=false;this.points=this.points.filter(point=>!point._draft);
++    this.taskId=null;this.steps=[];this.stepOptions=[];this.selectedStep=0;this.taskDirty=false;this.picking=false;this.points=this.points.filter(point=>!point._draft);
+     this.byId('mapTaskName').value='';this.byId('mapTaskLoops').value='1';this.paintSteps();this.paintTasks();this.draw();window.TulayDriveMap?.draw();
+   },
+   setPicking(value){
+@@ -243,20 +316,45 @@
+     this.refreshControls();this.byId('map').classList.toggle('select-goal',this.picking);
+     toast(this.picking?'点击地图按顺序添加导航点，尚不运动':'已结束地图加点');
+   },
+-  undoStep(){if(this.locked())return;this.steps.pop();this.selectedStep=Math.max(0,this.steps.length-1);this.taskDirty=true;this.paintSteps();this.draw();window.TulayDriveMap?.draw();},
+-  clearSteps(){if(this.locked())return;this.steps=[];this.selectedStep=0;this.taskDirty=true;this.paintSteps();this.draw();window.TulayDriveMap?.draw();},
++  undoStep(){if(this.locked())return;this.steps.pop();this.stepOptions.pop();this.selectedStep=Math.max(0,this.steps.length-1);this.taskDirty=true;this.paintSteps();this.draw();window.TulayDriveMap?.draw();},
++  clearSteps(){if(this.locked())return;this.steps=[];this.stepOptions=[];this.selectedStep=0;this.taskDirty=true;this.paintSteps();this.draw();window.TulayDriveMap?.draw();},
+   refreshControls(){
++    this.rememberDraft();
+     const editable=this.editable(),count=this.steps.length,live=window.TulayNavigation?.liveValue?.gateway;
+     this.byId('taskMapBadge').textContent=this.map?this.map.name+' · v'+this.map.revision:'未选择地图';
+-    this.byId('routeSummary').textContent=this.map?(count+' 个导航点 · '+(this.taskDirty?'未保存更改':this.taskId?'已保存':'新任务')):'打开保存地图后，在地图上添加导航点。';
++    this.byId('routeSummary').textContent=this.map?(count+' 个步骤 · '+(this.pointWrites?'正在保存点位…':this.taskDirty?'任务草稿已暂存本机 · 请保存任务':this.taskId?'任务已保存':'新任务')):'打开保存地图后，在地图上添加导航点。';
+     for(const id of ['mapGoalToggle','editRoute']){const button=this.byId(id);button.disabled=!editable || !this.mapOnDrive();button.textContent=this.picking?'加点中 · 点击结束':'地图加点';button.setAttribute('aria-pressed',String(this.picking));}
+     this.byId('snapGrid').disabled=!editable;this.byId('undoRoute').disabled=!editable || !count;this.byId('clearRoute').disabled=!editable || !count;
+     this.byId('addCurrentWaypoint').disabled=!editable || !this.mapOnDrive();
+     this.byId('deleteManagedMap').disabled=!editable || live?.active_map?.map_id===this.map?.id;
+     this.byId('saveNavigationTask').disabled=!editable || !count;this.byId('mapTaskLoops').disabled=this.locked();this.byId('mapTaskName').disabled=this.locked();
++    for(const input of this.byId('mapTaskSteps').querySelectorAll?.('input') || [])input.disabled=this.locked();
+     this.byId('executeNavGoal').disabled=!count || this.locked() || !this.mapOnDrive();
+     this.byId('executeNavGoal').textContent=!live?.readiness?.can_send_goal?'查看导航准备':this.taskDirty || !this.taskId?'保存并执行任务':'执行导航任务';
+     this.byId('navigationPreparationHint').textContent=live?.readiness?.can_send_goal?'导航已就绪 · 按地图障碍物规划绕行':window.TulayNavigation?.liveValue?.mapping?.engine==='cartographer'?'当前 Cartographer 正在建图；使用旧地图导航需结束建图后加载地图定位。':'准备顺序：加载地图 → 设置并确认位姿 → 启动 Nav2 → 执行任务';
++  },
++  arrivalOptions(index){
++    this.stepOptions ||= [];return this.stepOptions[index] ||= {wait_s:0,require_continue:false};
++  },
++  swapSteps(a,b){
++    const first=this.arrivalOptions(a),second=this.arrivalOptions(b);
++    [this.steps[a],this.steps[b]]=[this.steps[b],this.steps[a]];
++    [this.stepOptions[a],this.stepOptions[b]]=[second,first];
++  },
++  arrivalFields(index){
++    const settings=this.arrivalOptions(index),box=document.createElement('div');box.className='task-arrival-options';
++    const label=document.createElement('label'),caption=document.createElement('span'),wait=document.createElement('input');
++    caption.textContent='停留 / 秒';wait.type='number';wait.min='0';wait.max='3600';wait.step='0.5';wait.value=settings.wait_s;wait.setAttribute('aria-label','第'+(index+1)+'点停留秒数');label.append(caption,wait);
++    const manualLabel=document.createElement('label'),manual=document.createElement('input'),manualText=document.createElement('span');
++    manual.type='checkbox';manual.checked=settings.require_continue;manualText.textContent='人工继续';manualLabel.append(manual,manualText);
++    const change=()=>{
++      if(this.locked())return;
++      const text=wait.value.trim(),seconds=Number(text);
++      if(!text || !Number.isFinite(seconds) || seconds<0 || seconds>3600){wait.value=settings.wait_s;toast('停留时间需为0～3600秒');return;}
++      settings.wait_s=seconds;settings.require_continue=manual.checked;this.taskDirty=true;this.refreshControls();
++    };
++    wait.addEventListener('change',change);manual.addEventListener('change',change);
++    wait.disabled=manual.disabled=this.locked();box.append(label,manualLabel);return box;
+   },
+   paintSteps(){
+     const list=this.byId('mapTaskSteps');list.replaceChildren();this.refreshControls();
+@@ -268,13 +366,14 @@
+     this.steps.forEach((identity,index)=>{const point=this.points.find(p=>p.id===identity),row=document.createElement('div');row.className='manager-step'+(index===this.selectedStep?' selected':'');
+       const select=this.button('',()=>this.selectPoint(identity,index));select.className='step-select';const name=document.createElement('b'),position=document.createElement('span');
+       name.textContent=(index+1)+'. '+(point?.name || '点位已移除');position.className='step-position';position.textContent=point?point.x.toFixed(2)+', '+point.y.toFixed(2)+' m · '+(point.yaw===null?'不指定朝向':(point.yaw*180/Math.PI).toFixed(0)+'°'):'';select.append(name,position);
+-      row.append(select,this.button('↑',()=>{if(this.locked())return;if(index>0)[this.steps[index-1],this.steps[index]]=[this.steps[index],this.steps[index-1]];this.taskDirty=true;this.selectedStep=Math.max(0,index-1);this.paintSteps();this.draw();window.TulayDriveMap?.draw();}),
+-        this.button('↓',()=>{if(this.locked())return;if(index<this.steps.length-1)[this.steps[index+1],this.steps[index]]=[this.steps[index],this.steps[index+1]];this.taskDirty=true;this.selectedStep=Math.min(this.steps.length-1,index+1);this.paintSteps();this.draw();window.TulayDriveMap?.draw();}),
+-        this.button('移除',()=>{if(this.locked())return;this.steps.splice(index,1);this.taskDirty=true;this.selectedStep=Math.min(this.selectedStep,this.steps.length-1);this.paintSteps();this.draw();window.TulayDriveMap?.draw();}));list.append(row);
++      row.append(select,this.button('↑',()=>{if(this.locked())return;if(index>0)this.swapSteps(index-1,index);this.taskDirty=true;this.selectedStep=Math.max(0,index-1);this.paintSteps();this.draw();window.TulayDriveMap?.draw();}),
++        this.button('↓',()=>{if(this.locked())return;if(index<this.steps.length-1)this.swapSteps(index+1,index);this.taskDirty=true;this.selectedStep=Math.min(this.steps.length-1,index+1);this.paintSteps();this.draw();window.TulayDriveMap?.draw();}),
++        this.button('移除',()=>{if(this.locked())return;this.steps.splice(index,1);this.stepOptions.splice(index,1);this.taskDirty=true;this.selectedStep=Math.min(this.selectedStep,this.steps.length-1);this.paintSteps();this.draw();window.TulayDriveMap?.draw();}));row.append(this.arrivalFields(index));list.append(row);
+     });
+     window.TulayDriveMap?.draw();
+   },
+   saveTask(){
++    if(this.pointWrites)throw new Error('点位正在保存，请稍候再保存任务');
+     if(this.savePromise)return this.savePromise;
+     this.savePromise=this.persistTask().finally(()=>{this.savePromise=null;this.refreshControls();});this.refreshControls();return this.savePromise;
+   },
+@@ -289,11 +388,12 @@
+       const value=await api('/api/v1/waypoints',{id:point.id,map_id:this.map.id,map_revision:this.map.revision,name:point.name,x_m:point.x,y_m:point.y,yaw_rad:point.yaw,kind:point.kind});
+       if(this.key()!==key)throw new Error('地图已切换，请重新检查任务');this.upsertPoint(value.waypoint);
+     }
+-    const value={map_id:this.map.id,map_revision:this.map.revision,name,waypoint_ids:[...this.steps],loops};if(this.taskId)value.id=this.taskId;
++    const value={map_id:this.map.id,map_revision:this.map.revision,name,waypoint_ids:[...this.steps],steps:this.steps.map((identity,i)=>({...this.arrivalOptions(i),waypoint_id:identity})),loops};if(this.taskId)value.id=this.taskId;
+     const result=await api('/api/v1/tasks',value);if(this.key()!==key)throw new Error('地图已切换，请重新检查任务');
+     this.taskId=result.task_id;this.taskDirty=false;this.tasks=(await api('/api/v1/maps/'+this.map.id+'/tasks')).tasks;this.paintPoints();this.paintTasks();this.paintSteps();toast('导航任务已保存');return this.taskId;
+   },
+   async executeCurrent(){
++    if(this.pointWrites)throw new Error('点位正在保存，请稍候再执行任务');
+     if(!this.map || !this.steps.length)throw new Error('请先添加导航任务点');
+     let state;
+     try{({state}=await window.TulayH7.current(this.map));if(!state.readiness?.can_send_goal)throw new Error(state.readiness?.reasons?.join('；') || '导航尚未就绪');}
+@@ -301,13 +401,16 @@
+     if(this.taskDirty || !this.taskId)await this.saveTask();
+     await window.TulayH7.executeTask(this.map,this.taskId);
+   },
++  applyTask(task){
++    this.taskId=task.id;this.steps=[...task.waypoint_ids];this.stepOptions=this.steps.map((id,i)=>({wait_s:task.steps?.[i]?.wait_s ?? 0,require_continue:task.steps?.[i]?.require_continue ?? false}));this.selectedStep=0;this.taskDirty=false;this.picking=false;
++    this.byId('mapTaskName').value=task.name;this.byId('mapTaskLoops').value=task.loops;
++  },
+   paintTasks(){
+     const list=this.byId('mapTaskList');list.replaceChildren();if(!this.tasks.length){list.textContent='暂无已保存任务';return;}
+     for(const task of this.tasks){const row=document.createElement('div');row.className='task-list-row';const button=this.button(task.name+(task.needs_review?' · 需复核':''),()=>{
+       if(this.locked())throw new Error('任务执行中不能切换任务');
+       if(this.taskDirty && !window.confirm('是否放弃当前任务的未保存更改？'))return;
+-      this.taskId=task.id;this.steps=[...task.waypoint_ids];this.selectedStep=0;this.taskDirty=false;this.picking=false;
+-      this.byId('mapTaskName').value=task.name;this.byId('mapTaskLoops').value=task.loops;this.paintSteps();this.paintTasks();this.draw();
++      this.applyTask(task);this.paintSteps();this.paintTasks();this.draw();
+       if(this.steps.length)this.selectPoint(this.steps[0],0);
+     });button.classList.toggle('selected',task.id===this.taskId);row.append(button,this.button('删除',()=>this.deleteTask(task)));list.append(row);}
+   },
+@@ -334,7 +437,10 @@
+     if(this.key()===key)render(this.byId('taskTrashList'),tasks.tasks,async(item,name)=>{await api('/api/v1/tasks/'+item.id+'/restore',{map_id:identity,name});this.tasks=(await api('/api/v1/maps/'+identity+'/tasks')).tasks;this.paintTasks();await this.refreshRecycle();toast('任务已恢复');});
+   },
+   renderDrive(ctx,project){
+-    if(!this.mapOnDrive())return;const points=this.steps.map(identity=>this.points.find(point=>point.id===identity)).filter(Boolean);if(!points.length)return;
++    if(!this.mapOnDrive())return;const points=this.steps.map(identity=>this.points.find(point=>point.id===identity)).filter(Boolean);
++    ctx.save();ctx.font='11px sans-serif';ctx.textAlign='left';
++    for(const point of this.points){if(this.steps.includes(point.id))continue;const [x,y]=project(point.x,point.y);ctx.beginPath();ctx.arc(x,y,6,0,Math.PI*2);ctx.fillStyle=point.id===this.pointId?'#cc9143':'#1688e8';ctx.fill();ctx.fillStyle=window.TulayConsole.theme==='dark'?'#dbe8f6':'#193d5c';ctx.fillText(this.pointLabel(point),x+9,y-8);}
++    ctx.restore();if(!points.length)return;
+     ctx.save();ctx.strokeStyle='#cc9143';ctx.lineWidth=1.8;ctx.setLineDash([5,5]);ctx.beginPath();
+     points.forEach((point,index)=>{const p=project(point.x,point.y);index?ctx.lineTo(...p):ctx.moveTo(...p);});ctx.stroke();ctx.setLineDash([]);
+     points.forEach((point,index)=>{const [x,y]=project(point.x,point.y);ctx.beginPath();ctx.arc(x,y,10,0,Math.PI*2);ctx.fillStyle=index===this.selectedStep?'#1688e8':'#fff8ed';ctx.fill();ctx.strokeStyle='#cc9143';ctx.stroke();
+@@ -350,11 +456,9 @@
+     const b=this.canvas.getBoundingClientRect(),p=this.world(event.clientX-b.left,event.clientY-b.top);if(!this.inside(p))return;
+     this.byId('managerCursor').textContent='map：'+p.x.toFixed(3)+', '+p.y.toFixed(3)+' m';
+     if(tool==='point'){
++      if(!this.picking && this.selectAt(p,this.camera.scale))return;
+       if(this.picking){
+-        try{
+-          const angle=this.newPointYaw();
+-          this.addDrivePoint({x_m:p.x,y_m:p.y,yaw_rad:angle});
+-        }catch(error){toast(error.message);}
++        this.attempt(()=>this.addDrivePoint({x_m:p.x,y_m:p.y,yaw_rad:this.newPointYaw()}));
+       }else{this.byId('waypointX').value=p.x.toFixed(3);this.byId('waypointY').value=p.y.toFixed(3);this.pendingPoint=p;}
+     }
+     else{
+--- /home/norco/car_controller/web/style.css (installed baseline)
++++ /home/norco/car_controller/web/style.css (candidate)
+@@ -173,3 +173,7 @@
+ 
+ /* Release label stays subtle beside the product name. */
+ .brand .app-version{display:inline-block;vertical-align:middle;font:400 10px/1.4 var(--mono);letter-spacing:0;color:#a3acb8;margin-left:6px;white-space:nowrap}
++
++/* Per-occurrence arrival settings and a read-only navigation log dialog. */
++.navigation-task-steps .manager-step{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,auto);align-items:center}.task-arrival-hint{padding:0 0 10px;color:var(--muted);font-size:11px;line-height:1.6}.task-arrival-options{grid-column:1/-1;display:flex;gap:18px;align-items:center;padding:6px 0 2px;border-top:1px solid var(--line);margin-top:4px}.task-arrival-options label{display:flex;gap:7px;align-items:center;font-size:11px;color:var(--muted)}.task-arrival-options input[type=number]{width:84px;padding:5px 7px;margin:0;font-size:11px}.task-arrival-options input[type=checkbox]{width:auto;margin:0;accent-color:var(--brand)}
++.nav-log-dialog{width:min(1080px,94vw);max-height:88vh;padding:0;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);box-shadow:0 18px 70px #0003}.nav-log-dialog[open]{display:flex;flex-direction:column}.nav-log-dialog::backdrop{background:#16243880}.nav-log-header,.nav-log-toolbar,.nav-log-footer{display:flex;align-items:center;gap:12px;padding:15px 18px;border-bottom:1px solid var(--line)}.nav-log-header{justify-content:space-between}.nav-log-header h2{font-size:16px}.nav-log-header p{font-size:11px;color:var(--muted);margin-top:5px}.nav-log-toolbar label{display:flex;align-items:center;gap:10px;flex:1;min-width:0;font-size:11px}.nav-log-toolbar select{flex:1;min-width:0;max-width:640px;padding:8px;border:1px solid var(--line);border-radius:7px;background:var(--field);color:var(--ink)}.nav-log-toolbar button,.nav-log-footer button{font-size:11px;white-space:nowrap}.nav-log-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;padding:16px 18px;overflow:auto;min-height:0}.nav-log-body h3{font-size:12px;margin:0 0 9px}.nav-log-body h3 span{font-size:10px;font-weight:400;color:var(--muted)}.nav-run-summary{font-size:12px;white-space:pre-wrap;line-height:1.8;background:var(--field);border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:15px;overflow-wrap:anywhere}.nav-run-events{padding:0 0 0 18px;margin:0;font-size:11px;line-height:1.8;max-height:280px;overflow:auto}.nav-run-events li{padding-bottom:5px;overflow-wrap:anywhere}.nav-log-body pre{margin:0;padding:11px;background:var(--field);border:1px solid var(--line);border-radius:8px;font:11px/1.7 var(--mono);white-space:pre-wrap;overflow:auto;overflow-wrap:anywhere;max-height:430px}.nav-log-note{font-size:10px;line-height:1.6;color:var(--muted);margin-top:7px}.nav-log-error{font-size:11px;color:var(--red);padding:0 18px;white-space:pre-wrap}.nav-log-error:not(:empty){padding-top:10px}.nav-log-footer{justify-content:space-between;border-top:1px solid var(--line);border-bottom:0;font-size:10px;color:var(--muted)}@media(max-width:760px){.nav-log-body{grid-template-columns:1fr}.nav-log-toolbar{flex-wrap:wrap}.nav-log-toolbar label{flex-basis:100%}.nav-log-header,.nav-log-toolbar,.nav-log-footer{padding:12px}.nav-log-body{padding:12px}.task-arrival-options{gap:10px}}
+--- /home/norco/car_controller/web/task_log.js (installed baseline)
++++ /home/norco/car_controller/web/task_log.js (candidate)
+@@ -0,0 +1,89 @@
++'use strict';
++window.TulayTaskLog={
++  runs:[],cursor:null,selected:null,serial:0,timer:null,refreshing:false,
++  labels:{PENDING:'等待受理',RUNNING:'处理中',GOAL_PENDING:'等待导航接受',EXECUTING:'导航中',ARRIVED:'已到达',SETTLING:'到点停车',WAITING_TIME:'定时停留',WAITING_OPERATOR:'等待人工继续',CONTINUING:'已人工放行',CANCELING:'正在取消',SUCCEEDED:'已完成',CANCELED:'已取消',ABORTED:'已中止',FAILED:'失败',REJECTED:'未受理'},
++  byId(id){return document.getElementById(id);},
++  isOpen(){return Boolean(this.byId('navigationLogDialog').open);},
++  time(value){return Number.isFinite(value)?new Date(value*1000).toLocaleString('zh-CN',{hour12:false}):'--';},
++  async attempt(fn){try{return await fn();}catch(error){this.byId('navLogError').textContent=error.message;return null;}},
++  async open(){
++    if(window.TulayDriveMap?.motionActive?.())stopHeld();
++    const dialog=this.byId('navigationLogDialog');
++    if(!dialog.open){if(dialog.showModal)dialog.showModal();else dialog.open=true;}
++    this.byId('navLogError').textContent='';
++    clearInterval(this.timer);this.timer=setInterval(()=>{if(this.isOpen() && !document.hidden){if(typeof authenticated!=='undefined' && !authenticated){this.close();return;}this.attempt(()=>this.refreshDetails());}},2000);
++    await this.attempt(()=>this.loadHistory(false));
++  },
++  close(){
++    clearInterval(this.timer);this.timer=null;this.serial++;
++    const dialog=this.byId('navigationLogDialog');if(dialog.close)dialog.close();else dialog.open=false;
++  },
++  async loadHistory(more=false){
++    const serial=++this.serial,cursor=more?this.cursor:null;
++    const value=await api('/api/v1/navigation/runs?limit=20'+(cursor?'&cursor='+encodeURIComponent(cursor):''),null,{timeoutMs:2000,priority:'low'});
++    if(serial!==this.serial || !this.isOpen())return;
++    const previous=this.selected,rows=more?[...this.runs,...(value.runs || [])]:(value.runs || []);
++    this.runs=[...new Map(rows.map(row=>[row.job_id,row])).values()];this.cursor=value.next_cursor;
++    this.byId('moreNavigationRuns').disabled=!this.cursor;
++    const select=this.byId('navRunSelect');select.replaceChildren();
++    for(const row of this.runs){const option=document.createElement('option');option.value=row.job_id;option.textContent=this.time(row.created_at)+' · '+(row.task_name || '旧导航记录')+' · '+(this.labels[row.state] || row.state);select.append(option);}
++    const active=window.TulayH7?.activeJob;
++    this.selected=this.runs.some(row=>row.job_id===previous)?previous:this.runs.some(row=>row.job_id===active)?active:this.runs[0]?.job_id || null;
++    if(this.selected)select.value=this.selected;
++    else{const option=document.createElement('option');option.value='';option.textContent='尚无导航执行记录';select.append(option);}
++    this.byId('navLogError').textContent='';await this.refreshDetails();
++  },
++  async refreshDetails(){
++    if(this.refreshing || !this.isOpen())return;
++    this.refreshing=true;const selected=this.selected,serial=this.serial;
++    try{
++      const requests=[api('/api/v1/navigation/log',null,{timeoutMs:2000,priority:'low'})];
++      if(selected)requests.push(api('/api/v1/navigation/runs/'+selected,null,{timeoutMs:2000,priority:'low'}));
++      const values=await Promise.allSettled(requests);
++      if(serial!==this.serial || !this.isOpen() || selected!==this.selected)return;
++      const errors=[];
++      if(values[0].status==='fulfilled'){
++        const log=values[0].value;this.byId('navRawLog').textContent=log.text || '日志为空';
++        this.byId('navRawLogSource').textContent=(log.source || '')+(log.truncated?' · 最近片段':'');
++      }else errors.push('运行日志：'+values[0].reason.message);
++      if(selected && values[1].status==='fulfilled')this.renderRun(values[1].value);
++      else if(selected)errors.push('任务记录：'+values[1].reason.message);
++      else{
++        this.byId('navRunSummary').textContent=window.TulayH7?.jobView?.reason || '尚无导航执行记录。导航启动失败时，可查看右侧运行日志。';
++        this.byId('navRunEvents').replaceChildren();this.byId('navRunEventsHint').textContent='';
++      }
++      this.byId('navLogError').textContent=errors.join('\n');
++    }finally{this.refreshing=false;if(this.isOpen() && (serial!==this.serial || selected!==this.selected))this.attempt(()=>this.refreshDetails());}
++  },
++  renderRun(detail){
++    const job=detail.job,context=job.stop_context;
++    const lines=['任务：'+(job.task_name || '旧导航记录'),'状态：'+(this.labels[job.state] || job.state),
++      '地图：'+(job.map_name || job.map_id || '--')+' · 版本 '+(job.map_revision ?? '--'),
++      '进度：第 '+(job.lap || 0)+' 轮 · 第 '+(job.point_index || 0)+'/'+(job.point_count || job.plan?.length || 0)+' 点'+(job.target_name?' · '+job.target_name:''),
++      '开始：'+this.time(job.started_at || job.created_at),'结束：'+this.time(job.finished_at),'结果／停止原因：'+(job.reason || '尚未结束')];
++    if(job.state==='WAITING_TIME')lines.push('停留剩余：'+Math.ceil(job.wait_remaining_s || 0)+' 秒');
++    if(job.state==='WAITING_OPERATOR')lines.push('等待人工继续；请使用持有任务监督的页面放行。');
++    if(context?.code)lines.push('停止代码：'+context.code);
++    if(context?.base)lines.push('底盘：'+(context.base.state || '--')+' · '+(context.base.reason || context.base.communication_error || '--'));
++    this.byId('navRunSummary').textContent=lines.join('\n');
++    const list=this.byId('navRunEvents');list.replaceChildren();
++    for(const event of detail.events || []){const li=document.createElement('li');li.textContent=this.time(event.at_s)+' · '+(this.labels[event.state] || event.state)+(event.point_index?' · 第'+event.point_index+'点':'')+(event.target_name?' '+event.target_name:'')+(event.reason?' · '+event.reason:'');list.append(li);}
++    this.byId('navRunEventsHint').textContent=detail.events_truncated?'显示最近200条事件；较早事件未在本窗口展示。':detail.events?.length?'任务关键事件已持久化。':'此记录未保存分步事件，可查看结果和停止原因。';
++  },
++  onJob(job){
++    if(!this.isOpen() || this.selected!==job.job_id)return;
++    // The regular task watcher updates status; event/log polling remains bounded.
++    const text=this.byId('navRunSummary');if(job.reason && !text.textContent.includes(job.reason))text.textContent+='\n最新：'+(this.labels[job.state] || job.state)+' · '+job.reason;
++  },
++  setup(){
++    this.byId('openNavigationLog').addEventListener('click',()=>this.open());
++    this.byId('closeNavigationLog').addEventListener('click',()=>this.close());
++    this.byId('refreshNavigationLog').addEventListener('click',()=>this.attempt(()=>this.loadHistory(false)));
++    this.byId('moreNavigationRuns').addEventListener('click',()=>this.attempt(()=>this.loadHistory(true)));
++    this.byId('navRunSelect').addEventListener('change',()=>{this.selected=this.byId('navRunSelect').value || null;this.serial++;this.byId('navRunSummary').textContent='正在读取所选记录…';this.attempt(()=>this.refreshDetails());});
++    this.byId('navLogStop').addEventListener('click',()=>this.byId('stopButton').click());
++    const dialog=this.byId('navigationLogDialog');dialog.addEventListener('close',()=>{clearInterval(this.timer);this.timer=null;this.serial++;});
++    dialog.addEventListener('keydown',event=>{if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d','q','c'].includes(event.key.toLowerCase()))event.stopPropagation();});
++  }
++};
++window.TulayTaskLog.setup();
+--- /home/norco/car_controller/web/app.js (installed baseline)
++++ /home/norco/car_controller/web/app.js (candidate)
+@@ -907,13 +907,14 @@
+   const displayPose=mapFrameActive() && rawOdom?shown(rawOdom.x_m,rawOdom.y_m,rawOdom.yaw_rad):pose || (localPreview ? {x:0,y:0,yaw:0} : null);
+   if(!offline && showRobot && displayPose) {
+     const [x,y]=project(displayPose.x,displayPose.y);
++    // Physical outer envelope, including wheels: X forward 0.70 m, Y left 0.55 m.
++    const length=0.70*camera.scale,width=0.55*camera.scale;
+     context.save();context.translate(x,y);context.rotate(-displayPose.yaw);
+-    context.fillStyle=palette.aura;context.beginPath();context.arc(0,0,36,0,Math.PI*2);context.fill();
+     context.globalAlpha=odomFresh?1:.4;
+-    context.fillStyle=palette.wheel;context.fillRect(-14,-19,24,5);context.fillRect(-14,14,24,5);
++    context.fillStyle=palette.wheel;context.fillRect(-length*.35,-width/2,length*.6,width*.13);context.fillRect(-length*.35,width*.37,length*.6,width*.13);
+     context.fillStyle=palette.car;context.strokeStyle=palette.carStroke;context.lineWidth=2;context.beginPath();
+-    context.roundRect(-19,-14,37,28,7);context.fill();context.stroke();
+-    context.fillStyle=palette.carArrow;context.beginPath();context.moveTo(11,0);context.lineTo(-1,-6);context.lineTo(-1,6);context.closePath();context.fill();
++    context.roundRect(-length/2,-width*.36,length,width*.72,Math.min(length*.15,width*.18));context.fill();context.stroke();
++    context.fillStyle=palette.carArrow;context.beginPath();context.moveTo(length*.30,0);context.lineTo(-length*.03,-width*.16);context.lineTo(-length*.03,width*.16);context.closePath();context.fill();
+     context.restore();
+   }
+   if(mapFrameActive())window.TulayH7?.renderOverlay(context,project);
+@@ -1009,12 +1010,13 @@
+   const clicked=displayPointFromCanvas(event.clientX,event.clientY),manager=window.TulayMapManager;
+   if(controlMode==='point' && manualPointPicking){manualPointTarget(clicked);return;}
+   if(!manager?.picking){
++    if(mapFrameActive() && manager?.mapOnDrive() && manager.selectAt?.(clicked,camera.scale))return;
+     const label=byId('navCursor');if(label)label.textContent=(mapFrameActive()?'地图':'里程计')+'：X '+clicked.x.toFixed(3)+' m，Y '+clicked.y.toFixed(3)+' m';return;
+   }
+   if(!mapFrameActive() || !manager.mapOnDrive()){toast('请先打开保存地图');return;}
+   try{
+     const yaw=manager.newPointYaw();
+-    manager.addDrivePoint({x_m:clicked.x,y_m:clicked.y,yaw_rad:yaw});
++    await manager.addDrivePoint({x_m:clicked.x,y_m:clicked.y,yaw_rad:yaw});
+   }catch(error){toast(error.message);}
+ });
+ canvas.addEventListener('pointercancel',()=>{dragging=null;});

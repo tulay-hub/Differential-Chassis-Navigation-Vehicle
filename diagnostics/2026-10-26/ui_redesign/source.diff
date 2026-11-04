@@ -1,0 +1,307 @@
+--- before/web/index.html
++++ after/web/index.html
+@@ -1,16 +1,38 @@
+ <!doctype html>
+-<html lang="zh-CN">
++<html lang="zh-CN" data-theme="light">
+ <head>
+   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+   <title>灵心tulay · 小车控制台</title><link rel="stylesheet" href="./style.css">
+ </head>
+ <body>
+ <section id="loginView" class="login-view">
+-  <div class="login-brand"><span class="logo" aria-label="灵心tulay 标识">灵</span><span>灵心tulay <small>MOBILE ROBOT</small></span></div>
++  <div class="login-brand"><span class="logo" aria-label="灵心tulay 标识"><svg class="brand-mark" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M12 10v20h18M19 10v13h11M26 10v6h4"/><circle cx="12" cy="10" r="2"/><circle cx="19" cy="10" r="2"/><circle cx="26" cy="10" r="2"/></svg></span><span>灵心tulay <small>LINKERBOT · MOBILE ROBOT</small></span></div>
++  <div class="login-visual" aria-hidden="true">
++    <span class="visual-kicker"><i></i> THE ROBOT WORKSPACE</span>
++    <h2>感知每一刻<br><em>掌握每一步。</em></h2>
++    <p>将状态、轨迹与任务，收拢于同一个工作空间。</p>
++    <div class="robot-illustration">
++      <svg viewBox="0 0 620 360" fill="none">
++        <g class="illustration-grid"><path d="M30 230 310 68l280 162-280 162zM80 258 360 96M130 287 410 125M180 316 460 154M230 345 510 183M30 230 310 392M80 201 360 363M130 172 410 334M180 143 460 305M230 114 510 276"/></g>
++        <ellipse class="illustration-shadow" cx="318" cy="272" rx="175" ry="49"/>
++        <g class="illustration-wheel"><path d="M151 191v51c0 15 22 29 40 29 12 0 21-8 21-20v-49M424 175v51c0 15 22 29 40 29 12 0 21-8 21-20v-49"/><ellipse cx="181" cy="201" rx="31" ry="18"/><ellipse cx="454" cy="185" rx="31" ry="18"/><path d="m163 219 28 16m247-32 28 16"/></g>
++        <path class="illustration-side" d="m169 158 151 88 155-90v49l-155 89-151-88z"/>
++        <path class="illustration-top" d="m169 158 151-88 155 86-155 90z"/>
++        <path class="illustration-detail" d="m198 157 122-70 123 69-123 72zM320 246v48m-122-90 97 56m50 0 101-58"/>
++        <path class="illustration-accent" d="m233 157 87-50 88 49-88 51z"/>
++        <path class="illustration-core" d="m276 155 44-26 44 25-44 26z"/>
++        <path class="illustration-detail" d="m275 155 45 26 44-27M320 180v27"/>
++        <path class="illustration-line" d="m213 136-61-35H73m344 94 66 38h63M320 109V38"/>
++        <circle class="illustration-point" cx="213" cy="136" r="4"/><circle class="illustration-point" cx="417" cy="195" r="4"/><circle class="illustration-point" cx="320" cy="109" r="4"/>
++        <g class="illustration-label"><text x="68" y="92">LIDAR / PERCEPTION</text><text x="452" y="252">MOTION / CONTROL</text><text x="327" y="42">ROBOT BASE</text></g>
++      </svg>
++    </div>
++    <div class="visual-specs"><span><b>01</b>实时状态</span><span><b>02</b>运动控制</span><span><b>03</b>任务协同</span></div>
++  </div>
+   <div class="login-card">
+-    <span class="eyebrow">LOCAL CONTROL · 本地控制</span>
+-    <h1>连接你的移动机器人</h1>
+-    <p>实时观察位置与轨迹，掌握每一次移动。</p>
++    <span class="eyebrow">WELCOME TO YOUR WORKSPACE</span>
++    <h1>连接你的<br><span>移动机器人</span></h1>
++    <p>登录本地工作台，查看底盘状态与运动轨迹。</p>
+     <form id="loginForm">
+       <label>账号<input id="username" autocomplete="username" value="norco" required></label>
+       <label>密码<input id="password" type="password" autocomplete="current-password" placeholder="输入网页登录密码" required></label>
+@@ -23,18 +45,20 @@
+ </section>
+ <div id="appView" class="app hidden">
+   <header>
+-    <div class="brand"><span class="logo" aria-label="灵心tulay 标识">灵</span><div><b>灵心tulay</b><small>移动机器人控制台</small></div></div>
++    <div class="brand"><span class="logo" aria-label="灵心tulay 标识"><svg class="brand-mark" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M12 10v20h18M19 10v13h11M26 10v6h4"/><circle cx="12" cy="10" r="2"/><circle cx="19" cy="10" r="2"/><circle cx="26" cy="10" r="2"/></svg></span><div><b>灵心tulay</b><small>LINKERBOT · ROBOT CONTROL</small></div></div>
+     <div class="header-state"><span id="connectionDot" class="dot"></span><span id="connectionLabel">正在连接</span><span class="divider"></span><span id="modeLabel">里程计视图</span></div>
+-    <div class="header-actions"><a class="panel-link network-shortcut" href="#networkPanel" data-workspace-target="network">Wi-Fi / 网络</a><button id="stopButton" class="stop-button">■ 停车 <kbd>Space</kbd></button><button id="estopButton" class="danger">软件急停</button><button id="logoutButton" class="icon-button" title="退出登录">退出</button></div>
++    <div class="header-actions"><button id="themeToggle" class="theme-toggle" type="button" title="切换到深色模式" aria-label="切换界面主题"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><span id="themeToggleLabel">深色模式</span></button><a class="panel-link network-shortcut" href="#networkPanel" data-workspace-target="network">Wi-Fi / 网络</a><button id="stopButton" class="stop-button">■ 停车 <kbd>Space</kbd></button><button id="estopButton" class="danger">软件急停</button><button id="logoutButton" class="icon-button" title="退出登录">退出</button></div>
+   </header>
+   <main>
+     <div id="previewBanner" class="preview-banner hidden" role="status"><div><b>本地只读预览</b><p>网格和小车为界面示意，当前位置、轨迹及状态需连接小车后读取。遥控和参数设置在本地预览中不可用。</p></div><a href="http://192.168.30.66:8080/">有线控制台 →</a><a href="http://192.168.66.1:8080/">热点控制台 →</a></div>
+-    <div class="page-title"><div><span class="eyebrow">ROBOT WORKSPACE</span><h1 id="workspaceTitle">驾驶与任务</h1><p id="workspaceDescription">观察实时轨迹，操作遥控和多点路线。</p></div><div id="statePill" class="state-pill">等待底盘</div></div>
+-    <nav class="workspace-nav" aria-label="控制台功能分区" role="tablist">
+-      <button class="selected" data-workspace-target="drive" role="tab" aria-selected="true" aria-controls="driveView">驾驶与任务</button>
+-      <button data-workspace-target="diagnostics" role="tab" aria-selected="false" aria-controls="diagnosticsPanel">设备诊断</button>
+-      <button data-workspace-target="network" role="tab" aria-selected="false" aria-controls="networkPanel">网络设置</button>
+-      <button data-workspace-target="api" role="tab" aria-selected="false" aria-controls="apiPanel">API 接入</button>
++    <div class="page-title"><div><span class="eyebrow">MOBILE ROBOT / WORKSPACE</span><h1 id="workspaceTitle">驾驶与任务</h1><p id="workspaceDescription">观察实时轨迹，操作遥控和多点路线。</p></div><div id="statePill" class="state-pill">等待底盘</div></div>
++    <nav class="workspace-nav" aria-label="控制台功能分区" role="tablist"><div class="nav-caption">WORKSPACE <span>工作空间</span></div>
++      <button class="workspace-tab selected" data-workspace-target="drive" role="tab" aria-selected="true" aria-controls="driveView" title="驾驶与任务"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 8h16v10H4zM8 4h8v4M8 18v3m8-3v3M8 12h.01M16 12h.01M9 15h6"/></svg></span><span class="nav-copy">驾驶与任务<small aria-hidden="true">DRIVE WORKSPACE</small></span></button>
++      <button class="workspace-tab" data-workspace-target="diagnostics" role="tab" aria-selected="false" aria-controls="diagnosticsPanel" title="设备诊断"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span><span class="nav-copy">设备诊断<small aria-hidden="true">SYSTEM HEALTH</small></span></button>
++      <button class="workspace-tab" data-workspace-target="network" role="tab" aria-selected="false" aria-controls="networkPanel" title="网络设置"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M3 8a15 15 0 0 1 18 0M6 12a10 10 0 0 1 12 0M9 16a5 5 0 0 1 6 0"/><circle cx="12" cy="20" r="1"/></svg></span><span class="nav-copy">网络设置<small aria-hidden="true">CONNECTIVITY</small></span></button>
++      <button class="workspace-tab" data-workspace-target="api" role="tab" aria-selected="false" aria-controls="apiPanel" title="API 接入"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="m7 6-5 6 5 6m10-12 5 6-5 6M14 3l-4 18"/></svg></span><span class="nav-copy">API 接入<small aria-hidden="true">DEVELOPER API</small></span></button>
++      <div class="nav-device"><span class="device-emblem" aria-hidden="true">H7</span><div><b>移动底盘</b><small>DIFFERENTIAL DRIVE</small></div></div>
++      <div class="nav-footer"><span>当前访问入口</span><b id="sidebarAddress">norco.local:8080</b><small>LOCAL NETWORK · 本地连接</small></div>
+     </nav>
+     <div class="connection-strip" aria-label="连接质量"><span><i class="dot"></i><b id="transportMode">等待连接</b></span><span>最近 HTTP 往返 <b id="transportRtt">--</b></span><span>状态间隔 <b id="transportAge">--</b></span><span>推送重连 <b id="transportReconnects">0</b></span><span class="connection-note">显示连接与运动心跳独立</span></div>
+     <div id="driveView" data-workspace-panel="drive">
+@@ -46,7 +70,7 @@
+     </div>
+     <div class="workspace">
+       <section class="map-card card">
+-        <div class="card-title"><div><h2>实时位置与轨迹 <span id="odomTag" class="tag">ODOM</span></h2><p>轮式里程计网格 · 非 SLAM 环境地图</p></div></div>
++        <div class="card-title"><div><h2>位姿与轨迹 <span id="odomTag" class="tag">ODOM</span></h2><p>轮式里程计网格 · 非 SLAM 环境地图</p></div></div>
+         <div class="odometry-actions" aria-label="里程计显示设置">
+           <button id="clearTrail" disabled>清空轨迹 / 距离</button>
+           <button id="setOrigin" disabled>当前位置设为原点</button>
+@@ -64,8 +88,8 @@
+         <div class="map-status"><span><i class="dot"></i><span id="feedbackLabel">等待反馈</span></span><span id="frameLabel">odom → base_footprint</span><span id="ownerLabel">无控制来源</span></div>
+       </section>
+       <aside class="controls">
+-        <section class="card parameters">
+-          <div class="card-title"><div><h2>运动参数</h2><p>设置不会启动运动</p></div><span id="presetName" class="tag">低速</span></div>
++        <details class="card parameters">
++          <summary class="card-title"><div><h2>运动参数</h2><p>展开设置速度、加速度和档位</p></div><span id="presetName" class="tag">低速</span></summary>
+           <div class="presets"><button data-preset="l" class="selected">低速</button><button data-preset="m">中速</button><button data-preset="h">高速</button></div>
+           <div class="field-grid">
+             <label>前后速度 <span>m/s</span><input id="linearSpeed" type="number" min="0.005" max="0.3" step="0.01" value="0.02"></label>
+@@ -75,7 +99,7 @@
+           </div>
+           <button id="applySettings" class="secondary full">应用参数</button>
+           <p id="limitLabel" class="field-hint">正在读取底盘限值</p>
+-        </section>
++        </details>
+         <section class="card remote">
+           <div class="card-title"><div><h2>手动遥控</h2><p id="remoteHint">按住运动，松开停车</p></div><span id="controlLabel" class="mini-status">待命</span></div>
+           <div class="control-modes" aria-label="遥控方式"><button data-control-mode="hold" class="selected">按住控制</button><button data-control-mode="timed">定时点动</button></div>
+--- before/web/style.css
++++ after/web/style.css
+@@ -40,3 +40,77 @@
+ @media(max-width:780px){.network-access-settings{padding:16px 15px}.network-access-options{grid-template-columns:1fr}.network-access-footer{align-items:flex-start;flex-direction:column}.network-opened-urls a{font-size:11px}}
+ .network-address-add{display:grid;grid-template-columns:auto minmax(140px,1fr) auto;align-items:center;gap:12px}.network-address-add label{font-size:11px;color:var(--muted)}.network-address-add input{margin:0;min-width:0;font:12px var(--mono)}.network-address-add button{font-size:11px;white-space:nowrap}.network-explicit-addresses{display:grid;gap:8px;margin:14px 0}.network-explicit-row{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#f7f9fa;padding:10px 12px;border-radius:7px}.network-explicit-row span{font-size:11px;overflow-wrap:anywhere}.network-explicit-row button{font-size:10px;white-space:nowrap}.network-follow summary{font-size:11px;cursor:pointer;color:var(--muted);margin:18px 0 12px}@media(max-width:600px){.network-address-add{grid-template-columns:1fr}.network-explicit-row{align-items:flex-start;flex-direction:column}}
+ .workspace-nav{display:flex;gap:8px;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:0;overflow-x:auto}.workspace-nav button{font-size:12px;padding:12px 21px;border:1px solid transparent;background:transparent;white-space:nowrap;color:var(--muted)}.workspace-nav button.selected{background:var(--teal-soft);border-color:#bedfd5;color:var(--teal);font-weight:700}.connection-strip{display:flex;flex-wrap:wrap;align-items:center;gap:18px;padding:13px 2px 18px;color:var(--muted);font-size:10px}.connection-strip>span{display:flex;align-items:center;gap:6px}.connection-strip b{font:10px var(--mono);color:var(--ink)}.connection-strip .connection-note{margin-left:auto}.engineering-panel{margin-top:0}.engineering-body{padding:22px}.engineering-body+.engineering-body{border-top:1px solid var(--line)}.engineering-body h3{font-size:14px;margin:0 0 10px}.engineering-body p{font-size:11px;line-height:1.9;color:var(--muted)}.diagnostic-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.diagnostic-grid article{padding:22px;min-width:0}.diagnostic-grid article+article{border-left:1px solid var(--line)}.diagnostic-grid small{display:block;font-size:10px;color:var(--muted);margin-bottom:12px}.diagnostic-grid strong{font-size:16px;overflow-wrap:anywhere}.diagnostic-checks{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:11px;color:var(--muted)}.diagnostic-check{display:flex;justify-content:space-between;gap:12px;padding:13px 15px;border-radius:8px;background:#f7f9fa}.diagnostic-check b{font-size:10px}.check-ok b{color:var(--teal)}.check-warn b{color:#aa6b0a}.readiness-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:20px}.readiness-grid article{display:flex;flex-direction:column;gap:10px;background:#f7f9fa;border:1px solid var(--line);border-radius:10px;padding:17px}.readiness-grid b{font-size:12px}.readiness-grid span{font-size:12px;color:#aa6b0a}.readiness-grid small{font-size:10px;line-height:1.8;color:var(--muted)}.api-origin{display:block;margin:12px 0 20px;background:var(--teal-soft);padding:15px;color:var(--teal);border-radius:8px;font:13px var(--mono);overflow-wrap:anywhere}.api-flow{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}.api-flow span{border:1px solid var(--line);border-radius:7px;padding:9px 12px;font-size:10px}.api-table-wrap{overflow:auto}.api-table{border-collapse:collapse;width:100%;font-size:11px;text-align:left}.api-table th{background:#f4f7f8;color:var(--muted);padding:12px 15px}.api-table td{padding:12px 15px;border-bottom:1px solid var(--line)}.api-table td:first-child{font-family:var(--mono);white-space:nowrap;color:var(--teal)}.api-notice{padding:14px 0}.api-example{border:1px solid var(--line);border-radius:10px;padding:18px}.api-example>b{font-size:12px}.api-example pre{overflow:auto;background:#f4f7f8;padding:15px;border-radius:7px;font:11px/1.8 var(--mono);margin:12px 0}.network-panel[data-workspace-panel]{margin-top:0}@media(max-width:780px){.workspace-nav{gap:3px}.workspace-nav button{font-size:11px;padding:10px 12px}.connection-strip{gap:10px;font-size:9px}.connection-strip .connection-note{display:none}.diagnostic-grid{grid-template-columns:1fr 1fr}.diagnostic-grid article{padding:16px}.diagnostic-grid strong{font-size:13px}.diagnostic-grid article:nth-child(3){border-left:0}.engineering-body{padding:16px}.readiness-grid{grid-template-columns:1fr}.diagnostic-checks{grid-template-columns:1fr}.api-table td,.api-table th{padding:10px}.api-origin{font-size:11px}}
++
++/* Linker-inspired robot workspace. All visual tokens are local and offline. */
++:root{
++  color-scheme:dark;--brand:#2093ff;--accent:#61b5ff;--teal:var(--accent);--teal-soft:#2093ff13;
++  --ink:#e8f0f8;--muted:#8c9daf;--faint:#5d7085;--line:#263342;--bg:#0b1119;
++  --panel:#121c28;--panel-raised:#172332;--field:#0e1722;--map-bg:#0c1622;--hover:#1b2a3d;
++  --red:#ec6679;--success:#3dcca0;--warning:#e8b65f;--primary:#0873d1;
++  --shadow:0 10px 30px #00000012;--rail:204px;--mono:"SFMono-Regular","Cascadia Code","DejaVu Sans Mono",Consolas,monospace;
++}
++:root[data-theme="light"]{
++  color-scheme:light;--brand:#1689ef;--accent:#0873c9;--teal:var(--accent);--teal-soft:#1689ef0c;
++  --ink:#1a2a3c;--muted:#718297;--faint:#95a4b4;--line:#dee6ef;--bg:#f1f5f9;
++  --panel:#ffffff;--panel-raised:#f6f9fc;--field:#f5f8fb;--map-bg:#f4f8fc;--hover:#eaf2fa;
++  --red:#c23d54;--success:#168563;--warning:#a97624;--primary:#0873c9;--shadow:0 6px 24px #243f5d05;
++}
++body{background:var(--bg);color:var(--ink);font-family:Inter,"Noto Sans CJK SC","Microsoft YaHei",system-ui,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased}
++button,input,select{font:inherit}button{background:var(--panel-raised);border-color:var(--line);border-radius:8px;color:var(--ink);transition:background .15s,border-color .15s,color .15s;box-shadow:none}
++button:hover{background:var(--hover);border-color:var(--faint)}button:disabled{opacity:.38;cursor:not-allowed}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--brand);outline-offset:3px}
++input,select{background:var(--field);border:1px solid var(--line);color:var(--ink);border-radius:7px}input::placeholder{color:var(--faint)}input:focus,select:focus{border-color:var(--brand)}
++input[type=number]{font-family:var(--mono);font-variant-numeric:tabular-nums}.primary{background:var(--primary);border-color:var(--primary);color:white;font-weight:650}.primary:hover{background:#1285e5;border-color:#1285e5}.secondary{background:var(--panel-raised);border-color:var(--line);color:var(--ink)}
++header{height:76px;padding:0 28px;gap:24px;background:var(--panel);border-bottom:1px solid var(--line);box-shadow:none;backdrop-filter:none}
++.brand{gap:11px;min-width:164px}.brand b{font-size:17px;letter-spacing:.2px;font-weight:750}.brand small{font:8px/1.5 var(--mono);letter-spacing:1px;color:var(--muted);margin-top:4px}.logo{width:38px;height:38px;border-radius:10px;background:var(--brand);box-shadow:0 3px 12px #2093ff20;flex-shrink:0}.brand-mark{width:31px;height:31px;stroke:white;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}.brand-mark circle{fill:white;stroke:none}
++.header-state{font-size:11px;gap:8px;color:var(--muted);margin-right:auto}.header-actions{gap:8px}.header-actions button{font-size:11px;min-height:35px}.header-actions .icon-button{background:transparent;color:var(--muted)}
++.theme-toggle{display:flex;align-items:center;gap:7px;background:transparent}.theme-toggle svg{width:16px;height:16px;stroke:var(--muted);stroke-width:1.5;stroke-linecap:round}.theme-toggle span{color:var(--muted);font-size:10px}.network-shortcut{font-size:11px;color:var(--muted)}
++.stop-button{background:var(--panel-raised);border-color:var(--line);color:var(--ink)}.danger{background:#b8344b;border-color:#b8344b;color:white}.danger:hover{background:#cd4058;border-color:#cd4058}kbd{background:var(--field);border-color:var(--line);color:var(--muted);font-size:9px}
++main{max-width:none;margin:0 0 0 var(--rail);padding:28px 28px 20px;min-height:calc(100vh - 76px)}.page-title{margin-bottom:23px;gap:16px}.eyebrow{color:var(--accent);font:9px var(--mono);font-weight:600;letter-spacing:1.8px}.page-title h1{font-size:28px;letter-spacing:-.8px;font-weight:730;margin:8px 0 6px}.page-title p{font-size:11px;color:var(--muted)}
++.workspace-nav{position:fixed;top:76px;bottom:0;left:0;width:var(--rail);padding:29px 14px 20px;display:flex;flex-direction:column;gap:7px;background:var(--panel);border-bottom:0;border-right:1px solid var(--line);overflow-y:auto;z-index:16;scrollbar-width:thin}
++.nav-caption{display:flex;justify-content:space-between;align-items:center;padding:0 10px 20px;font:9px var(--mono);color:var(--faint);letter-spacing:1.3px}.nav-caption>span{font:10px sans-serif;letter-spacing:0}
++.workspace-nav button{width:100%;display:flex;align-items:center;gap:11px;text-align:left;border:1px solid transparent;border-radius:9px;padding:13px 11px;background:transparent;white-space:normal;color:var(--muted);position:relative}
++.workspace-nav button:hover{background:var(--panel-raised);color:var(--ink)}.workspace-nav button.selected{background:var(--teal-soft);border-color:#2093ff23;color:var(--accent)}.workspace-nav button.selected:before{content:"";position:absolute;left:-15px;top:17px;bottom:17px;width:3px;border-radius:0 3px 3px 0;background:var(--brand)}
++.nav-icon{width:21px;height:24px;flex-shrink:0}.nav-icon svg{width:21px;height:24px;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.nav-copy{font-size:12px;font-weight:600;line-height:1.5}.nav-copy small{display:block;font:7px var(--mono);letter-spacing:.65px;margin-top:5px;opacity:.65}
++.nav-device{display:flex;gap:10px;align-items:center;padding:17px 8px;margin-top:auto;border-top:1px solid var(--line);font-size:11px}.nav-device b{display:block;font-weight:550}.nav-device small{display:block;font:7px var(--mono);letter-spacing:.4px;color:var(--faint);margin-top:5px}.device-emblem{width:32px;height:32px;border:1px solid var(--line);border-radius:7px;display:grid;place-items:center;font:12px var(--mono);color:var(--accent);background:var(--field)}
++.nav-footer{padding:13px 8px 0;border-top:1px solid var(--line)}.nav-footer>span{font-size:9px;color:var(--muted)}.nav-footer b{display:block;font:10px var(--mono);color:var(--ink);overflow-wrap:anywhere;margin-top:7px}.nav-footer small{display:block;font:7px var(--mono);color:var(--faint);letter-spacing:.4px;margin-top:17px}
++.state-pill{border:1px solid #36c79c26;background:#36c79c0c;color:var(--success);font-size:11px;padding:8px 12px;border-radius:7px;white-space:nowrap}.state-pill.bad{color:var(--red);background:#ec66790e;border-color:#ec667929}.dot{background:var(--success);width:6px;height:6px;box-shadow:0 0 0 3px #3dcca00b}.dot.warn{background:var(--warning);box-shadow:none}.dot.bad{background:var(--red);box-shadow:none}
++.connection-strip{gap:17px;padding:0 0 20px;border:0;color:var(--muted);font-size:9px}.connection-strip b{font:9px var(--mono);color:var(--muted)}.connection-strip>span:first-child b{color:var(--accent)}.connection-note{color:var(--faint);font-size:9px}
++.card{border:1px solid var(--line);border-radius:12px;background:var(--panel);box-shadow:var(--shadow);overflow:hidden}.card-title{padding:18px 20px 15px;align-items:center;gap:12px}.card-title h2{font-size:13px;letter-spacing:.1px;font-weight:650}.card-title p{font-size:10px;color:var(--muted);margin-top:6px}.card-title button{font-size:10px}.tag{background:var(--teal-soft);border:1px solid #2093ff20;color:var(--accent);font:8px var(--mono);border-radius:4px;letter-spacing:.3px;padding:3px 6px}.mini-status{font-size:10px;color:var(--muted)}
++.metrics{gap:13px;margin-bottom:18px}.metrics article{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:18px 17px;gap:13px;box-shadow:var(--shadow)}.metric-icon{width:34px;height:34px;border-radius:8px;background:var(--teal-soft);border:1px solid #2093ff18;color:var(--accent);font:15px var(--mono);display:grid;place-items:center;flex-shrink:0}.metrics small{font-size:10px;color:var(--muted);margin-bottom:6px}.metrics b{font:26px/1.15 var(--mono);font-weight:500;letter-spacing:-1px;white-space:nowrap}.metrics em{font-size:10px;color:var(--faint);font-style:normal;font-weight:400;letter-spacing:0}
++.workspace{grid-template-columns:minmax(0,1fr) 320px;gap:17px;align-items:start}.controls{display:flex;flex-direction:column;gap:17px}.controls .remote{order:0}.controls .parameters{order:1}.controls .card{width:100%}.map-card{min-width:0}.map-container{height:535px;background:var(--map-bg);border-color:var(--line)}
++.odometry-actions{gap:6px;padding:0 20px 11px}.odometry-actions button{font-size:9px;background:var(--panel-raised);border-color:var(--line);color:var(--muted);padding:7px 9px}.map-goal-actions{padding:0 20px 10px;gap:10px}.map-goal-actions button{font-size:10px;border-color:var(--line);background:var(--panel-raised);color:var(--ink)}.map-goal-actions button[aria-pressed=true]{background:var(--teal-soft);border-color:var(--brand);color:var(--accent)}.map-goal-actions>span{font-size:9px;color:var(--muted);line-height:1.8}.panel-link{font-size:10px;color:var(--accent)}.odometry-hint{font-size:9px;color:var(--faint);line-height:1.8;padding-left:20px;padding-right:20px}
++.map-legend{background:var(--panel);border-color:var(--line);color:var(--muted);font-size:9px;box-shadow:0 4px 12px #00000008}.legend-reference{border-color:#617792}.legend-line{background:var(--accent)}.legend-car{background:var(--brand)}.map-tools button{background:var(--panel);border-color:var(--line);color:var(--muted);box-shadow:0 3px 10px #00000008}.map-tools button:hover{color:var(--accent)}.map-empty{color:var(--faint);font-size:12px;letter-spacing:.5px}.map-bottom{color:var(--faint);font-size:8px}.map-status{border-color:var(--line);padding:12px 16px;color:var(--muted);font-size:9px;gap:15px}.map-status>span:last-child{margin-left:auto}
++.presets{gap:5px;margin-bottom:15px}.presets button{background:var(--field);border-color:var(--line);font-size:10px;color:var(--muted)}.presets button.selected,.control-modes button.selected{background:var(--teal-soft);border-color:#2093ff48;color:var(--accent)}.field-grid{gap:13px 12px;padding-bottom:13px}.field-grid label{font-size:10px;font-weight:500;color:var(--muted)}.field-grid label>span{color:var(--faint);font:8px var(--mono)}.field-grid input{font-size:14px;background:var(--field);border-color:var(--line);padding:9px 10px;color:var(--ink)}.full{font-size:10px;min-height:35px}.field-hint,.remote-note{font-size:9px;line-height:1.9;color:var(--faint)}
++.control-modes{gap:5px;padding-bottom:12px}.control-modes button{background:var(--field);border-color:var(--line);font-size:10px;color:var(--muted)}.timed-fields{border-color:var(--line);background:var(--panel-raised);color:var(--muted)}.timed-fields input{background:var(--field);border-color:var(--line);color:var(--ink)}.timed-fields small{color:var(--faint)}.motion-countdown{font-size:9px;line-height:1.8;color:var(--muted);min-height:42px}.drive-grid{gap:7px;padding-bottom:12px}.drive-grid button{height:61px;background:var(--field);border-color:var(--line);border-radius:9px}.drive-grid button b{color:var(--ink);font-size:23px;line-height:27px}.drive-grid button small{color:var(--muted);font-size:9px}.drive-grid button kbd{border:0;background:transparent;color:var(--faint);font-size:8px}.drive-grid button:hover{background:var(--hover);border-color:var(--brand)}.drive-grid button.pressed{background:var(--teal-soft);border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand)}.drive-grid button.pressed b{color:var(--accent)}.drive-grid .pad-stop{background:#b8344b10;border-color:#b8344b48}.drive-grid .pad-stop b,.drive-grid .pad-stop small{color:var(--red)}.text-button{background:transparent;border-color:var(--line);color:var(--muted)}
++.telemetry{gap:13px;margin-top:18px}.telemetry article{padding:16px 18px;gap:8px}.telemetry small{font-size:9px;color:var(--muted)}.telemetry strong{font:20px/1.4 var(--mono);font-weight:450;color:var(--ink);letter-spacing:-.6px;white-space:nowrap}.telemetry em{font:9px var(--mono);color:var(--faint)}.telemetry article>span{font-size:9px;color:var(--faint)}.telemetry article>span b{color:var(--muted);font-weight:400}.health{margin-top:14px;padding:13px 16px;font-size:10px;border-left:3px solid var(--brand);border-radius:8px}.health b{font-weight:450;color:var(--muted)}.health>span{font:9px var(--mono);color:var(--faint)}
++.task-panel{margin-top:18px}.task-panel>.card-title{border-color:var(--line)}.task-group{padding:20px}.task-group+.task-group{border-color:var(--line)}.task-group h3{font-size:11px;font-weight:600}.task-description,.task-run-controls p{font-size:10px;color:var(--muted)}.task-panel .route-controls button{background:var(--field);border-color:var(--line);color:var(--muted);font-size:10px}.task-panel .route-controls button[aria-pressed=true]{background:var(--teal-soft);border-color:var(--brand);color:var(--accent)}.task-settings select,.goal-heading-controls select{background:var(--field);border-color:var(--line);color:var(--ink);font-size:10px}.goal-heading-controls label,.task-supervision-controls label,.task-run-controls label{color:var(--muted);font-size:10px}.goal-heading-controls button{font-size:10px}.task-run-controls{border-color:var(--line)}.task-run-controls button{font-size:11px}.task-panel input{background:var(--field);border-color:var(--line);color:var(--ink)}
++.network-panel .card-title,.engineering-panel .card-title{padding:20px 22px}.network-access{background:linear-gradient(110deg,var(--teal-soft),transparent);border-color:var(--line)}.network-access p{color:var(--muted)}.network-access small{color:var(--accent)}.network-url-row input{background:var(--field);border-color:var(--line);color:var(--ink);font-size:12px}.network-url-row button{background:var(--panel-raised);border-color:var(--line);color:var(--muted)}.network-access-settings,.network-details,.network-record,.network-guide,.network-grid article,.network-grid article+article{border-color:var(--line)}.network-access-settings h3,.network-details h3{font-size:11px}.network-opened-urls a{background:var(--teal-soft);border-color:#2093ff26;color:var(--accent);font-size:11px}.network-access-option,.network-interface,.network-explicit-row{background:var(--field);border-color:var(--line)}.network-access-option b,.network-interface b{color:var(--muted)}.network-access-option small,.network-muted{color:var(--faint)}.network-interface span{color:var(--ink)}.network-access-option input{accent-color:var(--brand)}.network-grid h3{font-size:15px}.network-grid p{font-size:10px;color:var(--muted)}.network-grid small{color:var(--faint)}.network-grid a{color:var(--accent)}.network-record{background:transparent}.network-record summary{font-size:11px}.network-record>p,.network-guide p{color:var(--muted)}.network-record select,.network-form-grid select{background:var(--field);border-color:var(--line);color:var(--ink)}.network-guide{background:var(--panel-raised)}.network-guide>b{color:var(--ink)}.network-address-add input{background:var(--field);color:var(--ink)}.network-explicit-row button{background:var(--panel-raised);color:var(--muted)}
++.diagnostic-grid{border-color:var(--line)}.diagnostic-grid article+article{border-color:var(--line)}.diagnostic-grid strong{font:19px var(--mono);font-weight:500}.diagnostic-grid small{color:var(--muted)}.diagnostic-check{background:var(--field);color:var(--muted);border:1px solid var(--line)}.check-ok b{color:var(--success)}.check-warn b{color:var(--warning)}.engineering-body+.engineering-body{border-color:var(--line)}.engineering-body h3{font-size:12px}.engineering-body p{color:var(--muted)}.readiness-grid article{background:var(--field);border-color:var(--line)}.readiness-grid b{font-size:11px}.readiness-grid span{font-size:11px;color:var(--warning)}.readiness-grid small{color:var(--faint)}.api-origin{background:var(--field);border:1px solid var(--line);color:var(--accent)}.api-flow span,.api-example{border-color:var(--line);color:var(--muted)}.api-table th{background:var(--field);color:var(--muted);font-size:10px}.api-table td{border-color:var(--line);font-size:10px;color:var(--muted)}.api-table td:first-child{color:var(--accent)}.api-example pre{background:var(--field);color:var(--ink)}.api-example>b{color:var(--ink)}
++footer{color:var(--faint);font-size:9px;padding-top:20px;gap:20px}.toast{background:var(--panel-raised);border:1px solid var(--line);color:var(--ink);border-radius:9px;box-shadow:0 10px 40px #00000025}.preview-banner{background:var(--teal-soft);border-color:#2093ff38;color:var(--muted)}.preview-banner a{background:var(--panel);border-color:var(--line);color:var(--accent)}.local-preview .map-empty{color:var(--muted)}
++/* A technical illustration keeps the login page light and independent of assets. */
++.login-view{position:relative;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(350px,.85fr);gap:70px;padding:110px max(6vw,32px) 80px;min-height:100svh;background:radial-gradient(ellipse at 24% 45%,#2093ff0d,transparent 52%),var(--bg);overflow:hidden}
++.login-brand{position:absolute;left:max(6vw,32px);top:30px;display:flex;align-items:center;gap:12px;letter-spacing:.4px;font-size:19px;font-weight:700;color:var(--ink)}.login-brand small{display:block;font:8px var(--mono);color:var(--muted);letter-spacing:1.3px;margin-top:6px}.login-card{width:410px;max-width:100%;padding:36px;background:var(--panel);border:1px solid var(--line);border-radius:17px;box-shadow:0 25px 90px #00000013;justify-self:center;z-index:1}.login-card>.eyebrow{font-size:8px;letter-spacing:1.4px}.login-card h1{font-size:30px;line-height:1.45;letter-spacing:-1px;margin:16px 0 12px}.login-card h1 span{color:var(--accent)}.login-card>p{font-size:11px;color:var(--muted);line-height:1.9;margin-bottom:27px}.login-card label{font-size:11px;color:var(--muted)}.login-card input{padding:13px 12px;font-size:12px;background:var(--field);border-color:var(--line);color:var(--ink)}.login-card .primary{margin-top:8px;min-height:44px;font-size:12px}.login-note{color:var(--faint);border-color:var(--line);font-size:9px;line-height:1.8}.login-footer{position:absolute;bottom:25px;left:0;right:0;text-align:center;font:9px var(--mono);color:var(--faint);letter-spacing:1.5px}.error-text{color:var(--red);font-size:11px}
++.login-visual{min-width:0;max-width:650px;justify-self:center;align-self:center}.visual-kicker{font:9px var(--mono);letter-spacing:2px;color:var(--muted);display:flex;gap:10px;align-items:center}.visual-kicker i{width:18px;height:2px;background:var(--brand)}.login-visual h2{font-size:clamp(31px,3.1vw,50px);line-height:1.4;letter-spacing:-1.6px;font-weight:650;margin:20px 0 12px}.login-visual h2 em{font-style:normal;color:var(--accent)}.login-visual>p{font-size:12px;color:var(--muted);letter-spacing:.4px}.robot-illustration{margin-top:-5px;margin-bottom:5px}.robot-illustration svg{width:100%;display:block;max-height:330px;overflow:visible}.illustration-grid{stroke:var(--line);stroke-width:.8;opacity:.6}.illustration-shadow{fill:#2093ff06}.illustration-wheel{fill:var(--panel-raised);stroke:var(--faint);stroke-width:1.2}.illustration-side{fill:var(--panel);stroke:#3974a8;stroke-width:1.2}.illustration-top{fill:var(--panel-raised);stroke:var(--accent);stroke-width:1.2}.illustration-detail{stroke:var(--faint);stroke-width:1}.illustration-accent{stroke:var(--brand);stroke-width:1;fill:#2093ff0c}.illustration-core{stroke:var(--accent);stroke-width:1.3;fill:#2093ff18}.illustration-line{stroke:var(--faint);stroke-width:.8;stroke-dasharray:4 4}.illustration-point{fill:var(--accent)}.illustration-label{fill:var(--faint);font:8px var(--mono);letter-spacing:1px}.visual-specs{display:flex;gap:35px;color:var(--muted);font-size:10px;border-top:1px solid var(--line);padding-top:19px;margin:0 25px}.visual-specs b{color:var(--accent);font:9px var(--mono);margin-right:9px}
++@media(min-width:1600px){main{padding:32px 38px 24px}.workspace{grid-template-columns:minmax(0,1fr) 350px;gap:20px}.map-container{height:560px}.drive-grid button{height:67px}.metrics article{padding:21px}.metrics b{font-size:30px}}
++@media(max-width:1150px) and (min-width:901px){:root{--rail:78px}.workspace-nav{padding:25px 12px}.nav-caption,.nav-copy,.nav-device>div,.nav-footer{display:none}.workspace-nav button{justify-content:center;padding:14px 0}.nav-device{padding:17px 8px}.workspace-nav button.selected:before{left:-13px}.workspace{grid-template-columns:minmax(0,1fr) 300px;gap:14px}main{padding:24px 20px}.metrics{gap:9px}.metrics article{padding:15px 12px;gap:9px}.metrics b{font-size:23px}.metric-icon{width:29px;height:29px;font-size:13px}.connection-note{display:none}}
++@media(max-width:900px){main{margin:0;padding:22px 22px 18px}.workspace-nav{position:sticky;top:76px;bottom:auto;left:auto;width:auto;padding:9px 0 12px;margin-bottom:15px;background:var(--bg);border:0;border-bottom:1px solid var(--line);flex-direction:row;gap:7px;overflow-x:auto;overflow-y:hidden}.workspace-nav button{width:auto;flex:1;justify-content:center;padding:11px 9px;gap:8px;white-space:nowrap}.nav-caption,.nav-device,.nav-footer,.nav-copy small,.workspace-nav button.selected:before{display:none}.nav-icon{width:17px;height:18px}.nav-icon svg{width:17px;height:18px}.nav-copy{font-size:11px}.connection-strip{padding-bottom:18px}.workspace{grid-template-columns:minmax(0,1fr) 285px;gap:14px}.login-view{grid-template-columns:1fr;padding:110px 30px 75px}.login-visual{display:none}.login-card{width:430px}.login-brand{left:30px}.metrics b{font-size:25px}}
++@media(max-width:780px){header{height:68px;padding:0 15px;gap:10px}.brand{min-width:0}.brand b{font-size:14px}.brand small{display:none}.brand .logo{width:33px;height:33px;border-radius:8px}.brand .brand-mark{width:28px;height:28px}.header-state{display:none}.header-actions{gap:5px}.header-actions button{padding:7px 9px;font-size:10px;min-height:32px}.header-actions kbd{display:none}.network-shortcut{display:none}main{padding:21px 15px 16px}.page-title{margin-bottom:15px}.page-title h1{font-size:24px}.page-title p{font-size:10px}.state-pill{font-size:9px;padding:7px 9px}.workspace-nav{top:68px;gap:5px;margin-bottom:12px;padding:7px 0 10px}.workspace-nav button{padding:10px 7px}.nav-copy{font-size:10px}.nav-icon{width:15px;height:17px}.nav-icon svg{width:15px;height:17px}.connection-strip{gap:12px;font-size:8px;row-gap:8px}.connection-strip b{font-size:8px}.metrics{gap:10px;margin-bottom:13px}.metrics article{padding:14px;gap:12px}.metrics b{font-size:26px}.workspace{display:flex;flex-direction:column;gap:14px}.controls{display:grid;grid-template-columns:1fr 1fr;gap:14px}.controls .remote{order:0}.controls .parameters{order:1}.map-container{height:385px}.map-card,.controls{width:100%}.card-title{padding:16px}.odometry-actions,.map-goal-actions{padding-left:16px;padding-right:16px}.odometry-hint{padding-left:16px;padding-right:16px}.telemetry{gap:10px;margin-top:14px}.telemetry article{padding:15px}.telemetry strong{font-size:19px}.task-panel{margin-top:14px}.task-group{padding:17px}.task-group+.task-group{border-color:var(--line)}.health{font-size:10px;align-items:center}.network-grid article,.network-details,.network-record,.network-guide{padding:17px}.diagnostic-grid strong{font-size:15px}.engineering-body{padding:17px}}
++@media(max-width:560px){.brand b{font-size:12px}.brand{gap:7px}.header-actions{gap:4px}.header-actions button{padding:7px}.theme-toggle span{display:none}.theme-toggle svg{width:15px;height:15px}.workspace-nav .nav-icon{display:none}.workspace-nav button{padding:10px 7px}.metrics b{font-size:23px}.metric-icon{width:29px;height:29px;font-size:13px}.metrics article{padding:13px;gap:10px}.controls{display:flex;flex-direction:column}.map-container{height:345px}.drive-grid button{height:66px}.drive-grid button small{font-size:10px}.health{align-items:flex-start;gap:7px}.telemetry strong{font-size:17px}.telemetry article{padding:14px}.connection-strip>span:last-of-type{display:none}.network-address-add{grid-template-columns:1fr}.login-card{padding:29px}.login-brand{font-size:16px}.login-brand small{font-size:7px}.login-card h1{font-size:28px}.network-url-row{gap:6px}.network-url-row input{font-size:10px}.network-opened-urls a{font-size:10px}.api-table td{font-size:9px}.task-run-controls button{margin-left:0}.map-status{font-size:8px;gap:8px}.map-status #frameLabel{display:none}footer{font-size:8px;line-height:1.8}}
++@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
++/* Readability refinements after browser review. */
++:root{--muted:#9aabc0;--faint:#7f91a7}
++:root[data-theme="light"]{--muted:#62758a;--faint:#7b8ca0}
++.login-view{padding-top:100px;padding-bottom:70px}.login-visual{width:100%}.login-visual h2{font-size:clamp(31px,2.9vw,46px);line-height:1.35;margin-top:18px;margin-bottom:10px}.login-visual h2 em{font:inherit;font-style:normal;color:var(--accent)}.robot-illustration svg{max-height:260px}
++.card-title h2{font-size:14px}.field-grid label,.goal-heading-controls label,.task-supervision-controls label,.task-run-controls label{font-size:11px}.field-grid label>span{font-size:9px}.drive-grid button small{font-size:10px}.drive-grid button kbd{font-size:9px}.motion-countdown{font-size:10px}.map-goal-actions>span,.odometry-hint,.field-hint,.remote-note{font-size:10px;color:var(--muted)}.task-panel .odometry-hint{font-size:10px}.map-legend{font-size:10px}.connection-strip,.connection-strip b{font-size:10px}
++.odometry-actions #setOrigin{background:var(--teal-soft);border-color:#2093ff38;color:var(--accent)}
++@media(max-width:780px){.connection-strip,.connection-strip b{font-size:9px}.map-goal-actions>span,.odometry-hint,.field-hint,.remote-note{font-size:9px}.login-view{padding-top:105px;padding-bottom:65px}}
++/* Keep the vehicle marker and drive pad in a typical laptop's first screen. */
++@media(min-width:901px){
++  .page-title{margin-bottom:16px}.page-title h1{font-size:26px;line-height:1.25;margin:6px 0 5px}.page-title p{line-height:1.5}
++  .connection-strip{padding-bottom:13px}.metrics{margin-bottom:14px}.metrics article{padding-top:14px;padding-bottom:14px}
++  .map-card{position:relative}.map-card>.card-title{padding-right:320px;min-height:69px}
++  .odometry-actions{position:absolute;top:19px;right:16px;padding:0;gap:5px}.odometry-actions button{font-size:9px;padding:7px 8px}
++  .map-container{height:clamp(300px,calc(100vh - 420px),540px)}
++}
++
++.parameters>summary{cursor:pointer;list-style:none;position:relative;padding-right:42px}.parameters>summary::-webkit-details-marker{display:none}.parameters>summary:after{content:"";position:absolute;right:19px;top:29px;width:6px;height:6px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(45deg);transition:transform .15s}.parameters[open]>summary:after{transform:rotate(225deg)}.parameters>summary>.tag{margin-left:auto}.parameters:not([open])>summary{padding-bottom:17px}.parameters[open] .presets{margin-top:2px}
+--- before/web/console.js
++++ after/web/console.js
+@@ -2,7 +2,17 @@
+ // Console organization and read-only engineering information.
+ window.TulayConsole={
+   view:'drive', metadata:null, healthBusy:false, lastHealthAt:-Infinity,
++  theme:'light',
++  palettes:{
++    dark:{grid:'#243140',axis:'#425970',label:'#8197ad',path:'#6687aa',route:'#e8b65f',routeFill:'#30291c',routeText:'#ffd89c',trail:'#4db8f3',start:'#121c28',target:'#e8b65f',targetFill:'#e8b65f20',heading:'#f2c777',aura:'#2093ff15',wheel:'#7189a1',car:'#2093ff',carStroke:'#b0dcff',carArrow:'#e3f2ff'},
++    light:{grid:'#e0e8f1',axis:'#a2b7ca',label:'#7e94a8',path:'#7798b6',route:'#b77f27',routeFill:'#fff8eb',routeText:'#8c591e',trail:'#1488d9',start:'#fff',target:'#c28b32',targetFill:'#c28b3220',heading:'#a56a16',aura:'#2093ff13',wheel:'#506980',car:'#1689e8',carStroke:'#fff',carArrow:'#d4ecff'}
++  },
+   setup() {
++    let saved='light';
++    try {saved=localStorage.getItem('tulay-console-theme') || 'light';} catch(_) {}
++    this.setTheme(saved,{persist:false,redraw:false});
++    document.getElementById('themeToggle').addEventListener('click',()=>this.setTheme(this.theme==='dark'?'light':'dark'));
++    document.getElementById('sidebarAddress').textContent=window.location.host || 'norco.local:8080';
+     for(const button of document.querySelectorAll('[data-workspace-target]'))button.addEventListener('click',event=>{
+       event.preventDefault();this.show(button.dataset.workspaceTarget);
+     });
+@@ -10,6 +20,17 @@
+     const origin=window.location.origin;
+     document.getElementById('apiOrigin').textContent=window.location.protocol==='file:'?'请通过小车网址登录':origin+'/api/v1';
+   },
++  setTheme(theme,{persist=true,redraw=true}={}) {
++    this.theme=theme==='dark'?'dark':'light';
++    document.documentElement?.setAttribute('data-theme',this.theme);
++    document.getElementById('themeToggleLabel').textContent=this.theme==='dark'?'浅色模式':'深色模式';
++    const button=document.getElementById('themeToggle');
++    button.title=this.theme==='dark'?'切换到浅色模式':'切换到深色模式';
++    button.setAttribute?.('aria-pressed',String(this.theme==='light'));
++    if(persist)try {localStorage.setItem('tulay-console-theme',this.theme);} catch(_) {}
++    if(redraw && typeof drawMap==='function')drawMap();
++  },
++  mapPalette() {return this.palettes[this.theme];},
+   show(view) {
+     if(!['drive','diagnostics','network','api'].includes(view))return;
+     if(view!=='drive' && typeof active!=='undefined' && active && !active.target)stopHeld();
+--- before/web/app.js
++++ after/web/app.js
+@@ -677,54 +677,55 @@
+   drawMap();
+ }
+ function drawMap() {
++  const palette=window.TulayConsole?.mapPalette() || {grid:"#dae4e8",axis:"#a3b7bf",label:"#8a9ea5",path:"#8d9b64",route:"#c98c42",routeFill:"#fff9ed",routeText:"#8c591e",trail:"#2caa91",start:"#fff",target:"#d38b28",targetFill:"#d38b2820",heading:"#bd7418",aura:"#087f7a13",wheel:"#2d4f59",car:"#087f7a",carStroke:"#fff",carArrow:"#c3ede4"};
+   const ratio=window.devicePixelRatio || 1,w=canvas.width/ratio,h=canvas.height/ratio;
+   context.setTransform(ratio,0,0,ratio,0,0);context.clearRect(0,0,w,h);
+   const project=(x,y)=>[w/2+(x-camera.x)*camera.scale,h/2-(y-camera.y)*camera.scale];
+   const step=gridStep();
+-  context.lineWidth=1;context.strokeStyle='#dae4e8';
++  context.lineWidth=1;context.strokeStyle=palette.grid;
+   const left=camera.x-w/2/camera.scale, right=camera.x+w/2/camera.scale;
+   const bottom=camera.y-h/2/camera.scale, top=camera.y+h/2/camera.scale;
+   context.beginPath();
+   for(let x=Math.floor(left/step)*step;x<=right;x+=step){const [sx]=project(x,0);context.moveTo(sx,0);context.lineTo(sx,h);}
+   for(let y=Math.floor(bottom/step)*step;y<=top;y+=step){const [,sy]=project(0,y);context.moveTo(0,sy);context.lineTo(w,sy);}
+   context.stroke();
+-  const [ox,oy]=project(0,0);context.strokeStyle='#a3b7bf';context.setLineDash([5,5]);context.beginPath();
++  const [ox,oy]=project(0,0);context.strokeStyle=palette.axis;context.setLineDash([5,5]);context.beginPath();
+   context.moveTo(0,oy);context.lineTo(w,oy);context.moveTo(ox,0);context.lineTo(ox,h);context.stroke();context.setLineDash([]);
+-  context.fillStyle='#8a9ea5';context.font='10px sans-serif';
++  context.fillStyle=palette.label;context.font='10px sans-serif';
+   if(ox>=0 && ox<w && oy>=0 && oy<h){context.fillText('0, 0',ox+7,oy+14);}
+   context.fillText('+X',w-33,Math.min(h-30,Math.max(75,oy-7)));
+   context.fillText('+Y',Math.min(w-50,Math.max(20,ox+7)),75);
+   if(selectedPath) {
+-    context.save();context.setLineDash([7,5]);context.strokeStyle='#8d9b64';context.lineWidth=1.5;context.beginPath();
++    context.save();context.setLineDash([7,5]);context.strokeStyle=palette.path;context.lineWidth=1.5;context.beginPath();
+     selectedPath.forEach((p,i)=>{const shown=displayPosition(p[0],p[1]);const [x,y]=project(shown.x,shown.y);i?context.lineTo(x,y):context.moveTo(x,y);});context.stroke();context.restore();
+   }
+   if(routePoints.length) {
+-    context.save();context.strokeStyle='#c98c42';context.lineWidth=1.5;context.setLineDash([5,5]);context.beginPath();
++    context.save();context.strokeStyle=palette.route;context.lineWidth=1.5;context.setLineDash([5,5]);context.beginPath();
+     const shown=routePoints.map(p=>{const q=displayPosition(p.x_m,p.y_m);return project(q.x,q.y);});
+     shown.forEach(([x,y],i)=>{i?context.lineTo(x,y):context.moveTo(x,y);});
+     const loops=Number(byId('routeLoops').value);
+     if(loops!==1 && shown.length>1)context.closePath();
+     context.stroke();context.setLineDash([]);
+     shown.forEach(([x,y],i)=>{
+-      context.fillStyle='#fff9ed';context.strokeStyle='#c98c42';context.beginPath();context.arc(x,y,10,0,Math.PI*2);context.fill();context.stroke();
+-      context.fillStyle='#8c591e';context.font='bold 10px sans-serif';context.textAlign='center';context.textBaseline='middle';context.fillText(String(i+1),x,y);
++      context.fillStyle=palette.routeFill;context.strokeStyle=palette.route;context.beginPath();context.arc(x,y,10,0,Math.PI*2);context.fill();context.stroke();
++      context.fillStyle=palette.routeText;context.font='bold 10px sans-serif';context.textAlign='center';context.textBaseline='middle';context.fillText(String(i+1),x,y);
+       if(routePoints[i].yaw_rad!==undefined){const yaw=displayPosition(routePoints[i].x_m,routePoints[i].y_m,routePoints[i].yaw_rad).yaw;context.beginPath();context.moveTo(x,y);context.lineTo(x+23*Math.cos(yaw),y-23*Math.sin(yaw));context.stroke();}
+     });context.restore();
+   }
+   if(points.length) {
+-    context.lineWidth=2.3;context.strokeStyle='#2caa91';context.lineJoin='round';context.lineCap='round';context.beginPath();
++    context.lineWidth=2.3;context.strokeStyle=palette.trail;context.lineJoin='round';context.lineCap='round';context.beginPath();
+     points.forEach((p,i)=>{const shown=displayPosition(p[1],p[2]);const [x,y]=project(shown.x,shown.y);i?context.lineTo(x,y):context.moveTo(x,y);});context.stroke();
+-    const first=displayPosition(points[0][1],points[0][2]);const [x,y]=project(first.x,first.y);context.fillStyle='#fff';context.strokeStyle='#2caa91';context.beginPath();context.arc(x,y,4,0,Math.PI*2);context.fill();context.stroke();
++    const first=displayPosition(points[0][1],points[0][2]);const [x,y]=project(first.x,first.y);context.fillStyle=palette.start;context.strokeStyle=palette.trail;context.beginPath();context.arc(x,y,4,0,Math.PI*2);context.fill();context.stroke();
+   }
+   if(selectedTarget) {
+     const target=displayPosition(selectedTarget.x_m,selectedTarget.y_m);
+     const [tx,ty]=project(target.x,target.y);
+-    context.strokeStyle='#d38b28';context.fillStyle='#d38b2820';context.lineWidth=2;
++    context.strokeStyle=palette.target;context.fillStyle=palette.targetFill;context.lineWidth=2;
+     context.beginPath();context.arc(tx,ty,10,0,Math.PI*2);context.fill();context.stroke();
+     context.beginPath();context.moveTo(tx-16,ty);context.lineTo(tx+16,ty);context.moveTo(tx,ty-16);context.lineTo(tx,ty+16);context.stroke();
+     if(selectedTarget.yaw_rad!==undefined) {
+       const heading=displayPosition(selectedTarget.x_m,selectedTarget.y_m,selectedTarget.yaw_rad).yaw;
+-      context.save();context.translate(tx,ty);context.rotate(-heading);context.strokeStyle='#bd7418';context.fillStyle='#bd7418';
++      context.save();context.translate(tx,ty);context.rotate(-heading);context.strokeStyle=palette.heading;context.fillStyle=palette.heading;
+       context.beginPath();context.moveTo(0,0);context.lineTo(31,0);context.stroke();
+       context.beginPath();context.moveTo(31,0);context.lineTo(22,-5);context.lineTo(22,5);context.closePath();context.fill();context.restore();
+     }
+@@ -734,11 +735,11 @@
+   if(displayPose) {
+     const [x,y]=project(displayPose.x,displayPose.y);
+     context.save();context.translate(x,y);context.rotate(-displayPose.yaw);
+-    context.fillStyle='#087f7a13';context.beginPath();context.arc(0,0,36,0,Math.PI*2);context.fill();
+-    context.fillStyle='#2d4f59';context.fillRect(-14,-19,24,5);context.fillRect(-14,14,24,5);
+-    context.fillStyle='#087f7a';context.strokeStyle='#fff';context.lineWidth=2;context.beginPath();
++    context.fillStyle=palette.aura;context.beginPath();context.arc(0,0,36,0,Math.PI*2);context.fill();
++    context.fillStyle=palette.wheel;context.fillRect(-14,-19,24,5);context.fillRect(-14,14,24,5);
++    context.fillStyle=palette.car;context.strokeStyle=palette.carStroke;context.lineWidth=2;context.beginPath();
+     context.roundRect(-19,-14,37,28,7);context.fill();context.stroke();
+-    context.fillStyle='#c3ede4';context.beginPath();context.moveTo(11,0);context.lineTo(-1,-6);context.lineTo(-1,6);context.closePath();context.fill();
++    context.fillStyle=palette.carArrow;context.beginPath();context.moveTo(11,0);context.lineTo(-1,-6);context.lineTo(-1,6);context.closePath();context.fill();
+     context.restore();
+   }
+   byId('mapScale').textContent='网格 '+step+' m';

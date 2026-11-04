@@ -1,0 +1,18 @@
+{
+  "humble_byte_diagnostic_level": true,
+  "raw_encoder_without_imu_fusion": true,
+  "cartographer_fallback_with_silent_primary": true,
+  "content_updates_keep_coordinate_reference": true,
+  "future_map_tf_age_s": -0.08509509100025373,
+  "duplicate_odom_blocked": true,
+  "map_publisher_replacement": true,
+  "lifecycle_cleared": true,
+  "nav_action_available": false,
+  "sensor_publishers": [
+    "synthetic_scan"
+  ],
+  "isolated_domain": "177",
+  "real_hardware_used": false,
+  "motion_commands_sent": false,
+  "stage": "/home/norco/car_controller/logs/map_overlay_view_isolated_20261029T160237"
+}

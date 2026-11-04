@@ -1,0 +1,140 @@
+{
+  "captured_at": "2026-10-22T14:17:07+0800",
+  "frame": "base_footprint",
+  "devices": {
+    "116": {
+      "input_frame": "lidar_front_left_scan",
+      "xyz_m": [
+        0.24241010009240813,
+        0.2004545059117031,
+        0.214217442302833
+      ],
+      "quaternion_xyzw": [
+        0.006387267592646622,
+        0.010245839432012903,
+        0.923785794716031,
+        -0.382719258815002
+      ],
+      "frames": [
+        {
+          "stamp": 1792649827.203502,
+          "total_points": 20064,
+          "valid_points": 17942
+        },
+        {
+          "stamp": 1792649827.303613,
+          "total_points": 19872,
+          "valid_points": 17847
+        },
+        {
+          "stamp": 1792649827.4035137,
+          "total_points": 20160,
+          "valid_points": 17879
+        },
+        {
+          "stamp": 1792649827.5035841,
+          "total_points": 19968,
+          "valid_points": 17816
+        },
+        {
+          "stamp": 1792649827.6036506,
+          "total_points": 19872,
+          "valid_points": 17906
+        },
+        {
+          "stamp": 1792649827.7036276,
+          "total_points": 20064,
+          "valid_points": 17872
+        },
+        {
+          "stamp": 1792649827.8035328,
+          "total_points": 20064,
+          "valid_points": 17849
+        },
+        {
+          "stamp": 1792649827.903484,
+          "total_points": 19872,
+          "valid_points": 17844
+        },
+        {
+          "stamp": 1792649828.0034993,
+          "total_points": 20064,
+          "valid_points": 17962
+        },
+        {
+          "stamp": 1792649828.1035988,
+          "total_points": 20064,
+          "valid_points": 17876
+        }
+      ]
+    },
+    "197": {
+      "input_frame": "lidar_rear_right_scan",
+      "xyz_m": [
+        -0.23225067032011998,
+        -0.21378620941786838,
+        0.21555268068118616
+      ],
+      "quaternion_xyzw": [
+        -0.006000725117653099,
+        0.019903890083058273,
+        0.3064137619185644,
+        0.9516713891698843
+      ],
+      "frames": [
+        {
+          "stamp": 1792649827.2032833,
+          "total_points": 19968,
+          "valid_points": 18328
+        },
+        {
+          "stamp": 1792649827.3031757,
+          "total_points": 19968,
+          "valid_points": 18315
+        },
+        {
+          "stamp": 1792649827.4032567,
+          "total_points": 20064,
+          "valid_points": 18386
+        },
+        {
+          "stamp": 1792649827.5032551,
+          "total_points": 19968,
+          "valid_points": 18364
+        },
+        {
+          "stamp": 1792649827.6033044,
+          "total_points": 19968,
+          "valid_points": 18306
+        },
+        {
+          "stamp": 1792649827.703178,
+          "total_points": 20064,
+          "valid_points": 18404
+        },
+        {
+          "stamp": 1792649827.8032863,
+          "total_points": 19968,
+          "valid_points": 18278
+        },
+        {
+          "stamp": 1792649827.9031672,
+          "total_points": 19968,
+          "valid_points": 18324
+        },
+        {
+          "stamp": 1792649828.0031996,
+          "total_points": 20064,
+          "valid_points": 18388
+        },
+        {
+          "stamp": 1792649828.103239,
+          "total_points": 19968,
+          "valid_points": 18280
+        }
+      ]
+    }
+  },
+  "read_only": true,
+  "duration_s": 1.000689632999638
+}

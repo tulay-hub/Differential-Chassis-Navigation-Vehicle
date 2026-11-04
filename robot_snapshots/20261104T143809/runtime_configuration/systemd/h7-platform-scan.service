@@ -1,0 +1,24 @@
+[Unit]
+Description=H7 platform independent scan component
+PartOf=h7-platform.target h7-platform-fusion.service
+After=h7-platform-fusion.service
+Requires=h7-platform-fusion.service
+StartLimitIntervalSec=90
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=norco
+Group=norco
+WorkingDirectory=/home/norco/algorithm_ws
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/bin/bash /home/norco/algorithm_ws/scripts/platform/component.sh scan
+Restart=on-failure
+RestartSec=3
+KillSignal=SIGINT
+KillMode=control-group
+TimeoutStartSec=45
+TimeoutStopSec=15
+
+[Install]
+WantedBy=h7-platform.target

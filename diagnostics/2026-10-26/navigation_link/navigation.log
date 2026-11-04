@@ -1,0 +1,11 @@
+{
+  "passed": 5,
+  "checks": [
+    "map view reads authenticated status with GET and never calls control endpoints",
+    "late HTTP responses cannot revive expired pose or scan",
+    "map overlays and displayed position expire even without a successful next response",
+    "rotated map origin fits correctly and canvas clicks only read coordinates",
+    "leaving the view aborts read requests without releasing or acquiring motion leases"
+  ],
+  "simulated_only": true
+}

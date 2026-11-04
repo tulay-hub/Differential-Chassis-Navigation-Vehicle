@@ -1,0 +1,15 @@
+{
+  "cache_dir": "/run/norco-navigation-view",
+  "map_frame": "map",
+  "odom_frame": "odom",
+  "base_frame": "base_footprint",
+  "map_topic": "/map",
+  "scan_topic": "/scan_merged",
+  "odom_topic": "/odom",
+  "odom_source": "raw_encoder",
+  "odom_expected_node": "raw_encoder_odom",
+  "fusion_status_topic": "/fusion/status",
+  "lidar_diagnostics_topic": "/h7_mapping/diagnostics",
+  "maximum_scan_points": 360,
+  "maximum_cloud_points": 2000
+}

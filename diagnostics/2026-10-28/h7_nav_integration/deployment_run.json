@@ -1,0 +1,6 @@
+{
+  "stage": "/home/norco/car_controller/logs/h7_web_nav_deploy_20261028T144028",
+  "bundle_sha256": "8d20496f93ff96635812c72b4588750244c4ee990b75773071ab1cdf6eb74f4d",
+  "backup": "/home/norco/car_controller/logs/source_backups/h7_web_navigation_20261028T144436",
+  "deployed": true
+}

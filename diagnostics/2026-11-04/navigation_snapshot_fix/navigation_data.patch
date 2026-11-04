@@ -1,0 +1,28 @@
+--- installed/navigation_data.py
++++ candidate/navigation_data.py
+@@ -138,7 +138,6 @@
+         self.folder=Path(folder)
+ 
+     def snapshot(self, geometry_calibrated=False, now=None, include_scan_points=True):
+-        now=time.monotonic() if now is None else now
+         try:
+             path=self.folder/'status.json'
+             if path.stat().st_size>2000000:raise ValueError('快照过大')
+@@ -147,11 +146,14 @@
+             if not include_scan_points and isinstance(value.get('scan'),dict):
+                 points=value['scan'].pop('points',[])
+                 value['scan']['point_count']=len(points)
+-            elapsed=now-value['generated_mono_s']
++            # Sample after reading: an atomic writer may publish during the read.
++            read_completed=time.monotonic() if now is None else now
++            elapsed=read_completed-value['generated_mono_s']
+             if not finite(elapsed) or elapsed<0:raise ValueError('快照不属于当前启动周期')
+             result=value  # A private JSON decode; no shared mutable cache to copy.
+-        except (OSError,ValueError,TypeError,KeyError):
+-            result={'map':None,'pose':None,'scan':None,'checks':[], 'bridge_error':'ROS只读数据服务尚未接入或快照不可用'}
++        except (OSError,ValueError,TypeError,KeyError) as error:
++            result={'map':None,'pose':None,'scan':None,'checks':[],
++                    'bridge_error':'ROS只读快照不可用：'+type(error).__name__+': '+str(error)[:240]}
+             elapsed=None
+         bridge_ok=fresh(elapsed,1.5)
+         odom_source=result.get('odom_source','encoder_imu')

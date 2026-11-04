@@ -1,0 +1,55 @@
+{
+  "services": {
+    "/slam_toolbox/clear_changes": [
+      "slam_toolbox/srv/Clear"
+    ],
+    "/slam_toolbox/describe_parameters": [
+      "rcl_interfaces/srv/DescribeParameters"
+    ],
+    "/slam_toolbox/deserialize_map": [
+      "slam_toolbox/srv/DeserializePoseGraph"
+    ],
+    "/slam_toolbox/dynamic_map": [
+      "nav_msgs/srv/GetMap"
+    ],
+    "/slam_toolbox/get_interactive_markers": [
+      "visualization_msgs/srv/GetInteractiveMarkers"
+    ],
+    "/slam_toolbox/get_parameter_types": [
+      "rcl_interfaces/srv/GetParameterTypes"
+    ],
+    "/slam_toolbox/get_parameters": [
+      "rcl_interfaces/srv/GetParameters"
+    ],
+    "/slam_toolbox/list_parameters": [
+      "rcl_interfaces/srv/ListParameters"
+    ],
+    "/slam_toolbox/manual_loop_closure": [
+      "slam_toolbox/srv/LoopClosure"
+    ],
+    "/slam_toolbox/pause_new_measurements": [
+      "slam_toolbox/srv/Pause"
+    ],
+    "/slam_toolbox/save_map": [
+      "slam_toolbox/srv/SaveMap"
+    ],
+    "/slam_toolbox/serialize_map": [
+      "slam_toolbox/srv/SerializePoseGraph"
+    ],
+    "/slam_toolbox/set_parameters": [
+      "rcl_interfaces/srv/SetParameters"
+    ],
+    "/slam_toolbox/set_parameters_atomically": [
+      "rcl_interfaces/srv/SetParametersAtomically"
+    ],
+    "/slam_toolbox/toggle_interactive_mode": [
+      "slam_toolbox/srv/ToggleInteractive"
+    ]
+  },
+  "interfaces": {
+    "DeserializePoseGraph.srv": "int8 UNSET = 0\nint8 START_AT_FIRST_NODE = 1\nint8 START_AT_GIVEN_POSE = 2\nint8 LOCALIZE_AT_POSE = 3\n\n# inital_pose should be Map -> base_frame (parameter, generally base_link)\n#\n\nstring filename\nint8 match_type\ngeometry_msgs/Pose2D initial_pose\n---",
+    "Pause.srv": "# trigger pause toggle\n\n---\nbool status",
+    "SerializePoseGraph.srv": "string filename\n---\n# Result code defintions\nuint8 RESULT_SUCCESS=0\nuint8 RESULT_FAILED_TO_WRITE_FILE=255\n\nuint8 result",
+    "SaveMap.srv": "std_msgs/String name\n---\n# Result code defintions\nuint8 RESULT_SUCCESS=0\nuint8 RESULT_NO_MAP_RECEIEVD=1\nuint8 RESULT_UNDEFINED_FAILURE=255\n\nuint8 result\n"
+  }
+}

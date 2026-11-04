@@ -1,0 +1,32 @@
+--- robot/car_base/hardware.py
++++ candidate/car_base/hardware.py
+@@ -64,10 +64,12 @@
+                 raise ControlError("零速给定读回不一致")
+             self.bus.write_register(0x200E, 8)
+             value = self.read()
+-            if (int(value["status_hex"], 16) & 0xC1C1 != 0x4040 or
+-                    max(abs(value["speed_left_rpm"]), abs(value["speed_right_rpm"])) > 0.2 or
+-                    value["fault_left_hex"] != "0x0000" or value["fault_right_hex"] != "0x0000"):
+-                raise ControlError("使能后的静止状态检查失败")
++            if value["fault_left_hex"] != "0x0000" or value["fault_right_hex"] != "0x0000":
++                raise ControlError(f"驱动器使能时报告故障：左 {value['fault_left_hex']}，右 {value['fault_right_hex']}")
++            # A fresh manual input can resume while wheels are decelerating.
++            # Movement bits and residual RPM are not an enable failure.
++            if int(value["status_hex"], 16) & 0xC0C0 != 0x4040:
++                raise ControlError(f"驱动器使能状态异常：{value['status_hex']}")
+         except BaseException:
+             self.disable()
+             raise
+--- robot/car_base/controller.py
++++ candidate/car_base/controller.py
+@@ -69,7 +69,9 @@
+             max_linear = min(self.g.left_radius, self.g.right_radius)*2*math.pi/60*self.cfg["limits"]["wheel_accel_rpmps"]
+             if not 0 < linear <= max_linear or not 0 < angular <= 2*max_linear/self.g.track:
+                 raise ValueError("加速度超过当前已配置的轮加速度上限")
+-        if continuation and (self.state != "RUNNING" or self.owner != owner):
++        manual_resume = (manual_rearm and self.manual_resume_allowed and self.owner is None and
++                         self.state in ("STOPPING", "DISABLED"))
++        if continuation and (self.state != "RUNNING" or self.owner != owner) and not manual_resume:
+             raise ValueError("旧运动已经终止，续发指令不能重新起步")
+         if v == w == 0:
+             self.request_stop(now, "零速指令")

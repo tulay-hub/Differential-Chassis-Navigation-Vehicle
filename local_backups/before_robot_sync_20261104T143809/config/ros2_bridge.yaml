@@ -1,0 +1,4 @@
+norco_car_base_bridge:
+  ros__parameters:
+    enable_stamped_cmd_vel: false
+    use_sim_time: false

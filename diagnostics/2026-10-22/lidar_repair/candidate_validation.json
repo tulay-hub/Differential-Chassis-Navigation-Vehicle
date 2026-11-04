@@ -1,0 +1,68 @@
+{
+  "duration_s": 20.013830534999215,
+  "topics": {
+    "/livox/lidar_192_168_1_116": {
+      "frames": {
+        "livox_frame": 189
+      },
+      "duplicates": 0,
+      "backward": 0,
+      "count": 189,
+      "hz": 9.448161723302002,
+      "max_gap_s": 0.2916347259997565,
+      "median_age_s": 0.10708999633789062,
+      "max_age_s": 0.12270760536193848,
+      "bytes_min": 514393,
+      "bytes_max": 524377
+    },
+    "/diagnostics/candidate_116": {
+      "frames": {
+        "lidar_front_left_scan": 200
+      },
+      "duplicates": 0,
+      "backward": 0,
+      "count": 200,
+      "hz": 9.99793740893332,
+      "max_gap_s": 0.11022562800008018,
+      "median_age_s": 0.1168142557144165,
+      "max_age_s": 0.12598443031311035,
+      "bytes_min": 514405,
+      "bytes_max": 524389
+    },
+    "/livox/lidar_192_168_1_197": {
+      "frames": {
+        "livox_frame": 180
+      },
+      "duplicates": 0,
+      "backward": 0,
+      "count": 180,
+      "hz": 8.996858868610813,
+      "max_gap_s": 0.4041525009997713,
+      "median_age_s": 0.11461460590362549,
+      "max_age_s": 0.12757349014282227,
+      "bytes_min": 514393,
+      "bytes_max": 524377
+    },
+    "/diagnostics/candidate_197": {
+      "frames": {
+        "lidar_rear_right_scan": 200
+      },
+      "duplicates": 0,
+      "backward": 0,
+      "count": 200,
+      "hz": 9.998464403179094,
+      "max_gap_s": 0.10953260199949,
+      "median_age_s": 0.12094998359680176,
+      "max_age_s": 0.1295909881591797,
+      "bytes_min": 514405,
+      "bytes_max": 524389
+    }
+  },
+  "comparison": {
+    "116_matched": 189,
+    "116_mismatched": 0,
+    "197_matched": 180,
+    "197_mismatched": 0
+  },
+  "passed": true
+}

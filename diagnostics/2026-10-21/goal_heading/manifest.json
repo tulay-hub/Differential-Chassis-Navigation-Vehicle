@@ -1,0 +1,42 @@
+{
+  "car_base/point_goal.py": {
+    "before": "04dba39938696517db1c3625310ab445dfa8242cfdad6a1216884508f4ab27d3",
+    "after": "3b8a386fefa0423f0ac56f1a58b367bde3d8c6aa0e1bf409e2e44a0162d5bff9"
+  },
+  "car_base/web_server.py": {
+    "before": "e4511f80ac6d4cf7cb677364f4b52a0be6849151dbc1825b8fe44787170c36c6",
+    "after": "c49c04caf2f043da2a405f40b08b33308be2db2af029edc1e80fc82ace6d794d"
+  },
+  "config/web_motion.json": {
+    "before": "1376d52b659c9bcdac2699ad25d343e264d688497c384574519bd10e46ec117b",
+    "after": "5b5592e096c3462b4ae2079c1f834b1bbfcffeac8afbfe6ad6699ee304cbcadc"
+  },
+  "web/app.js": {
+    "before": "35001a50d1b7973f56228efc272c03ec55f3e0bbf044c5caf6a01a79458594b9",
+    "after": "36f862d7a57fbffd2244fd81040e394d2a915e06f59c2e41f1cf5530741d9c37"
+  },
+  "web/index.html": {
+    "before": "bb9826d6254269404f448a426768d984f8bbac739c527add840841e163410fb3",
+    "after": "14a0e6b698f31052de4e6151f9a66c269386bed9819e7f1d5d90e20f79383bf7"
+  },
+  "web/style.css": {
+    "before": "a2ad6f64387a8ed9e38ad87781e31c7a316e664fb7d056ffa9b607aacb66807b",
+    "after": "4799389559ecf3e26ef601176215e3e512e03fe8608ba7853a658f6799d5e8f8"
+  },
+  "README.md": {
+    "before": "ce3a27ac63846ec92f96df6768dc8b189545eb6743669c6b9942364ab9d928fd",
+    "after": "feb46a15f264751278ec28c139f1b95bfc87e7594de3df25860fd1d100206e6d"
+  },
+  "tests/test_point_goal.py": {
+    "before": "a0a080aace4ff8c5b916cee135953bd7851f1498e3aafa93164ab59e8c9f74de",
+    "after": "6f0738be1b2e2b52f77d381fd2fe95de76d7f28e526457c16a7f16a47381c21c"
+  },
+  "tests/test_web_input_control.cjs": {
+    "before": "07ec37edb4538f9266145a717cad2005d353020fc7cea66fe574e95651da0f3b",
+    "after": "0ec7f8431786c84a1910184c493ca46f922a354e560065976964a97e51315ad3"
+  },
+  "tests/integration_web_control.py": {
+    "before": "0c5b04636960140bb508a241c384e53fa830510b0bef1b6cbd828cfeb7c4bd79",
+    "after": "4ccdadc657074046a7701de1e731c99b2f55eab7b76b35e05192f884b807784c"
+  }
+}

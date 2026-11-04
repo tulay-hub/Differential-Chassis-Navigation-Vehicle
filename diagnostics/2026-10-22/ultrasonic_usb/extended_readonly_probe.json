@@ -1,0 +1,585 @@
+{
+  "port": "/dev/serial/by-id/usb-FTDI_FT232R_USB_UART_BH00C1OG-if00-port0",
+  "configuration_writes": false,
+  "candidates_tested": 64,
+  "found": null,
+  "probes": [
+    {
+      "baud": 9600,
+      "address": 1,
+      "register": "0x200",
+      "mode": "auto_default",
+      "value": null,
+      "error": null,
+      "rx_hex": ""
+    },
+    {
+      "baud": 9600,
+      "address": 1,
+      "register": "0x200",
+      "mode": "auto_rts_low",
+      "value": null,
+      "error": null,
+      "rx_hex": ""
+    },
+    {
+      "baud": 9600,
+      "address": 1,
+      "register": "0x200",
+      "mode": "tx_high_rx_low",
+      "value": null,
+      "error": null,
+      "rx_hex": ""
+    },
+    {
+      "baud": 9600,
+      "address": 1,
+      "register": "0x200",
+      "mode": "tx_low_rx_high",
+      "value": null,
+      "error": null,
+      "rx_hex": ""
+    },
+    {
+      "baud": 115200,
+      "address": 1,
+      "register": "0x200",
+      "mode": "auto_default",
+      "value": null,
+      "error": null,
+      "rx_hex": ""
+    },
+    {
+      "baud": 115200,
+      "address": 1,
+      "register": "0x200",
+      "mode": "auto_rts_low",
+      "value": null,
+      "error": null,
+      "rx_hex": ""
+    },
+    {
+      "baud": 115200,
+      "address": 1,
+      "register": "0x200",
+      "mode": "tx_high_rx_low",
+      "value": null,
+      "error": null,
+      "rx_hex": ""
+    },
+    {
+      "baud": 115200,
+      "address": 1,
+      "register": "0x200",
+      "mode": "tx_low_rx_high",
+      "value": null,
+      "error": null,
+      "rx_hex": ""
+    },
+    {
+      "baud": 19200,
+      "address": 1,
+      "register": "0x200",
+      "mode": "auto_default",
+      "value": null,
+      "error": null,
+      "rx_hex": ""
+    },
+    {
+      "baud": 19200,
+      "address": 1,
+      "register": "0x200",
+      "mode": "auto_rts_low",
+      "value": null,
+      "error": null,
+      "rx_hex": ""
+    },
+    {
+      "baud": 19200,
+      "address": 1,
+      "register": "0x200",
+      "mode": "tx_high_rx_low",
+      "value": null,
+      "error": null,
+      "rx_hex": ""
+    },
+    {
+      "baud": 19200,
+      "address": 1,
+      "register": "0x200",
+      "mode": "tx_low_rx_high",
+      "value": null,
+      "error": null,
+      "rx_hex": ""
+    },
+    {
+      "baud": 38400,
+      "address": 1,
+      "register": "0x200",
+      "mode": "auto_default",
+      "value": null,
+      "error": null,
+      "rx_hex": ""
+    },
+    {
+      "baud": 38400,
+      "address": 1,
+      "register": "0x200",
+      "mode": "auto_rts_low",
+      "value": null,
+      "error": null,
+      "rx_hex": ""
+    },
+    {
+      "baud": 38400,
+      "address": 1,
+      "register": "0x200",
+      "mode": "tx_high_rx_low",
+      "value": null,
+      "error": null,
+      "rx_hex": ""
+    },
+    {
+      "baud": 38400,
+      "address": 1,
+      "register": "0x200",
+      "mode": "tx_low_rx_high",
+      "value": null,
+      "error": null,
+      "rx_hex": ""
+    },
+    {
+      "baud": 57600,
+      "address": 1,
+      "register": "0x200",
+      "mode": "auto_default",
+      "value": null,
+      "error": null,
+      "rx_hex": ""
+    },
+    {
+      "baud": 57600,
+      "address": 1,
+      "register": "0x200",
+      "mode": "auto_rts_low",
+      "value": null,
+      "error": null,
+      "rx_hex": ""
+    },
+    {
+      "baud": 57600,
+      "address": 1,
+      "register": "0x200",
+      "mode": "tx_high_rx_low",
+      "value": null,
+      "error": null,
+      "rx_hex": ""
+    },
+    {
+      "baud": 57600,
+      "address": 1,
+      "register": "0x200",
+      "mode": "tx_low_rx_high",
+      "value": null,
+      "error": null,
+      "rx_hex": ""
+    },
+    {
+      "baud": 4800,
+      "address": 1,
+      "register": "0x200",
+      "mode": "auto_default",
+      "value": null,
+      "error": null,
+      "rx_hex": ""
+    },
+    {
+      "baud": 4800,
+      "address": 1,
+      "register": "0x200",
+      "mode": "auto_rts_low",
+      "value": null,
+      "error": null,
+      "rx_hex": ""
+    },
+    {
+      "baud": 4800,
+      "address": 1,
+      "register": "0x200",
+      "mode": "tx_high_rx_low",
+      "value": null,
+      "error": null,
+      "rx_hex": ""
+    },
+    {
+      "baud": 4800,
+      "address": 1,
+      "register": "0x200",
+      "mode": "tx_low_rx_high",
+      "value": null,
+      "error": null,
+      "rx_hex": ""
+    },
+    {
+      "baud": 2400,
+      "address": 1,
+      "register": "0x200",
+      "mode": "auto_default",
+      "value": null,
+      "error": null,
+      "rx_hex": ""
+    },
+    {
+      "baud": 2400,
+      "address": 1,
+      "register": "0x200",
+      "mode": "auto_rts_low",
+      "value": null,
+      "error": null,
+      "rx_hex": ""
+    },
+    {
+      "baud": 2400,
+      "address": 1,
+      "register": "0x200",
+      "mode": "tx_high_rx_low",
+      "value": null,
+      "error": null,
+      "rx_hex": ""
+    },
+    {
+      "baud": 2400,
+      "address": 1,
+      "register": "0x200",
+      "mode": "tx_low_rx_high",
+      "value": null,
+      "error": null,
+      "rx_hex": ""
+    },
+    {
+      "baud": 14400,
+      "address": 1,
+      "register": "0x200",
+      "mode": "auto_default",
+      "value": null,
+      "error": null,
+      "rx_hex": ""
+    },
+    {
+      "baud": 14400,
+      "address": 1,
+      "register": "0x200",
+      "mode": "auto_rts_low",
+      "value": null,
+      "error": null,
+      "rx_hex": ""
+    },
+    {
+      "baud": 14400,
+      "address": 1,
+      "register": "0x200",
+      "mode": "tx_high_rx_low",
+      "value": null,
+      "error": null,
+      "rx_hex": ""
+    },
+    {
+      "baud": 14400,
+      "address": 1,
+      "register": "0x200",
+      "mode": "tx_low_rx_high",
+      "value": null,
+      "error": null,
+      "rx_hex": ""
+    },
+    {
+      "baud": 76800,
+      "address": 1,
+      "register": "0x200",
+      "mode": "auto_default",
+      "value": null,
+      "error": null,
+      "rx_hex": ""
+    },
+    {
+      "baud": 76800,
+      "address": 1,
+      "register": "0x200",
+      "mode": "auto_rts_low",
+      "value": null,
+      "error": null,
+      "rx_hex": ""
+    },
+    {
+      "baud": 76800,
+      "address": 1,
+      "register": "0x200",
+      "mode": "tx_high_rx_low",
+      "value": null,
+      "error": null,
+      "rx_hex": ""
+    },
+    {
+      "baud": 76800,
+      "address": 1,
+      "register": "0x200",
+      "mode": "tx_low_rx_high",
+      "value": null,
+      "error": null,
+      "rx_hex": ""
+    },
+    {
+      "baud": 9600,
+      "address": 2,
+      "register": "0x200",
+      "mode": "auto_default",
+      "value": null,
+      "error": null,
+      "rx_hex": ""
+    },
+    {
+      "baud": 9600,
+      "address": 2,
+      "register": "0x200",
+      "mode": "auto_rts_low",
+      "value": null,
+      "error": null,
+      "rx_hex": ""
+    },
+    {
+      "baud": 9600,
+      "address": 3,
+      "register": "0x200",
+      "mode": "auto_default",
+      "value": null,
+      "error": null,
+      "rx_hex": ""
+    },
+    {
+      "baud": 9600,
+      "address": 3,
+      "register": "0x200",
+      "mode": "auto_rts_low",
+      "value": null,
+      "error": null,
+      "rx_hex": ""
+    },
+    {
+      "baud": 9600,
+      "address": 4,
+      "register": "0x200",
+      "mode": "auto_default",
+      "value": null,
+      "error": null,
+      "rx_hex": ""
+    },
+    {
+      "baud": 9600,
+      "address": 4,
+      "register": "0x200",
+      "mode": "auto_rts_low",
+      "value": null,
+      "error": null,
+      "rx_hex": ""
+    },
+    {
+      "baud": 9600,
+      "address": 5,
+      "register": "0x200",
+      "mode": "auto_default",
+      "value": null,
+      "error": null,
+      "rx_hex": ""
+    },
+    {
+      "baud": 9600,
+      "address": 5,
+      "register": "0x200",
+      "mode": "auto_rts_low",
+      "value": null,
+      "error": null,
+      "rx_hex": ""
+    },
+    {
+      "baud": 9600,
+      "address": 6,
+      "register": "0x200",
+      "mode": "auto_default",
+      "value": null,
+      "error": null,
+      "rx_hex": ""
+    },
+    {
+      "baud": 9600,
+      "address": 6,
+      "register": "0x200",
+      "mode": "auto_rts_low",
+      "value": null,
+      "error": null,
+      "rx_hex": ""
+    },
+    {
+      "baud": 9600,
+      "address": 7,
+      "register": "0x200",
+      "mode": "auto_default",
+      "value": null,
+      "error": null,
+      "rx_hex": ""
+    },
+    {
+      "baud": 9600,
+      "address": 7,
+      "register": "0x200",
+      "mode": "auto_rts_low",
+      "value": null,
+      "error": null,
+      "rx_hex": ""
+    },
+    {
+      "baud": 9600,
+      "address": 8,
+      "register": "0x200",
+      "mode": "auto_default",
+      "value": null,
+      "error": null,
+      "rx_hex": ""
+    },
+    {
+      "baud": 9600,
+      "address": 8,
+      "register": "0x200",
+      "mode": "auto_rts_low",
+      "value": null,
+      "error": null,
+      "rx_hex": ""
+    },
+    {
+      "baud": 115200,
+      "address": 2,
+      "register": "0x200",
+      "mode": "auto_default",
+      "value": null,
+      "error": null,
+      "rx_hex": ""
+    },
+    {
+      "baud": 115200,
+      "address": 2,
+      "register": "0x200",
+      "mode": "auto_rts_low",
+      "value": null,
+      "error": null,
+      "rx_hex": ""
+    },
+    {
+      "baud": 115200,
+      "address": 3,
+      "register": "0x200",
+      "mode": "auto_default",
+      "value": null,
+      "error": null,
+      "rx_hex": ""
+    },
+    {
+      "baud": 115200,
+      "address": 3,
+      "register": "0x200",
+      "mode": "auto_rts_low",
+      "value": null,
+      "error": null,
+      "rx_hex": ""
+    },
+    {
+      "baud": 115200,
+      "address": 4,
+      "register": "0x200",
+      "mode": "auto_default",
+      "value": null,
+      "error": null,
+      "rx_hex": ""
+    },
+    {
+      "baud": 115200,
+      "address": 4,
+      "register": "0x200",
+      "mode": "auto_rts_low",
+      "value": null,
+      "error": null,
+      "rx_hex": ""
+    },
+    {
+      "baud": 115200,
+      "address": 5,
+      "register": "0x200",
+      "mode": "auto_default",
+      "value": null,
+      "error": null,
+      "rx_hex": ""
+    },
+    {
+      "baud": 115200,
+      "address": 5,
+      "register": "0x200",
+      "mode": "auto_rts_low",
+      "value": null,
+      "error": null,
+      "rx_hex": ""
+    },
+    {
+      "baud": 115200,
+      "address": 6,
+      "register": "0x200",
+      "mode": "auto_default",
+      "value": null,
+      "error": null,
+      "rx_hex": ""
+    },
+    {
+      "baud": 115200,
+      "address": 6,
+      "register": "0x200",
+      "mode": "auto_rts_low",
+      "value": null,
+      "error": null,
+      "rx_hex": ""
+    },
+    {
+      "baud": 115200,
+      "address": 7,
+      "register": "0x200",
+      "mode": "auto_default",
+      "value": null,
+      "error": null,
+      "rx_hex": ""
+    },
+    {
+      "baud": 115200,
+      "address": 7,
+      "register": "0x200",
+      "mode": "auto_rts_low",
+      "value": null,
+      "error": null,
+      "rx_hex": ""
+    },
+    {
+      "baud": 115200,
+      "address": 8,
+      "register": "0x200",
+      "mode": "auto_default",
+      "value": null,
+      "error": null,
+      "rx_hex": ""
+    },
+    {
+      "baud": 115200,
+      "address": 8,
+      "register": "0x200",
+      "mode": "auto_rts_low",
+      "value": null,
+      "error": null,
+      "rx_hex": ""
+    }
+  ],
+  "details": null
+}

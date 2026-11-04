@@ -1,0 +1,19 @@
+{
+  "authenticated_api_verified": true,
+  "mapping_running": true,
+  "cloud_available": true,
+  "map_samples": 12,
+  "pose_samples": 0,
+  "data_ready_samples": 0,
+  "samples": 12,
+  "cloud_age_s": 0.5373320840003544,
+  "base": {
+    "state": "DISABLED",
+    "owner": null,
+    "physical_target_rpm": [
+      0.0,
+      -0.0
+    ],
+    "process_id": 4061
+  }
+}

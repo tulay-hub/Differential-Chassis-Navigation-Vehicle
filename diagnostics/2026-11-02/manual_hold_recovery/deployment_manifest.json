@@ -1,0 +1,37 @@
+{
+  "status": "candidate_not_deployed",
+  "files": {
+    "web/app.js": {
+      "baseline_sha256": "b615c705628edb0be44e537ffac543ceff221874bc651e19cf2d2fe8aaaf673e",
+      "candidate_sha256": "c1b11bddb685179ed49176a1b4746ef90daebefe6248d48f3e809b31ff0bf758"
+    },
+    "car_base/web_server.py": {
+      "baseline_sha256": "4c3e037471cb95082651a79f6dd6c1b88e488298e1513b7f5342dec9bb5d5532",
+      "candidate_sha256": "7fce6aab5e4672be7d516da024cbedd1b55eb0df0270b30e7c019c2bb552e650"
+    },
+    "car_base/controller.py": {
+      "baseline_sha256": "bcb72459e5918e54f12c627ea39c0097c3b0aa21fd35aee27f27b106ca161d0e",
+      "candidate_sha256": "adeb33f167c05daa65fa3001112591142dc21d0943386e96d97ea32407d7c362"
+    },
+    "car_base/ipc.py": {
+      "baseline_sha256": "bfb374496ba7ff25e15a1e81c39351bf061d07fcd71c8a927577f87da0eee6e7",
+      "candidate_sha256": "deea818534c402c00388fa65725537afebff6c8e20266a42d5cd05a3f2a87f30"
+    },
+    "car_base/api_contract.py": {
+      "baseline_sha256": "39478828a9bea201385bd683027656ba3b865a3b3abc103682420e6c54f0db38",
+      "candidate_sha256": "c3d3bc7ef912edab58946553b64d031ede22bb093ec2152dbde36011bf91e635"
+    }
+  },
+  "restart": [
+    "car-base-controller.service",
+    "car-web-controller.service"
+  ],
+  "preserve": [
+    "company Wi-Fi",
+    "router configuration",
+    "sensor services",
+    "mapping and navigation data"
+  ],
+  "physical_motion_tests_performed": false,
+  "parked_odometry_handoff": true
+}

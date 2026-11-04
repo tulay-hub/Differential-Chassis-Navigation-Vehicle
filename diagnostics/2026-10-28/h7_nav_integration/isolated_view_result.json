@@ -1,0 +1,16 @@
+{
+  "humble_byte_diagnostic_level": true,
+  "raw_encoder_without_imu_fusion": true,
+  "future_map_tf_age_s": -0.08562427199992459,
+  "duplicate_odom_blocked": true,
+  "map_publisher_replacement": true,
+  "lifecycle_cleared": true,
+  "nav_action_available": false,
+  "sensor_publishers": [
+    "synthetic_scan"
+  ],
+  "isolated_domain": "166",
+  "real_hardware_used": false,
+  "motion_commands_sent": false,
+  "stage": "/home/norco/car_controller/logs/h7_nav_view_candidate_20261028T145234"
+}

@@ -1,0 +1,225 @@
+--- before/web/index.html
++++ web/index.html
+@@ -25,7 +25,7 @@
+   <header>
+     <div class="brand"><span class="logo" aria-label="灵心tulay 标识">灵</span><div><b>灵心tulay</b><small>移动机器人控制台</small></div></div>
+     <div class="header-state"><span id="connectionDot" class="dot"></span><span id="connectionLabel">正在连接</span><span class="divider"></span><span id="modeLabel">里程计视图</span></div>
+-    <div class="header-actions"><button id="stopButton" class="stop-button">■ 停车 <kbd>Space</kbd></button><button id="estopButton" class="danger">软件急停</button><button id="logoutButton" class="icon-button" title="退出登录">退出</button></div>
++    <div class="header-actions"><a class="panel-link network-shortcut" href="#networkPanel">Wi-Fi / 网络</a><button id="stopButton" class="stop-button">■ 停车 <kbd>Space</kbd></button><button id="estopButton" class="danger">软件急停</button><button id="logoutButton" class="icon-button" title="退出登录">退出</button></div>
+   </header>
+   <main>
+     <div id="previewBanner" class="preview-banner hidden" role="status"><div><b>本地只读预览</b><p>网格和小车为界面示意，当前位置、轨迹及状态需连接小车后读取。遥控和参数设置在本地预览中不可用。</p></div><a href="http://192.168.30.66:8080/">有线控制台 →</a><a href="http://192.168.66.1:8080/">热点控制台 →</a></div>
+@@ -126,6 +126,26 @@
+         </div>
+       </div>
+     </section>
++    <section id="networkPanel" class="card network-panel" aria-labelledby="networkTitle">
++      <div class="card-title"><div><h2 id="networkTitle">Wi-Fi 与网络 <span class="tag">统一控制入口</span></h2><p>查看小车上联网、热点和腾达接入信息。</p></div><button id="refreshNetwork" type="button">刷新网络</button></div>
++      <div class="network-access"><div><small>小车局域网控制地址</small><div class="network-url-row"><input id="networkUrl" aria-label="小车控制地址" value="http://192.168.66.1:8080/" readonly><button id="copyNetworkUrl" type="button">复制地址</button></div><p id="networkAccessHint">连接 NORCO-CAR，或连接已中继 NORCO-CAR 的腾达 Wi-Fi 后，使用这个地址。</p></div><span id="networkConnectionTag" class="tag">等待读取</span></div>
++      <div class="network-grid">
++        <article><span class="eyebrow">UPLINK · 上联网</span><h3 id="networkUplinkSsid">--</h3><p id="networkUplinkInfo">等待小车网络状态</p><small>小车用于访问公司网络／互联网的连接</small></article>
++        <article><span class="eyebrow">HOTSPOT · 小车热点</span><h3 id="networkHotspotSsid">--</h3><p id="networkHotspotInfo">等待小车网络状态</p><small>外置路由器上级 Wi-Fi 应选择这个热点</small></article>
++        <article><span class="eyebrow">ROUTER · 外置路由器</span><h3 id="networkRouterName">腾达路由器</h3><p id="networkRouterStatus">尚未验证腾达接入</p><p id="networkRouterWifi">--</p><a id="networkRouterAdmin" target="_blank" rel="noopener noreferrer">打开路由器管理页 ↗</a></article>
++      </div>
++      <div class="network-details"><h3>主控板接口地址</h3><div id="networkInterfaces" class="network-interfaces">等待读取</div><p id="networkUpdated" class="network-muted">网络信息独立更新，不影响遥控刷新。</p></div>
++      <details class="network-record"><summary>路由器设置记录</summary><p>保存名称、管理地址和接入方案，便于换设备时查找。这里不会修改路由器网络，也不保存 Wi-Fi 或管理员密码。</p>
++        <form id="networkForm"><fieldset id="networkFields" disabled><div class="network-form-grid">
++          <label>路由器名称<input id="routerName" maxlength="64" required></label>
++          <label>管理 IP 地址<input id="routerAdminIp" placeholder="例如 192.168.66.2" required></label>
++          <label>2.4 GHz Wi-Fi 名称<input id="routerSsid24" maxlength="32"></label>
++          <label>5 GHz Wi-Fi 名称<input id="routerSsid5" maxlength="32"></label>
++          <label>接入方案<select id="routerMode"><option value="repeater">无线中继 / Client+AP</option><option value="wisp">WISP，上级连接小车热点</option><option value="wired_ap">有线 AP，需桥接同一局域网</option></select></label>
++          <button class="primary" type="submit">保存记录</button></div></fieldset><p id="networkSaveHint" class="network-muted"></p></form>
++      </details>
++      <div class="network-guide"><b>让两个 Wi-Fi 使用同一个网页地址</b><p>腾达的上级无线网络选择 <strong id="networkRouterTarget">NORCO-CAR</strong>，完成无线中继或 WISP 接入后，再连接腾达 Wi-Fi 打开上方地址。只把腾达接到公司 Wi-Fi，不等于接入小车热点。</p></div>
++    </section>
+     <section class="card health"><div><span id="healthDot" class="dot"></span><b id="reasonLabel">等待底盘连接</b></div><span id="faultLabel">故障码 -- / --</span></section>
+     <footer><span>坐标：X 向前、Y 向左；角速度正值左转。里程计存在累计误差。</span><span id="updateLabel">--</span></footer>
+   </main>
+--- before/web/app.js
++++ web/app.js
+@@ -15,6 +15,7 @@
+ let pointSelectionSerial=0;
+ let gridSnap=false, routeEditing=false, routePoints=[], selectedPath=null;
+ let taskSupervisionSeconds=5, pollFailures=0, firstPollErrorAt=null, lastStatusReplyAt=-Infinity;
++let networkTimer=null, networkBusy=false, networkFormLoaded=false;
+ const stateNames = {DISABLED:'待命 · 未使能',RUNNING:'运行中',STOPPING:'停车确认中',FAULT:'故障锁定',ESTOP:'软件急停锁定',OFFLINE:'底盘离线'};
+ const number = (value, digits=2) => value === null || value === undefined || !Number.isFinite(Number(value)) ? '--' : Number(value).toFixed(digits);
+ 
+@@ -44,6 +45,7 @@
+ }
+ 
+ function showLogin() {
++  clearTimeout(networkTimer);
+   stopHeld(); authenticated=false; csrf='';
+   byId('appView').classList.add('hidden'); byId('loginView').classList.remove('hidden');
+ }
+@@ -75,7 +77,76 @@
+   byId('pointSupervisionHint').textContent='可设 '+minimum+'～'+maximum+' 秒；超过所设时间没有新监督消息才取消。单点 / 多点通用，下次启动生效；设大后断联取消也会更晚。';
+   updateGoalHeadingControls();
+   resizeMap();
+-}
++  networkFormLoaded=false;
++  refreshNetwork();
++}
++
++function renderNetwork(value) {
++  if(!value.available || !Array.isArray(value.interfaces)) {
++    byId('networkUpdated').textContent=value.reason || '网络信息尚未就绪';return;
++  }
++  const uplink=value.upstream || {}, hotspot=value.hotspot || {}, router=value.router || {};
++  byId('networkUrl').value=value.primary_url;
++  byId('networkUplinkSsid').textContent=uplink.ssid || (uplink.name ? '有线上联网' : '未连接');
++  byId('networkUplinkInfo').textContent=[uplink.name,(uplink.addresses || []).join(' / '),
++    uplink.signal_pct!=null?'信号 '+uplink.signal_pct+'%':null].filter(Boolean).join(' · ') || '无默认上联网';
++  byId('networkHotspotSsid').textContent=hotspot.ssid || '热点未就绪';
++  byId('networkHotspotInfo').textContent=[hotspot.name,(hotspot.addresses || []).join(' / ')].filter(Boolean).join(' · ') || '--';
++  byId('networkRouterName').textContent=router.router_name || '外置路由器';
++  byId('networkRouterStatus').textContent=value.request_via_router?'当前已通过腾达访问小车':router.lease?
++    '已检测到路由器上联小车热点：'+router.lease.ip:'未检测到路由器接入小车热点，统一入口待验证';
++  byId('networkRouterWifi').textContent=[router.router_ssid_24g,router.router_ssid_5g].filter(Boolean).join(' / ') || '尚未记录 Wi-Fi 名称';
++  byId('networkRouterTarget').textContent=router.upstream_target || 'NORCO-CAR';
++  byId('networkRouterAdmin').href=router.admin_url;
++  byId('networkConnectionTag').textContent=value.request_via_router?'腾达连接已验证':router.lease?'上联已检测':'等待腾达接入';
++  byId('networkAccessHint').textContent=value.request_via_router?'当前请求已从腾达转发到小车，统一地址可用。':
++    'NORCO-CAR 可直接使用此地址；腾达需先中继／WISP 接入 '+(router.upstream_target || 'NORCO-CAR')+'。';
++  const roles={hotspot:'小车热点',uplink:'上联网',wired:'有线局域网',sensor:'雷达专用'};
++  const list=byId('networkInterfaces');list.replaceChildren();
++  for(const entry of value.interfaces) {
++    const row=document.createElement('div');row.className='network-interface';
++    const label=document.createElement('b');label.textContent=(roles[entry.role] || '接口')+' · '+entry.name;
++    const address=document.createElement('span');address.textContent=(entry.addresses || []).join(' / ') || (entry.connected?'未分配 IPv4 地址':'未连接');
++    row.append(label,address);list.append(row);
++  }
++  byId('networkUpdated').textContent='更新于 '+new Date(value.observed_at*1000).toLocaleTimeString()+' · 独立采集，不阻塞运动控制';
++  if(!networkFormLoaded) {
++    for(const [id,key] of [['routerName','router_name'],['routerAdminIp','router_admin_ip'],
++      ['routerSsid24','router_ssid_24g'],['routerSsid5','router_ssid_5g'],['routerMode','router_mode']])
++      byId(id).value=router[key] || '';
++    byId('networkFields').disabled=false;networkFormLoaded=true;
++  }
++}
++
++async function refreshNetwork(force=false) {
++  if(localPreview || !authenticated || networkBusy)return;
++  networkBusy=true;clearTimeout(networkTimer);
++  try {renderNetwork(await api('/api/network'+(force?'?refresh=1':''),null,{timeoutMs:2500}));}
++  catch(error) {byId('networkUpdated').textContent='网络信息刷新延迟：'+error.message;}
++  finally {networkBusy=false;if(authenticated)networkTimer=setTimeout(()=>refreshNetwork(),8000);}
++}
++
++byId('refreshNetwork').addEventListener('click',()=>refreshNetwork(true));
++byId('copyNetworkUrl').addEventListener('click',async()=>{
++  const input=byId('networkUrl');
++  try {
++    if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(input.value);
++    else {input.focus();input.select();if(!document.execCommand('copy'))throw new Error('copy');}
++    toast('控制地址已复制');
++  } catch(_) {input.focus();input.select();toast('地址已选中，请复制');}
++});
++byId('networkForm').addEventListener('submit',async event=>{
++  event.preventDefault();
++  if(localPreview || !authenticated)return;
++  const record={router_name:byId('routerName').value.trim(),router_admin_ip:byId('routerAdminIp').value.trim(),
++    router_ssid_24g:byId('routerSsid24').value.trim(),router_ssid_5g:byId('routerSsid5').value.trim(),
++    router_mode:byId('routerMode').value};
++  try {
++    await api('/api/network/settings',record,{timeoutMs:2500});
++    byId('networkSaveHint').textContent='记录已保存。接入方式需在腾达管理页应用；管理员和 Wi-Fi 密码不保存在这里。';
++    refreshNetwork(true);
++  } catch(error) {byId('networkSaveHint').textContent=error.message;}
++});
+ 
+ function validate(value) {
+   const bounds={linear_mps:metadata.limits.linear_mps,angular_radps:metadata.limits.angular_radps,
+--- before/web/style.css
++++ web/style.css
+@@ -31,3 +31,8 @@
+ .panel-link{color:var(--teal);font-size:11px;font-weight:600;text-decoration:none;white-space:nowrap;padding:8px 0}.panel-link:hover{text-decoration:underline}.panel-link:focus-visible{outline:2px solid #55b7ae;outline-offset:3px}.map-goal-actions .panel-link{margin-left:auto}
+ #taskPanel,#mapContainer{scroll-margin-top:96px}.task-panel{margin-top:20px}.task-panel>.card-title{border-bottom:1px solid var(--line)}.task-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.task-group{padding:20px;min-width:0}.task-group+.task-group{border-left:1px solid var(--line)}.task-group h3{font-size:12px;margin:0 0 12px;font-weight:700}.task-description{font-size:11px;color:var(--muted);line-height:1.8;margin-bottom:14px}.task-panel .route-controls,.task-panel .goal-heading-controls{padding:0 0 12px}.task-panel .odometry-hint{padding:0;font-size:10px}.task-settings .odometry-hint{margin-bottom:16px}.task-run-controls{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;padding-top:16px;border-top:1px solid var(--line)}.task-run-controls label{font-size:11px;color:var(--muted)}.task-run-controls input{display:block;width:90px;padding:9px 10px;font-family:var(--mono)}.task-run-controls p{font-size:10px;line-height:1.8;color:var(--muted);margin-bottom:2px}.task-run-controls button{min-height:39px;margin-left:auto;font-size:12px;padding:10px 20px}
+ @media(max-width:780px){#taskPanel,#mapContainer{scroll-margin-top:84px}.task-panel{margin-top:14px}.task-grid{grid-template-columns:1fr}.task-group{padding:16px 15px}.task-group+.task-group{border-left:0;border-top:1px solid var(--line)}.task-panel>.card-title{align-items:flex-start;flex-wrap:wrap}.task-panel .goal-heading-controls select{max-width:100%}.task-run-controls{gap:10px}.task-run-controls button{margin-left:0}.task-run-controls p{flex:1;min-width:130px}}
++
++/* Wi-Fi 与局域网入口 */
++#networkPanel{scroll-margin-top:96px}.network-panel{margin-top:20px}.network-panel>.card-title{border-bottom:1px solid var(--line)}.network-panel>.card-title button{font-size:11px;white-space:nowrap}.network-access{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;padding:20px;background:#f1f8f6}.network-access>div{flex:1;min-width:0}.network-access small{font-size:11px;color:var(--teal);font-weight:650}.network-url-row{display:flex;gap:9px;align-items:center;margin-top:8px}.network-url-row input{margin:0;background:white;font:600 16px var(--mono);max-width:440px;color:var(--teal)}.network-url-row button{font-size:11px;white-space:nowrap}.network-access p{font-size:10px;line-height:1.8;color:var(--muted);margin-top:9px}.network-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.network-grid article{padding:21px 20px;min-width:0;border-bottom:1px solid var(--line)}.network-grid article+article{border-left:1px solid var(--line)}.network-grid h3{font-size:15px;margin:11px 0 8px;overflow-wrap:anywhere}.network-grid p{font-size:11px;line-height:1.9;overflow-wrap:anywhere}.network-grid small{display:block;color:var(--muted);font-size:10px;line-height:1.8;margin-top:7px}.network-grid a{display:inline-block;margin-top:8px;color:var(--teal);font-size:11px;text-decoration:none}.network-grid a:not([href]){pointer-events:none;opacity:.5}.network-details{padding:18px 20px}.network-details h3{font-size:12px;margin:0 0 10px}.network-interfaces{display:grid;grid-template-columns:1fr 1fr;gap:8px}.network-interface{display:flex;flex-direction:column;gap:5px;background:#f7f9fa;border-radius:7px;padding:10px 12px}.network-interface b{font-size:10px;color:var(--muted);font-weight:500}.network-interface span{font:11px var(--mono);overflow-wrap:anywhere}.network-muted{font-size:10px;line-height:1.8;color:var(--muted);margin-top:10px}.network-record{border-top:1px solid var(--line);padding:16px 20px}.network-record summary{font-size:12px;font-weight:600;cursor:pointer}.network-record>p{font-size:10px;line-height:1.8;color:var(--muted);margin-top:10px}.network-record fieldset{margin:12px 0 0;border:0;padding:0}.network-form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:end}.network-form-grid label{font-size:11px;color:var(--muted)}.network-form-grid select{display:block;margin-top:7px;width:100%;padding:11px;border:1px solid #dce4e8;border-radius:8px;background:#fafcfc;font:inherit;color:var(--ink)}.network-guide{padding:16px 20px;background:#f8fafb;border-top:1px solid var(--line)}.network-guide>b{font-size:11px}.network-guide p{font-size:10px;color:var(--muted);line-height:1.9;margin-top:7px}
++@media(max-width:780px){.network-grid{grid-template-columns:1fr}.network-grid article+article{border-left:0}.network-access{padding:16px 15px;flex-wrap:wrap}.network-url-row input{font-size:12px;padding:10px 8px}.network-url-row button{padding:9px 7px}.network-grid article,.network-details,.network-record,.network-guide{padding:16px 15px}.network-form-grid{grid-template-columns:1fr 1fr}.network-shortcut{font-size:10px}.network-interfaces{grid-template-columns:1fr}.network-access>.tag{align-self:flex-end}#networkPanel{scroll-margin-top:84px}}
++@media(max-width:460px){.network-form-grid{grid-template-columns:1fr}.network-shortcut{max-width:46px;white-space:normal;text-align:center;line-height:1.4}.header-actions{gap:5px}}
+--- before/car_base/web_server.py
++++ car_base/web_server.py
+@@ -23,6 +23,7 @@
+ from .point_goal import (PointGoal, WheelTransitionGuard, load_point_config,
+                          MIN_SUPERVISION_TIMEOUT_S, MAX_SUPERVISION_TIMEOUT_S)
+ from .route_goal import RouteGoal,validate_route,MAX_ROUTE_POINTS,MAX_ROUTE_LOOPS
++from .network_status import NetworkInfo, DEFAULT_PATH as DEFAULT_NETWORK_CONFIG
+ 
+ ROOT = Path(__file__).resolve().parents[1]
+ STATIC = ROOT/"web"
+@@ -61,7 +62,7 @@
+ 
+ 
+ class WebApp:
+-    def __init__(self, cfg, auth):
++    def __init__(self, cfg, auth, network_config=DEFAULT_NETWORK_CONFIG):
+         self.cfg, self.auth = cfg, auth
+         self.point_cfg = load_point_config()
+         self.point_results = deque(maxlen=32)
+@@ -78,9 +79,11 @@
+         self.updated = 0
+         self.trail, self.sequence, self.process_id = deque(maxlen=3000), 0, None
+         self.stopped = threading.Event()
++        self.network = NetworkInfo(network_config)
+         self.thread = threading.Thread(target=self.monitor, daemon=True)
+ 
+     def start(self):
++        self.network.start()
+         self.thread.start()
+ 
+     def metadata(self):
+@@ -452,6 +455,7 @@
+ 
+     def close(self):
+         self.stopped.set()
++        self.network.close()
+         self.thread.join(timeout=3)
+         with self.control_lock:
+             self._release()
+@@ -518,6 +522,10 @@
+                 return self.send(401, {"error": "请先登录"})
+             if path.path == "/api/session":
+                 return self.send(200, {"csrf": session["csrf"], "metadata": self.app.metadata()})
++            if path.path == "/api/network":
++                if parse_qs(path.query).get("refresh") == ["1"]:
++                    self.app.network.wake.set()
++                return self.send(200, self.app.network.snapshot(self.client_address[0]))
+             if path.path == "/api/status":
+                 since = int(parse_qs(path.query).get("since", ["0"])[0])
+                 return self.send(200, self.app.status(identity, max(0, since)))
+@@ -558,6 +566,12 @@
+             if path == "/api/logout":
+                 self.app.logout(identity)
+                 return self.send(200, {}, cookie="car_session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0")
++            if path == "/api/network/settings":
++                try:
++                    saved = self.app.network.save(value)
++                except OSError:
++                    return self.send(503, {"error": "网络记录保存失败"})
++                return self.send(200, {"settings": saved})
+             if path.startswith("/api/control/"):
+                 result = self.app.operation(identity, path.rsplit("/", 1)[-1], value)
+                 return self.send(200, result)
+@@ -600,6 +614,7 @@
+     parser = argparse.ArgumentParser(description="小车局域网页控制台")
+     parser.add_argument("--config", default=str(ROOT/"config/base_controller.json"))
+     parser.add_argument("--auth", default=str(DEFAULT_AUTH))
++    parser.add_argument("--network-config", default=str(DEFAULT_NETWORK_CONFIG))
+     parser.add_argument("--host", action="append", help="可重复指定监听地址")
+     parser.add_argument("--port", type=int, default=8080)
+     parser.add_argument("--ensure-base", action="store_true")
+@@ -612,7 +627,7 @@
+                                 capture_output=True, text=True, timeout=45)
+         if result.returncode:
+             print("底盘启动检查未通过，网页保留诊断功能："+result.stderr, flush=True)
+-    app = WebApp(cfg, auth)
++    app = WebApp(cfg, auth, network_config=args.network_config)
+     hosts = list(dict.fromkeys(args.host or ["192.168.66.1"]))
+     servers = []
+     unavailable = set()

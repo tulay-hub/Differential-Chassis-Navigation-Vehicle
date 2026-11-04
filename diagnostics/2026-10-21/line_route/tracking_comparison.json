@@ -1,0 +1,53 @@
+{
+  "simulation_only": true,
+  "cases": [
+    {
+      "case": "low_ideal",
+      "before_max_cross_track_cm": 0.79,
+      "after_max_cross_track_cm": 0.7,
+      "before_crossings": 0,
+      "after_crossings": 0,
+      "completed": true
+    },
+    {
+      "case": "medium_ideal",
+      "before_max_cross_track_cm": 0.933,
+      "after_max_cross_track_cm": 0.222,
+      "before_crossings": 0,
+      "after_crossings": 0,
+      "completed": true
+    },
+    {
+      "case": "high_ideal",
+      "before_max_cross_track_cm": 5.031,
+      "after_max_cross_track_cm": 0.172,
+      "before_crossings": 3,
+      "after_crossings": 0,
+      "completed": true
+    },
+    {
+      "case": "medium_lag_150ms",
+      "before_max_cross_track_cm": 1.05,
+      "after_max_cross_track_cm": 0.167,
+      "before_crossings": 0,
+      "after_crossings": 0,
+      "completed": true
+    },
+    {
+      "case": "high_lag_300ms",
+      "before_max_cross_track_cm": 6.354,
+      "after_max_cross_track_cm": 0.21,
+      "before_crossings": 2,
+      "after_crossings": 0,
+      "completed": true
+    },
+    {
+      "case": "medium_lag_gain_mismatch",
+      "before_max_cross_track_cm": 1.035,
+      "after_max_cross_track_cm": 0.258,
+      "before_crossings": 0,
+      "after_crossings": 0,
+      "completed": true
+    }
+  ]
+}

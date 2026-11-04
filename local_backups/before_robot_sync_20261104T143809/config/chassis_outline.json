@@ -1,0 +1,13 @@
+{
+  "frame_id": "base_footprint",
+  "topic": "/chassis/outline",
+  "length_m": 0.67836465,
+  "width_m": 0.54,
+  "center_x_m": -0.014182325,
+  "center_y_m": 0.0,
+  "z_m": 0.025,
+  "line_width_m": 0.015,
+  "color_rgba": [0.65, 1.0, 0.35, 1.0],
+  "source": "CAD base_link.STL lower chassis z<=0.5m plus wheel assemblies; base_footprint frame, not a physical survey",
+  "mesh_sha256": "7dc4b332175273c4374d91fb057028bbb732c19f6e805f2040dfafbbe27134fe"
+}

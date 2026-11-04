@@ -1,0 +1,42 @@
+{
+  "index.html": {
+    "http": 200,
+    "matches_local": true
+  },
+  "style.css": {
+    "http": 200,
+    "matches_local": true
+  },
+  "app.js": {
+    "http": 200,
+    "matches_local": true
+  },
+  "http_latency": {
+    "before_fresh_connection_median_ms": 21.35,
+    "after_keepalive_median_ms": 11.4,
+    "samples_ms": [
+      18.0,
+      19.6,
+      21.9,
+      16.9,
+      13.2,
+      11.7,
+      17.0,
+      9.4,
+      4.5,
+      15.2,
+      12.9,
+      5.8,
+      40.7,
+      5.0,
+      9.6,
+      5.1,
+      5.1,
+      10.5,
+      11.4,
+      9.5
+    ],
+    "one_connection_reused": true,
+    "scope": "static HTTP only; not physical motion latency"
+  }
+}

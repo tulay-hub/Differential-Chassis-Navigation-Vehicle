@@ -1,0 +1,71 @@
+{
+  "source": "h7_chassis_sensors_flush_v3.urdf",
+  "status": "2026-11-03 197-only relative xy/yaw recalibration; 116, roll/pitch/height retained; approximate 0.63m baseline cross-checked",
+  "joints": [
+    {
+      "name": "lidar_front_left_mount_joint",
+      "parent": "base_link",
+      "child": "lidar_front_left_link",
+      "xyz": "-0.2246621732 0.1743826517 0.1190805620",
+      "rpy": "0.0140440326 -0.0196447578 -2.3561944902"
+    },
+    {
+      "name": "lidar_front_left_sensor_frame_joint",
+      "parent": "lidar_front_left_link",
+      "child": "lidar_front_left_scan",
+      "xyz": "0 0 0.045",
+      "rpy": "0 0 0"
+    },
+    {
+      "name": "lidar_rear_right_mount_joint",
+      "parent": "base_link",
+      "child": "lidar_rear_right_link",
+      "xyz": "-0.698457758187 -0.251925284890 0.115053524728",
+      "rpy": "-0.012043086427 0.026088395620 0.445282572694"
+    },
+    {
+      "name": "lidar_rear_right_sensor_frame_joint",
+      "parent": "lidar_rear_right_link",
+      "child": "lidar_rear_right_scan",
+      "xyz": "0 0 0.045",
+      "rpy": "0 0 0"
+    }
+  ],
+  "pose_estimates": {
+    "116": {
+      "scan_xyz_base_footprint_m": [
+        0.24241010011775735,
+        0.200454505866607,
+        0.21421744230695494
+      ],
+      "rpy_deg": [
+        0.8046637948147515,
+        -1.1255617094149675,
+        -135.0
+      ],
+      "xy_status": "63cm user measured 3D center-to-center distance; provisional symmetric scaling of v3 XY direction, not independent x/y measurements",
+      "yaw_status": "photo estimate using official +X opposite connector; uncalibrated",
+      "height_tilt_status": "provisional static ground plane fit, highest point measured approx .235m"
+    },
+    "197": {
+      "scan_xyz_base_footprint_m": [
+        -0.23073772111809937,
+        -0.22593064944623953,
+        0.2101849498392719
+      ],
+      "rpy_deg": [
+        -0.6900180245783863,
+        1.4947549632935815,
+        25.51281210607822
+      ],
+      "xy_status": "197-only robust point-to-plane; 116 fixed; approximate measured baseline cross-checked",
+      "yaw_status": "2026-11-03 temporal, spatial and vertical-plane cross-check; post-application validation pending",
+      "height_tilt_status": "Relative 197 refinement; absolute 116/base reference remains provisional"
+    }
+  },
+  "highest_point_height_user_m": 0.235,
+  "fit_report": "/home/norco/car_controller/logs/lidar_tilt_20261021/ground_fit.json",
+  "measured_center_distance_m": 0.63,
+  "xy_scale_from_v3": 0.9323465389144513,
+  "relative_alignment_report": "/home/norco/algorithm_ws/validation/motion_optimization_20261103/static_before/extrinsics_audit.json"
+}

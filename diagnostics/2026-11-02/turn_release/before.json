@@ -1,0 +1,24 @@
+{
+  "medium_left": {
+    "linear_mps": 0.13,
+    "requested_turn_radps": 0.4,
+    "initial_turn_radps": 0.3988519705364001,
+    "wheel_targets_equal_after_s": 1.0,
+    "residual_yaw_deg": 12.565825431577633
+  },
+  "medium_right": {
+    "linear_mps": 0.13,
+    "requested_turn_radps": -0.4,
+    "initial_turn_radps": -0.3988519705364001,
+    "wheel_targets_equal_after_s": 1.0,
+    "residual_yaw_deg": -12.565825431577633
+  },
+  "high_left": {
+    "linear_mps": 0.25,
+    "requested_turn_radps": 0.7,
+    "initial_turn_radps": 0.5982779558046001,
+    "wheel_targets_equal_after_s": 1.5,
+    "residual_yaw_deg": 27.763653592579924
+  },
+  "simulated_only": true
+}

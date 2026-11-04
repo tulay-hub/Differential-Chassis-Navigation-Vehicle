@@ -1,0 +1,53 @@
+{
+  "duration_s": 180,
+  "counts": {
+    "/scan_merged": 1765,
+    "/tf": 16155,
+    "/odom": 5394,
+    "/fusion/status": 359
+  },
+  "hz": {
+    "/scan_merged": 9.804929390284101,
+    "/tf": 89.7652326650117,
+    "/odom": 29.97228986523915,
+    "/fusion/status": 1.9999607745458765
+  },
+  "maximum_callback_gap_s": {
+    "/tf": 0.04384814299919526,
+    "/scan_merged": 3.7099823520002246,
+    "/odom": 0.09112515300148516,
+    "/fusion/status": 0.52636760599853
+  },
+  "fusion_fault_observed": false,
+  "fusion_last": {
+    "wheel": 3520,
+    "imu": 25465,
+    "candidate": 10555,
+    "output": 10555,
+    "imu_rejected": 0,
+    "healthy": true,
+    "restart_required": false,
+    "fault_reason": null,
+    "wheel_age_s": 0.08330021800065879,
+    "imu_age_s": 0.01438397200035979,
+    "executor": "multi_threaded_3_latest",
+    "publish_max_s": {
+      "imu": 0.036331817998870974,
+      "wheel": 0.023322847999224905,
+      "odom": 0.02657360599914682,
+      "tf": 0.027375377001590095,
+      "status": 0.015480130001378711
+    },
+    "raw_imu_count": 59962,
+    "max_raw_imu_gap_s": 0.052266017999500036,
+    "raw_imu_age_s": 0.0006270890007726848,
+    "output_topic": "/odom",
+    "publish_tf": true
+  },
+  "tf_edge_age_s": {
+    "base_link -> L-name-DLL": 0.094,
+    "base_link -> R-name-DLL": 0.094,
+    "odom -> base_footprint": 0.042,
+    "map -> odom": -0.159
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "units": "metres",
+  "reference": "sensor centre to sensor centre; user confirmed centimetres converted to metres",
+  "lidar_diagonal_m": 0.63,
+  "ultrasonic_same_side_pair_m": 0.55,
+  "ultrasonic_front_rear_m": 0.77,
+  "layout": {
+    "lidar": [
+      "front_left",
+      "rear_right"
+    ],
+    "ultrasonic": [
+      "front_center",
+      "rear_center",
+      "left_front",
+      "left_rear",
+      "right_front",
+      "right_rear"
+    ]
+  },
+  "e09_board_connector_user_observation": "looks like COM12",
+  "e09_pin_letters_user_observation": "BRATGV",
+  "e09_actual_connected_signals": "awaiting user clarification",
+  "tf_changed_by_this_check": false,
+  "e09_port_label_user_observation": "R/T/G and A/B/G universal markings; exact physical signals not established",
+  "ultrasonic_work_paused_by_user": true
+}

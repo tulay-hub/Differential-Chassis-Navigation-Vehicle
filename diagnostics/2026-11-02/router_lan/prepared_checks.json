@@ -1,0 +1,11 @@
+{
+  "status": "prepared_awaiting_application_confirmation",
+  "router_model": "AC10 V6",
+  "router_mode_supported": "wisp",
+  "host_precheck_passed": true,
+  "offline_tests_passed": 15,
+  "router_backup_sha256": "59993a91cd6d3638fcd71afef33209c57776f224299e555baa83cdb13d36cc0c",
+  "candidate_manifest_sha256": "e761907cab5f2c4c281b377e222ecb7ff889287d831ceebaaceb44b99d78cf87",
+  "remote_network_changes_applied": false,
+  "robot_company_wifi_preserved": true
+}

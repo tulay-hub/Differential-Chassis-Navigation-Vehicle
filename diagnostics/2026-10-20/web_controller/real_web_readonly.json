@@ -1,0 +1,143 @@
+{
+  "status": {
+    "process_id": 305591,
+    "state": "DISABLED",
+    "reason": "等待指令",
+    "enabled": false,
+    "allow_motion": true,
+    "owner": null,
+    "configured_limits": {
+      "wheel_rpm": 40.0,
+      "linear_mps": 0.3,
+      "angular_radps": 0.8,
+      "wheel_accel_rpmps": 20.0,
+      "wheel_decel_rpmps": 30.0,
+      "encoder_plausible_rpm": 400.0,
+      "distance_m": 1.0,
+      "angle_rad": 3.141592653589793
+    },
+    "motion_profile": null,
+    "hardware_max_wheel_rpm": 1000,
+    "feedback_age_s": 0.028833474001658033,
+    "physical_target_rpm": [
+      0.0,
+      0.0
+    ],
+    "physical_feedback_rpm": [
+      0.0,
+      -0.0
+    ],
+    "command_remaining_s": 0,
+    "channel_target_rpm": [
+      0.0,
+      -0.0
+    ],
+    "feedback": {
+      "firmware_raw": 26057,
+      "bus_voltage_V": 52.77,
+      "status_hex": "0x0000",
+      "hall_left": 2,
+      "hall_right": 4,
+      "temperature_left_C": 23,
+      "temperature_right_C": 23,
+      "fault_left_hex": "0x0000",
+      "fault_right_hex": "0x0000",
+      "encoder_left_counts": 582817,
+      "encoder_right_counts": -658422,
+      "speed_left_rpm": 0.0,
+      "speed_right_rpm": 0.0,
+      "current_left_A": 0.0,
+      "current_right_A": 0.0,
+      "host_connection_raw": 0,
+      "driver_temperature_C": 26.1
+    },
+    "odometry": {
+      "x_m": 0.0,
+      "y_m": 0.0,
+      "yaw_rad": 0.0,
+      "distance_total_m": 0.0,
+      "unwrapped_yaw_rad": 0.0,
+      "linear_mps": 0.0,
+      "angular_radps": 0.0,
+      "wheel_positions_rad": [
+        0.0,
+        0.0
+      ]
+    },
+    "goal": null,
+    "goal_result": null,
+    "stop_errors": [],
+    "web_age_s": 0.04276635700080078
+  },
+  "trail": [
+    [
+      1,
+      0.0,
+      0.0,
+      0.0
+    ]
+  ],
+  "trail_reset": false,
+  "mine": false,
+  "metadata": {
+    "limits": {
+      "wheel_rpm": 40.0,
+      "linear_mps": 0.3,
+      "angular_radps": 0.8,
+      "wheel_accel_rpmps": 20.0,
+      "wheel_decel_rpmps": 30.0,
+      "encoder_plausible_rpm": 400.0,
+      "distance_m": 1.0,
+      "angle_rad": 3.141592653589793
+    },
+    "geometry": {
+      "track_m": 0.434,
+      "left_diameter_m": 0.1653,
+      "right_diameter_m": 0.1653,
+      "counts_per_turn": 16384,
+      "left_channel": 0,
+      "right_channel": 1,
+      "left_forward_sign": 1,
+      "right_forward_sign": -1,
+      "mapping_confirmed": true,
+      "source": "H7-10 URDF L-DLL/R-DLL y=0.192/-0.242; tire outer diameter mesh=0.165293828 m; user confirmed left positive forward and right positive backward",
+      "geometry_ground_calibrated": false,
+      "original_base_to_axle_midpoint_xyz_m": [
+        -0.466894146462788,
+        -0.025,
+        0.0325
+      ],
+      "wheel_joint_names": [
+        "L-DLL",
+        "R-DLL"
+      ],
+      "physical_forward_to_urdf_joint_sign": [
+        -1,
+        1
+      ]
+    },
+    "acceleration_limits": {
+      "linear_accel_mps2": 0.173,
+      "angular_accel_radps2": 0.797
+    },
+    "presets": {
+      "l": {
+        "name": "低速",
+        "linear_mps": 0.02,
+        "angular_radps": 0.08
+      },
+      "m": {
+        "name": "中速",
+        "linear_mps": 0.1,
+        "angular_radps": 0.3
+      },
+      "h": {
+        "name": "高速",
+        "linear_mps": 0.2,
+        "angular_radps": 0.6
+      }
+    },
+    "command_timeout_s": 0.3,
+    "map_kind": "wheel_odometry"
+  }
+}

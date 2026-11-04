@@ -1,0 +1,2 @@
+{"multi_listener": "PASS", "shared_exclusive_control": true, "no_movement": true}
+{"missing_interface_does_not_block_other_listener": "PASS"}

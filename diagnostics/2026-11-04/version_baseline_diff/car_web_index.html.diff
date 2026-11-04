@@ -1,0 +1,20 @@
+--- local/web/index.html
++++ car/web/index.html
+@@ -2,7 +2,7 @@
+ <html lang="zh-CN" data-theme="light">
+ <head>
+   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+-  <title>灵心tulay · 小车控制台</title><link rel="stylesheet" href="./style.css?v=1.0.0-status-pages">
++  <title>灵心tulay · 小车控制台</title><link rel="stylesheet" href="./style.css?v=1.0.0-task-point-sync-body">
+ </head>
+ <body>
+ <section id="loginView" class="login-view">
+@@ -267,6 +267,6 @@
+   </dialog>
+   <div id="toast" class="toast hidden" role="alert"></div>
+ </div>
+-<script src="./telemetry.js?v=1.0.0-status-pages"></script><script src="./console.js"></script><script src="./app.js?v=1.0.0-status-pages"></script><script src="./navigation.js?v=1.0.0-status-pages"></script><script src="./map_manager.js?v=1.0.0-status-pages"></script><script src="./h7_gateway_ui.js?v=1.0.0-status-pages"></script>
+-<script src="./task_log.js?v=1.0.0-status-pages"></script>
++<script src="./telemetry.js"></script><script src="./console.js"></script><script src="./app.js?v=1.0.0-task-point-sync-body"></script><script src="./navigation.js?v=1.0.0-task-point-sync-body"></script><script src="./map_manager.js?v=1.0.0-task-point-sync-body"></script><script src="./h7_gateway_ui.js?v=1.0.0-task-point-sync-body"></script>
++<script src="./task_log.js?v=1.0.0-task-point-sync-body"></script>
+ </body></html>

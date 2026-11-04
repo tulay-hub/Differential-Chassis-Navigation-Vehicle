@@ -1,0 +1,28 @@
+{
+  "passed": 22,
+  "checks": [
+    "unified ROS layers only read status and cloud; no motion requests",
+    "late responses cannot revive expired map pose or scan",
+    "map freshness expires without accepting the remembered pose for overlay",
+    "missing updates and failed replacement images retain the existing aligned map",
+    "obsolete image errors cannot invalidate a newer successful map",
+    "readiness rows update in place without rebuilding the DOM",
+    "network delay keeps the map while expired pose is rejected",
+    "map-to-wheel alignment uses both translation and rotation",
+    "cloud points use capture-time wheel pose and the same display-origin transform as the grid",
+    "cloud without matching wheel pose is withheld instead of using a wrong coordinate frame",
+    "stale cloud is marked old, then removed after five seconds while the grid remains",
+    "rotated map origins produce correct rendering and shared-view fit bounds",
+    "an unrelated saved map displays but cannot mix with live wheel or map coordinates",
+    "matched saved map overlays scan and converts position and yaw, then rejects stale pose",
+    "live map remains visible without a pose and keeps motion overlay disabled",
+    "map version change removes the unverified saved-map association",
+    "a pose alone cannot enable map control when the fusion or other required data is not ready",
+    "leaving the view aborts read-only requests without acquiring or releasing control",
+    "base-process changes reject old cloud anchors and grid-only mode suspends cloud traffic",
+    "wheel-aligned point cloud remains available when SLAM map and fused map pose are absent",
+    "normal navigation fixes the background in map coordinates while wheel motion and localization corrections update without refitting",
+    "driving page has one canvas and one coordinate interaction surface"
+  ],
+  "simulated_only": true
+}

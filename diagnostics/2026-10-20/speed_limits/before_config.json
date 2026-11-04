@@ -1,0 +1,50 @@
+{
+  "port": "/dev/ttyVIZ1",
+  "node": 1,
+  "socket": "/tmp/norco_car_base.sock",
+  "geometry": {
+    "track_m": 0.434,
+    "left_diameter_m": 0.1653,
+    "right_diameter_m": 0.1653,
+    "counts_per_turn": 16384,
+    "left_channel": 0,
+    "right_channel": 1,
+    "left_forward_sign": 1,
+    "right_forward_sign": -1,
+    "mapping_confirmed": true,
+    "source": "H7-10 URDF L-DLL/R-DLL y=0.192/-0.242; tire outer diameter mesh=0.165293828 m; user confirmed left positive forward and right positive backward",
+    "geometry_ground_calibrated": false,
+    "original_base_to_axle_midpoint_xyz_m": [-0.466894146462788, -0.025, 0.0325],
+    "wheel_joint_names": ["L-DLL", "R-DLL"],
+    "physical_forward_to_urdf_joint_sign": [-1, 1]
+  },
+  "limits": {
+    "wheel_rpm": 10.0,
+    "linear_mps": 0.08,
+    "angular_radps": 0.35,
+    "wheel_accel_rpmps": 20.0,
+    "wheel_decel_rpmps": 30.0,
+    "encoder_plausible_rpm": 400.0,
+    "distance_m": 1.0,
+    "angle_rad": 3.141592653589793
+  },
+  "control": {
+    "hz": 10.0,
+    "command_timeout_s": 0.3,
+    "hardware_watchdog_ms": 500,
+    "stop_timeout_s": 3.0,
+    "distance_tolerance_m": 0.005,
+    "angle_tolerance_rad": 0.03,
+    "stall_timeout_s": 2.0,
+    "goal_timeout_s": 90.0
+  },
+  "navigation": {
+    "odom_frame": "odom",
+    "base_frame": "base_footprint",
+    "cmd_vel_topic": "/cmd_vel",
+    "odom_topic": "/odom",
+    "publish_tf": true,
+    "command_timeout_s": 0.2,
+    "covariance_note": "Nominal initial covariance only; not measured or ground-calibrated"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "map_frame_preview": true,
+  "initial_pose_covariance": true,
+  "amcl_particles_bounded": true,
+  "amcl_services_called_once": true,
+  "navigation_canceled": true,
+  "feedback_received": true,
+  "goal_uuid_recorded": true,
+  "isolated_domain": "209",
+  "real_hardware_used": false,
+  "motion_commands_sent": false,
+  "stage": "/home/norco/car_controller/logs/h7_nav_gateway_test_20261028T123907"
+}

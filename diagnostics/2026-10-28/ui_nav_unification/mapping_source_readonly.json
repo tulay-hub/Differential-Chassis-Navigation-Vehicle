@@ -1,0 +1,61 @@
+{
+  "processes": [
+    {
+      "pid": 72894,
+      "args": [
+        "/home/norco/cartographer_ws/install/cartographer_ros/lib/cartographer_ros/cartographer_node",
+        "-configuration_directory",
+        "/home/norco/cartographer_ws/install/h7_cartographer_bringup/share/h7_cartographer_bringup/config",
+        "-configuration_basename",
+        "h7_2d.lua",
+        "--ros-args",
+        "-r",
+        "__node:=h7_cartographer",
+        "-r",
+        "__ns:=/cartographer",
+        "--params-file",
+        "/tmp/launch_params_bxz6neh1",
+        "-r",
+        "points2:=/points_merged",
+        "-r",
+        "odom:=/odom"
+      ]
+    },
+    {
+      "pid": 72896,
+      "args": [
+        "/home/norco/cartographer_ws/install/cartographer_ros/lib/cartographer_ros/cartographer_occupancy_grid_node",
+        "-resolution",
+        "0.05",
+        "-publish_period_sec",
+        "1.0",
+        "--ros-args",
+        "-r",
+        "__node:=h7_cartographer_grid",
+        "-r",
+        "__ns:=/cartographer",
+        "--params-file",
+        "/tmp/launch_params_rj6nzy8q"
+      ]
+    }
+  ],
+  "nodes": [
+    "/cartographer/h7_cartographer",
+    "/cartographer/h7_cartographer_grid",
+    "/cartographer/transform_listener_impl_55860f8e30",
+    "/cartographer_rviz",
+    "/dual_lidar_fusion",
+    "/h7_web_gateway",
+    "/lidar_frame_bridge_v3",
+    "/livox_lidar_publisher",
+    "/norco_car_base_bridge",
+    "/pointcloud_to_laserscan",
+    "/raw_encoder_odom",
+    "/robot_state_publisher",
+    "/transform_listener_impl_5578adef90",
+    "/transform_listener_impl_5592ef82c0",
+    "/transform_listener_impl_55ac1c6f70",
+    "/tulay_navigation_view"
+  ],
+  "graph_query_code": 0
+}

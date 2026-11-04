@@ -1,0 +1,56 @@
+{
+  "project_files": {
+    "scripts/navigation_view_bridge.py": "210e93b108bf2883398e7e901d134ff9a5c9b94bf4c8545a19029d09780b6c9d",
+    "config/navigation_view.json": "082dbf508ebf2c2b27fb3749d55bbea3bf880eecda66db2d830fcc2dc2632e4d",
+    "car_base/navigation_data.py": "9eb70922342e8ca5222f2e73213b82164df8c129702be141f8d995d999b4e291",
+    "car_base/map_store.py": "48cd25e3995979381cebff58e47848e43a3ebf58acef99a41a9a908e4db28e76",
+    "car_base/web_server.py": "2bd3750573c1f5d8cb6561a59c313bac40ebfcabad3152f7acfd58539ea89635",
+    "car_base/h7_gateway_runtime.py": "80890197d0098cbe65f4cc2fbe32dc118ed403d70dfb0992d5551a95b38850be",
+    "car_base/h7_ros_adapter.py": "bac4232dca5db9c40ace523d8c4a9aa4710c8943011d7a377c96c685ae2a160f",
+    "car_base/api_contract.py": "a070d58a4f99c6bf1468734ecf1aee52a3dfcce7d502317ec2c2c815d8324984",
+    "config/navigation_position_only.xml": "b0f78cc728e7403f7a4b9d928b37d3547ed65bf5299783341a6a96c8fe0eb9a3",
+    "web/index.html": "cb3b19d2b0f1da34ae52c8b76a6d02e45279cb097c8e7d8e08e9e662e9664d92",
+    "web/style.css": "37e06a7f0fdafc1fa5a42eeb72c9f9421a65ff8ab13a65f36838e0705f8bd309",
+    "web/app.js": "b615c705628edb0be44e537ffac543ceff221874bc651e19cf2d2fe8aaaf673e",
+    "web/navigation.js": "7c71c085b7939bff2f24c3e8478d4e247fa3b6c30558682651a79f187473d117",
+    "web/map_manager.js": "e8f7ab66286070cc4b3d9924abbe3c45906ce3ec94d596025b40feec1e413485",
+    "web/h7_gateway_ui.js": "caf033b9f4c5e1faa51eb0c34455af5b0307dbac6698b4919e7df018ba4d8b6a",
+    "web/console.js": "1bafd670277518e38a1ab3f9af4895384a4fa294aba9af73d8578d95fa92f4e9",
+    "docs/api_v1.md": "0125caac9f7ea1187e6920e4e88a9403d9e5cc2e89eeae5382cda8475554ca6f",
+    "docs/openapi_v1.json": "662592940fa694f0f55f691559a7ad5eac818253d50186e1bf049a0b525b53c9",
+    "docs/map_overlay_tasks_20261029.md": "a3b7ffc3285e687cf029f34bb15d8edec14594b6d51f54a5dab82b691b7710a6"
+  },
+  "baseline": {
+    "scripts/navigation_view_bridge.py": "9a6e74c73ec020f586bd3a60bc4dbb57471046f7a050ecabe6ff657d40ca7b27",
+    "config/navigation_view.json": "1c355502e45dd5f35c8b862481245f526507d05a94bc277e4388cf55984d21b7",
+    "car_base/navigation_data.py": "27f1254a3c859c868acc92c06a8a0b7ace8e03339355ebd78af3eb7ede970583",
+    "car_base/map_store.py": "899e3670ffc362c1b371b75498d57e68e66dfe42caa126484934dceb30862793",
+    "car_base/web_server.py": "2fa11b6109fe94abd3496f8ea8ca30a996b6e0ba5e0bb2457b1bf8f30a0a2396",
+    "car_base/h7_gateway_runtime.py": "e54013904b52723990d8e03a82ad29d2e525a2ea3a4554b836b09dfb228a3d24",
+    "car_base/h7_ros_adapter.py": "fe85a40abe878d6d84992050d40e0867acdfc00568e13b690c4487f67e0edafc",
+    "car_base/api_contract.py": "18cbdc094f33f9df5fafa422fe39c3d83620f1831383f4f24ce48156e27f9ee7",
+    "config/navigation_position_only.xml": null,
+    "web/index.html": "be6c830a6bbb8e5e7e0d7f80b4a4ba1a2d7ac5e4b9c25653082b184ded8423d9",
+    "web/style.css": "2269f49b61ce9671cac1644c893ce7743e46bff4352b3368fd8b48cf47ba9172",
+    "web/app.js": "902e684787a12fbe4fcde0e619f9bd2f14149dd51708d17b09e2fafa1130359e",
+    "web/navigation.js": "b4f691f120a108148b5c76e6397f6d4370fed6b9ef0916b35fc6cf2f8412a6ed",
+    "web/map_manager.js": "3809108d035afa3039f570601427ac00781b2797308a80d855112e6bbeb8469c",
+    "web/h7_gateway_ui.js": "4ed0640f1c7b704863599abbb14a6c960442e56a193991366812cd0d7b67044e",
+    "web/console.js": "31786b0139cee4084d46d26bc78c4cd2ffa2d497cb2e1cf57d8c973f509b8853",
+    "docs/api_v1.md": "2f08cd4daffad296ececf04e5982d524a7adec329dcc4e13be7cf6bbdbc710f5",
+    "docs/openapi_v1.json": "8725279f18e7b597957dba9e0130681318748a310ee8abf432a28402fc3d955f",
+    "docs/map_overlay_tasks_20261029.md": null
+  },
+  "navigation": {
+    "source_sha256": "e225daacbd989acf13624cdaf8c49cf9b3ce2cbcce5ec456ec99a4b860f5d14f",
+    "candidate_sha256": "032faf21368ded259ef6bc7eb387c721f1ab9cf73753b00447f9aaf850e6d769"
+  },
+  "raw_encoder_boot": {
+    "unit": "car-raw-encoder-odom.service",
+    "wanted_by": "multi-user.target",
+    "unit_sha256": "31d08a120e0871025d3eca8a67197e099217550ed2c819d9feebeb17702e7419",
+    "start_if_inactive_without_publishers": true
+  },
+  "motion_commands_sent": false,
+  "requires_explicit_deployment_confirmation": true
+}

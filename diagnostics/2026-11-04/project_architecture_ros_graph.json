@@ -1,0 +1,911 @@
+{
+  "nodes": [
+    {
+      "name": "map_server",
+      "namespace": "/"
+    },
+    {
+      "name": "amcl",
+      "namespace": "/"
+    },
+    {
+      "name": "transform_listener_impl_55b99a27a0",
+      "namespace": "/"
+    },
+    {
+      "name": "lifecycle_manager_localization",
+      "namespace": "/"
+    },
+    {
+      "name": "h7_web_gateway",
+      "namespace": "/"
+    },
+    {
+      "name": "livox_lidar_publisher",
+      "namespace": "/"
+    },
+    {
+      "name": "dual_lidar_fusion",
+      "namespace": "/"
+    },
+    {
+      "name": "transform_listener_impl_55a2870170",
+      "namespace": "/"
+    },
+    {
+      "name": "pointcloud_to_laserscan",
+      "namespace": "/"
+    },
+    {
+      "name": "transform_listener_impl_5586fc8a40",
+      "namespace": "/"
+    },
+    {
+      "name": "controller_server",
+      "namespace": "/"
+    },
+    {
+      "name": "local_costmap",
+      "namespace": "/local_costmap"
+    },
+    {
+      "name": "transform_listener_impl_7fa800c7f0",
+      "namespace": "/"
+    },
+    {
+      "name": "planner_server",
+      "namespace": "/"
+    },
+    {
+      "name": "global_costmap",
+      "namespace": "/global_costmap"
+    },
+    {
+      "name": "transform_listener_impl_7f8c0e7630",
+      "namespace": "/"
+    },
+    {
+      "name": "bt_navigator",
+      "namespace": "/"
+    },
+    {
+      "name": "bt_navigator_navigate_to_pose_rclcpp_node",
+      "namespace": "/"
+    },
+    {
+      "name": "bt_navigator_navigate_through_poses_rclcpp_node",
+      "namespace": "/"
+    },
+    {
+      "name": "velocity_smoother",
+      "namespace": "/"
+    },
+    {
+      "name": "lifecycle_manager_navigation",
+      "namespace": "/"
+    },
+    {
+      "name": "raw_encoder_odom",
+      "namespace": "/"
+    },
+    {
+      "name": "tulay_navigation_view",
+      "namespace": "/"
+    },
+    {
+      "name": "norco_car_base_bridge",
+      "namespace": "/"
+    },
+    {
+      "name": "robot_state_publisher",
+      "namespace": "/"
+    }
+  ],
+  "topics": {
+    "/amcl_pose": {
+      "types": [
+        "geometry_msgs/msg/PoseWithCovarianceStamped"
+      ],
+      "publishers": [
+        "amcl"
+      ],
+      "subscribers": [
+        "h7_web_gateway"
+      ]
+    },
+    "/base_controller/status": {
+      "types": [
+        "std_msgs/msg/String"
+      ],
+      "publishers": [
+        "norco_car_base_bridge"
+      ],
+      "subscribers": [
+        "h7_web_gateway"
+      ]
+    },
+    "/cmd_vel": {
+      "types": [
+        "geometry_msgs/msg/Twist"
+      ],
+      "publishers": [
+        "velocity_smoother"
+      ],
+      "subscribers": [
+        "norco_car_base_bridge"
+      ]
+    },
+    "/cmd_vel_nav": {
+      "types": [
+        "geometry_msgs/msg/Twist"
+      ],
+      "publishers": [
+        "controller_server"
+      ],
+      "subscribers": [
+        "velocity_smoother"
+      ]
+    },
+    "/fusion/status": {
+      "types": [
+        "std_msgs/msg/String"
+      ],
+      "publishers": [],
+      "subscribers": [
+        "tulay_navigation_view"
+      ]
+    },
+    "/global_costmap/costmap": {
+      "types": [
+        "nav_msgs/msg/OccupancyGrid"
+      ],
+      "publishers": [
+        "global_costmap"
+      ],
+      "subscribers": []
+    },
+    "/global_costmap/costmap_raw": {
+      "types": [
+        "nav2_msgs/msg/Costmap"
+      ],
+      "publishers": [
+        "global_costmap"
+      ],
+      "subscribers": []
+    },
+    "/global_costmap/costmap_updates": {
+      "types": [
+        "map_msgs/msg/OccupancyGridUpdate"
+      ],
+      "publishers": [
+        "global_costmap"
+      ],
+      "subscribers": []
+    },
+    "/global_costmap/footprint": {
+      "types": [
+        "geometry_msgs/msg/Polygon"
+      ],
+      "publishers": [],
+      "subscribers": [
+        "global_costmap"
+      ]
+    },
+    "/global_costmap/global_costmap/transition_event": {
+      "types": [
+        "lifecycle_msgs/msg/TransitionEvent"
+      ],
+      "publishers": [
+        "global_costmap"
+      ],
+      "subscribers": []
+    },
+    "/global_costmap/published_footprint": {
+      "types": [
+        "geometry_msgs/msg/PolygonStamped"
+      ],
+      "publishers": [
+        "global_costmap"
+      ],
+      "subscribers": []
+    },
+    "/h7_mapping/diagnostics": {
+      "types": [
+        "diagnostic_msgs/msg/DiagnosticArray"
+      ],
+      "publishers": [
+        "dual_lidar_fusion"
+      ],
+      "subscribers": [
+        "tulay_navigation_view"
+      ]
+    },
+    "/initialpose": {
+      "types": [
+        "geometry_msgs/msg/PoseWithCovarianceStamped"
+      ],
+      "publishers": [
+        "h7_web_gateway"
+      ],
+      "subscribers": [
+        "amcl"
+      ]
+    },
+    "/joint_states": {
+      "types": [
+        "sensor_msgs/msg/JointState"
+      ],
+      "publishers": [
+        "norco_car_base_bridge"
+      ],
+      "subscribers": [
+        "robot_state_publisher"
+      ]
+    },
+    "/livox/imu_192_168_1_116": {
+      "types": [
+        "sensor_msgs/msg/Imu"
+      ],
+      "publishers": [
+        "livox_lidar_publisher"
+      ],
+      "subscribers": []
+    },
+    "/livox/imu_192_168_1_197": {
+      "types": [
+        "sensor_msgs/msg/Imu"
+      ],
+      "publishers": [
+        "livox_lidar_publisher"
+      ],
+      "subscribers": []
+    },
+    "/livox/lidar_192_168_1_116": {
+      "types": [
+        "sensor_msgs/msg/PointCloud2"
+      ],
+      "publishers": [
+        "livox_lidar_publisher"
+      ],
+      "subscribers": [
+        "dual_lidar_fusion"
+      ]
+    },
+    "/livox/lidar_192_168_1_197": {
+      "types": [
+        "sensor_msgs/msg/PointCloud2"
+      ],
+      "publishers": [
+        "livox_lidar_publisher"
+      ],
+      "subscribers": [
+        "dual_lidar_fusion"
+      ]
+    },
+    "/local_costmap/costmap": {
+      "types": [
+        "nav_msgs/msg/OccupancyGrid"
+      ],
+      "publishers": [
+        "local_costmap"
+      ],
+      "subscribers": []
+    },
+    "/local_costmap/costmap_raw": {
+      "types": [
+        "nav2_msgs/msg/Costmap"
+      ],
+      "publishers": [
+        "local_costmap"
+      ],
+      "subscribers": []
+    },
+    "/local_costmap/costmap_updates": {
+      "types": [
+        "map_msgs/msg/OccupancyGridUpdate"
+      ],
+      "publishers": [
+        "local_costmap"
+      ],
+      "subscribers": []
+    },
+    "/local_costmap/footprint": {
+      "types": [
+        "geometry_msgs/msg/Polygon"
+      ],
+      "publishers": [],
+      "subscribers": [
+        "local_costmap"
+      ]
+    },
+    "/local_costmap/local_costmap/transition_event": {
+      "types": [
+        "lifecycle_msgs/msg/TransitionEvent"
+      ],
+      "publishers": [
+        "local_costmap"
+      ],
+      "subscribers": []
+    },
+    "/local_costmap/published_footprint": {
+      "types": [
+        "geometry_msgs/msg/PolygonStamped"
+      ],
+      "publishers": [
+        "local_costmap"
+      ],
+      "subscribers": []
+    },
+    "/map": {
+      "types": [
+        "nav_msgs/msg/OccupancyGrid"
+      ],
+      "publishers": [
+        "map_server"
+      ],
+      "subscribers": [
+        "amcl",
+        "local_costmap",
+        "global_costmap",
+        "tulay_navigation_view"
+      ]
+    },
+    "/odom": {
+      "types": [
+        "nav_msgs/msg/Odometry"
+      ],
+      "publishers": [
+        "raw_encoder_odom"
+      ],
+      "subscribers": [
+        "controller_server",
+        "bt_navigator",
+        "tulay_navigation_view"
+      ]
+    },
+    "/plan": {
+      "types": [
+        "nav_msgs/msg/Path"
+      ],
+      "publishers": [
+        "planner_server"
+      ],
+      "subscribers": []
+    },
+    "/points_merged": {
+      "types": [
+        "sensor_msgs/msg/PointCloud2"
+      ],
+      "publishers": [
+        "dual_lidar_fusion"
+      ],
+      "subscribers": [
+        "pointcloud_to_laserscan"
+      ]
+    },
+    "/points_obstacles": {
+      "types": [
+        "sensor_msgs/msg/PointCloud2"
+      ],
+      "publishers": [
+        "dual_lidar_fusion"
+      ],
+      "subscribers": []
+    },
+    "/scan_merged": {
+      "types": [
+        "sensor_msgs/msg/LaserScan"
+      ],
+      "publishers": [
+        "pointcloud_to_laserscan"
+      ],
+      "subscribers": [
+        "amcl",
+        "tulay_navigation_view"
+      ]
+    },
+    "/wheel/odom": {
+      "types": [
+        "nav_msgs/msg/Odometry"
+      ],
+      "publishers": [
+        "norco_car_base_bridge"
+      ],
+      "subscribers": [
+        "raw_encoder_odom"
+      ]
+    }
+  },
+  "all_topics": {
+    "/amcl/transition_event": [
+      "lifecycle_msgs/msg/TransitionEvent"
+    ],
+    "/amcl_pose": [
+      "geometry_msgs/msg/PoseWithCovarianceStamped"
+    ],
+    "/base_controller/status": [
+      "std_msgs/msg/String"
+    ],
+    "/behavior_tree_log": [
+      "nav2_msgs/msg/BehaviorTreeLog"
+    ],
+    "/bond": [
+      "bond/msg/Status"
+    ],
+    "/bt_navigator/transition_event": [
+      "lifecycle_msgs/msg/TransitionEvent"
+    ],
+    "/cmd_vel": [
+      "geometry_msgs/msg/Twist"
+    ],
+    "/cmd_vel_nav": [
+      "geometry_msgs/msg/Twist"
+    ],
+    "/compute_path_through_poses/_action/feedback": [
+      "nav2_msgs/action/ComputePathThroughPoses_FeedbackMessage"
+    ],
+    "/compute_path_through_poses/_action/status": [
+      "action_msgs/msg/GoalStatusArray"
+    ],
+    "/compute_path_to_pose/_action/feedback": [
+      "nav2_msgs/action/ComputePathToPose_FeedbackMessage"
+    ],
+    "/compute_path_to_pose/_action/status": [
+      "action_msgs/msg/GoalStatusArray"
+    ],
+    "/controller_server/transition_event": [
+      "lifecycle_msgs/msg/TransitionEvent"
+    ],
+    "/diagnostics": [
+      "diagnostic_msgs/msg/DiagnosticArray"
+    ],
+    "/follow_path/_action/feedback": [
+      "nav2_msgs/action/FollowPath_FeedbackMessage"
+    ],
+    "/follow_path/_action/status": [
+      "action_msgs/msg/GoalStatusArray"
+    ],
+    "/fusion/status": [
+      "std_msgs/msg/String"
+    ],
+    "/global_costmap/costmap": [
+      "nav_msgs/msg/OccupancyGrid"
+    ],
+    "/global_costmap/costmap_raw": [
+      "nav2_msgs/msg/Costmap"
+    ],
+    "/global_costmap/costmap_updates": [
+      "map_msgs/msg/OccupancyGridUpdate"
+    ],
+    "/global_costmap/footprint": [
+      "geometry_msgs/msg/Polygon"
+    ],
+    "/global_costmap/global_costmap/transition_event": [
+      "lifecycle_msgs/msg/TransitionEvent"
+    ],
+    "/global_costmap/published_footprint": [
+      "geometry_msgs/msg/PolygonStamped"
+    ],
+    "/goal_pose": [
+      "geometry_msgs/msg/PoseStamped"
+    ],
+    "/h7_mapping/diagnostics": [
+      "diagnostic_msgs/msg/DiagnosticArray"
+    ],
+    "/initialpose": [
+      "geometry_msgs/msg/PoseWithCovarianceStamped"
+    ],
+    "/joint_states": [
+      "sensor_msgs/msg/JointState"
+    ],
+    "/livox/imu_192_168_1_116": [
+      "sensor_msgs/msg/Imu"
+    ],
+    "/livox/imu_192_168_1_197": [
+      "sensor_msgs/msg/Imu"
+    ],
+    "/livox/lidar_192_168_1_116": [
+      "sensor_msgs/msg/PointCloud2"
+    ],
+    "/livox/lidar_192_168_1_197": [
+      "sensor_msgs/msg/PointCloud2"
+    ],
+    "/local_costmap/costmap": [
+      "nav_msgs/msg/OccupancyGrid"
+    ],
+    "/local_costmap/costmap_raw": [
+      "nav2_msgs/msg/Costmap"
+    ],
+    "/local_costmap/costmap_updates": [
+      "map_msgs/msg/OccupancyGridUpdate"
+    ],
+    "/local_costmap/footprint": [
+      "geometry_msgs/msg/Polygon"
+    ],
+    "/local_costmap/local_costmap/transition_event": [
+      "lifecycle_msgs/msg/TransitionEvent"
+    ],
+    "/local_costmap/published_footprint": [
+      "geometry_msgs/msg/PolygonStamped"
+    ],
+    "/lookahead_collision_arc": [
+      "nav_msgs/msg/Path"
+    ],
+    "/lookahead_point": [
+      "geometry_msgs/msg/PointStamped"
+    ],
+    "/map": [
+      "nav_msgs/msg/OccupancyGrid"
+    ],
+    "/map_server/transition_event": [
+      "lifecycle_msgs/msg/TransitionEvent"
+    ],
+    "/map_updates": [
+      "map_msgs/msg/OccupancyGridUpdate"
+    ],
+    "/navigate_through_poses/_action/feedback": [
+      "nav2_msgs/action/NavigateThroughPoses_FeedbackMessage"
+    ],
+    "/navigate_through_poses/_action/status": [
+      "action_msgs/msg/GoalStatusArray"
+    ],
+    "/navigate_to_pose/_action/feedback": [
+      "nav2_msgs/action/NavigateToPose_FeedbackMessage"
+    ],
+    "/navigate_to_pose/_action/status": [
+      "action_msgs/msg/GoalStatusArray"
+    ],
+    "/odom": [
+      "nav_msgs/msg/Odometry"
+    ],
+    "/parameter_events": [
+      "rcl_interfaces/msg/ParameterEvent"
+    ],
+    "/particle_cloud": [
+      "nav2_msgs/msg/ParticleCloud"
+    ],
+    "/plan": [
+      "nav_msgs/msg/Path"
+    ],
+    "/planner_server/transition_event": [
+      "lifecycle_msgs/msg/TransitionEvent"
+    ],
+    "/points_merged": [
+      "sensor_msgs/msg/PointCloud2"
+    ],
+    "/points_obstacles": [
+      "sensor_msgs/msg/PointCloud2"
+    ],
+    "/received_global_plan": [
+      "nav_msgs/msg/Path"
+    ],
+    "/robot_description": [
+      "std_msgs/msg/String"
+    ],
+    "/rosout": [
+      "rcl_interfaces/msg/Log"
+    ],
+    "/scan_merged": [
+      "sensor_msgs/msg/LaserScan"
+    ],
+    "/speed_limit": [
+      "nav2_msgs/msg/SpeedLimit"
+    ],
+    "/tf": [
+      "tf2_msgs/msg/TFMessage"
+    ],
+    "/tf_static": [
+      "tf2_msgs/msg/TFMessage"
+    ],
+    "/velocity_smoother/transition_event": [
+      "lifecycle_msgs/msg/TransitionEvent"
+    ],
+    "/wheel/odom": [
+      "nav_msgs/msg/Odometry"
+    ]
+  },
+  "tf_edges": {
+    "L-name-DLL": {
+      "parent": "base_link",
+      "translation": [
+        -0.466894146462788,
+        0.192,
+        0.0325
+      ],
+      "rotation": [
+        0,
+        -0.5010513335613891,
+        0,
+        0.8654175646104911
+      ]
+    },
+    "R-name-DLL": {
+      "parent": "base_link",
+      "translation": [
+        -0.466894146462788,
+        -0.242,
+        0.0325
+      ],
+      "rotation": [
+        0,
+        0.949708466643049,
+        0,
+        -0.31313547928414087
+      ]
+    },
+    "base_link": {
+      "parent": "base_footprint",
+      "translation": [
+        0.466894146462788,
+        0.025,
+        0.05015
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    "lidar_front_left_link": {
+      "parent": "base_link",
+      "translation": [
+        -0.2246621732,
+        0.1743826517,
+        0.119080562
+      ],
+      "rotation": [
+        0.006387267592646622,
+        0.010245839432012903,
+        0.923785794716031,
+        -0.3827192588150021
+      ]
+    },
+    "lidar_front_left_scan": {
+      "parent": "lidar_front_left_link",
+      "translation": [
+        0,
+        0,
+        0.045
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    "lidar_rear_right_link": {
+      "parent": "base_link",
+      "translation": [
+        -0.698457758187,
+        -0.25192528489,
+        0.115053524728
+      ],
+      "rotation": [
+        -0.008752491740979518,
+        0.011392170155771961,
+        0.2208603006022111,
+        0.9751996410814388
+      ]
+    },
+    "lidar_rear_right_scan": {
+      "parent": "lidar_rear_right_link",
+      "translation": [
+        0,
+        0,
+        0.045
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    "ultrasonic_front_center_link": {
+      "parent": "base_link",
+      "translation": [
+        -0.1618941465,
+        -0.025,
+        0.135
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    "ultrasonic_front_center_range": {
+      "parent": "ultrasonic_front_center_link",
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    "ultrasonic_left_front_link": {
+      "parent": "base_link",
+      "translation": [
+        -0.2768941465,
+        0.225,
+        0.135
+      ],
+      "rotation": [
+        0,
+        0,
+        0.7071067812590626,
+        0.7071067811140325
+      ]
+    },
+    "ultrasonic_left_front_range": {
+      "parent": "ultrasonic_left_front_link",
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    "ultrasonic_left_rear_link": {
+      "parent": "base_link",
+      "translation": [
+        -0.6568941465,
+        0.225,
+        0.135
+      ],
+      "rotation": [
+        0,
+        0,
+        0.7071067812590626,
+        0.7071067811140325
+      ]
+    },
+    "ultrasonic_left_rear_range": {
+      "parent": "ultrasonic_left_rear_link",
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    "ultrasonic_rear_center_link": {
+      "parent": "base_link",
+      "translation": [
+        -0.7718941465,
+        -0.025,
+        0.135
+      ],
+      "rotation": [
+        0,
+        0,
+        1,
+        -2.0510342851533115e-10
+      ]
+    },
+    "ultrasonic_rear_center_range": {
+      "parent": "ultrasonic_rear_center_link",
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    "ultrasonic_right_front_link": {
+      "parent": "base_link",
+      "translation": [
+        -0.2768941465,
+        -0.275,
+        0.135
+      ],
+      "rotation": [
+        0,
+        0,
+        -0.7071067812590626,
+        0.7071067811140325
+      ]
+    },
+    "ultrasonic_right_front_range": {
+      "parent": "ultrasonic_right_front_link",
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    "ultrasonic_right_rear_link": {
+      "parent": "base_link",
+      "translation": [
+        -0.6568941465,
+        -0.275,
+        0.135
+      ],
+      "rotation": [
+        0,
+        0,
+        -0.7071067812590626,
+        0.7071067811140325
+      ]
+    },
+    "ultrasonic_right_rear_range": {
+      "parent": "ultrasonic_right_rear_link",
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    "odom": {
+      "parent": "map",
+      "translation": [
+        -1.0601416803782915,
+        0.6350805204223514,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0.9869275437681574,
+        0.16116458466968417
+      ]
+    },
+    "base_footprint": {
+      "parent": "odom",
+      "translation": [
+        -1.4643297863019993,
+        0.25497520248402744,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        -0.28231938793935435,
+        0.9593204694957511
+      ]
+    }
+  },
+  "sample_rates_hz": {
+    "/scan_merged": 19.935605413109716,
+    "/odom": 9.998646807332083
+  },
+  "sample_counts": {
+    "/scan_merged": 157,
+    "/odom": 63
+  }
+}

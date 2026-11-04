@@ -1,0 +1,15 @@
+{
+  "reported_job_id": "job-056bcfe0cbcb4dce9d05171ca540c1ff",
+  "first_arrived_at": 1793763916.1838405,
+  "second_executing_at": 1793763916.2628717,
+  "canceled_at": 1793763916.3699467,
+  "historical_stop_context": {},
+  "externally_updated_live_source_sha256": "de1db22268d6084352fbcd6674b48000ae01e9f64f62582cf817e017b0bebb98",
+  "live_source_updated_local_time": "2026-11-04T11:47:24.038281+08:00",
+  "gateway_main_pid": 153372,
+  "gateway_started_after_file_update_s": 0.16539082518011128,
+  "isolated_tests": 8,
+  "passed": true,
+  "production_changes_by_this_turn": false,
+  "physical_motion_tested": false
+}

@@ -1,0 +1,1 @@
+{"status": "deployed", "backup": "/home/norco/car_controller/logs/source_backups/map_flicker_final_20261026T172605", "http": {"192.168.66.1": 200, "192.168.30.66": 200, "10.10.24.203": 200}, "services_restarted": false, "sha256": "ee0388ab66ac31a8944b984420800b18df4371c74f9321cf14725dd57ab2aceb"}

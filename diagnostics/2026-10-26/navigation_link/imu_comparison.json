@@ -1,0 +1,23 @@
+{
+  "duration_s": 25,
+  "independent_raw_count": 4542,
+  "max_callback_gap_s": 0.024818441001116298,
+  "max_source_stamp_gap_s": 0.02008342742919922,
+  "events": [],
+  "fusion_first": {
+    "raw_imu_count": 537605,
+    "raw_imu_age_s": 0.009722863000206416,
+    "max_raw_imu_gap_s": 4.3785732819997065,
+    "imu_rejected": 0,
+    "healthy": false,
+    "restart_required": true
+  },
+  "fusion_last": {
+    "raw_imu_count": 542305,
+    "raw_imu_age_s": 0.00661869800023851,
+    "max_raw_imu_gap_s": 4.3785732819997065,
+    "imu_rejected": 0,
+    "healthy": false,
+    "restart_required": true
+  }
+}

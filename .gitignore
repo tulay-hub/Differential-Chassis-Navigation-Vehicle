@@ -1,0 +1,16 @@
+# Local credentials and private diagnostics stay on this machine.
+**/private/
+**/web_auth.json
+**/id_rsa
+**/id_ed25519
+**/*.nmconnection
+.env
+.env.*
+!.env.example
+# Generated caches only; historical builds and archives are intentionally included.
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+**/.pytest_cache/
+**/.mypy_cache/
+**/.DS_Store

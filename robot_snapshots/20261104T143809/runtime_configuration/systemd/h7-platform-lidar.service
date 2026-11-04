@@ -1,0 +1,24 @@
+[Unit]
+Description=H7 platform independent lidar component
+PartOf=h7-platform.target
+After=network-online.target
+Requires=network-online.target
+StartLimitIntervalSec=90
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=norco
+Group=norco
+WorkingDirectory=/home/norco/algorithm_ws
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/bin/bash /home/norco/algorithm_ws/scripts/platform/component.sh driver
+Restart=on-failure
+RestartSec=3
+KillSignal=SIGINT
+KillMode=control-group
+TimeoutStartSec=45
+TimeoutStopSec=15
+
+[Install]
+WantedBy=h7-platform.target

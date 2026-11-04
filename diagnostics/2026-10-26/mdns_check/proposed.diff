@@ -1,0 +1,11 @@
+--- before/avahi-daemon.conf
++++ candidate/avahi-daemon.conf
+@@ -19,6 +19,8 @@
+ # file!
+ 
+ [server]
++# Limit car name discovery to the Wi-Fi uplink and car hotspot.
++allow-interfaces=p2p0,wlan0
+ #host-name=foo
+ #domain-name=local
+ #browse-domains=0pointer.de, zeroconf.org

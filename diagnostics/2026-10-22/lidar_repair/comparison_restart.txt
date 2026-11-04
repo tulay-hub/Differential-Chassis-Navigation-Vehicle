@@ -1,0 +1,40 @@
+MainPID=95294
+ActiveState=active
+{
+  "topics": {
+    "/livox/lidar_192_168_1_116": {
+      "count": 147,
+      "hz": 9.73401061216431,
+      "max_gap_s": 0.30298301499988156
+    },
+    "/livox/points_116": {
+      "count": 141,
+      "hz": 9.397082574561868,
+      "max_gap_s": 0.30225446499980535
+    },
+    "/diagnostics/lidar_relay_probe_116": {
+      "count": 146,
+      "hz": 9.732585396182646,
+      "max_gap_s": 0.3048225520001324
+    },
+    "/livox/lidar_192_168_1_197": {
+      "count": 142,
+      "hz": 9.463948356469023,
+      "max_gap_s": 0.3008013859998755
+    },
+    "/livox/points_197": {
+      "count": 147,
+      "hz": 9.799117161895436,
+      "max_gap_s": 0.20280832700018436
+    },
+    "/diagnostics/lidar_relay_probe_197": {
+      "count": 142,
+      "hz": 9.463637296516692,
+      "max_gap_s": 0.3023693810000623
+    }
+  },
+  "publish_duration_ms": {
+    "median": 0.9665799998401781,
+    "max": 2.4042049999479786
+  }
+}

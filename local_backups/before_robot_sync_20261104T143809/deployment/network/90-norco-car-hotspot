@@ -1,0 +1,6 @@
+#!/bin/sh
+case "$1:$2" in
+    wlan0:up|wlan0:dhcp4-change|p2p0:up|p2p0:dhcp4-change)
+        /usr/bin/python3 /usr/local/libexec/norco-car-hotspot-network.py nat
+        ;;
+esac

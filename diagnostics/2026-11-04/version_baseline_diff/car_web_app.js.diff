@@ -1,0 +1,11 @@
+--- local/web/app.js
++++ car/web/app.js
+@@ -766,7 +766,7 @@
+ async function poll() {
+   if(authenticated && statusChannel) {statusChannel.tick();setTimeout(poll,100);return;}
+   if(authenticated) {
+-    try {const requestedAt=performance.now();render(await api('/api/status?since='+sequence+'&trail_limit=128',null,{timeoutMs:1200}),requestedAt);}
++    try {const requestedAt=performance.now();render(await api('/api/status?since='+sequence,null,{timeoutMs:1200}),requestedAt);}
+     catch(error) {
+       statusRefreshFailed();
+     }

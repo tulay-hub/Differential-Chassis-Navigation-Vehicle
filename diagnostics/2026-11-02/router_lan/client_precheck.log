@@ -1,0 +1,1 @@
+{"event": "plan_checked_no_changes", "router_mode": "wisp", "router_lan": "192.168.30.1/24", "car_control": "192.168.30.66/24", "company_preserved": true, "apply_required": true}

@@ -1,0 +1,27 @@
+{
+  "deployed": true,
+  "rotation_and_config_tests": {
+    "count": 9,
+    "passed": true
+  },
+  "runtime_regression": {
+    "count": 11,
+    "baseline_passed": true,
+    "candidate_passed": true,
+    "fixture_adapter": "accept status(snapshot=...) keyword used by installed runtime"
+  },
+  "legacy_full_suite": {
+    "count": 66,
+    "failures": 5,
+    "errors": 1,
+    "note": "Legacy status mock lacks snapshot keyword; separate old service-name test incompatible with installed baseline and excluded from 11 runtime comparisons."
+  },
+  "plugin_verified": {
+    "name": "nav2_controller::PoseProgressChecker",
+    "installed_library": "/home/norco/algorithm_ws/install/nav2_controller/lib/libpose_progress_checker.so",
+    "source_reviewed": true
+  },
+  "physical_motion_tested": false,
+  "deployment_backup": "/home/norco/car_controller/logs/source_backups/navigation_turn_start_20261104T113705",
+  "installed_rotation_watchdog_smoke_passed": true
+}

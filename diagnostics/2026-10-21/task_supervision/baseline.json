@@ -1,0 +1,13 @@
+{
+  "backup": "/home/tulay/\u684c\u9762/car/diagnostics/2026-10-21/task_supervision/before_175619",
+  "sha256": {
+    "config/web_motion.json": "4eac0cccd2dac8a53b2bfe0f4b0a20525294b62353f22e52d5cb13dfb0eb3b9f",
+    "car_base/point_goal.py": "81eca260ff32b204744664fda0929374025d2b0e8baa95a1e50c55a15f32b9eb",
+    "car_base/web_server.py": "b643a56794a266d7c478f8e0de77e4b6cfe57b27fd5dfca3b453592f4712b612",
+    "web/app.js": "0b606037237ce72bab0772aacaaf795b7fe4031e9cbb8dcc689c210d1e4bee07",
+    "web/index.html": "b994517819fcab961960f9d200a1b3ce59aa1779a20c2c7d6eac7c6bc414c60e",
+    "web/style.css": "d454eb74cbc10d99ee3683a2a42641d69bd0b5362687feab8763b98fb910d5b3",
+    "tests/test_web_input_control.cjs": "6b4d9b6cfa9cc3c631d13f5cac8d18843c5466d840c3a04f249fc7111de35c17",
+    "tests/integration_web_control.py": "b5254972634fa506edbfdc8ff0238d86109f19ae869de9aee3018c8f56221363"
+  }
+}

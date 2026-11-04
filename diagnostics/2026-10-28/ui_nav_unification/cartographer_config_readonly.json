@@ -1,0 +1,43 @@
+{
+  "path": "/home/norco/cartographer_ws/install/h7_cartographer_bringup/share/h7_cartographer_bringup/config/h7_2d.lua",
+  "resolved": "/home/norco/cartographer_ws/src/h7_cartographer_bringup/config/h7_2d.lua",
+  "sha256": "d99249a35a35d7c7a23dd40548534b4d1214a41564965ddcd08d083bfd9a1808",
+  "relevant_lines": [
+    {
+      "line": 11,
+      "text": "  map_frame = \"map\","
+    },
+    {
+      "line": 12,
+      "text": "  tracking_frame = \"base_footprint\","
+    },
+    {
+      "line": 13,
+      "text": "  published_frame = \"odom\","
+    },
+    {
+      "line": 14,
+      "text": "  odom_frame = \"odom\","
+    },
+    {
+      "line": 15,
+      "text": "  provide_odom_frame = false,"
+    },
+    {
+      "line": 18,
+      "text": "  use_odometry = true,"
+    },
+    {
+      "line": 24,
+      "text": "  num_point_clouds = 1,"
+    },
+    {
+      "line": 32,
+      "text": "  imu_sampling_ratio = 1.0,"
+    },
+    {
+      "line": 38,
+      "text": "TRAJECTORY_BUILDER_2D.use_imu_data = false"
+    }
+  ]
+}

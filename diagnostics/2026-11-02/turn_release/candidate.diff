@@ -1,0 +1,101 @@
+--- robot/car_base/controller.py
++++ candidate/car_base/controller.py
+@@ -23,6 +23,7 @@
+         self.feedback_time = None
+         self.feedback_stamp_ns = None
+         self.manual_resume_allowed = False
++        self.manual_turn_braking = False
+         self.last_tick = None
+         self.stop_started = None
+         self.still_samples = 0
+@@ -77,6 +78,7 @@
+             self.request_stop(now, "零速指令")
+             return
+         self._motion_owner(owner, now, ttl, manual_rearm)
++        self.manual_turn_braking = manual_rearm
+         self.motion_profile = profile
+         self.goal = None
+         self.goal_result = None
+@@ -161,6 +163,7 @@
+         return output, max(-0.12, min(0.12, 1.5*heading_error))
+ 
+     def request_stop(self, now, reason="停止请求", goal_candidate=False, manual_resumable=False):
++        self.manual_turn_braking = False
+         if not isinstance(manual_resumable, bool):
+             raise ValueError("手动停车标记无效")
+         self.manual_resume_allowed = bool(not self.goal and
+@@ -190,6 +193,7 @@
+             self.request_stop(now, "控制连接断开")
+ 
+     def _latch(self, state, reason, force_stop=False):
++        self.manual_turn_braking = False
+         self.stop_errors = []
+         if self.enabled or self.activation_attempted or force_stop:
+             try:
+@@ -236,6 +240,22 @@
+         # One interpolation factor retains the wheel-speed ratio of the transition.
+         previous_rpm = self.ramp_reference
+         desired = tuple(0.0 if a*b < 0 else b for a, b in zip(previous_rpm, desired))
++        if self.manual_turn_braking and self.motion_profile is not None and self.state == 'RUNNING':
++            _,previous_w=self.g.body_velocity(*previous_rpm)
++            target_v,target_w=self.g.body_velocity(*desired)
++            if previous_w*target_w<0:
++                # Finish braking the previous turn before building the opposite one.
++                desired=tuple(self.g.limited_rpm(target_v,0,self.cfg['limits']))
++            if (previous_rpm[0]*previous_rpm[1]>0 and desired[0]*desired[1]>0 and
++                previous_rpm[0]*desired[0]>0 and abs(desired[0]-desired[1])<1e-9 and
++                abs(previous_rpm[0]-previous_rpm[1])>1e-9):
++                # Meet at a common wheel speed first: braking the outer wheel
++                # must not wait for the inner wheel to reach full straight speed.
++                low,high=sorted(map(abs,previous_rpm))
++                accel=self.cfg['limits']['wheel_accel_rpmps'];decel=self.cfg['limits']['wheel_decel_rpmps']
++                meeting=(decel*low+accel*high)/(accel+decel)
++                if abs(desired[0])>=meeting:
++                    common=math.copysign(meeting,desired[0]);desired=(common,common)
+         allowed = []
+         for previous, target in zip(previous_rpm, desired):
+             delta = abs(target-previous)
+@@ -247,7 +267,11 @@
+             previous_body = self.g.body_velocity(*previous_rpm)
+             target_body = self.g.body_velocity(*desired)
+             rates = (self.motion_profile["linear_accel_mps2"], self.motion_profile["angular_accel_radps2"])
+-            for previous, target, rate in zip(previous_body, target_body, rates):
++            for axis,(previous, target, rate) in enumerate(zip(previous_body, target_body, rates)):
++                if axis==1 and self.manual_turn_braking and previous*target>=0 and abs(target)<abs(previous):
++                    # Wheel accel/decel bounds above still apply. The operator's
++                    # turn acceleration must not prolong release back to straight.
++                    continue
+                 delta = abs(target-previous)
+                 if delta:
+                     alpha = min(alpha, rate*dt/delta)
+--- robot/web/app.js
++++ candidate/web/app.js
+@@ -401,7 +401,10 @@
+   if(document.hidden)return;
+   if(options.target && !mapControlAllowed()){toast('地图与当前定位尚未对齐，请等待定位或返回里程计视图');return;}
+   if(active && !active.timed && !active.target && !options.timed && !options.target) {
+-    active.action=action;active.source=source;paintHeld();return;
++    const changed=active.action!==action;
++    active.action=action;active.source=source;paintHeld();
++    if(changed && active.manual_sequence && !active.recovering && Number.isInteger(active.manualNext))manualPump(active,true);
++    return;
+   }
+   if(!canControl || performance.now()-latestControlAt>500) {toast(readinessMessage());return;}
+   if(options.target) {
+@@ -494,12 +497,13 @@
+     Number.isSafeInteger(state.recovery_epoch));
+ }
+ 
+-function manualPump(state) {
++function manualPump(state,urgent=false) {
+   if(active!==state)return;
+   if(document.hidden){stopHeld(true);return;}
+   if(performance.now()-state.lastManualAck>1200){stopHeld();toast('控制回复持续延迟，已请求停车；请检查连接后重新操作');return;}
+-  state.timer=setTimeout(()=>manualPump(state),80);
+-  if(state.manualInFlight>=4)return;
++  clearTimeout(state.timer);state.timer=setTimeout(()=>manualPump(state),80);
++  // Keep one bounded extra slot for direction changes while normal replies lag.
++  if(state.manualInFlight>=(urgent?5:4))return;
+   const sequence=state.manualNext++,startedAt=performance.now(),generation=state.manualGeneration;state.manualInFlight++;
+   api('/api/control/command',{...settings,action:state.action,lease:state.lease,token:state.token,sequence},{timeoutMs:1200})
+     .then(reply=>{

@@ -1,0 +1,10 @@
+{
+  "car_base/navigation_data.py": {
+    "old": "88dfc1bbd11161b8a2ca925413cc64a2022682f7395a8ffc9982fbcf4988baf9",
+    "new": "27f1254a3c859c868acc92c06a8a0b7ace8e03339355ebd78af3eb7ede970583"
+  },
+  "scripts/navigation_view_bridge.py": {
+    "old": "076c68c0408a58c84a0931d398e53f190796649cc36f3ba9bd3963180abc31d0",
+    "new": "e0c84f5b946dbd429741d1ecd3613cd3f2fe955cbb62be12682ce0c75bdabe83"
+  }
+}

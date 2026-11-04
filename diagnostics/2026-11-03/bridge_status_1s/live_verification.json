@@ -1,0 +1,67 @@
+{
+  "result": {
+    "status": "deployed_verified_no_motion_test",
+    "backup": "/home/norco/car_controller/logs/source_backups/bridge_status_1s_20261103T175459",
+    "http": [
+      "http://192.168.66.1:8080",
+      "http://192.168.30.66:8080",
+      "http://10.10.24.172:8080"
+    ],
+    "inputs_restored": true,
+    "other_services_preserved": true,
+    "network_preserved": true,
+    "map_exports_preserved": true,
+    "odometry_preserved": true,
+    "motion_requests_sent": false,
+    "gateway_mode": "INPUTS_READY",
+    "database_backups": "/home/norco/car_controller/logs/source_backups/bridge_status_1s_20261103T175459/databases",
+    "existing_map_and_terminal_job_data_preserved": true,
+    "new_read_apis_verified": true,
+    "ended_localization_navigation": true
+  },
+  "installed_sha256": "4befeaaa3469c0eae06a66b769a965b09ac947dc3c8e8b9aea5e16004c48af66",
+  "installed_method_checks": [
+    {
+      "age_s": 0.502668266,
+      "source_valid": true
+    },
+    {
+      "age_s": 1.0,
+      "source_valid": true
+    },
+    {
+      "age_s": 1.000001,
+      "source_valid": false
+    }
+  ],
+  "gateway": {
+    "mode": "GLOBAL_SEARCHING",
+    "bridge": {
+      "source_id": "2963c5fb03bc",
+      "age_s": 0.05295418899913784
+    },
+    "active_job": null,
+    "operation_job": null,
+    "managed_processes": {
+      "driver": true,
+      "fusion": true,
+      "scan": true,
+      "mapping": false,
+      "localization": true,
+      "navigation": false
+    }
+  },
+  "base": {
+    "state": "DISABLED",
+    "owner": null,
+    "feedback_age_s": 0.08628826299900538,
+    "physical_target_rpm": [
+      0.0,
+      -0.0
+    ],
+    "physical_feedback_rpm": [
+      0.0,
+      -0.0
+    ]
+  }
+}

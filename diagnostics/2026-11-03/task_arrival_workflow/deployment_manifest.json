@@ -1,0 +1,101 @@
+{
+  "status": "deployed_verified_no_motion_test",
+  "feature": "task_arrival_wait_continue_history_log_and_waypoint_consistency",
+  "files": {
+    "/home/norco/algorithm_ws/build/h7_web_gateway/h7_web_gateway/h7_gateway_core.py": {
+      "baseline_sha256": "d6458596e54cc74735a9b6ef79b7763fb94c0ff1da809d8324c133a81a975e61",
+      "candidate_sha256": "ef94efb03ae77572aceeaa36c2eb1d335566c7bb20ca239f853c6d912b16daf3"
+    },
+    "/home/norco/algorithm_ws/build/h7_web_gateway/h7_web_gateway/h7_gateway_runtime.py": {
+      "baseline_sha256": "463054b8dab1ed04293c3fb1f2eed9008add303a372036b3b64b7b539e79f6ef",
+      "candidate_sha256": "df50f1ffef7fe1915191898184ae600535b1795804c8327ea34232710b9065ca"
+    },
+    "/home/norco/algorithm_ws/src/web/h7_web_gateway/h7_web_gateway/h7_gateway_core.py": {
+      "baseline_sha256": "d6458596e54cc74735a9b6ef79b7763fb94c0ff1da809d8324c133a81a975e61",
+      "candidate_sha256": "ef94efb03ae77572aceeaa36c2eb1d335566c7bb20ca239f853c6d912b16daf3"
+    },
+    "/home/norco/algorithm_ws/src/web/h7_web_gateway/h7_web_gateway/h7_gateway_runtime.py": {
+      "baseline_sha256": "463054b8dab1ed04293c3fb1f2eed9008add303a372036b3b64b7b539e79f6ef",
+      "candidate_sha256": "df50f1ffef7fe1915191898184ae600535b1795804c8327ea34232710b9065ca"
+    },
+    "/home/norco/car_controller/car_base/api_contract.py": {
+      "baseline_sha256": "8e7fd5e2ee104d3fb58b9dd79a47c8c65bd6cd42bf35b726487010c6bf989705",
+      "candidate_sha256": "33cc7e4eea8eb43340dc6b3083cd966d283d6c548fb8647706b407ed520c4791"
+    },
+    "/home/norco/car_controller/car_base/map_store.py": {
+      "baseline_sha256": "4191dd80150183927eff913a448622866409ef0abb512e9d9ea54f64d1faa89a",
+      "candidate_sha256": "bc180d71041a1df8e273c99a3332773dd95789a4526b7dd4e7f9222fbd7a04b6"
+    },
+    "/home/norco/car_controller/car_base/task_steps.py": {
+      "baseline_sha256": null,
+      "candidate_sha256": "f0d13256b9216fb2a20ccad2303195049122846b9d3129ee3f233506669c1f22"
+    },
+    "/home/norco/car_controller/car_base/web_server.py": {
+      "baseline_sha256": "b27adbc5a54471cfb176cc77ff542348ecae0b612f474f59604130457ba4615d",
+      "candidate_sha256": "ad60ef5549f6ae75b48a1ca9ac72fe1104873845c517624d69a7a63d28ded188"
+    },
+    "/home/norco/car_controller/web/h7_gateway_ui.js": {
+      "baseline_sha256": "023593ab2787b34a79b5af5a4ddfef90f1ad82dd32e6be28d6800cd7694e6206",
+      "candidate_sha256": "a70c68a56532e35d8c56fced61e26d81c0e8954fb0978c00a1abc34d273585d8"
+    },
+    "/home/norco/car_controller/web/index.html": {
+      "baseline_sha256": "a712308a2445f25bfa984d413358df0f01f24b59012368bec37aaf50dabba462",
+      "candidate_sha256": "5b82a71960bd65ab14ec65f5d4af913b77b6f8ea9c3274033e755379c1695f1e"
+    },
+    "/home/norco/car_controller/web/map_manager.js": {
+      "baseline_sha256": "0ece264f1b020a43f6a8f85ae1c5473d792277684ab04a4df29da7caa31e0a34",
+      "candidate_sha256": "43b3c7de6e41dfda7d3ac75471f5f0641bbc8cca8463df294cc96b1401623005"
+    },
+    "/home/norco/car_controller/web/style.css": {
+      "baseline_sha256": "035dc214113c6deabde08137f2f4f9724d873ff847f6746a3b91734bc61f9059",
+      "candidate_sha256": "4b0d01095c3729eaa6be9c474a894536fac7cbb583a9ca8682c60f5cf109e4b4"
+    },
+    "/home/norco/car_controller/web/task_log.js": {
+      "baseline_sha256": null,
+      "candidate_sha256": "d6256ee8b79bfd3d8b39093c2c29db9b3ba17d34599d585e23cedc17808db41f"
+    },
+    "/home/norco/car_controller/web/app.js": {
+      "baseline_sha256": "332fe42a24913489757e8b0363861336748da6ca0488ec980414d65b6ae27ab6",
+      "candidate_sha256": "e487f0d0b1552630b7f10611177b072ae27613a809b2c0c44fdeba9f82d4c0ca"
+    }
+  },
+  "actual_file_count": 12,
+  "validation": {
+    "python": 346,
+    "frontend": 121,
+    "frontend_groups": 8
+  },
+  "restart_services": [
+    "h7-platform.service",
+    "car-web-controller.service"
+  ],
+  "database_changes": [
+    "task_step_options additive table",
+    "job_events additive table"
+  ],
+  "no_motion_requests": true,
+  "current_map_before_update": "test1103",
+  "requires_confirmation_to_end_active_localization_navigation": true,
+  "expected_active_map": {
+    "map_id": "be8b68d28071471f8e439c7ea2eee724",
+    "map_revision": 1,
+    "name": "test1103"
+  },
+  "waypoint_schema_change": false,
+  "existing_waypoints_read_only_audit": {
+    "active_waypoints": 21,
+    "duplicate_name_groups": 5,
+    "extra_duplicate_points": 11,
+    "policy": "preserve IDs and task references; show short ID; no automatic deletion or rename"
+  },
+  "vehicle_display": {
+    "length_m": 0.7,
+    "width_m": 0.55,
+    "width_includes_wheels": true,
+    "metric_zoom": true,
+    "navigation_parameters_changed": false
+  },
+  "deployed_at": "2026-11-03T16:40:10+08:00",
+  "backup": "/home/norco/car_controller/logs/source_backups/task_arrival_workflow_20261103T163558",
+  "installed_isolated_verification": "passed"
+}

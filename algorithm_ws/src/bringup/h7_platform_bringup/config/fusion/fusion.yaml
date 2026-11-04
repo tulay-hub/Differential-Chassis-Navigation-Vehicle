@@ -1,0 +1,33 @@
+dual_lidar_fusion:
+  ros__parameters:
+    use_sim_time: false
+    input_116: /livox/lidar_192_168_1_116
+    input_197: /livox/lidar_192_168_1_197
+    input_frame_116: livox_frame
+    input_frame_197: livox_frame
+    frame_116: lidar_front_left_scan
+    frame_197: lidar_rear_right_scan
+    base_frame: base_footprint
+    fixed_frame: odom
+    compensation_mode: point
+    point_time_unit: nanoseconds
+    sync_slop_s: 0.02
+    queue_size: 8
+    max_input_age_s: 0.7
+    max_scan_duration_s: 0.15
+    max_odom_age_s: 0.3
+    tf_wait_s: 0.45
+    pose_interval_s: 0.01
+    publish_rate_hz: 20.0
+    # Preserve 20 Hz pairs while waiting for the lower-rate odometry TF.
+    prefer_latest_pair: false
+    # 100 ms of real samples, refreshed every 50 ms and deskewed together.
+    accumulation_window_s: 0.10
+    range_min_m: 0.5
+    range_max_m: 20.0
+    body_half_x_m: 0.39
+    body_half_y_m: 0.32
+    voxel_size_m: 0.03
+    # Height candidate only: not a terrain classifier or certified safety input.
+    obstacle_min_height_m: 0.03
+    obstacle_max_height_m: 1.8

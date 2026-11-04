@@ -1,0 +1,13 @@
+{
+  "simulation_only": true,
+  "samples": 30,
+  "sse_hz": 9.98,
+  "http_snapshot_payload_bytes": 86865,
+  "sse_event_payload_bytes": 37412,
+  "payload_reduction_percent": 56.9,
+  "requests_for_30_samples": {
+    "polling": 30,
+    "sse": 1
+  },
+  "sse_does_not_renew_motion": true
+}

@@ -1,0 +1,11 @@
+--- deployed h7_ros_adapter.py
++++ candidate h7_ros_adapter.py
+@@ -80,7 +80,7 @@
+     def bridge_identity(self):
+         with self.guard:
+             age=time.monotonic()-self.bridge_received
+-            return {'source_id':self.bridge_source if age<=.5 else None,'age_s':age if self.bridge_source else None}
++            return {'source_id':self.bridge_source if age<=1.0 else None,'age_s':age if self.bridge_source else None}
+ 
+     def publishers_for(self,topic):
+         return [{'node':item.node_name,'namespace':item.node_namespace} for item in self.get_publishers_info_by_topic(topic)]

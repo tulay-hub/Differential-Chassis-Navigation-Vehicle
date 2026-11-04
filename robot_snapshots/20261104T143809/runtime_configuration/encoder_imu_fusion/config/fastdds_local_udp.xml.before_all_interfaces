@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<profiles xmlns="http://www.eprosima.com/XMLSchemas/fastRTPS_Profiles">
+  <transport_descriptors>
+    <transport_descriptor>
+      <transport_id>odom_local_udp</transport_id>
+      <type>UDPv4</type>
+      <receiveBufferSize>4194304</receiveBufferSize>
+      <non_blocking_send>true</non_blocking_send>
+      <interfaceWhiteList>
+        <address>127.0.0.1</address>
+        <address>192.168.1.50</address>
+      </interfaceWhiteList>
+    </transport_descriptor>
+  </transport_descriptors>
+  <participant profile_name="odom_local_participant" is_default_profile="true">
+    <rtps>
+      <userTransports>
+        <transport_id>odom_local_udp</transport_id>
+      </userTransports>
+      <useBuiltinTransports>false</useBuiltinTransports>
+    </rtps>
+  </participant>
+</profiles>

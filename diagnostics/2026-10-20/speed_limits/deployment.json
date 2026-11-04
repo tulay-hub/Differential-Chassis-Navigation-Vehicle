@@ -1,0 +1,16 @@
+{
+  "backup": "/home/norco/car_controller/logs/source_backups/before_speed_limits_20261020T142713.tar.gz",
+  "hashes": {
+    "config/base_controller.json": "b0c87d7ddded1cae7a81e95d5919f342c2a293449644d5615a5dce802d7e856b",
+    "car_base/model.py": "ee386f652606125bab734882a7f82fb089d075623c2b5476cc728379fe795993",
+    "car_base/operator.py": "2712f6f8d87d59f2e856cd7a3c7bd42c93b0100e0db3951d174fa81d77bd214e",
+    "car_base/hardware.py": "bbabe1a7f891a27e658fc07a0632f8c92db58c1c11956bea6d9c88530f319fd7",
+    "car_base/controller.py": "c2813bdf5f076aafbe023041bac36af4d2f6ed9f759fb1106dcbd24dc63e1a94",
+    "tests/test_speed_limits.py": "4c1a3e3b5a0d4e09945981c1bd9887f218810ceb798a217cea2e0fae5c84012e",
+    "tests/test_base_controller.py": "25f03342c14dc8ec5407a5f007c59c933655dc8962edf99cce8d078b6279c0cf",
+    "tests/test_menu_speed.py": "15f14b778f7aed49ca2f872ee2f285c3cda8111101cdad7408a26d59e6c321e9",
+    "tests/test_operator_control.py": "ac1f32f469fb14738cfd3a1c77c5fae5394d7252d2a8539a1238cbd6b6805c02",
+    "tests/integration_operator_control.py": "aaecf332c98393f2a1325b48e0dcd6c3745651e0c66400e83b7faee98a8b1802",
+    "README.md": "14ab31030f776d48063c957a36740639803e4568738dce838ff54045de6492bc"
+  }
+}

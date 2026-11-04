@@ -1,0 +1,9 @@
+{
+  "passed": 3,
+  "checks": [
+    "bursts share one animation frame",
+    "continuous updates are capped at 20fps",
+    "new frames paint the latest state"
+  ],
+  "simulated_only": true
+}

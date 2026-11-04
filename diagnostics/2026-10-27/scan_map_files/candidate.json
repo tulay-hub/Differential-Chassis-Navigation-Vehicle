@@ -1,0 +1,29 @@
+{
+  "candidate": "/home/norco/car_controller/logs/scan_map_files_candidate_20261027T145244",
+  "expected": {
+    "car_base/map_store.py": "b225547040e5081f3129491058608ac48bd274d5b6fe2fee0c277826657d797b",
+    "car_base/web_server.py": "0a43b49bae4399618716e4dabc5ba96bfd49e8278dabd99f1f510f05412fe93a",
+    "car_base/navigation_data.py": "b62b349891011e56f6171c933218d5249aec0c673f17026613f60ad654a44dac",
+    "scripts/navigation_view_bridge.py": "7e0551c9beef0a81a47e80ec97aecf07b4731ef79613cf259b22ff38b3c5ed86",
+    "scripts/sync_web_maps.py": null,
+    "config/navigation_view.json": "9222940e534890bd42e8d1a76a01889867db549e2af71b48ec4ba5b52d29b99e",
+    "config/web_maps.json": null,
+    "web/app.js": "e7a4f86c19a1e4e4d4f97c52650f8da8af56c60784b895679526bcdda5c9e1c8",
+    "web/navigation.js": "8ac1a2d1742cab8d754117952eeea1476d75de0f70cba1c625ee15f1cb9ea521",
+    "web/map_manager.js": "50285dc0719469bdfd0108c258f76d47ee2a52cb6345d119e99e993c81284cc9",
+    "web/index.html": "d6672ca90b2f677fe8ff0a28e76d6dbe958a1e85d67ee872425668afc9acd7bd"
+  },
+  "files": {
+    "car_base/map_store.py": "899e3670ffc362c1b371b75498d57e68e66dfe42caa126484934dceb30862793",
+    "car_base/web_server.py": "a7e8f0e874b23118ce8683e591d2f301e8d1250afcd0147da439dce346225e1a",
+    "car_base/navigation_data.py": "b04fff438b842fa7ecc77e5e9197e430cfffbc2d5450bcc14c3ea09a3231b70b",
+    "scripts/navigation_view_bridge.py": "8925b7857b35098006431d0741f280ab5af03b6906b6cb1cdf8fc1ee98cf0e17",
+    "scripts/sync_web_maps.py": "a8c1313a26d8cb09e6737cde395f8c8633bbd316dffadf832f837d688326e583",
+    "config/navigation_view.json": "b9455a6a3eaffa5df58a2918085a6795e9721d5331dff475a1274f8f67733947",
+    "config/web_maps.json": "68484c97d419f6926d30728175c55cacb5f833e328ffff10730bd135f240e484",
+    "web/app.js": "a00078a37ac6fbbf070aaca9999d581c819b9943e14010a8d5a0239df1562a71",
+    "web/navigation.js": "457a24638d644039b44bc630d9105b830c7eac146b3f19ac7f4a7652b104ecfc",
+    "web/map_manager.js": "18d99b22e12be7b916d7a6ea08b966939a708841fd87eaaaea59ba8332618ab5",
+    "web/index.html": "024794110f90629f121ec5fe7b390b8608a62fe8ad0b2d5070dea99133df4102"
+  }
+}

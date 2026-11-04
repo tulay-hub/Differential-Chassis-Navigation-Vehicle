@@ -1,0 +1,18 @@
+{
+  "router_name": "外接路由器",
+  "router_admin_ip": "10.10.24.55",
+  "router_ssid_24g": "Tenda_E3D560",
+  "router_ssid_5g": "Tenda_E3D560_5G",
+  "router_mode": "repeater",
+  "router_macs": [
+    "d8:32:14:e3:d5:60",
+    "d8:32:14:e3:d5:6b"
+  ],
+  "hotspot_interface": "wlan0",
+  "hotspot_address": "192.168.66.1",
+  "wired_address": "192.168.30.66",
+  "web_port": 8080,
+  "enabled_interface_macs": [
+    "3a:7a:cc:25:ab:8d"
+  ]
+}

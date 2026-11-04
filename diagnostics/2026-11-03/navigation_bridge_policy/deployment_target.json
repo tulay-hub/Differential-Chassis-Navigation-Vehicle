@@ -1,0 +1,5 @@
+{
+  "host": "192.168.30.66",
+  "staging": "/home/norco/car_controller/logs/deployment_staging/navigation_bridge_policy_20261103T181603",
+  "user_explicitly_approved_direct_deployment": true
+}

@@ -1,0 +1,21 @@
+{
+  "synthetic_ros_roundtrips": 30,
+  "real_cloud_checks": {
+    "197": {
+      "points": 21792,
+      "all_fields_equal_after_official_deserialization": true,
+      "point_data_unchanged": true,
+      "stamp_unchanged": true,
+      "median_raw_ms": 0.16930800120462663,
+      "median_legacy_ms": 0.675774001138052
+    },
+    "116": {
+      "points": 19968,
+      "all_fields_equal_after_official_deserialization": true,
+      "point_data_unchanged": true,
+      "stamp_unchanged": true,
+      "median_raw_ms": 0.09945600140781607,
+      "median_legacy_ms": 0.44025950046489015
+    }
+  }
+}

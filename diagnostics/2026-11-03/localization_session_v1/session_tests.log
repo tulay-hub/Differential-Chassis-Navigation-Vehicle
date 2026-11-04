@@ -1,0 +1,47 @@
+F......E.....F......E.....
+======================================================================
+ERROR: test_mode_change_clears_localization_session (test_h7_localization_session.LocalSessionTests.test_mode_change_clears_localization_session)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/tulay/桌面/car/tests/test_h7_localization_session.py", line 119, in test_mode_change_clears_localization_session
+    self.confirm();self.runtime._wait=lambda *a,**kw:None;self.runtime._clear_modes()
+                                                          ~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/tulay/桌面/car/car_base/h7_gateway_runtime.py", line 197, in _clear_modes
+    self.ros.clear_unresolved()
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'Ros' object has no attribute 'clear_unresolved'
+
+======================================================================
+ERROR: test_mode_change_clears_localization_session (test_h7_localization_session.PlatformSessionTests.test_mode_change_clears_localization_session)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/tulay/桌面/car/tests/test_h7_localization_session.py", line 119, in test_mode_change_clears_localization_session
+    self.confirm();self.runtime._wait=lambda *a,**kw:None;self.runtime._clear_modes()
+                                                          ~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/home/tulay/桌面/car/diagnostics/2026-11-03/localization_session_v1/candidate/home/norco/algorithm_ws/build/h7_web_gateway/h7_web_gateway/h7_gateway_runtime.py", line 220, in _clear_modes
+    self.ros.clear_unresolved()
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'Ros' object has no attribute 'clear_unresolved'
+
+======================================================================
+FAIL: test_covariance_and_scan_failures_block_but_retain_approval (test_h7_localization_session.LocalSessionTests.test_covariance_and_scan_failures_block_but_retain_approval)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/tulay/桌面/car/tests/test_h7_localization_session.py", line 101, in test_covariance_and_scan_failures_block_but_retain_approval
+    self.runtime.last_scan_check=0;self.assertTrue(self.runtime.status()['readiness']['can_send_goal'])
+                                   ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_covariance_and_scan_failures_block_but_retain_approval (test_h7_localization_session.PlatformSessionTests.test_covariance_and_scan_failures_block_but_retain_approval)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/tulay/桌面/car/tests/test_h7_localization_session.py", line 101, in test_covariance_and_scan_failures_block_but_retain_approval
+    self.runtime.last_scan_check=0;self.assertTrue(self.runtime.status()['readiness']['can_send_goal'])
+                                   ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true
+
+----------------------------------------------------------------------
+Ran 26 tests in 1.332s
+
+FAILED (failures=2, errors=2)

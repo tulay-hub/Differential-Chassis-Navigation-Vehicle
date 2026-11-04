@@ -1,0 +1,218 @@
+Panels:
+- Class: rviz_common/Displays
+  Name: Displays
+  Help Height: 60
+  Property Tree Widget:
+    Expanded:
+    - /Global Options1
+    - /Status1
+    Splitter Ratio: 0.5
+- Class: rviz_common/Views
+  Name: Views
+  Expanded:
+  - /Current View1
+  Splitter Ratio: 0.5
+Visualization Manager:
+  Class: ''
+  Name: root
+  Enabled: true
+  Value: true
+  Global Options:
+    Background Color: 18; 25; 35
+    Fixed Frame: base_footprint
+    Frame Rate: 20
+  Displays:
+  - Class: rviz_default_plugins/Grid
+    Name: Ground grid - 0.5 m
+    Enabled: true
+    Value: true
+    Alpha: 0.3
+    Cell Size: 0.5
+    Plane Cell Count: 40
+    Plane: XY
+    Normal Cell Count: 0
+    Reference Frame: <Fixed Frame>
+    Color: 90; 110; 130
+    Line Style:
+      Value: Lines
+      Line Width: 0.01
+    Offset:
+      X: 0
+      Y: 0
+      Z: -0.01
+  - Class: rviz_default_plugins/Marker
+    Name: Chassis rectangle
+    Enabled: true
+    Value: true
+    Topic:
+      Value: /chassis/outline
+      Depth: 1
+      History Policy: Keep Last
+      Reliability Policy: Reliable
+      Durability Policy: Transient Local
+  - Class: rviz_default_plugins/PointCloud2
+    Name: Front-left 116 - orange
+    Enabled: true
+    Value: true
+    Alpha: 0.9
+    Topic:
+      Value: /livox/points_116
+      Depth: 5
+      History Policy: Keep Last
+      Reliability Policy: Best Effort
+      Durability Policy: Volatile
+      Filter size: 5
+    Position Transformer: XYZ
+    Color Transformer: FlatColor
+    Color: 255; 156; 66
+    Style: Points
+    Size (Pixels): 2
+    Size (m): 0.015
+    Decay Time: 0.15
+    Selectable: true
+    Use Fixed Frame: true
+    Axis: Z
+    Autocompute Value Bounds:
+      Value: false
+      Min Value: 0
+      Max Value: 2
+    Use rainbow: true
+    Invert Rainbow: false
+  - Class: rviz_default_plugins/PointCloud2
+    Name: Rear-right 197 - cyan
+    Enabled: true
+    Value: true
+    Alpha: 0.9
+    Topic:
+      Value: /livox/points_197
+      Depth: 5
+      History Policy: Keep Last
+      Reliability Policy: Best Effort
+      Durability Policy: Volatile
+      Filter size: 5
+    Position Transformer: XYZ
+    Color Transformer: FlatColor
+    Color: 54; 217; 237
+    Style: Points
+    Size (Pixels): 2
+    Size (m): 0.015
+    Decay Time: 0.15
+    Selectable: true
+    Use Fixed Frame: true
+    Axis: Z
+    Autocompute Value Bounds:
+      Value: false
+      Min Value: 0
+      Max Value: 2
+    Use rainbow: true
+    Invert Rainbow: false
+  - Class: rviz_default_plugins/Axes
+    Name: 'Base: X forward / Y left / Z up'
+    Enabled: true
+    Value: true
+    Length: 0.55
+    Radius: 0.015
+    Reference Frame: base_footprint
+  - Class: rviz_default_plugins/Axes
+    Name: lidar_front_left_scan
+    Enabled: false
+    Value: false
+    Length: 0.22
+    Radius: 0.008
+    Reference Frame: lidar_front_left_scan
+  - Class: rviz_default_plugins/Axes
+    Name: lidar_rear_right_scan
+    Enabled: false
+    Value: false
+    Length: 0.22
+    Radius: 0.008
+    Reference Frame: lidar_rear_right_scan
+  - Class: rviz_default_plugins/TF
+    Name: TF diagnostics - optional
+    Enabled: false
+    Value: false
+    Frame Timeout: 15
+    Marker Scale: 0.25
+    Show Names: false
+    Show Axes: false
+    Show Arrows: false
+    Frames:
+      All Enabled: false
+      base_footprint:
+        Value: true
+      lidar_front_left_scan:
+        Value: true
+      lidar_rear_right_scan:
+        Value: true
+    Update Interval: 0.1
+  Tools:
+  - Class: rviz_default_plugins/MoveCamera
+  - Class: rviz_default_plugins/Select
+  - Class: rviz_default_plugins/FocusCamera
+  - Class: rviz_default_plugins/Measure
+  Views:
+    Current:
+      Class: rviz_default_plugins/TopDownOrtho
+      Name: Current View
+      Angle: 0
+      Scale: 40
+      X: 0
+      Y: 0
+      Near Clip Distance: 0.03
+      Target Frame: base_footprint
+    Saved:
+    - Class: rviz_default_plugins/TopDownOrtho
+      Name: Overview - top
+      Angle: 0
+      Scale: 40
+      X: 0
+      Y: 0
+      Near Clip Distance: 0.03
+      Target Frame: base_footprint
+    - Class: rviz_default_plugins/TopDownOrtho
+      Name: Near chassis - top
+      Angle: 0
+      Scale: 140
+      X: 0
+      Y: 0
+      Near Clip Distance: 0.03
+      Target Frame: base_footprint
+    - Class: rviz_default_plugins/Orbit
+      Name: Surround - 3D
+      Distance: 10
+      Focal Point:
+        X: 0
+        Y: 0
+        Z: 0.45
+      Pitch: 0.95
+      Yaw: 0.8
+      Near Clip Distance: 0.03
+      Target Frame: base_footprint
+      Invert Z Axis: false
+      Focal Shape Size: 0.05
+      Focal Shape Fixed Size: true
+    - Class: rviz_default_plugins/Orbit
+      Name: World origin - 3D
+      Distance: 12
+      Focal Point:
+        X: 0
+        Y: 0
+        Z: 0.45
+      Pitch: 0.95
+      Yaw: 0.8
+      Near Clip Distance: 0.03
+      Target Frame: <Fixed Frame>
+      Invert Z Axis: false
+      Focal Shape Size: 0.05
+      Focal Shape Fixed Size: true
+Window Geometry:
+  Width: 980
+  Height: 680
+  X: 10
+  Y: 30
+  Hide Left Dock: false
+  Hide Right Dock: true
+  Displays:
+    collapsed: false
+  Views:
+    collapsed: false

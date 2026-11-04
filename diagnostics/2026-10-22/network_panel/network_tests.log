@@ -1,0 +1,39 @@
+test_network_information_requires_login (test_network_status.NetworkApiTests.test_network_information_requires_login) ... ERROR
+test_password_and_public_admin_address_are_rejected (test_network_status.NetworkApiTests.test_password_and_public_admin_address_are_rejected) ... ERROR
+test_save_requires_csrf_and_preserves_network_addresses (test_network_status.NetworkApiTests.test_save_requires_csrf_and_preserves_network_addresses) ... ERROR
+test_collector_handles_missing_wifi_metadata (test_network_status.NetworkStatusTests.test_collector_handles_missing_wifi_metadata) ... ok
+test_escaped_wifi_names (test_network_status.NetworkStatusTests.test_escaped_wifi_names) ... ok
+test_only_current_router_lease_in_car_subnet_is_reported (test_network_status.NetworkStatusTests.test_only_current_router_lease_in_car_subnet_is_reported) ... ok
+test_snapshot_never_runs_network_commands (test_network_status.NetworkStatusTests.test_snapshot_never_runs_network_commands) ... ok
+
+======================================================================
+ERROR: test_network_information_requires_login (test_network_status.NetworkApiTests.test_network_information_requires_login)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/tulay/桌面/car/tests/test_network_status.py", line 62, in setUp
+    self.app=WebApp(load_config(),password_record('network-test-only'),network_config=self.path)
+                    ~~~~~~~~~~~^^
+TypeError: load_config() missing 1 required positional argument: 'path'
+
+======================================================================
+ERROR: test_password_and_public_admin_address_are_rejected (test_network_status.NetworkApiTests.test_password_and_public_admin_address_are_rejected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/tulay/桌面/car/tests/test_network_status.py", line 62, in setUp
+    self.app=WebApp(load_config(),password_record('network-test-only'),network_config=self.path)
+                    ~~~~~~~~~~~^^
+TypeError: load_config() missing 1 required positional argument: 'path'
+
+======================================================================
+ERROR: test_save_requires_csrf_and_preserves_network_addresses (test_network_status.NetworkApiTests.test_save_requires_csrf_and_preserves_network_addresses)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/tulay/桌面/car/tests/test_network_status.py", line 62, in setUp
+    self.app=WebApp(load_config(),password_record('network-test-only'),network_config=self.path)
+                    ~~~~~~~~~~~^^
+TypeError: load_config() missing 1 required positional argument: 'path'
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.002s
+
+FAILED (errors=3)

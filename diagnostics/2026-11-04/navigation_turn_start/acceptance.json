@@ -1,0 +1,64 @@
+{
+  "module": "/home/norco/algorithm_ws/src/web/h7_web_gateway/h7_web_gateway/h7_gateway_core.py",
+  "rotation_watchdog_smoke_passed": true,
+  "parameters": {
+    "progress_checker": {
+      "plugin": "nav2_controller::PoseProgressChecker",
+      "required_movement_radius": 0.05,
+      "required_movement_angle": 0.1,
+      "movement_time_allowance": 20.0
+    },
+    "controller_angular_accel": 0.6,
+    "smoother_max_accel": [
+      0.1,
+      0.0,
+      0.6
+    ],
+    "rotate_to_heading_angular_vel": 0.25,
+    "max_velocity": [
+      0.15,
+      0.0,
+      0.35
+    ],
+    "default_server_timeout": 500
+  },
+  "gateway": {
+    "mode": "IDLE",
+    "active_job": null,
+    "active_map": null,
+    "readiness": {
+      "inputs_ready": true,
+      "map_loaded": false,
+      "localization_initialized": false,
+      "localization_converged": false,
+      "navigation_nodes_active": false,
+      "motion_owner_available": true,
+      "can_send_goal": false,
+      "reasons": [
+        "加载地图与当前版本不一致或定位节点未激活",
+        "AMCL 尚未初始化",
+        "请先完成本地图首次定位与实车位姿确认",
+        "受管理 Nav2 节点、动作服务或速度发布者未就绪"
+      ],
+      "velocity_bridge_ready": true
+    }
+  },
+  "cache": {
+    "available": true,
+    "error": "没有地图发布者：/map、/cartographer/map",
+    "bridge_age_s": 0.05398608300038177
+  },
+  "base": {
+    "state": "DISABLED",
+    "owner": null,
+    "physical_feedback_rpm": [
+      0.0,
+      -0.0
+    ],
+    "feedback_age_s": 0.07076092199986306
+  },
+  "http": {
+    "http://192.168.30.66:8080/": 200,
+    "http://192.168.66.1:8080/": 200
+  }
+}

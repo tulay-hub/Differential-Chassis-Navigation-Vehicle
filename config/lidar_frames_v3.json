@@ -1,0 +1,6 @@
+{
+  "devices": [
+    {"input": "/livox/lidar_192_168_1_116", "output": "/livox/points_116", "frame": "lidar_front_left_scan"},
+    {"input": "/livox/lidar_192_168_1_197", "output": "/livox/points_197", "frame": "lidar_rear_right_scan"}
+  ]
+}

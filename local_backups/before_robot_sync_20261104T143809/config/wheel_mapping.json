@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "updated_date": "2026-10-19",
+  "port": "/dev/ttyVIZ1",
+  "modbus_node": 1,
+  "counts_per_revolution": 16384,
+  "direction_reference": "Vehicle forward/backward; left/right viewed from behind facing the vehicle front",
+  "controller_channels": {
+    "left": {
+      "cli_argument": "--left-rpm",
+      "target_register": "0x2088",
+      "physical_wheel": "left",
+      "positive_direction": "forward",
+      "negative_direction": "backward",
+      "forward_rpm_sign": 1,
+      "positive_direction_evidence": "User corrected the earlier observation: --left-rpm 10 --right-rpm 0 --seconds 5 turns the vehicle left wheel forward",
+      "negative_direction_evidence": "Inferred from reversing signed RPM; not yet physically tested"
+    },
+    "right": {
+      "cli_argument": "--right-rpm",
+      "target_register": "0x2089",
+      "physical_wheel": "right",
+      "positive_direction": "backward",
+      "negative_direction": "forward",
+      "forward_rpm_sign": -1,
+      "evidence": "User confirmed controller right channel +10 RPM for 5 seconds moves the physical right wheel backward; repeated trial stopped and verified",
+      "negative_direction_evidence": "Opposite signed direction inferred; body-level validation recorded separately"
+    }
+  },
+  "usage": "Calibration record only; current CLI arguments retain controller channel semantics"
+}

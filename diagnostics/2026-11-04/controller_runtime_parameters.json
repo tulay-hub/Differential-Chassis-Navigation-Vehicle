@@ -1,0 +1,38 @@
+{
+  "progress_checker.plugin": {
+    "type": 4,
+    "value": "nav2_controller::PoseProgressChecker"
+  },
+  "progress_checker.required_movement_radius": {
+    "type": 3,
+    "value": 0.05
+  },
+  "progress_checker.required_movement_angle": {
+    "type": 3,
+    "value": 0.1
+  },
+  "progress_checker.movement_time_allowance": {
+    "type": 3,
+    "value": 20
+  },
+  "goal_checker.xy_goal_tolerance": {
+    "type": 3,
+    "value": 0.05
+  },
+  "position_only_goal_checker.xy_goal_tolerance": {
+    "type": 3,
+    "value": 0.05
+  },
+  "FollowPath.max_angular_accel": {
+    "type": 3,
+    "value": 0.6
+  },
+  "FollowPath.desired_linear_vel": {
+    "type": 3,
+    "value": 0.15
+  },
+  "FollowPath.rotate_to_heading_angular_vel": {
+    "type": 3,
+    "value": 0.25
+  }
+}

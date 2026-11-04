@@ -1,0 +1,14 @@
+.........E...
+======================================================================
+ERROR: test_mapping_capture_is_authenticated_and_stop_captures_before_gateway (tests.test_h7_web_api.H7WebApiTests.test_mapping_capture_is_authenticated_and_stop_captures_before_gateway)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/tulay/桌面/car/tests/test_h7_web_api.py", line 122, in test_mapping_capture_is_authenticated_and_stop_captures_before_gateway
+    code,value=self.call('/api/v1/mapping/stop',{'csrf':csrf,'request_id':'stop_capture_01'},cookie)
+    ^^^^^^^^^^
+ValueError: too many values to unpack (expected 2)
+
+----------------------------------------------------------------------
+Ran 13 tests in 4.818s
+
+FAILED (errors=1)

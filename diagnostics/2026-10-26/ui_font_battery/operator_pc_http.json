@@ -1,0 +1,14 @@
+{
+  "norco.local": {
+    "/": 200,
+    "style.css": 200,
+    "console.js": 200,
+    "app.js": 200
+  },
+  "10.10.24.203": {
+    "/": 200,
+    "style.css": 200,
+    "console.js": 200,
+    "app.js": 200
+  }
+}

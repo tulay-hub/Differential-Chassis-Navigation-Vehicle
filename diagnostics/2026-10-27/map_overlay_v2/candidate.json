@@ -1,0 +1,17 @@
+{
+  "candidate": "/home/norco/car_controller/logs/map_overlay_v2_candidate_20261027T165117",
+  "expected": {
+    "web/app.js": "a00078a37ac6fbbf070aaca9999d581c819b9943e14010a8d5a0239df1562a71",
+    "web/console.js": "cc8e1a290c4c61400cef789b0c1a216099f4cbe8e3c1c028032ee527ad596f19",
+    "web/navigation.js": "457a24638d644039b44bc630d9105b830c7eac146b3f19ac7f4a7652b104ecfc",
+    "web/map_manager.js": "18d99b22e12be7b916d7a6ea08b966939a708841fd87eaaaea59ba8332618ab5",
+    "web/index.html": "024794110f90629f121ec5fe7b390b8608a62fe8ad0b2d5070dea99133df4102"
+  },
+  "files": {
+    "web/app.js": "848c2717b28581d4e249ebeaf316510b0566aaf1529d31eb3256149817b042ba",
+    "web/console.js": "62a96bb76a148e3d809f107f63fe656643d4e3a799645808d7230d88d2c85f38",
+    "web/navigation.js": "3e7e5860f363ce8a9dbc12496bbc9f393fc0ad655707f6938b38e745eff378ee",
+    "web/map_manager.js": "195b274b5b7901713a0657e58dbc63a55a40e998478c3498d7a262ef6f6c8709",
+    "web/index.html": "3273f184ca225a72cb46fe89cda11f1160b837e9152c8d2fd71d7e04f27842f9"
+  }
+}

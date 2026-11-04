@@ -1,0 +1,19 @@
+{
+  "connected": true,
+  "source": "192.168.66.111",
+  "public_route": "110.242.70.57 from 192.168.66.111 via 192.168.30.1 dev enp1s0 uid 1000 \n    cache",
+  "web_status": 200,
+  "dns_https": {
+    "code": "200",
+    "exit": 0,
+    "error": ""
+  },
+  "fixed_dns_https": {
+    "code": "200",
+    "exit": 0,
+    "error": ""
+  },
+  "restored_company_wifi": true,
+  "https_bound_interface": "wlo1",
+  "route_note": "public_route records unconstrained route with both wired and Wi-Fi present; HTTPS probes explicitly bind wlo1. Hotspot-local HTTP binds source 192.168.66.111."
+}

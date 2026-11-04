@@ -1,0 +1,534 @@
+{
+  "status": "deployed_verified",
+  "date": "2026-10-30",
+  "deployment": {
+    "event": "deployment_verified",
+    "services": {
+      "h7-web-gateway.service": {
+        "MainPID": "43055",
+        "ActiveState": "active",
+        "UnitFileState": "enabled"
+      },
+      "car-navigation-view.service": {
+        "MainPID": "43038",
+        "ActiveState": "active",
+        "UnitFileState": "enabled"
+      },
+      "car-web-controller.service": {
+        "MainPID": "43075",
+        "ActiveState": "active",
+        "UnitFileState": "enabled"
+      },
+      "car-base-controller.service": {
+        "MainPID": "4069",
+        "ActiveState": "active",
+        "UnitFileState": "transient"
+      },
+      "car-base-ros2.service": {
+        "MainPID": "1008",
+        "ActiveState": "active",
+        "UnitFileState": "enabled"
+      },
+      "car-raw-encoder-odom.service": {
+        "MainPID": "43022",
+        "ActiveState": "active",
+        "UnitFileState": "enabled"
+      },
+      "car-robot-description.service": {
+        "MainPID": "1029",
+        "ActiveState": "active",
+        "UnitFileState": "enabled"
+      },
+      "car-lidar-frames.service": {
+        "MainPID": "1035",
+        "ActiveState": "active",
+        "UnitFileState": "enabled"
+      }
+    },
+    "base": {
+      "state": "DISABLED",
+      "owner": null,
+      "feedback_age_s": 0.0775172910002766,
+      "physical_feedback_rpm": [
+        0.0,
+        -0.0
+      ],
+      "physical_target_rpm": [
+        0.0,
+        -0.0
+      ],
+      "process_id": 4069
+    },
+    "http": [
+      {
+        "address": "http://192.168.66.1:8080/",
+        "http": 200,
+        "api_requires_login": true
+      },
+      {
+        "address": "http://192.168.30.66:8080/",
+        "http": 200,
+        "api_requires_login": true
+      },
+      {
+        "address": "http://10.10.24.126:8080/",
+        "http": 200,
+        "api_requires_login": true
+      }
+    ],
+    "gateway": {
+      "mode": "IDLE",
+      "active_map": null,
+      "localization": {
+        "initialized": false,
+        "covariance_ok": false,
+        "stable": false,
+        "scan_alignment": {
+          "passes": false,
+          "samples": 0,
+          "ratio": 0
+        },
+        "operator_confirmed": false,
+        "method": null
+      },
+      "readiness": {
+        "inputs_ready": false,
+        "map_loaded": false,
+        "localization_initialized": false,
+        "localization_converged": false,
+        "navigation_nodes_active": false,
+        "motion_owner_available": true,
+        "can_send_goal": false,
+        "reasons": [
+          "扫描、里程计或 TF 不新鲜",
+          "加载地图与当前版本不一致或定位节点未激活",
+          "AMCL 尚未初始化",
+          "定位尚未完成稳定、扫描贴合及人工核对",
+          "受管理 Nav2 节点、动作服务或速度发布者未就绪"
+        ],
+        "velocity_bridge_ready": true
+      },
+      "active_job": null,
+      "operation_job": null,
+      "control_epoch": 1,
+      "base_control": {
+        "state": "DISABLED",
+        "reason": "停止请求",
+        "owner": null,
+        "feedback_age_s": 0.05561078099981387,
+        "allow_motion": true
+      },
+      "bridge": {
+        "source_id": "4cd9e4d6623a",
+        "age_s": 0.004554315999939718
+      },
+      "managed_processes": {
+        "mapping": false,
+        "localization": false,
+        "navigation": false
+      },
+      "warning": "当前 Nav2 配置未接入实时障碍物层；软件停止不能替代硬件急停。"
+    },
+    "raw_encoder_only": true,
+    "external_processes_preserved": {
+      "18029": {
+        "executable": "livox_ros_driver2_node",
+        "start_ticks": "78801"
+      }
+    },
+    "map_files_unchanged": true,
+    "existing_database_rows_unchanged": true,
+    "database": {
+      "maps": {
+        "columns": [
+          "id",
+          "name",
+          "revision",
+          "created",
+          "updated",
+          "request_id"
+        ],
+        "count": 5,
+        "sha256": "c616973ca7fc3056da1482e0a4941401aaedba97b871268b0336c99604b99b8e"
+      },
+      "tasks": {
+        "columns": [
+          "id",
+          "map_id",
+          "name",
+          "points",
+          "loops",
+          "map_revision",
+          "archived"
+        ],
+        "count": 2,
+        "sha256": "5d83b69ca86fc959ad8638ba9ab83c15903ccef9d79cae94c3a6b3a9195fee10"
+      },
+      "versions": {
+        "columns": [
+          "map_id",
+          "revision",
+          "meta",
+          "png",
+          "pixels"
+        ],
+        "count": 5,
+        "sha256": "d16dcb43244ea3f2ffbdf91323a47bfe3f6a54df3670cb03f89fd87011e9fcf4"
+      },
+      "waypoints": {
+        "columns": [
+          "id",
+          "map_id",
+          "name",
+          "x",
+          "y",
+          "yaw",
+          "kind",
+          "archived"
+        ],
+        "count": 3,
+        "sha256": "9846a7e73a477fd533836b5b41492e49e0770b174fb6c1cec0100a561c899765"
+      }
+    },
+    "map_source": null,
+    "odom_publishers": "Type: nav_msgs/msg/Odometry\n\nPublisher count: 1\n\nNode name: raw_encoder_odom\nNode namespace: /\nTopic type: nav_msgs/msg/Odometry\nEndpoint type: PUBLISHER\nGID: 01.0f.0c.2d.0e.a8.83.1f.00.00.00.00.00.00.11.03.00.00.00.00.00.00.00.00\nQoS profile:\n  Reliability: RELIABLE\n  History (Depth): UNKNOWN\n  Durability: VOLATILE\n  Lifespan: Infinite\n  Deadline: Infinite\n  Liveliness: AUTOMATIC\n  Liveliness lease duration: Infinite\n\n",
+    "encoder_boot_enabled": true,
+    "motion_commands_sent": false,
+    "backup": "/home/norco/car_controller/logs/source_backups/map_overlay_tasks_20261030T103517",
+    "project_files": 19,
+    "external_files": 1,
+    "bundle_sha256": "05da302240fdafddf1901e07d461e3181f215efe7b72ea2c8dcd4e8e805e05e5"
+  },
+  "schema": {
+    "schema_initialized": true,
+    "existing_tables_unchanged": true,
+    "database": {
+      "map_archives": {
+        "columns": [
+          "map_id",
+          "archived_at"
+        ],
+        "count": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "maps": {
+        "columns": [
+          "id",
+          "name",
+          "revision",
+          "created",
+          "updated",
+          "request_id"
+        ],
+        "count": 5,
+        "sha256": "c616973ca7fc3056da1482e0a4941401aaedba97b871268b0336c99604b99b8e"
+      },
+      "tasks": {
+        "columns": [
+          "id",
+          "map_id",
+          "name",
+          "points",
+          "loops",
+          "map_revision",
+          "archived"
+        ],
+        "count": 2,
+        "sha256": "5d83b69ca86fc959ad8638ba9ab83c15903ccef9d79cae94c3a6b3a9195fee10"
+      },
+      "versions": {
+        "columns": [
+          "map_id",
+          "revision",
+          "meta",
+          "png",
+          "pixels"
+        ],
+        "count": 5,
+        "sha256": "d16dcb43244ea3f2ffbdf91323a47bfe3f6a54df3670cb03f89fd87011e9fcf4"
+      },
+      "waypoints": {
+        "columns": [
+          "id",
+          "map_id",
+          "name",
+          "x",
+          "y",
+          "yaw",
+          "kind",
+          "archived"
+        ],
+        "count": 3,
+        "sha256": "9846a7e73a477fd533836b5b41492e49e0770b174fb6c1cec0100a561c899765"
+      }
+    },
+    "workspace_read_scope": "backend adapter with actual production data",
+    "reads": {
+      "/api/v1/maps": {
+        "adapter_status": 200,
+        "map_count": 5
+      },
+      "/api/v1/maps/archived": {
+        "adapter_status": 200,
+        "map_count": 0
+      }
+    },
+    "motion_commands_sent": false
+  },
+  "runtime": {
+    "samples": 20,
+    "fresh_odom_samples": 20,
+    "fresh_tf_samples": 20,
+    "fresh_scan_samples": 0,
+    "bridge_max_age_s": 0.16124955899977067,
+    "odom_source": "raw_encoder",
+    "pointcloud": {
+      "available": false,
+      "frame_id": "base_footprint",
+      "decimated": true,
+      "reason": "尚无有效的新鲜点云"
+    },
+    "readiness": {
+      "inputs_ready": false,
+      "map_loaded": false,
+      "localization_initialized": false,
+      "localization_converged": false,
+      "navigation_nodes_active": false,
+      "motion_owner_available": true,
+      "can_send_goal": false,
+      "reasons": [
+        "扫描、里程计或 TF 不新鲜",
+        "加载地图与当前版本不一致或定位节点未激活",
+        "AMCL 尚未初始化",
+        "定位尚未完成稳定、扫描贴合及人工核对",
+        "受管理 Nav2 节点、动作服务或速度发布者未就绪"
+      ],
+      "velocity_bridge_ready": true
+    },
+    "services": {
+      "car-base-controller.service": {
+        "MainPID": "4069",
+        "NRestarts": "0",
+        "ActiveState": "active",
+        "UnitFileState": "transient"
+      },
+      "car-base-ros2.service": {
+        "MainPID": "1008",
+        "NRestarts": "0",
+        "ActiveState": "active",
+        "UnitFileState": "enabled"
+      },
+      "car-raw-encoder-odom.service": {
+        "MainPID": "43022",
+        "NRestarts": "0",
+        "ActiveState": "active",
+        "UnitFileState": "enabled"
+      },
+      "car-navigation-view.service": {
+        "MainPID": "43038",
+        "NRestarts": "0",
+        "ActiveState": "active",
+        "UnitFileState": "enabled"
+      },
+      "car-web-controller.service": {
+        "MainPID": "43075",
+        "NRestarts": "0",
+        "ActiveState": "active",
+        "UnitFileState": "enabled"
+      },
+      "h7-web-gateway.service": {
+        "MainPID": "43055",
+        "NRestarts": "0",
+        "ActiveState": "active",
+        "UnitFileState": "enabled"
+      },
+      "car-encoder-imu-fusion.service": {
+        "MainPID": "0",
+        "NRestarts": "0",
+        "ActiveState": "inactive",
+        "UnitFileState": "disabled"
+      }
+    },
+    "base": {
+      "state": "DISABLED",
+      "owner": null,
+      "feedback_age_s": 0.030762187000163976,
+      "physical_feedback_rpm": [
+        0.0,
+        -0.0
+      ],
+      "physical_target_rpm": [
+        0.0,
+        -0.0
+      ],
+      "process_id": 4069
+    },
+    "http_onboard": [
+      {
+        "path": "/",
+        "scope": "onboard local address without radio hop",
+        "median_ms": 2.82,
+        "max_ms": 8.91
+      },
+      {
+        "path": "/app.js",
+        "scope": "onboard local address without radio hop",
+        "median_ms": 2.11,
+        "max_ms": 2.7
+      }
+    ],
+    "wireless_read_only": {},
+    "encoder_boot_link": "/etc/systemd/system/car-raw-encoder-odom.service",
+    "mainboard_reboot_tested": false,
+    "motion_commands_sent": false
+  },
+  "http_direct": {
+    "direct_connection": true,
+    "resolved_address": "10.10.24.126",
+    "environment_proxy_protocols": [
+      "no",
+      "https",
+      "http"
+    ],
+    "requests": [
+      {
+        "host": "norco.local",
+        "path": "/",
+        "median_ms": 146.35,
+        "max_ms": 253.31,
+        "statuses": [
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "bytes": 38780,
+        "matches_installed_candidate": true
+      },
+      {
+        "host": "norco.local",
+        "path": "/app.js",
+        "median_ms": 232.02,
+        "max_ms": 317.46,
+        "statuses": [
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "bytes": 63483,
+        "matches_installed_candidate": true
+      },
+      {
+        "host": "norco.local",
+        "path": "/navigation.js",
+        "median_ms": 249.04,
+        "max_ms": 612.37,
+        "statuses": [
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "bytes": 24548,
+        "matches_installed_candidate": true
+      },
+      {
+        "host": "norco.local",
+        "path": "/api/v1/navigation/status?scan_points=0",
+        "median_ms": 165.23,
+        "max_ms": 1045.82,
+        "statuses": [
+          401,
+          401,
+          401,
+          401,
+          401
+        ],
+        "bytes": 24,
+        "matches_installed_candidate": null
+      },
+      {
+        "host": "10.10.24.126",
+        "path": "/",
+        "median_ms": 197.27,
+        "max_ms": 296.28,
+        "statuses": [
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "bytes": 38780,
+        "matches_installed_candidate": true
+      },
+      {
+        "host": "10.10.24.126",
+        "path": "/app.js",
+        "median_ms": 413.51,
+        "max_ms": 1476.53,
+        "statuses": [
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "bytes": 63483,
+        "matches_installed_candidate": true
+      },
+      {
+        "host": "10.10.24.126",
+        "path": "/navigation.js",
+        "median_ms": 158.47,
+        "max_ms": 1069.26,
+        "statuses": [
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "bytes": 24548,
+        "matches_installed_candidate": true
+      },
+      {
+        "host": "10.10.24.126",
+        "path": "/api/v1/navigation/status?scan_points=0",
+        "median_ms": 55.83,
+        "max_ms": 290.93,
+        "statuses": [
+          401,
+          401,
+          401,
+          401,
+          401
+        ],
+        "bytes": 24,
+        "matches_installed_candidate": null
+      }
+    ]
+  },
+  "operator_network": {
+    "route": {
+      "exit_code": 0,
+      "output": "10.10.24.126 dev wlo1 src 10.10.24.198 uid 1000 \n    cache \n"
+    },
+    "ping": {
+      "exit_code": 0,
+      "output": "PING 10.10.24.126 (10.10.24.126) 56(84) bytes of data.\n64 bytes from 10.10.24.126: icmp_seq=1 ttl=64 time=23.5 ms\n64 bytes from 10.10.24.126: icmp_seq=2 ttl=64 time=6.37 ms\n64 bytes from 10.10.24.126: icmp_seq=3 ttl=64 time=8.87 ms\n64 bytes from 10.10.24.126: icmp_seq=4 ttl=64 time=10.6 ms\n64 bytes from 10.10.24.126: icmp_seq=5 ttl=64 time=11.5 ms\n64 bytes from 10.10.24.126: icmp_seq=6 ttl=64 time=24.5 ms\n64 bytes from 10.10.24.126: icmp_seq=7 ttl=64 time=21.9 ms\n64 bytes from 10.10.24.126: icmp_seq=8 ttl=64 time=14.8 ms\n64 bytes from 10.10.24.126: icmp_seq=9 ttl=64 time=5.00 ms\n64 bytes from 10.10.24.126: icmp_seq=10 ttl=64 time=7.95 ms\n64 bytes from 10.10.24.126: icmp_seq=11 ttl=64 time=12.8 ms\n64 bytes from 10.10.24.126: icmp_seq=12 ttl=64 time=10.9 ms\n\n--- 10.10.24.126 ping statistics ---\n12 packets transmitted, 12 received, 0% packet loss, time 2209ms\nrtt min/avg/max/mdev = 5.004/13.224/24.470/6.370 ms\n"
+    }
+  },
+  "limits": {
+    "scan_merged_publishers": 0,
+    "live_scan_latency_tested": false,
+    "physical_navigation_tested": false,
+    "mainboard_reboot_tested": false,
+    "motion_commands_sent": false
+  },
+  "note": "静态页面和只读数据验收完成；当前扫描融合、地图定位及Nav2未启动，扫描实流与实车导航需要后续验收。"
+}

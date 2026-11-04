@@ -1,0 +1,17 @@
+{
+  "status": "deployed_verified_no_physical_motion_test",
+  "python_tests": 274,
+  "frontend_checks": 101,
+  "python_success": true,
+  "frontend_success": true,
+  "runtime_files": 4,
+  "motion_commands_sent": false,
+  "mapping_process_restarted": false,
+  "map_display_preservation_is_estimated_not_navigation_permission": true,
+  "backup": "/home/norco/car_controller/logs/source_backups/held_input_continuity_20261102T153727",
+  "base_process_unchanged": true,
+  "odometry_preserved": true,
+  "protected_services_unchanged": true,
+  "network_unchanged": true,
+  "map_exports_unchanged": true
+}

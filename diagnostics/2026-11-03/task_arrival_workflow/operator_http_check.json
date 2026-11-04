@@ -1,0 +1,14 @@
+{
+  "http://norco.local:8080": {
+    "http": 200,
+    "new_cache_version": true,
+    "log_button": true,
+    "refresh_points_button": true
+  },
+  "http://10.10.24.172:8080": {
+    "http": 200,
+    "new_cache_version": true,
+    "log_button": true,
+    "refresh_points_button": true
+  }
+}

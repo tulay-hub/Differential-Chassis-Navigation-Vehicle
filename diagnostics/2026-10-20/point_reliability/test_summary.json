@@ -1,0 +1,10 @@
+{
+  "local_python_tests": 97,
+  "board_python_tests": 97,
+  "http_simulation_cases": 20,
+  "frontend_input_cases": 11,
+  "odometry_display_cases": 8,
+  "dual_listener_shared_owner": "PASS",
+  "missing_interface_does_not_block": "PASS",
+  "real_motion_commands_sent": false
+}

@@ -1,0 +1,25 @@
+--- before/avahi-daemon.conf
++++ candidate/avahi-daemon.conf
+@@ -20,7 +20,7 @@
+ 
+ [server]
+ # Limit car name discovery to the Wi-Fi uplink and car hotspot.
+-allow-interfaces=p2p0,wlan0
++allow-interfaces=p2p0,wlan0,eth0
+ #host-name=foo
+ #domain-name=local
+ #browse-domains=0pointer.de, zeroconf.org
+--- before/web_network.json
++++ candidate/web_network.json
+@@ -1,9 +1,9 @@
+ {
+   "router_name": "外接路由器",
+-  "router_admin_ip": "10.10.24.55",
++  "router_admin_ip": "192.168.30.1",
+   "router_ssid_24g": "Tenda_E3D560",
+   "router_ssid_5g": "Tenda_E3D560_5G",
+-  "router_mode": "repeater",
++  "router_mode": "wisp",
+   "router_macs": [
+     "d8:32:14:e3:d5:60",
+     "d8:32:14:e3:d5:6b"

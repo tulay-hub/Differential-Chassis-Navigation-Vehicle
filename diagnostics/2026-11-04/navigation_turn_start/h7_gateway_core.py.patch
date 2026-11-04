@@ -1,0 +1,29 @@
+--- installed/h7_gateway_core.py
++++ candidate/h7_gateway_core.py
+@@ -184,7 +184,7 @@
+     """Bound one Nav2 leg even when browser supervision remains connected."""
+     def __init__(self,goal_timeout_s,no_progress_timeout_s,now=None):
+         self.started=time.monotonic() if now is None else now
+-        self.last_progress=self.started;self.best=None
++        self.last_progress=self.started;self.best=None;self.rotation_baseline=None
+         self.goal_timeout=float(goal_timeout_s);self.no_progress_timeout=float(no_progress_timeout_s)
+ 
+     def observe(self,distance,now=None):
+@@ -192,6 +192,17 @@
+         now=time.monotonic() if now is None else now
+         if self.best is None or distance<self.best-.03:
+             self.best=float(distance);self.last_progress=now
++
++    def observe_rotation(self,yaw,now=None):
++        """Actual rotation counts as progress; fixed headings and jitter do not."""
++        if not finite_number(yaw):return
++        now=time.monotonic() if now is None else now
++        if self.rotation_baseline is None:
++            self.rotation_baseline=float(yaw)
++            return
++        delta=math.atan2(math.sin(yaw-self.rotation_baseline),math.cos(yaw-self.rotation_baseline))
++        if abs(delta)>.10:
++            self.rotation_baseline=float(yaw);self.last_progress=now
+ 
+     def reason(self,now=None):
+         now=time.monotonic() if now is None else now

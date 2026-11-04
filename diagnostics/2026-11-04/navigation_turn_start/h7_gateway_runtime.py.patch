@@ -1,0 +1,21 @@
+--- installed/h7_gateway_runtime.py
++++ candidate/h7_gateway_runtime.py
+@@ -570,8 +570,6 @@
+                 def supervise():
+                     if self.cancel_event.is_set():stop_reason[:]=['用户已请求取消'];return False
+                     if time.monotonic()>self.deadline:stop_reason[:]=['网页监督超时'];return False
+-                    issue=watchdog.reason()
+-                    if issue:stop_reason[:]=[issue];return False
+                     snap=self.cache.snapshot();status=self.status(snapshot=snap);r=status['readiness'];base=status['base_control'];bridge=status['bridge']
+                     age=base.get('feedback_age_s');owner=base.get('owner');bridge_id=expected_source or bridge.get('source_id')
+                     control_issue=self._control_issue(status,expected_source)
+@@ -597,6 +595,9 @@
+                             lifecycle=copy.deepcopy(snap.get('lifecycle',{})),actions=copy.deepcopy(snap.get('actions',{})),
+                             lidar_diagnostics=copy.deepcopy(snap.get('lidar_diagnostics')),base=dict(base),bridge=dict(bridge))
+                         stop_reason[:]=['定位、传感器或导航状态失效：'+('、'.join(failed) if failed else '详情见任务记录')];return False
++                    watchdog.observe_rotation((snap.get('pose') or {}).get('yaw_rad'))
++                    issue=watchdog.reason()
++                    if issue:stop_reason[:]=[issue];return False
+                     pending=self.interlock.read()
+                     if pending.get('mode')=='pending':return pending.get('epoch')==epoch and pending.get('task_id')==job_id
+                     return self.interlock.heartbeat(epoch,job_id)

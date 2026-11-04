@@ -1,0 +1,72 @@
+{
+  "before": {
+    "process_id": 305591,
+    "state": "DISABLED",
+    "enabled": false,
+    "owner": null,
+    "physical_target_rpm": [
+      0.0,
+      -0.0
+    ],
+    "odometry": {
+      "x_m": 2.6633777614552536,
+      "y_m": -0.13795669829115836,
+      "yaw_rad": 0.543284877103323,
+      "distance_total_m": 3.102820435899174,
+      "unwrapped_yaw_rad": 0.543284877103323,
+      "linear_mps": 0.0,
+      "angular_radps": 0.0,
+      "wheel_positions_rad": [
+        32.868989837222585,
+        35.72181060749293
+      ]
+    }
+  },
+  "after": {
+    "process_id": 305591,
+    "state": "DISABLED",
+    "enabled": false,
+    "owner": null,
+    "physical_target_rpm": [
+      0.0,
+      -0.0
+    ],
+    "odometry": {
+      "x_m": 2.523980734901676,
+      "y_m": -0.24191923474289442,
+      "yaw_rad": 1.620214410342415,
+      "distance_total_m": 4.334110209718413,
+      "unwrapped_yaw_rad": 1.620214410342415,
+      "linear_mps": -0.0003161600020584492,
+      "angular_radps": -0.001456958534831563,
+      "wheel_positions_rad": [
+        27.8348483865789,
+        36.342689331389636
+      ]
+    }
+  },
+  "same_base_process": true,
+  "same_odometry": false,
+  "services": {
+    "car-base-controller.service": {
+      "MainPID": "305591",
+      "NRestarts": "0",
+      "ActiveState": "active"
+    },
+    "car-web-controller.service": {
+      "MainPID": "305677",
+      "NRestarts": "0",
+      "ActiveState": "active"
+    },
+    "car-base-ros2.service": {
+      "MainPID": "357404",
+      "NRestarts": "0",
+      "ActiveState": "active"
+    },
+    "car-robot-description.service": {
+      "MainPID": "357405",
+      "NRestarts": "0",
+      "ActiveState": "active"
+    }
+  }
+}

@@ -1,0 +1,27 @@
+[Unit]
+PartOf=h7-platform.target
+Description=H7 platform - managed LiDAR, fusion, mapping, localization and navigation gateway
+After=network-online.target car-base-controller.service car-base-ros2.service h7-platform-telemetry.service
+Requires=h7-platform-telemetry.service
+Conflicts=h7-web-gateway.service
+
+[Service]
+Type=simple
+User=norco
+Group=norco
+WorkingDirectory=/home/norco/algorithm_ws
+RuntimeDirectory=h7-web-gateway
+RuntimeDirectoryMode=0750
+RuntimeDirectoryPreserve=yes
+UMask=0077
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/bin/bash /home/norco/algorithm_ws/scripts/platform/gateway.sh
+Restart=on-failure
+RestartSec=3
+KillMode=control-group
+KillSignal=SIGINT
+TimeoutStopSec=35
+
+[Install]
+WantedBy=multi-user.target
+

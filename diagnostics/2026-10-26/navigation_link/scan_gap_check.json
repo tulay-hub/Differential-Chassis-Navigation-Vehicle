@@ -1,0 +1,63 @@
+{
+  "workers": [
+    {
+      "pid": 319172,
+      "command": "/home/norco/h7_mapping_ws/install/h7_lidar_fusion_cpp/lib/h7_lidar_fusion_cpp/dual_fusion_cpp --ros-args -r __node:=dual_lidar_fusion --params-file /home/norco/h7_mapping_ws/install/h7_lidar_mapping/share/h7_lidar_mapping/config/fusion.yaml --params-file /tmp/launch_params_8zkbv7k9 ",
+      "output": "pipe:[650264]"
+    },
+    {
+      "pid": 328460,
+      "command": "/usr/bin/python3 /opt/ros/humble/bin/ros2 run pointcloud_to_laserscan pointcloud_to_laserscan_node --ros-args -r __node:=pointcloud_to_laserscan --params-file /home/norco/h7_mapping_ws/src/h7_lidar_mapping/config/scan.yaml -r cloud_in:=/points_merged -r scan:=/scan_merged ",
+      "output": "/home/norco/h7_mapping_ws/logs/scan_height027.log",
+      "tail": "[INFO] [1793002566.480376916] [pointcloud_to_laserscan]: Got a subscriber to laserscan, starting pointcloud subscriber\n"
+    },
+    {
+      "pid": 328471,
+      "command": "/opt/ros/humble/lib/pointcloud_to_laserscan/pointcloud_to_laserscan_node --ros-args -r __node:=pointcloud_to_laserscan --params-file /home/norco/h7_mapping_ws/src/h7_lidar_mapping/config/scan.yaml -r cloud_in:=/points_merged -r scan:=/scan_merged ",
+      "output": "/home/norco/h7_mapping_ws/logs/scan_height027.log",
+      "tail": "[INFO] [1793002566.480376916] [pointcloud_to_laserscan]: Got a subscriber to laserscan, starting pointcloud subscriber\n"
+    }
+  ],
+  "latest_checks": [
+    {
+      "id": "fusion",
+      "label": "编码器/IMU 融合",
+      "ok": false,
+      "max_age_s": 1.5,
+      "age_s": 0.22270502899846178,
+      "reason": "融合故障已锁存，需要维护恢复"
+    },
+    {
+      "id": "odom",
+      "label": "融合里程计",
+      "ok": false,
+      "age_s": 485.535695323
+    },
+    {
+      "id": "odom_tf",
+      "label": "odom → 底盘 TF",
+      "ok": false,
+      "age_s": 485.536287113
+    },
+    {
+      "id": "localization",
+      "label": "map → odom 定位",
+      "ok": false,
+      "age_s": 485.285063903
+    },
+    {
+      "id": "map",
+      "label": "真实栅格地图",
+      "ok": true
+    },
+    {
+      "id": "scan",
+      "label": "双雷达二维扫描",
+      "ok": false,
+      "age_s": 485.585183486,
+      "reason": "扫描未更新或无法变换到地图坐标"
+    }
+  ],
+  "pose": null,
+  "scan_age_s": null
+}

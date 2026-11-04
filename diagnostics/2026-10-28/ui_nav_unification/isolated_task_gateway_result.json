@@ -1,0 +1,13 @@
+{
+  "finite_task_map_order": true,
+  "continuous_task_cancel": true,
+  "goal_count": 8,
+  "requires_operator_confirmation": true,
+  "heartbeat_and_cancel": true,
+  "new_confirmation_after_goal": true,
+  "isolated_domain": "205",
+  "input_lifecycle_and_base_simulated": true,
+  "real_hardware_used": false,
+  "motion_commands_sent": false,
+  "stage": "/home/norco/car_controller/logs/h7_ui_task_e2e_test_20261029T102354"
+}

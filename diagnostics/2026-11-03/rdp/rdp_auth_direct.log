@@ -1,0 +1,6 @@
+
+[15:14:51:816] [2353910:0023eaf8] [INFO][com.freerdp.client.x11] - [xf_pre_connect]: Authentication only. Don't connect to X.
+[15:14:52:012] [2353910:0023eaf8] [ERROR][com.winpr.sspi.Kerberos] - [kerberos_AcquireCredentialsHandleA]: krb5_parse_name (Configuration file does not specify default realm [-1765328160])
+[15:14:52:012] [2353910:0023eaf8] [ERROR][com.winpr.sspi.Kerberos] - [kerberos_AcquireCredentialsHandleA]: krb5_parse_name (Configuration file does not specify default realm [-1765328160])
+[15:14:52:476] [2353910:0023eaf8] [ERROR][com.freerdp.core] - [freerdp_connect_begin]: Authentication only, exit status 1
+[15:14:52:477] [2353910:0023eaf6] [ERROR][com.freerdp.core] - [freerdp_abort_connect_context]: ERRCONNECT_CONNECT_CANCELLED [0x0002000B]

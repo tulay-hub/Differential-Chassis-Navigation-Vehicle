@@ -1,0 +1,68 @@
+{
+  "time_utc": "2026-10-20T02:03:27.708072+00:00",
+  "hardware_observe": false,
+  "simulated_wheels": true,
+  "message_type": "twist",
+  "pass": true,
+  "simulated_motion_odometry": {
+    "x_m": 0.02376016743187427,
+    "y_m": 0.0010075027411080308,
+    "yaw_rad": 0.08172278229313322,
+    "unwrapped_yaw_rad": 0.08172278229313322,
+    "linear_mps": 0.030113728414693838,
+    "angular_radps": 0.09933221111807818,
+    "wheel_positions_rad": [
+      0.07324758262153935,
+      0.5023787080325475
+    ]
+  },
+  "messages": {
+    "odom": 27,
+    "joints": 26,
+    "odom_tf": 26,
+    "wheel_tf": 26,
+    "base_static_tf": 1
+  },
+  "final_status": {
+    "process_id": 16279,
+    "state": "DISABLED",
+    "reason": "停止请求",
+    "enabled": false,
+    "allow_motion": true,
+    "owner": null,
+    "feedback_age_s": 0.032557587000042076,
+    "physical_target_rpm": [
+      0,
+      0
+    ],
+    "channel_target_rpm": [
+      0,
+      0
+    ],
+    "feedback": {
+      "encoder_left_counts": 300,
+      "encoder_right_counts": -1884,
+      "speed_left_rpm": 0.0,
+      "speed_right_rpm": -0.0,
+      "fault_left_hex": "0x0000",
+      "fault_right_hex": "0x0000",
+      "status_hex": "0x0000",
+      "bus_voltage_V": 52.0
+    },
+    "odometry": {
+      "x_m": 0.03453032396274188,
+      "y_m": 0.0020817054904953016,
+      "yaw_rad": 0.11568265161065508,
+      "unwrapped_yaw_rad": 0.11568265161065508,
+      "linear_mps": 0.0,
+      "angular_radps": 0.0,
+      "wheel_positions_rad": [
+        0.11504855909142309,
+        0.7225049510941369
+      ]
+    },
+    "goal": null,
+    "goal_result": null,
+    "stop_errors": []
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "mode": "INPUTS_READY",
+  "readiness": {
+    "inputs_ready": true,
+    "map_loaded": false,
+    "localization_initialized": false,
+    "localization_converged": false,
+    "navigation_nodes_active": false,
+    "motion_owner_available": true,
+    "can_send_goal": false,
+    "reasons": [
+      "加载地图与当前版本不一致或定位节点未激活",
+      "AMCL 尚未初始化",
+      "请先完成本地图首次定位与实车位姿确认",
+      "受管理 Nav2 节点、动作服务或速度发布者未就绪"
+    ],
+    "velocity_bridge_ready": true
+  },
+  "managed_processes": {
+    "driver": true,
+    "fusion": true,
+    "scan": true,
+    "mapping": false,
+    "localization": false,
+    "navigation": false
+  },
+  "base_control": {
+    "state": "DISABLED",
+    "reason": "停止请求",
+    "owner": null,
+    "feedback_age_s": 0.04727962800006935,
+    "allow_motion": true,
+    "communication_error": null
+  },
+  "services": "active\nactive\nactive\n"
+}

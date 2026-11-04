@@ -1,0 +1,12 @@
+{
+  "stage": "/home/norco/car_controller/logs/ui_workspace_guard_20261029T113759",
+  "helpers": "/home/norco/car_controller/logs/ui_workspace_deploy_retry_20261029T112057/deploy_ui_workspace.py",
+  "helpers_sha256": "544fa7a34014bf9691921106a6f3e13c29b69409a5ce1a16c5c0f547b25506b5",
+  "files_sha256": {
+    "apply_cartographer_guard.py": "97c6e3236c98af1c205cc311d9087ee88e61d91b14b809730161d19f7639ed55",
+    "guard_patch_manifest.json": "280a0965817ba90f381dc759691454d637b1908ae75629bfbc1bba40d58e3972",
+    "h7_gateway_runtime.py": "e54013904b52723990d8e03a82ad29d2e525a2ea3a4554b836b09dfb228a3d24",
+    "ui_navigation_workspace_20261029.md": "a4a888c26aa5b60f16a72d3519f4541cccc0d9aa95ba7d5403db8e9aa5b1366a"
+  },
+  "transfer_hashes_match": true
+}

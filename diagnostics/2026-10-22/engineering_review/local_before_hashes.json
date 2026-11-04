@@ -1,0 +1,8 @@
+{
+  "car_base/web_server.py": "9f5748b0842decd6a34a2d38c8b8f28e5628b2b8f76030b237cba10ff3f4067d",
+  "car_base/ros_bridge.py": "e4bbf984ab16d99337b673fc87c85912e5b7f208cd30726b350ac59112c8a365",
+  "web/index.html": "185ccf23407ac923aec31d12e4a0b59cf36f8c550c1f206263df4ad577cae181",
+  "web/app.js": "787a5dc4ae7b1899c3ea0d3717099019cb4c72c0c3d42fa66c618476d762f859",
+  "web/style.css": "2101875829f4da3af7e772ee4673cd5e91866ae66350edf6c7b86371758c2d2b",
+  "config/base_controller.json": "b0c87d7ddded1cae7a81e95d5919f342c2a293449644d5615a5dce802d7e856b"
+}

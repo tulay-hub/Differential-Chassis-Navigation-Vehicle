@@ -1,0 +1,16 @@
+{
+  "files": {
+    "car_base/h7_gateway_runtime.py": {
+      "before": "947f45713556128bb399614ca2aa9249f55fca634a1ce56d74ca1b3c761f2b02",
+      "after": "e54013904b52723990d8e03a82ad29d2e525a2ea3a4554b836b09dfb228a3d24"
+    },
+    "docs/ui_navigation_workspace_20261029.md": {
+      "before": "dd88b7ee8ce9caeb118f47ba6ad46223a20e10e175d58946a317d38956f4b9bc",
+      "after": "a4a888c26aa5b60f16a72d3519f4541cccc0d9aa95ba7d5403db8e9aa5b1366a"
+    }
+  },
+  "python_tests": 238,
+  "frontend_checks": 76,
+  "changes": "reject external Cartographer before mapping, localization or navigation mode change",
+  "real_motion_commands_sent": false
+}

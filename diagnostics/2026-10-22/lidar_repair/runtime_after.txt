@@ -1,0 +1,61 @@
+2026-10-22T11:11:32+08:00
+sockets: used 877
+TCP: inuse 9 orphan 0 tw 0 alloc 12 mem 2
+UDP: inuse 55 mem 58
+UDPLITE: inuse 0
+RAW: inuse 0
+FRAG: inuse 0 memory 0
+Tcp: RtoAlgorithm RtoMin RtoMax MaxConn ActiveOpens PassiveOpens AttemptFails EstabResets CurrEstab InSegs OutSegs RetransSegs InErrs OutRsts InCsumErrors
+Tcp: 1 200 120000 -1 274 23604 5 3 2 182726 170613 3754 2 93 0
+Udp: InDatagrams NoPorts InErrors OutDatagrams RcvbufErrors SndbufErrors InCsumErrors IgnoredMulti
+Udp: 3877530 17763851 19254 194442 19254 2 0 10631
+UdpLite: InDatagrams NoPorts InErrors OutDatagrams RcvbufErrors SndbufErrors InCsumErrors IgnoredMulti
+UdpLite: 0 0 0 0 0 0 0 0
+               total        used        free      shared  buff/cache   available
+Mem:            7918         767        6461          55         688        7013
+Swap:           1023           0        1023
+MainPID=108226
+ActiveState=active
+FragmentPath=/etc/systemd/system/car-lidar-frames.service
+Transient=no
+
+MainPID=108853
+ActiveState=active
+FragmentPath=/run/systemd/transient/car-livox-runtime.service
+Transient=yes
+Oct 22 11:08:32 norco bash[108226]: [INFO] [1792638512.526295770] [lidar_frame_bridge_v3]: DDS transport profile: /home/norco/car_controller/config/lidar_fastdds.xml
+Oct 22 11:08:32 norco bash[108226]: [INFO] [1792638512.563444008] [lidar_frame_bridge_v3]: Serialized frame relay: {'input': '/livox/lidar_192_168_1_116', 'output': '/livox/points_116', 'frame': 'lidar_front_left_scan'}
+Oct 22 11:08:32 norco bash[108226]: [INFO] [1792638512.564460721] [lidar_frame_bridge_v3]: Serialized frame relay: {'input': '/livox/lidar_192_168_1_197', 'output': '/livox/points_197', 'frame': 'lidar_rear_right_scan'}
+Oct 22 11:09:17 norco bash[108853]: [INFO] [1792638557.899331520] [livox_lidar_publisher]: Livox Ros Driver2 Version: 1.2.6
+Oct 22 11:09:17 norco bash[108853]: [INFO] [1792638557.900114616] [livox_lidar_publisher]: Data Source is raw lidar.
+Oct 22 11:09:17 norco bash[108853]: [INFO] [1792638557.900167406] [livox_lidar_publisher]: Config file : /home/norco/ros2_ws/src/livox_ros_driver2/config/MID360s_config.json
+Oct 22 11:09:17 norco bash[108853]: LdsLidar *GetInstance
+Oct 22 11:09:17 norco bash[108853]: config lidar type: 8
+Oct 22 11:09:17 norco bash[108853]: successfully parse base config, counts: 2
+Oct 22 11:09:17 norco bash[108853]: [INFO] [1792638557.901346278] [livox_lidar_publisher]: Init lds lidar success!
+Oct 22 11:09:19 norco bash[108853]: GetFreeIndex key:livox_lidar_1946265792.
+Oct 22 11:09:19 norco bash[108853]: GetFreeIndex key:livox_lidar_3305220288.
+Oct 22 11:09:19 norco bash[108853]: Init queue, real query size:16.
+Oct 22 11:09:19 norco bash[108853]: Lidar[0] storage queue size: 10
+Oct 22 11:09:19 norco bash[108853]: Init queue, real query size:16.
+Oct 22 11:09:19 norco bash[108853]: Lidar[1] storage queue size: 10
+Oct 22 11:09:19 norco bash[108853]: set pcl data type, handle: 3305220288, data type: 1
+Oct 22 11:09:19 norco bash[108853]: set scan pattern, handle: 3305220288, scan pattern: 0
+Oct 22 11:09:19 norco bash[108853]: begin to change work mode to 'Normal', handle: 3305220288
+Oct 22 11:09:19 norco bash[108853]: set pcl data type, handle: 1946265792, data type: 1
+Oct 22 11:09:19 norco bash[108853]: set scan pattern, handle: 1946265792, scan pattern: 0
+Oct 22 11:09:19 norco bash[108853]: begin to change work mode to 'Normal', handle: 1946265792
+Oct 22 11:09:19 norco bash[108853]: successfully set data type, handle: 3305220288, set_bit: 2
+Oct 22 11:09:19 norco bash[108853]: successfully set pattern mode, handle: 3305220288, set_bit: 0
+Oct 22 11:09:19 norco bash[108853]: successfully set lidar attitude, ip: 192.168.1.197
+Oct 22 11:09:19 norco bash[108853]: successfully change work mode, handle: 3305220288
+Oct 22 11:09:19 norco bash[108853]: successfully enable Livox Lidar imu, ip: 192.168.1.197
+Oct 22 11:09:19 norco bash[108853]: successfully set data type, handle: 1946265792, set_bit: 2
+Oct 22 11:09:19 norco bash[108853]: successfully set pattern mode, handle: 1946265792, set_bit: 0
+Oct 22 11:09:19 norco bash[108853]: successfully set lidar attitude, ip: 192.168.1.116
+Oct 22 11:09:19 norco bash[108853]: successfully change work mode, handle: 1946265792
+Oct 22 11:09:19 norco bash[108853]: successfully enable Livox Lidar imu, ip: 192.168.1.116
+Oct 22 11:09:20 norco bash[108853]: [INFO] [1792638560.901901944] [livox_lidar_publisher]: livox/imu_192_168_1_116 publish use imu format
+Oct 22 11:09:20 norco bash[108853]: [INFO] [1792638560.905837839] [livox_lidar_publisher]: livox/lidar_192_168_1_116 publish use PointCloud2 format
+Oct 22 11:09:20 norco bash[108853]: [INFO] [1792638560.913437513] [livox_lidar_publisher]: livox/imu_192_168_1_197 publish use imu format
+Oct 22 11:09:20 norco bash[108853]: [INFO] [1792638560.966384991] [livox_lidar_publisher]: livox/lidar_192_168_1_197 publish use PointCloud2 format

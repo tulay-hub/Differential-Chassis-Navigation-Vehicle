@@ -1,0 +1,1977 @@
+--- before/scripts/navigation_view_bridge.py
++++ candidate/scripts/navigation_view_bridge.py
+@@ -10,7 +10,8 @@
+ 
+ ROOT=Path(__file__).resolve().parents[1]
+ sys.path.insert(0,str(ROOT))
+-from car_base.navigation_data import map_resource, project_xy, yaw, fresh, sample_scan_points, summarize_diagnostics
++from car_base.navigation_data import (map_resource, project_xy, yaw, fresh, sample_scan_points,
++                                      summarize_diagnostics,map_source_topics,select_map_source)
+ 
+ 
+ def main():
+@@ -27,7 +28,7 @@
+     parser.add_argument('--config',type=Path,default=ROOT/'config/navigation_view.json')
+     parser.add_argument('--cache-dir',type=Path)
+     args=parser.parse_args()
+-    cfg=json.loads(args.config.read_text());folder=args.cache_dir or Path(cfg['cache_dir'])
++    cfg=json.loads(args.config.read_text());folder=args.cache_dir or Path(cfg['cache_dir']);map_topics=map_source_topics(cfg)
+     odom_source=cfg.get('odom_source','encoder_imu')
+     if odom_source not in ('raw_encoder','encoder_imu'):raise ValueError('未知的里程计来源')
+     folder.mkdir(parents=True,exist_ok=True,mode=0o750)
+@@ -42,9 +43,9 @@
+             self.map=self.scan=self.odom=self.fusion=self.lidar_diagnostics=None
+             self.fusion_received=None;self.error=None
+             self.lidar_diagnostics_received=None;self.mapping={};self.graph_checked=0
+-            self.graph_publishers={};self.graph_nodes=[];self.map_publisher_key=None;self.actions={};self.lifecycle={};self.lifecycle_pending={};self.lifecycle_checked=0
++            self.graph_publishers={};self.graph_nodes=[];self.actions={};self.lifecycle={};self.lifecycle_pending={};self.lifecycle_checked=0
++            self.map_subs={};self.map_sources={};self.map_values={};self.map_errors={};self.map_source=None
+             self.outline=json.loads((ROOT/'config/chassis_outline.json').read_text())
+-            self.map_sub=self.create_subscription(OccupancyGrid,cfg['map_topic'],self.on_map,latched)
+             self.subs=[self.create_subscription(LaserScan,cfg['scan_topic'],lambda m:setattr(self,'scan',m),sensor),
+                        self.create_subscription(Odometry,cfg['odom_topic'],lambda m:setattr(self,'odom',m),sensor),
+                        self.create_subscription(String,cfg['fusion_status_topic'],self.on_fusion,sensor),
+@@ -52,16 +53,18 @@
+             self.lifecycle_clients={name:self.create_client(GetState,'/'+name+'/get_state') for name in
+                                     ('map_server','amcl','controller_server','planner_server','bt_navigator','velocity_smoother')}
+             self.timer=self.create_timer(.2,self.snapshot)
+-        def on_map(self,msg):
++        def on_map(self,msg,topic,reference):
++            if self.map_sources.get(topic,{}).get('reference')!=reference:return
+             try:
+                 p=msg.info.origin
+                 meta,png=map_resource(msg.info.width,msg.info.height,msg.info.resolution,
+                     [p.position.x,p.position.y,yaw(p.orientation)],msg.header.frame_id,msg.data)
+                 if meta['frame_id']!=cfg['map_frame']:raise ValueError('地图坐标系与配置不符')
+-                if not self.map or self.map['version']!=meta['version']:
++                previous=self.map_values.get(topic)
++                if not previous or previous['version']!=meta['version']:
+                     atomic(folder/('map-'+meta['version']+'.png'),png)
+-                self.map=meta;self.error=None
+-            except (ValueError,TypeError) as exc:self.error=str(exc)
++                self.map_values[topic]=dict(meta,source_reference=reference,source_topic=topic);self.map_errors.pop(topic,None)
++            except (ValueError,TypeError) as exc:self.map_errors[topic]=str(exc)
+         def on_fusion(self,msg):
+             try:self.fusion=json.loads(msg.data);self.fusion_received=time.monotonic()
+             except (ValueError,TypeError):self.fusion=None
+@@ -71,19 +74,34 @@
+             self.lidar_diagnostics_received=time.monotonic()
+         def inspect_graph(self,now):
+             publishers={}
+-            for topic in (cfg['map_topic'],cfg['odom_topic'],cfg['scan_topic'],'/cmd_vel','/base_controller/status'):
++            for topic in dict.fromkeys([*map_topics,cfg['odom_topic'],cfg['scan_topic'],'/cmd_vel','/base_controller/status']):
+                 info=self.get_publishers_info_by_topic(topic)
+                 publishers[topic]=[{'node':v.node_name,'namespace':v.node_namespace,'type':v.topic_type,
+-                                     'gid':bytes(v.endpoint_gid).hex()} for v in info]
+-            map_key=tuple(sorted(p['gid'] for p in publishers[cfg['map_topic']]))
+-            if self.map_publisher_key is not None and map_key!=self.map_publisher_key:
+-                self.map=None
+-                self.destroy_subscription(self.map_sub)
+-                self.map_sub=self.create_subscription(OccupancyGrid,cfg['map_topic'],self.on_map,latched)
+-            self.map_publisher_key=map_key;self.graph_publishers=publishers
++                                     'gid':bytes(v.endpoint_gid).hex(),'durability':int(v.qos_profile.durability),
++                                     'reliability':int(v.qos_profile.reliability)} for v in info]
++            for topic in map_topics:
++                source,_=select_map_source([topic],publishers,cfg['map_frame'])
++                previous=self.map_sources.get(topic)
++                if (source or {}).get('reference')!=(previous or {}).get('reference'):
++                    self.map_values.pop(topic,None);self.map_errors.pop(topic,None)
++                    old=self.map_subs.pop(topic,None)
++                    if old is not None:self.destroy_subscription(old)
++                    if source:
++                        self.map_sources[topic]=source
++                        offered=source['publisher']
++                        qos=QoSProfile(depth=1,
++                            reliability=ReliabilityPolicy.BEST_EFFORT if offered['reliability']==int(ReliabilityPolicy.BEST_EFFORT) else ReliabilityPolicy.RELIABLE,
++                            durability=DurabilityPolicy.TRANSIENT_LOCAL if offered['durability']==int(DurabilityPolicy.TRANSIENT_LOCAL) else DurabilityPolicy.VOLATILE)
++                        reference=source['reference']
++                        self.map_subs[topic]=self.create_subscription(OccupancyGrid,topic,lambda m,t=topic,r=reference:self.on_map(m,t,r),qos)
++                    else:self.map_sources.pop(topic,None)
++                elif source:self.map_sources[topic]=source
++            self.graph_publishers=publishers
+             self.graph_nodes=[{'name':name,'namespace':namespace} for name,namespace in self.get_node_names_and_namespaces()]
+             services={name for name,_ in self.get_service_names_and_types()}
+-            self.mapping={'running':'/slam_toolbox/save_map' in services}
++            cartographer=any(n['name'] in ('h7_cartographer','cartographer_node') for n in self.graph_nodes)
++            self.mapping={'running':'/slam_toolbox/save_map' in services or cartographer,
++                          'engine':'cartographer' if cartographer else 'slam_toolbox' if '/slam_toolbox/save_map' in services else None}
+             self.actions={name:all('/'+name+'/_action/'+suffix in services for suffix in ('send_goal','get_result','cancel_goal'))
+                           for name in ('navigate_to_pose','compute_path_to_pose')}
+             self.graph_checked=now
+@@ -115,6 +133,9 @@
+             now=time.monotonic();checks=[];pose=scan=None
+             if now-self.graph_checked>1:self.inspect_graph(now)
+             self.inspect_lifecycle(now)
++            self.map_source,source_error=select_map_source(map_topics,self.graph_publishers,cfg['map_frame'],self.map_values)
++            self.map=self.map_values[self.map_source['topic']] if self.map_source else None
++            self.error=None if self.map_source else next(iter(self.map_errors.values()),source_error)
+             def check(key,label,ok,age=None,reason=None,optional=False):
+                 row={'id':key,'label':label,'ok':bool(ok)}
+                 if key=='fusion':row['max_age_s']=1.5
+@@ -152,8 +173,7 @@
+                     t=self.tf(cfg['map_frame'],cfg['base_frame']);p=t.transform.translation;q=t.transform.rotation
+                     pose={'x_m':p.x,'y_m':p.y,'yaw_rad':yaw(q),'frame_id':cfg['map_frame'],'age_s':self.age(t.header.stamp)}
+                 except Exception:pass
+-            map_pubs=self.graph_publishers.get(cfg['map_topic'],[])
+-            check('map','真实栅格地图',bool(self.map) and len(map_pubs)==1,reason=self.error or (None if len(map_pubs)==1 else '/map 发布者数量不是 1'))
++            check('map','真实栅格地图',bool(self.map) and self.map_source is not None,reason=self.error)
+             age=self.age(self.scan.header.stamp) if self.scan else None
+             if self.scan and fresh(age):
+                 try:
+@@ -172,7 +192,7 @@
+                   '扫描未更新、发布者数量不为 1 或无法变换到地图坐标' if scan is None or len(scan_pubs)!=1 else None)
+             value={'schema_version':1,'generated_mono_s':now,'map':self.map,'pose':pose,'scan':scan,
+                    'checks':checks,'outline':self.outline,'bridge_error':self.error,'mapping':self.mapping,
+-                   'odom_source':odom_source,'publishers':self.graph_publishers,'actions':self.actions,
++                   'odom_source':odom_source,'publishers':self.graph_publishers,'actions':self.actions,'map_source':self.map_source,
+                    'nodes':self.graph_nodes,'inputs':{'odom':{'ok':bool(odom_ok),'age_s':self.age(self.odom.header.stamp) if self.odom else None},
+                      'scan':{'ok':bool(raw_scan_ok),'age_s':age},'odom_tf':{'ok':bool('odom_tf' in transforms and fresh(self.age(transforms['odom_tf'].header.stamp))),
+                      'age_s':self.age(transforms['odom_tf'].header.stamp) if 'odom_tf' in transforms else None}},
+@@ -189,8 +209,9 @@
+                 except Exception:pass
+             # Files are disposable, versioned cache resources; retain recent versions for in-flight requests.
+             images=sorted(folder.glob('map-*.png'),key=lambda p:p.stat().st_mtime,reverse=True)
++            retained={'map-'+value['version']+'.png' for value in self.map_values.values()}
+             for p in images[8:]:
+-                if not self.map or p.name!='map-'+self.map['version']+'.png':p.unlink(missing_ok=True)
++                if p.name not in retained:p.unlink(missing_ok=True)
+     rclpy.init();node=View()
+     try:rclpy.spin(node)
+     except KeyboardInterrupt:pass
+--- before/config/navigation_view.json
++++ candidate/config/navigation_view.json
+@@ -4,6 +4,7 @@
+   "odom_frame": "odom",
+   "base_frame": "base_footprint",
+   "map_topic": "/map",
++  "map_fallback_topics": ["/cartographer/map"],
+   "scan_topic": "/scan_merged",
+   "odom_topic": "/odom",
+   "odom_source": "raw_encoder",
+--- before/car_base/navigation_data.py
++++ candidate/car_base/navigation_data.py
+@@ -10,6 +10,29 @@
+ import zlib
+ 
+ DEFAULT_CACHE = Path('/run/norco-navigation-view')
++
++
++def map_source_topics(config):
++    topics=[config['map_topic'],*config.get('map_fallback_topics',[])]
++    if len(topics)>4 or any(not isinstance(t,str) or not re.fullmatch(r'/(?:[A-Za-z_][A-Za-z0-9_]*)(?:/[A-Za-z_][A-Za-z0-9_]*)*',t) for t in topics):
++        raise ValueError('地图输入必须是最多四个明确的 ROS 话题')
++    return list(dict.fromkeys(topics))
++
++
++def select_map_source(topics,publishers,frame,available=None):
++    """Select a received, unique configured source without mixing generations."""
++    for topic in topics:
++        values=publishers.get(topic,[])
++        if len(values)>1:return None,topic+' 存在多个地图发布者'
++        if not values:continue
++        publisher=values[0];gid=publisher.get('gid','')
++        if not isinstance(gid,str) or not re.fullmatch('[a-fA-F0-9]{48}',gid):return None,topic+' 发布源标识无效'
++        if publisher.get('type')!='nav_msgs/msg/OccupancyGrid':return None,topic+' 地图类型不符'
++        key={'topic':topic,'frame':frame,'gid':gid.lower()}
++        reference=hashlib.sha256(json.dumps(key,sort_keys=True).encode()).hexdigest()
++        if available is not None and available.get(topic,{}).get('source_reference')!=reference:continue
++        return {'topic':topic,'reference':reference,'publisher':publisher},None
++    return None,'没有地图发布者：'+'、'.join(topics)
+ 
+ 
+ def diagnostic_level(value):
+@@ -114,16 +137,19 @@
+     def __init__(self, folder=DEFAULT_CACHE):
+         self.folder=Path(folder)
+ 
+-    def snapshot(self, geometry_calibrated=False, now=None):
++    def snapshot(self, geometry_calibrated=False, now=None, include_scan_points=True):
+         now=time.monotonic() if now is None else now
+         try:
+             path=self.folder/'status.json'
+             if path.stat().st_size>2000000:raise ValueError('快照过大')
+             value=json.loads(path.read_text(),parse_constant=lambda _: (_ for _ in ()).throw(ValueError('非有限值')))
+             if value.get('schema_version')!=1:raise ValueError('快照版本不兼容')
++            if not include_scan_points and isinstance(value.get('scan'),dict):
++                points=value['scan'].pop('points',[])
++                value['scan']['point_count']=len(points)
+             elapsed=now-value['generated_mono_s']
+             if not finite(elapsed) or elapsed<0:raise ValueError('快照不属于当前启动周期')
+-            result=copy.deepcopy(value)
++            result=value  # A private JSON decode; no shared mutable cache to copy.
+         except (OSError,ValueError,TypeError,KeyError):
+             result={'map':None,'pose':None,'scan':None,'checks':[], 'bridge_error':'ROS只读数据服务尚未接入或快照不可用'}
+             elapsed=None
+@@ -175,7 +201,8 @@
+                 'odom_source':odom_source,'publishers':result.get('publishers',{}),
+                 'lifecycle':lifecycle,'actions':result.get('actions',{}) if bridge_ok else {},
+                 'lidar_diagnostics':lidar,'inputs':inputs,'nodes':result.get('nodes',[]) if bridge_ok else [],
+-                'mapping':result.get('mapping',{}) if bridge_ok else {}}
++                'mapping':result.get('mapping',{}) if bridge_ok else {},
++                'map_source':result.get('map_source') if bridge_ok else None}
+ 
+     def pointcloud(self):
+         try:
+--- before/car_base/map_store.py
++++ candidate/car_base/map_store.py
+@@ -13,6 +13,7 @@
+ import tempfile
+ import time
+ import uuid
++import unicodedata
+ import zipfile
+ import zlib
+ 
+@@ -26,6 +27,9 @@
+     if not isinstance(value,str) or not value.strip() or len(value.strip())>80:
+         raise ValueError('名称需为1～80个字符')
+     return value.strip()
++
++
++def name_key(value):return ' '.join(unicodedata.normalize('NFKC',name_text(value)).split()).casefold()
+ 
+ 
+ def numeric(value):
+@@ -121,6 +125,7 @@
+         if not self.initialized:
+             db.executescript('''
+               CREATE TABLE IF NOT EXISTS maps(id TEXT PRIMARY KEY,name TEXT NOT NULL,revision INTEGER NOT NULL,created REAL NOT NULL,updated REAL NOT NULL,request_id TEXT UNIQUE);
++              CREATE TABLE IF NOT EXISTS map_archives(map_id TEXT PRIMARY KEY,archived_at REAL NOT NULL,FOREIGN KEY(map_id) REFERENCES maps(id));
+               CREATE TABLE IF NOT EXISTS versions(map_id TEXT NOT NULL,revision INTEGER NOT NULL,meta TEXT NOT NULL,png BLOB NOT NULL,pixels BLOB NOT NULL,PRIMARY KEY(map_id,revision),FOREIGN KEY(map_id) REFERENCES maps(id));
+               CREATE TABLE IF NOT EXISTS waypoints(id TEXT PRIMARY KEY,map_id TEXT NOT NULL,name TEXT NOT NULL,x REAL NOT NULL,y REAL NOT NULL,yaw REAL,kind TEXT NOT NULL,archived INTEGER NOT NULL DEFAULT 0,FOREIGN KEY(map_id) REFERENCES maps(id));
+               CREATE TABLE IF NOT EXISTS tasks(id TEXT PRIMARY KEY,map_id TEXT NOT NULL,name TEXT NOT NULL,points TEXT NOT NULL,loops INTEGER NOT NULL,map_revision INTEGER NOT NULL,archived INTEGER NOT NULL DEFAULT 0,FOREIGN KEY(map_id) REFERENCES maps(id));
+@@ -138,19 +143,31 @@
+         if not version:raise ValueError('地图版本不存在')
+         meta=json.loads(version['meta']);meta.update(id=identity,name=row['name'],revision=revision,latest_revision=row['revision'],
+             version=hashlib.sha256(version['png']).hexdigest(),image_url='/api/v1/maps/'+identity+'/image?revision='+str(revision))
++        meta['archived']=db.execute('SELECT 1 FROM map_archives WHERE map_id=?',(identity,)).fetchone() is not None
+         paths=self.artifact_paths(identity,revision)
+         if paths is not None:meta['files']=dict(paths,available=all(Path(paths[k]).is_file() for k in ('pgm','png','yaml')))
+         return meta,version
+ 
+-    def list(self):
+-        with self.lock,self.db() as db:
+-            return [self._map(db,row['id'])[0] for row in db.execute('SELECT id FROM maps ORDER BY updated DESC LIMIT 100')]
++    def _active_map(self,db,identity,revision=None):
++        meta,row=self._map(db,identity,revision)
++        if meta['archived']:raise ValueError('地图已移入回收站，请先恢复')
++        return meta,row
++
++    def _unique_name(self,db,name,kind,identity=None,map_id=None):
++        if kind=='map':rows=db.execute('SELECT id,name FROM maps WHERE id NOT IN (SELECT map_id FROM map_archives)')
++        else:rows=db.execute('SELECT id,name FROM tasks WHERE map_id=? AND archived=0',(map_id,))
++        key=name_key(name)
++        if any(row['id']!=identity and name_key(row['name'])==key for row in rows):raise MapConflict(('地图' if kind=='map' else '本地图的任务')+'名称已存在，请使用其他名称')
++
++    def list(self,archived=False):
++        with self.lock,self.db() as db:
++            return [self._map(db,row['id'])[0] for row in db.execute('SELECT id FROM maps WHERE EXISTS (SELECT 1 FROM map_archives WHERE map_id=maps.id)=? ORDER BY updated DESC LIMIT 100',(int(archived),))]
+ 
+     def get(self,identity,revision=None):
+-        with self.lock,self.db() as db:return self._map(db,identity,revision)[0]
++        with self.lock,self.db() as db:return self._active_map(db,identity,revision)[0]
+ 
+     def image(self,identity,revision=None):
+-        with self.lock,self.db() as db:return bytes(self._map(db,identity,revision)[1]['png'])
++        with self.lock,self.db() as db:return bytes(self._active_map(db,identity,revision)[1]['png'])
+ 
+     def save_snapshot(self,name,meta,png,request_id=None):
+         name=name_text(name)
+@@ -159,13 +176,16 @@
+         if (width,height)!=(meta['width'],meta['height']):raise ValueError('地图图像与元数据不一致')
+         if request_id is not None and (not isinstance(request_id,str) or not re.fullmatch('[a-zA-Z0-9_-]{8,80}',request_id)):raise ValueError('保存请求ID无效')
+         with self.lock,self.db() as db:
++            db.execute('BEGIN IMMEDIATE')
+             if request_id:
+                 prior=db.execute('SELECT id FROM maps WHERE request_id=?',(request_id,)).fetchone()
+                 if prior:
+                     meta,row=self._map(db,prior['id']);self._publish_artifacts(meta,row);return self._map(db,prior['id'])[0]
+-            if db.execute('SELECT count(*) FROM maps').fetchone()[0]>=100:raise ValueError('地图数量已达到100张上限')
++            self._unique_name(db,name,'map')
++            if db.execute('SELECT count(*) FROM maps WHERE id NOT IN (SELECT map_id FROM map_archives)').fetchone()[0]>=100:raise ValueError('地图数量已达到100张上限')
+             identity=uuid.uuid4().hex;now=time.time();saved=dict(meta,source_version=meta['version'],saved_at_s=now)
+             saved.pop('files',None)
++            saved.pop('archived',None)
+             db.execute('INSERT INTO maps VALUES(?,?,?,?,?,?)',(identity,name,1,now,now,request_id))
+             db.execute('INSERT INTO versions VALUES(?,?,?,?,?)',(identity,1,json.dumps(saved),png,zlib.compress(pixels)))
+             result,row=self._map(db,identity);self._publish_artifacts(result,row)
+@@ -173,13 +193,30 @@
+ 
+     def rename(self,identity,name):
+         with self.lock,self.db() as db:
+-            self._map(db,identity);db.execute('UPDATE maps SET name=?,updated=? WHERE id=?',(name_text(name),time.time(),identity))
++            db.execute('BEGIN IMMEDIATE');meta,_=self._active_map(db,identity)
++            if name_key(name)!=name_key(meta['name']):self._unique_name(db,name,'map',identity)
++            db.execute('UPDATE maps SET name=?,updated=? WHERE id=?',(name_text(name),time.time(),identity))
++            return self._map(db,identity)[0]
++
++    def archive_map(self,identity,revision):
++        if type(revision) is not int or revision<1:raise ValueError('删除地图需要有效版本号')
++        with self.lock,self.db() as db:
++            db.execute('BEGIN IMMEDIATE');meta,_=self._map(db,identity)
++            if revision!=meta['revision']:raise MapConflict('地图已更新，请刷新后再删除')
++            db.execute('INSERT OR IGNORE INTO map_archives VALUES(?,?)',(identity,time.time()))
++            return {'id':identity,'archived':True,'recoverable':True}
++
++    def restore_map(self,identity,name=None):
++        with self.lock,self.db() as db:
++            db.execute('BEGIN IMMEDIATE');meta,_=self._map(db,identity);name=name_text(name if name is not None else meta['name'])
++            self._unique_name(db,name,'map',identity)
++            db.execute('UPDATE maps SET name=?,updated=? WHERE id=?',(name,time.time(),identity));db.execute('DELETE FROM map_archives WHERE map_id=?',(identity,))
+             return self._map(db,identity)[0]
+ 
+     def edit(self,identity,expected_revision,strokes):
+         if type(expected_revision) is not int or not isinstance(strokes,list) or not 1<=len(strokes)<=100:raise ValueError('编辑请求或版本无效；一次最多100笔')
+         with self.lock,self.db() as db:
+-            meta,row=self._map(db,identity)
++            meta,row=self._active_map(db,identity)
+             if meta['revision']!=expected_revision:raise MapConflict('地图已更新，请重新打开后编辑')
+             if expected_revision>=100:raise ValueError('地图版本已达到100版上限，请另存副本')
+             pixels=bytearray(zlib.decompress(row['pixels']));w,h=meta['width'],meta['height'];r=meta['resolution_m'];o=meta['origin']
+@@ -203,7 +240,7 @@
+ 
+     def waypoints(self,identity):
+         with self.lock,self.db() as db:
+-            self._map(db,identity)
++            self._active_map(db,identity)
+             return [dict(row) for row in db.execute('SELECT * FROM waypoints WHERE map_id=? AND archived=0 ORDER BY rowid',(identity,))]
+ 
+     def save_waypoint(self,value):
+@@ -213,7 +250,7 @@
+         kind=value.get('kind','navigation')
+         if kind not in ('navigation','station','charge'):raise ValueError('点位类型无效')
+         with self.lock,self.db() as db:
+-            meta,_=self._map(db,identity)
++            meta,_=self._active_map(db,identity)
+             if value.get('map_revision')!=meta['revision']:raise MapConflict('地图已更新，请刷新点位编辑器')
+             o=meta['origin'];dx,dy=x-o['x_m'],y-o['y_m'];a=o['yaw_rad'];u=(math.cos(a)*dx+math.sin(a)*dy)/meta['resolution_m'];v=(-math.sin(a)*dx+math.cos(a)*dy)/meta['resolution_m']
+             if not 0<=u<meta['width'] or not 0<=v<meta['height']:raise ValueError('点位超出地图范围')
+@@ -230,11 +267,11 @@
+         with self.lock,self.db() as db:
+             self._map(db,identity);db.execute('UPDATE waypoints SET archived=1 WHERE id=? AND map_id=?',(point_id,identity))
+ 
+-    def tasks(self,identity):
+-        with self.lock,self.db() as db:
+-            meta,_=self._map(db,identity);result=[]
++    def tasks(self,identity,archived=False):
++        with self.lock,self.db() as db:
++            meta,_=self._active_map(db,identity);result=[]
+             valid={r['id'] for r in db.execute('SELECT id FROM waypoints WHERE map_id=? AND archived=0',(identity,))}
+-            for row in db.execute('SELECT * FROM tasks WHERE map_id=? AND archived=0 ORDER BY rowid',(identity,)):
++            for row in db.execute('SELECT * FROM tasks WHERE map_id=? AND archived=? ORDER BY rowid',(identity,int(archived))):
+                 task=dict(row);task['waypoint_ids']=json.loads(task.pop('points'));task['needs_review']=task['map_revision']!=meta['revision'] or not set(task['waypoint_ids'])<=valid;task['execution_enabled']=False;result.append(task)
+             return result
+ 
+@@ -243,21 +280,38 @@
+         if not isinstance(points,list) or not 1<=len(points)<=20 or not all(isinstance(p,str) for p in points):raise ValueError('任务需包含1～20个点位')
+         if type(loops) is not int or not 0<=loops<=20:raise ValueError('循环次数需为0～20的整数')
+         with self.lock,self.db() as db:
+-            meta,_=self._map(db,value['map_id'])
++            db.execute('BEGIN IMMEDIATE');meta,_=self._active_map(db,value['map_id'])
+             if value.get('map_revision')!=meta['revision']:raise MapConflict('地图已更新，请刷新任务编辑器')
+             valid={r['id'] for r in db.execute('SELECT id FROM waypoints WHERE map_id=? AND archived=0',(value['map_id'],))}
+             if not set(points)<=valid:raise ValueError('任务包含其他地图或已移除的点位')
+             task_id=value.get('id') or uuid.uuid4().hex
+             if not isinstance(task_id,str) or not re.fullmatch('[a-f0-9]{32}',task_id):raise ValueError('任务ID无效')
+-            prior=db.execute('SELECT map_id FROM tasks WHERE id=?',(task_id,)).fetchone()
++            prior=db.execute('SELECT map_id,name,archived FROM tasks WHERE id=?',(task_id,)).fetchone()
+             if prior and prior['map_id']!=value['map_id']:raise ValueError('任务地图不匹配')
++            if prior and prior['archived']:raise ValueError('任务已移入回收站，请先恢复')
++            if not prior or name_key(prior['name'])!=name_key(value['name']):self._unique_name(db,value['name'],'task',task_id,value['map_id'])
+             db.execute('INSERT INTO tasks VALUES(?,?,?,?,?,?,0) ON CONFLICT(id) DO UPDATE SET name=excluded.name,points=excluded.points,loops=excluded.loops,map_revision=excluded.map_revision',
+                        (task_id,value['map_id'],name_text(value['name']),json.dumps(points),loops,meta['revision']))
+             return task_id
+ 
++    def archive_task(self,identity,task_id):
++        with self.lock,self.db() as db:
++            self._active_map(db,identity)
++            if not db.execute('SELECT 1 FROM tasks WHERE id=? AND map_id=?',(task_id,identity)).fetchone():raise ValueError('任务不存在或地图不匹配')
++            db.execute('UPDATE tasks SET archived=1 WHERE id=? AND map_id=?',(task_id,identity))
++            return {'id':task_id,'archived':True,'recoverable':True}
++
++    def restore_task(self,identity,task_id,name=None):
++        with self.lock,self.db() as db:
++            db.execute('BEGIN IMMEDIATE');self._active_map(db,identity)
++            row=db.execute('SELECT name FROM tasks WHERE id=? AND map_id=?',(task_id,identity)).fetchone()
++            if not row:raise ValueError('任务不存在或地图不匹配')
++            name=name_text(name if name is not None else row['name']);self._unique_name(db,name,'task',task_id,identity)
++            db.execute('UPDATE tasks SET archived=0,name=? WHERE id=? AND map_id=?',(name,task_id,identity));return {'id':task_id,'restored':True}
++
+     def export(self,identity):
+         with self.lock,self.db() as db:
+-            meta,row=self._map(db,identity);image=bytes(row['png'])
++            meta,row=self._active_map(db,identity);image=bytes(row['png'])
+         o=meta['origin'];yaml='image: map.png\nresolution: '+str(meta['resolution_m'])+'\norigin: '+json.dumps([o['x_m'],o['y_m'],o['yaw_rad']])+'\nnegate: 0\noccupied_thresh: 0.65\nfree_thresh: 0.196\n'
+         output=BytesIO()
+         with zipfile.ZipFile(output,'w',zipfile.ZIP_DEFLATED) as bundle:
+@@ -271,6 +325,7 @@
+ 
+     def read(self,path,query):
+         if path=='/api/v1/maps':return 200,{'maps':self.store.list()}
++        if path=='/api/v1/maps/archived':return 200,{'maps':self.store.list(archived=True)}
+         if path=='/api/v1/navigation/pointcloud':return 200,self.navigation.pointcloud()
+         if path=='/api/v1/mapping/status':
+             nav=self.navigation.snapshot()
+@@ -282,10 +337,18 @@
+         if resource=='image':return 200,self.store.image(identity,revision),'image/png'
+         if resource=='export':return 200,self.store.export(identity),'application/zip'
+         if resource=='waypoints':return 200,{'waypoints':self.store.waypoints(identity)}
+-        if resource=='tasks':return 200,{'tasks':self.store.tasks(identity)}
++        if resource=='tasks':return 200,{'tasks':self.store.tasks(identity,archived=query.get('archived',['0'])[0]=='1')}
+         return 200,{'map':self.store.get(identity,revision)}
+ 
+     def write(self,path,value):
++        match=re.fullmatch(r'/api/v1/maps/([a-f0-9]{32})/(archive|restore)',path)
++        if match:
++            identity,operation=match.groups()
++            return (200,self.store.archive_map(identity,value.get('expected_revision'))) if operation=='archive' else (200,{'map':self.store.restore_map(identity,value.get('name'))})
++        match=re.fullmatch(r'/api/v1/tasks/([a-f0-9]{32})/(archive|restore)',path)
++        if match:
++            task_id,operation=match.groups()
++            return (200,self.store.archive_task(value['map_id'],task_id)) if operation=='archive' else (200,self.store.restore_task(value['map_id'],task_id,value.get('name')))
+         if path=='/api/v1/maps':
+             if value.get('source_map_id'):
+                 meta=self.store.get(value['source_map_id']);image=self.store.image(value['source_map_id'],meta['revision'])
+--- before/car_base/web_server.py
++++ candidate/car_base/web_server.py
+@@ -592,7 +592,7 @@
+             return ""
+ 
+     def send(self, status, value, content_type="application/json; charset=utf-8", cookie=None):
+-        body = json.dumps(value, ensure_ascii=False, allow_nan=False).encode() if isinstance(value, dict) else value
++        body = json.dumps(value, ensure_ascii=False, allow_nan=False,separators=(',',':')).encode() if isinstance(value, dict) else value
+         self.send_response(status)
+         if status >= 400:
+             self.close_connection = True
+@@ -692,7 +692,8 @@
+                 except GatewayUnavailable:return self.send(503,{'error':'ROS 网关未连接'})
+                 except GatewayError as error:return self.send(400,{'error':str(error)})
+             if route in ('/api/v1/navigation/status','/api/v1/navigation/pose','/api/v1/maps/current','/api/v1/maps/current/image'):
+-                value=self.app.navigation.snapshot(self.app.cfg['geometry'].get('geometry_ground_calibrated'))
++                include_points=parse_qs(path.query).get('scan_points')!=['0']
++                value=self.app.navigation.snapshot(self.app.cfg['geometry'].get('geometry_ground_calibrated'),include_scan_points=include_points)
+                 if route=='/api/v1/navigation/status':
+                     gateway=self.app.gateway_status();ready=gateway.get('readiness',{})
+                     value['gateway']=gateway
+@@ -796,8 +797,17 @@
+             if path=='/api/v1/maps/import':
+                 try:return self.send(200,{'map':import_ros_map(self.app.maps,value.get('filename'),value.get('name'),value.get('request_id'))})
+                 except (OSError,UnicodeError):return self.send(400,{'error':'ROS 地图文件不可读取或格式无效'})
+-            if path=='/api/v1/maps' or path.startswith('/api/v1/maps/') or path in ('/api/v1/waypoints','/api/v1/tasks') or path.startswith('/api/v1/waypoints/'):
+-                try:return self.send(*self.app.map_api.write(path,value))
++            if path=='/api/v1/maps' or path.startswith('/api/v1/maps/') or path in ('/api/v1/waypoints','/api/v1/tasks') or path.startswith(('/api/v1/waypoints/','/api/v1/tasks/')):
++                try:
++                    archive=re.fullmatch(r'/api/v1/(maps|tasks)/([a-f0-9]{32})/(archive|restore)',path)
++                    if archive:
++                        with self.app.control_lock:
++                            try:state=self.app.gateway.call('status')
++                            except (GatewayUnavailable,GatewayError):raise ValueError('无法确认导航是否空闲，请恢复网关连接后再管理回收站') from None
++                            if self.app.lease or state.get('active_job') or state.get('operation_job'):raise ValueError('请先结束运动或模式切换，再管理回收站')
++                            if archive[1]=='maps' and archive[3]=='archive' and (state.get('active_map') or {}).get('map_id')==archive[2]:
++                                raise ValueError('当前定位正在使用此地图，请先切换定位地图再删除')
++                    return self.send(*self.app.map_api.write(path,value))
+                 except MapConflict as error:return self.send(409,{'error':str(error)})
+                 except OSError:return self.send(503,{'error':'地图存储暂不可用，请检查磁盘与目录权限'})
+             if path == "/api/network/settings":
+@@ -827,6 +837,7 @@
+ class Server(ThreadingHTTPServer):
+     daemon_threads = True
+     allow_reuse_address = True
++    request_queue_size = 64
+ 
+     def __init__(self, address, app):
+         self.app = app
+--- before/car_base/h7_gateway_runtime.py
++++ candidate/car_base/h7_gateway_runtime.py
+@@ -320,7 +320,11 @@
+         self.localization['operator_confirmed']=True;self.mode='LOCALIZATION_READY';return {'confirmed':True}
+ 
+     def _target(self,value):
+-        self._same_map(value);pose=validate_pose(value.get('pose'))
++        self._same_map(value);raw=value.get('pose');optional=isinstance(raw,dict) and raw.get('yaw_rad') is None
++        pose=validate_pose({**raw,'yaw_rad':0.} if optional else raw)
++        if optional:
++            current=self.cache.snapshot().get('pose') or {};angle=current.get('yaw_rad',0.)
++            pose.update(yaw_rad=None,planning_yaw_rad=angle if type(angle) in (int,float) and math.isfinite(angle) else 0.)
+         require_free(self.resolved['metadata'],self.resolved['pixels'],pose)
+         return pose
+ 
+@@ -450,7 +454,7 @@
+                 points={p['id']:p for p in self.store.waypoints(identity['map_id'])};targets=[]
+                 for point_id in task['waypoint_ids']:
+                     p=points.get(point_id)
+-                    if not p or p['yaw'] is None:raise ValueError('所有任务点必须设置到点朝向')
++                    if not p:raise ValueError('任务点已不存在')
+                     targets.append(self._target({**identity,'pose':{'x_m':p['x'],'y_m':p['y'],'yaw_rad':p['yaw']}}))
+                 return self._start_motion(value,targets,task['loops'])
+             if self.active_job or self.operation_job:raise ValueError('当前已有任务或模式切换')
+--- before/car_base/h7_ros_adapter.py
++++ candidate/car_base/h7_ros_adapter.py
+@@ -1,5 +1,6 @@
+ """ROS 2 Humble action and AMCL adapter; called outside executor callbacks."""
+ import math
++from pathlib import Path
+ import json
+ import threading
+ import time
+@@ -114,12 +115,14 @@
+     def _pose(self,pose):
+         msg=PoseStamped();msg.header.frame_id='map';msg.header.stamp=self.get_clock().now().to_msg()
+         msg.pose.position.x=pose['x_m'];msg.pose.position.y=pose['y_m']
+-        msg.pose.orientation.z=math.sin(pose['yaw_rad']/2);msg.pose.orientation.w=math.cos(pose['yaw_rad']/2)
++        angle=pose['yaw_rad'] if pose.get('yaw_rad') is not None else pose.get('planning_yaw_rad',0.)
++        msg.pose.orientation.z=math.sin(angle/2);msg.pose.orientation.w=math.cos(angle/2)
+         return msg
+ 
+     def preview(self,pose):
+         if not self.planner.server_is_ready():raise RuntimeError('规划动作服务器未就绪')
+         goal=ComputePathToPose.Goal();goal.goal=self._pose(pose);goal.use_start=False
++        goal.planner_id='PositionOnlyGridBased' if pose.get('yaw_rad') is None else 'GridBased'
+         handle=self._future(self.planner.send_goal_async(goal),5)
+         if not handle.accepted:raise RuntimeError('规划目标被拒绝')
+         try:wrapped=self._future(handle.get_result_async(),15)
+@@ -160,6 +163,10 @@
+             self.cancel_requested=False;self.nav_handle=None
+         if not self.navigator.server_is_ready():raise RuntimeError('导航动作服务器未就绪')
+         goal=NavigateToPose.Goal();goal.pose=self._pose(pose)
++        if pose.get('yaw_rad') is None:
++            tree=Path(__file__).resolve().parents[1]/'config/navigation_position_only.xml'
++            if not tree.is_file():raise RuntimeError('不指定朝向的导航配置尚未安装')
++            goal.behavior_tree=str(tree)
+         accepted_event=threading.Event()
+         def on_feedback(msg):
+             if not accepted_event.is_set():return
+--- before/car_base/api_contract.py
++++ candidate/car_base/api_contract.py
+@@ -35,9 +35,11 @@
+                       'position_only_reverse':False,'max_route_points':metadata['max_route_points'],
+                       'legacy_point_control':{'mode':'wheel_odometry','coordinate_frame':'wheel_odometry_local',
+                                               'odometry_source':'base_controller_encoder_ipc','position_only_reverse':True},
+-                      'note':'网页使用 Nav2 地图任务，必须附地图 ID、版本及朝向；原编码器点动接口继续供检修调用'},
++                      'position_only_goal':True,
++                      'note':'网页任务附地图 ID 和版本；朝向省略或为 null 时只到位置。手动到点使用独立的编码器直达接口。'},
+         'map_workspace':{'catalog':'/api/v1/maps','versioned_editing':True,'waypoints':True,'task_drafts':True,
+-                         'task_execution_api':True,'task_execution_available':bool(gateway_available)},
++                         'task_execution_api':True,'task_execution_available':bool(gateway_available),
++                         'recoverable_delete':True,'unique_names':{'maps':'robot','tasks':'map'}},
+         'openapi':'/api/v1/openapi.json'}
+ 
+ 
+@@ -89,6 +91,7 @@
+         if '{job_id}' in path:paths[path]['get']['parameters']=[{'name':'job_id','in':'path','required':True,'schema':{'type':'string','pattern':'^job-[a-f0-9]{32}$'}}]
+     image=paths['/api/v1/maps/current/image']['get']
+     image['parameters']=[{'name':'version','in':'query','schema':{'type':'string','pattern':'^[a-f0-9]{64}$'},'description':'地图版本；省略时使用当前地图'}]
++    paths['/api/v1/navigation/status']['get']['parameters']=[{'name':'scan_points','in':'query','schema':{'type':'integer','enum':[0,1],'default':1},'description':'0 只返回扫描年龄与点数；点坐标从 pointcloud 接口读取，避免重复传输'}]
+     image['responses']['200']['content']={'image/png':{'schema':{'type':'string','format':'binary'}}}
+     for path,summary in [('/api/v1/maps','地图列表'),('/api/v1/maps/{map_id}','保存地图的元数据'),
+                          ('/api/v1/maps/importable','列出本机地图目录中可导入的 ROS YAML 地图'),
+@@ -100,6 +103,8 @@
+         if '{map_id}' in path:paths[path]['get']['parameters']=[{'name':'map_id','in':'path','required':True,'schema':{'type':'string','pattern':'^[a-f0-9]{32}$'}}]
+     for resource,mime in [('image','image/png'),('export','application/zip')]:
+         paths['/api/v1/maps/{map_id}/'+resource]['get']['responses']['200']['content']={mime:{'schema':{'type':'string','format':'binary'}}}
++    paths['/api/v1/maps/archived']={'get':operation('列出回收站地图，原图像和版本保留')}
++    paths['/api/v1/maps/{map_id}/tasks']['get']['parameters'].append({'name':'archived','in':'query','schema':{'type':'integer','enum':[0,1],'default':0},'description':'1 为已删除任务'})
+     for path in ['/api/v1/maps/{map_id}','/api/v1/maps/{map_id}/image']:
+         paths[path]['get']['parameters'].append({'name':'revision','in':'query','schema':{'type':'integer','minimum':1},'description':'省略时读取最新版本'})
+     paths['/api/v1/status']['get']['parameters']=[{'name':'since','in':'query','schema':{'type':'integer','minimum':0,'default':0},'description':'最后收到的轨迹序号'}]
+@@ -122,13 +127,21 @@
+     body('Waypoint',['map_id','map_revision','name','x_m','y_m'],{'id':{'type':'string'},'map_id':{'type':'string'},'map_revision':{'type':'integer'},'name':{'type':'string'},'x_m':{'type':'number'},'y_m':{'type':'number'},'yaw_rad':{'type':'number','nullable':True},'kind':{'type':'string','enum':['navigation','station','charge']}})
+     body('TaskDraft',['map_id','map_revision','name','waypoint_ids'],{'id':{'type':'string'},'map_id':{'type':'string'},'map_revision':{'type':'integer'},'name':{'type':'string'},'waypoint_ids':{'type':'array','maxItems':20,'items':{'type':'string'}},'loops':{'type':'integer','minimum':0,'maximum':20,'description':'每圈按点位顺序执行；1–20 为圈数，0 为持续循环，受监督心跳及逐点超时保护'}})
+     body('ArchiveWaypoint',['map_id'],{'map_id':{'type':'string'}})
++    body('ArchiveMap',['expected_revision'],{'expected_revision':{'type':'integer','minimum':1}})
++    body('RestoreMap',[],{'name':{'type':'string','maxLength':80}})
++    body('RestoreTask',['map_id'],{'map_id':{'type':'string'},'name':{'type':'string','maxLength':80}})
++    for resource,operation_name,schema,title in [('maps','archive','ArchiveMap','将地图移入回收站'),('maps','restore','RestoreMap','恢复地图，可另设无冲突名称'),('tasks','archive','ArchiveWaypoint','将任务移入回收站'),('tasks','restore','RestoreTask','恢复任务，可另设无冲突名称')]:
++        identity='map_id' if resource=='maps' else 'task_id';path='/api/v1/'+resource+'/{'+identity+'}/'+operation_name
++        paths[path]={'post':operation(title,schema)}
++        paths[path]['post']['parameters']=[{'name':identity,'in':'path','required':True,'schema':{'type':'string','pattern':'^[a-f0-9]{32}$'}}]
+     map_identity={'map_id':{'type':'string','pattern':'^[a-f0-9]{32}$'},'map_revision':{'type':'integer','minimum':1}}
+     req={'request_id':{'type':'string','minLength':8,'maxLength':80}}
+     pose={'type':'object','required':['x_m','y_m','yaw_rad'],'properties':{'x_m':{'type':'number'},'y_m':{'type':'number'},'yaw_rad':{'type':'number','minimum':-math.pi,'maximum':math.pi}}}
++    navigation_pose={'type':'object','required':['x_m','y_m'],'properties':{**pose['properties'],'yaw_rad':{'type':'number','minimum':-math.pi,'maximum':math.pi,'nullable':True,'description':'省略或 null 表示只到位置，不要求最终朝向'}}}
+     body('H7Request',['request_id'],req)
+     body('H7MappingStart',['request_id'],{**req,'reset':{'type':'boolean','default':False}})
+     body('H7MapRequest',['request_id','map_id','map_revision'],{**req,**map_identity})
+-    body('H7PoseRequest',['request_id','map_id','map_revision','pose'],{**req,**map_identity,'pose':pose})
++    body('H7PoseRequest',['request_id','map_id','map_revision','pose'],{**req,**map_identity,'pose':navigation_pose})
+     body('H7InitialPose',['request_id','map_id','map_revision','pose'],{**req,**map_identity,'pose':pose,
+         'std':{'type':'object','required':['x_m','y_m','yaw_rad'],'properties':{k:{'type':'number','minimum':.01,'maximum':2} for k in ('x_m','y_m','yaw_rad')}}})
+     body('H7MapIdentity',['map_id','map_revision'],map_identity)
+@@ -136,7 +149,7 @@
+     nav_limits={'supervision_timeout_s':{'type':'number','minimum':1,'maximum':60},
+                 'goal_timeout_s':{'type':'number','minimum':30,'maximum':3600,'default':600},
+                 'no_progress_timeout_s':{'type':'number','minimum':10,'maximum':600,'default':120}}
+-    body('H7GoalRequest',['request_id','map_id','map_revision','pose','control_epoch'],{**req,**map_identity,'pose':pose,'control_epoch':{'type':'integer'},**nav_limits})
++    body('H7GoalRequest',['request_id','map_id','map_revision','pose','control_epoch'],{**req,**map_identity,'pose':navigation_pose,'control_epoch':{'type':'integer'},**nav_limits})
+     body('H7TaskRequest',['request_id','map_id','map_revision','task_id','control_epoch'],{**req,**map_identity,'task_id':{'type':'string'},'control_epoch':{'type':'integer'},**nav_limits})
+     for path,title,schema in [('/api/v1/inputs/start','准备公共传感器输入','H7Request'),('/api/v1/mapping/start','启动受管理建图','H7MappingStart'),
+         ('/api/v1/mapping/stop','停止受管理建图','H7Request'),('/api/v1/localization/start','加载登记地图并启动定位','H7MapRequest'),
+--- before/config/navigation_position_only.xml
++++ candidate/config/navigation_position_only.xml
+@@ -0,0 +1,10 @@
++<root main_tree_to_execute="MainTree">
++  <BehaviorTree ID="MainTree">
++    <PipelineSequence name="PlanAndTrackPosition">
++      <RateController hz="1.0">
++        <ComputePathToPose goal="{goal}" path="{path}" planner_id="PositionOnlyGridBased"/>
++      </RateController>
++      <FollowPath path="{path}" controller_id="FollowPath" goal_checker_id="position_only_goal_checker"/>
++    </PipelineSequence>
++  </BehaviorTree>
++</root>
+--- before/web/index.html
++++ candidate/web/index.html
+@@ -81,13 +81,14 @@
+         <div class="drive-map-toolbar">
+           <div class="map-primary-tools"><button id="openMap" type="button">打开地图</button><button id="saveMap" type="button">保存地图</button>
+             <details id="mappingTools" class="map-tool-menu"><summary>建图 <span class="menu-chevron">⌄</span></summary><div class="map-tool-popover"><b>建图工具</b><button id="prepareNavInputs" type="button">准备传感器输入</button><button id="startMapping" type="button">开始建图</button><button id="stopMapping" type="button">停止建图</button><button id="restartMapping" type="button">重新建图</button></div></details>
+-            <details id="localizationTools" class="map-tool-menu"><summary>定位 <span class="menu-chevron">⌄</span></summary><div class="map-tool-popover localization-popover"><b>地图定位与导航</b><div class="popover-actions"><button id="loadLocalization" type="button">加载地图并定位</button><button id="startNav2" type="button">启动导航</button></div><button id="pickInitialPose" type="button">在地图上拖出初始位姿</button><div class="initial-pose-fields"><label>X / m<input id="initialPoseX" type="number" step="0.01"></label><label>Y / m<input id="initialPoseY" type="number" step="0.01"></label><label>朝向 / °<input id="initialPoseYaw" type="number" min="-180" max="180" step="1"></label></div><button id="sendInitialPose" class="primary" type="button">设置粗定位</button><div class="popover-actions"><button id="globalLocalization" type="button">全局重定位</button><button id="nomotionUpdate" type="button">静止更新</button></div><button id="confirmLocalization" type="button">确认实车位姿</button></div></details>
+-            <details id="mapViewTools" class="map-tool-menu"><summary>视图 <span class="menu-chevron">⌄</span></summary><div class="map-tool-popover view-popover"><label>背景<select id="mapRenderMode" aria-label="地图背景"><option value="cloud" selected>点云 + 地图</option><option value="map">仅地图</option><option value="grid">仅网格</option></select></label><div class="navigation-layers"><label><input id="navShowScan" type="checkbox"> 二维扫描</label><label><input id="navShowRobot" type="checkbox" checked> 车体与轨迹</label></div><button id="encoderView" type="button">里程计视图</button><div class="odometry-actions" aria-label="里程计显示设置"><button id="clearTrail" disabled>清空轨迹 / 距离</button><button id="setOrigin" disabled>当前位置设为原点</button><button id="restoreOdom" disabled>恢复 odom 显示</button></div><p id="displayHint">显示原点设置只影响本页。</p></div></details>
++            <details id="localizationTools" class="map-tool-menu"><summary>定位 <span class="menu-chevron">⌄</span></summary><div class="map-tool-popover localization-popover"><b>地图定位与导航</b><div class="popover-actions"><button id="loadLocalization" type="button">加载地图并定位</button><button id="startNav2" type="button">启动导航</button></div><button id="pickInitialPose" type="button">在地图上拖出初始位姿</button><div class="initial-pose-fields"><label>X / m<input id="initialPoseX" type="number" step="0.01"></label><label>Y / m<input id="initialPoseY" type="number" step="0.01"></label><label>朝向 / °<input id="initialPoseYaw" type="number" min="-180" max="180" step="1"></label></div><div class="popover-actions"><button id="applyDisplayAlignment" type="button">仅对齐显示</button><button id="sendInitialPose" class="primary" type="button">设置粗定位</button></div><div class="popover-actions"><button id="globalLocalization" type="button">全局重定位</button><button id="nomotionUpdate" type="button">静止更新</button></div><button id="confirmLocalization" type="button">确认实车位姿</button></div></details>
++            <details id="mapViewTools" class="map-tool-menu"><summary>视图 <span class="menu-chevron">⌄</span></summary><div class="map-tool-popover view-popover"><label>背景<select id="mapRenderMode" aria-label="地图背景"><option value="cloud" selected>点云 + 地图</option><option value="map">仅地图</option><option value="grid">仅网格</option></select></label><div class="navigation-layers"><label><input id="navShowScan" type="checkbox" checked> 二维扫描</label><label><input id="navShowRobot" type="checkbox" checked> 车体与轨迹</label></div><button id="alignDisplayMenu" type="button">手动对齐显示</button><button id="encoderView" type="button">里程计视图</button><div class="odometry-actions" aria-label="里程计显示设置"><button id="clearTrail" disabled>清空轨迹 / 距离</button><button id="setOrigin" disabled>当前位置设为原点</button><button id="restoreOdom" disabled>恢复 odom 显示</button></div><p id="displayHint">显示原点设置只影响本页。</p></div></details>
+           </div>
+           <div class="map-selection-tools"><button id="mapGoalToggle" aria-pressed="false" disabled>地图加点</button><button id="navFitMap" type="button" title="显示全部地图">全图</button><button id="returnLiveMap" class="hidden" type="button">实时视图</button></div>
+         </div>
+         <div id="saveMapPanel" class="map-inline-form hidden"><label>地图名称<input id="saveMapName" maxlength="80" value="车间地图"></label><button id="confirmSaveMap" class="primary" type="button">保存副本</button><button id="cancelSaveMap" type="button">取消</button></div>
+         <div id="openMapPanel" class="map-inline-form hidden"><label>已保存地图<select id="driveMapSelect"></select></label><button id="confirmOpenMap" class="primary" type="button">打开地图</button><label>主控板 ROS 地图<select id="rosMapSelect"></select></label><button id="importRosMap" type="button">导入副本</button><button id="cancelOpenMap" type="button">关闭</button></div>
++        <div id="mapAlignmentNotice" class="map-alignment-notice hidden"><span id="mapAlignmentHint">此地图尚未关联当前位置。</span><button id="alignDisplay" type="button">手动对齐显示</button><button id="viewCurrentMapping" type="button">查看当前建图</button><button id="clearDisplayAlignment" type="button">清除手动对齐</button></div>
+         <div class="drive-map-body"><div class="drive-map-surface">
+           <div class="map-container" id="mapContainer"><canvas id="map" aria-label="导航地图、点云与任务点"></canvas><div class="map-legend"><span class="legend-line"></span>轨迹<span class="legend-car"></span>车体<span class="legend-task"></span>导航任务</div><div class="map-tools" aria-label="地图视图工具"><button id="zoomIn" title="放大">+</button><button id="zoomOut" title="缩小">−</button><button id="centerMap" title="跟随小车">◎</button><button id="fitMap" title="显示全轨迹">⊡</button></div><div id="mapEmpty" class="map-empty">等待地图数据</div><div class="map-bottom"><span id="mapScale">网格 1 m</span><span id="mapGoalHint">地图选点只编辑任务</span></div></div>
+           <div class="map-status"><span><i class="dot"></i><span id="feedbackLabel">等待反馈</span></span><span id="frameLabel">等待坐标</span><span id="ownerLabel">无控制来源</span></div>
+@@ -108,10 +109,11 @@
+         </section>
+         <section class="card remote">
+           <div class="card-title"><div><h2>手动遥控</h2><p id="remoteHint">按住运动，松开停车</p></div><span id="controlLabel" class="mini-status">待命</span></div>
+-          <div class="control-modes" aria-label="遥控方式"><button data-control-mode="hold" class="selected">按住控制</button><button data-control-mode="timed">定时点动</button></div>
++          <div class="control-modes" aria-label="遥控方式"><button data-control-mode="hold" class="selected">按住控制</button><button data-control-mode="timed">定时点动</button><button data-control-mode="point">到点移动</button></div>
++          <div id="manualPointFields" class="manual-point-fields hidden"><button id="manualPointToggle" type="button" disabled>开启点选直达</button><label>到点朝向<select id="manualPointHeadingMode"><option value="none">不指定角度</option><option value="fixed">指定角度</option></select></label><label>角度 / °<input id="manualPointYaw" type="number" min="-180" max="180" step="1" value="0" disabled></label><label>断线监督 / 秒<input id="manualPointSupervisionSeconds" type="number" min="1" max="30" step="0.5" value="5"></label><p id="manualPointHint">开启后点击地图即运动；编码器直达，单次最多 5 m，不按地图障碍物绕行。旧地图需先对齐显示。</p><button id="manualPointStop" class="danger" type="button">停车并结束点选</button></div>
+           <div id="timedFields" class="timed-fields hidden"><label>运行时长 <span>秒</span><input id="motionDuration" type="number" min="0.2" max="10" step="0.1" value="2"></label><small>点击方向启动；从首条指令计时，到时请求停车，减速另计。</small></div>
+           <div id="motionCountdown" class="motion-countdown" aria-live="polite">方向键 / WASD 按住控制；前进 + 左右键可差速转向。</div>
+-          <div class="drive-grid">
++          <div id="manualDriveGrid" class="drive-grid">
+             <button data-drive="arc_left" aria-label="差速左转"><b>↖</b><small>差速左转 <kbd>Q</kbd></small></button>
+             <button data-drive="forward" aria-label="前进"><b>↑</b><small>前进 <kbd>W</kbd></small></button>
+             <button data-drive="arc_right" aria-label="差速右转"><b>↗</b><small>差速右转 <kbd>C</kbd></small></button>
+@@ -140,19 +142,20 @@
+       <div class="navigation-task-grid">
+         <div class="task-editor-main">
+           <form id="mapTaskForm" class="task-identity-form"><label>任务名称<input id="mapTaskName" maxlength="80" placeholder="例如：车间巡检" required></label><label>循环次数<input id="mapTaskLoops" type="number" min="0" max="20" value="1" required></label><button id="saveNavigationTask" type="submit">保存任务</button></form>
+-          <div class="route-controls"><button id="editRoute" aria-pressed="false" disabled>地图加点</button><button id="snapGrid" aria-pressed="false" disabled>网格吸附：关</button><button id="undoRoute" disabled>撤销末点</button><button id="clearRoute" disabled>清空步骤</button></div>
++          <div class="route-controls"><button id="editRoute" aria-pressed="false" disabled>地图加点</button><button id="addCurrentWaypoint" type="button" disabled>添加小车当前点位</button><button id="snapGrid" aria-pressed="false" disabled>网格吸附：关</button><button id="undoRoute" disabled>撤销末点</button><button id="clearRoute" disabled>清空步骤</button></div>
+           <div id="mapTaskSteps" class="manager-steps navigation-task-steps">尚未加入导航点</div>
+           <details class="task-library"><summary>已保存的导航任务</summary><div id="mapTaskList" class="manager-list">暂无任务</div></details>
+         </div>
+         <div class="task-point-editor">
+           <div class="task-point-heading"><h3>导航点</h3><button id="newWaypoint" type="button">新点位</button></div>
+-          <form id="waypointForm" class="manager-form"><label>点位名称<input id="waypointName" maxlength="80" required></label><label>类型<select id="waypointKind"><option value="navigation">导航点</option><option value="station">工作站</option><option value="charge">充电点</option></select></label><label>X / m<input id="waypointX" type="number" step="0.001" required></label><label>Y / m<input id="waypointY" type="number" step="0.001" required></label><label>朝向 / °<input id="waypointYaw" type="number" min="-180" max="180" step="0.1" value="0" required></label><button id="addWaypointToTask" type="button">加入任务</button><button type="submit">保存点位</button></form>
++          <form id="waypointForm" class="manager-form"><label>点位名称<input id="waypointName" maxlength="80" required></label><label>类型<select id="waypointKind"><option value="navigation">导航点</option><option value="station">工作站</option><option value="charge">充电点</option></select></label><label>X / m<input id="waypointX" type="number" step="0.001" required></label><label>Y / m<input id="waypointY" type="number" step="0.001" required></label><label>朝向方式<select id="waypointHeadingMode"><option value="none">不指定角度</option><option value="fixed">指定角度</option></select></label><label>角度 / °<input id="waypointYaw" type="number" min="-180" max="180" step="0.1" value="0" disabled></label><button id="addWaypointToTask" type="button">加入任务</button><button type="submit">保存点位</button></form>
+           <details class="task-library"><summary>地图点位库</summary><div id="waypointList" class="manager-list">暂无点位</div></details>
+         </div>
+       </div>
+-      <details id="navigationTaskSettings" class="navigation-task-settings"><summary>任务设置 <span>朝向与超时</span></summary><div class="task-settings-fields"><label>新点朝向<select id="goalHeadingMode"><option value="fixed" selected>指定角度</option><option value="free">沿当前车头</option></select></label><label>角度 / °<input id="goalYaw" type="number" min="-180" max="180" step="1" value="0"></label><button id="useCurrentHeading" type="button">使用当前朝向</button><label>断线监督 / 秒<input id="pointSupervisionSeconds" type="number" min="1" max="30" step="0.5" value="5"></label><label>单点最长 / 秒<input id="navGoalTimeout" type="number" min="30" max="3600" step="10" value="600"></label><label>无进展 / 秒<input id="navProgressTimeout" type="number" min="10" max="600" step="10" value="120"></label></div><p id="goalHeadingHint">新点使用所选朝向，已有点可单独编辑。</p><p id="pointSupervisionHint">超过所设时间未收到网页监督消息时取消任务。</p></details>
++      <details id="navigationTaskSettings" class="navigation-task-settings"><summary>任务设置 <span>朝向与超时</span></summary><div class="task-settings-fields"><label>新点朝向<select id="goalHeadingMode"><option value="none" selected>不指定角度</option><option value="fixed">指定角度</option><option value="free">沿当前车头</option></select></label><label>角度 / °<input id="goalYaw" type="number" min="-180" max="180" step="1" value="0"></label><button id="useCurrentHeading" type="button">使用当前朝向</button><label>断线监督 / 秒<input id="pointSupervisionSeconds" type="number" min="1" max="30" step="0.5" value="5"></label><label>单点最长 / 秒<input id="navGoalTimeout" type="number" min="30" max="3600" step="10" value="600"></label><label>无进展 / 秒<input id="navProgressTimeout" type="number" min="10" max="600" step="10" value="120"></label></div><p id="goalHeadingHint">新点使用所选朝向，已有点可单独编辑。</p><p id="pointSupervisionHint">超过所设时间未收到网页监督消息时取消任务。</p></details>
++      <div class="navigation-preparation"><span id="navigationPreparationHint">执行前需加载地图、确认定位并启动 Nav2。</span><button id="openNavigationPreparation" type="button">定位与导航设置</button></div>
+       <div class="navigation-task-footer"><div><b id="h7GoalLabel">尚未选择导航点</b><p id="navigationTaskStatus">点击地图只添加任务点，执行需明确操作。</p></div><div class="task-execution-actions"><button id="previewNavGoal" type="button" disabled>预览当前点</button><button id="executeNavGoal" class="primary" type="button" disabled>执行导航任务</button><button id="cancelNavGoal" type="button" disabled>取消任务</button></div></div>
+-      <p class="navigation-task-note">当前未接入实时障碍物层。0 次为持续循环，可随时取消。</p>
++      <p class="navigation-task-note">Nav2 按地图障碍物规划绕行；实时障碍物层尚未接入。0 次为持续循环，可随时取消。</p>
+     </section>
+     </div>
+     </div>
+@@ -193,7 +196,9 @@
+         </section>
+ 
+       </div>
++      <div class="map-management-actions"><button id="deleteManagedMap" type="button" disabled>删除当前地图</button></div>
+       <div id="navigationTaskSlot"></div>
++      <details id="mapRecyclePanel" class="card map-recycle"><summary>地图与任务回收站</summary><p>删除后可恢复，原始地图文件和历史版本保留。名称冲突时，请修改名称后恢复。</p><button id="refreshMapRecycle" type="button">刷新回收站</button><h3>已删除地图</h3><div id="mapTrashList" class="manager-list"></div><h3>当前地图的已删除任务</h3><div id="taskTrashList" class="manager-list"></div></details>
+     </section>
+     <section id="diagnosticsPanel" data-workspace-panel="diagnostics" class="card engineering-panel hidden">
+       <div class="card-title"><div><h2>底盘健康 <span class="tag">只读检查</span></h2><p id="diagnosticReason">等待状态反馈</p></div><button id="refreshHealth">刷新检查</button></div>
+--- before/web/style.css
++++ candidate/web/style.css
+@@ -154,3 +154,6 @@
+ @media(max-width:1150px){.drive-map-body{grid-template-columns:minmax(0,1fr) 285px;gap:11px;padding:11px}.drive-map-toolbar{flex-wrap:wrap}.unified-drive-map .map-container{min-height:580px}.navigation-task-grid{grid-template-columns:minmax(0,1fr) 290px}}
+ @media(max-width:900px){.drive-map-body{grid-template-columns:1fr}.drive-map-body .controls{display:grid;grid-template-columns:1fr 1fr;align-items:start}.unified-drive-map .map-container{min-height:450px}.navigation-task-grid{grid-template-columns:1fr}.task-point-editor{border-left:0;border-top:1px solid var(--line)}.navigation-task-footer{flex-wrap:wrap}.localization-popover{left:auto;right:0}}
+ @media(max-width:600px){.drive-map-heading{padding:14px 12px 10px;gap:8px;align-items:flex-start}.drive-map-heading h2{font-size:13px;flex-wrap:wrap}.drive-map-heading .tag{font-size:8px}.nav-status-menu #h7NavStatus{max-width:100px}.drive-map-toolbar{padding:0 12px 11px;gap:9px}.drive-map-toolbar button,.map-tool-menu>summary{font-size:10px;padding:7px 9px;min-height:31px}.map-primary-tools,.map-selection-tools{gap:5px}.drive-map-body{padding:9px;gap:10px}.drive-map-body .controls{grid-template-columns:1fr}.unified-drive-map .map-container{min-height:360px}.localization-popover{position:fixed;left:12px;right:12px;top:145px;width:auto;max-height:72vh;overflow-y:auto}.view-popover{left:auto;right:0;width:245px}.status-popover{position:fixed;right:12px;top:115px;width:calc(100vw - 24px);max-width:none}.task-identity-form{grid-template-columns:minmax(0,1fr) 76px}.task-identity-form button{grid-column:1/-1}.task-header-actions{flex-direction:column;gap:8px;align-items:flex-end}.task-editor-main,.task-point-editor{padding:14px}.navigation-task-footer{padding:14px}.task-execution-actions{flex-wrap:wrap}.task-execution-actions button{font-size:10px;padding:8px 10px}.navigation-task-settings{padding:0 14px}.navigation-task-note{padding:0 14px 12px}.map-bottom{font-size:9px}}
++
++/* Map overlay repair and distinct manual / Nav2 interactions. */
++.map-alignment-notice{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 16px;background:#fff8e9;border-top:1px solid #eeddb8;color:#755524;font-size:12px}.map-alignment-notice>span{flex:1 1 300px}.map-alignment-notice button{font-size:12px;padding:7px 10px}.display-align{cursor:crosshair!important}.control-modes{grid-template-columns:repeat(3,minmax(0,1fr))}.manual-point-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 18px 16px}.manual-point-fields>button,.manual-point-fields>p{grid-column:1/-1}.manual-point-fields label{display:flex;flex-direction:column;gap:5px;font-size:12px}.manual-point-fields input,.manual-point-fields select{min-width:0;width:100%}.manual-point-fields p{font-size:11px;line-height:1.6;color:var(--muted)}.navigation-preparation{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:10px 18px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}.map-management-actions{display:flex;justify-content:flex-end;margin:12px 0}.map-recycle{margin:18px 0;padding:16px}.map-recycle>summary{cursor:pointer;font-weight:600}.map-recycle p{font-size:12px;color:var(--muted)}.restore-row,.task-list-row{display:flex;gap:8px;align-items:center}.restore-row input,.task-list-row>button:first-child{flex:1;min-width:0}.task-list-row>button:last-child{flex:0 0 auto;color:#b44758}html[data-theme=dark] .map-alignment-notice{background:#30291b;color:#e3c590;border-color:#5d4f32}@media(max-width:600px){.navigation-preparation{align-items:flex-start;flex-direction:column}.map-alignment-notice>span{flex-basis:100%}}
+--- before/web/app.js
++++ candidate/web/app.js
+@@ -260,6 +260,7 @@
+   localStorage.setItem('norco-web-settings',JSON.stringify(settings));
+ }
+ 
++let manualPointPicking=false;
+ function readTaskSupervision() {
+   const text=byId('pointSupervisionSeconds').value.trim(), value=Number(text);
+   const minimum=Math.max(1,metadata?.point_supervision_timeout_min_s ?? 1), maximum=metadata?.point_supervision_timeout_max_s ?? 30;
+@@ -312,6 +313,7 @@
+ }
+ 
+ function paintHeld() {
++  const pointToggle=byId('manualPointToggle');if(pointToggle){pointToggle.disabled=!canControl;pointToggle.textContent=manualPointPicking?'结束点选直达':'开启点选直达';pointToggle.setAttribute('aria-pressed',String(manualPointPicking));}
+   for(const button of driveButtons) {
+     button.classList.toggle('pressed',Boolean(active && button.dataset.drive===active.action));
+     button.disabled=!canControl || Boolean(active && (active.timed || active.target));
+@@ -395,7 +397,7 @@
+   }
+   if(!canControl || performance.now()-latestControlAt>500) {toast(readinessMessage());return;}
+   if(options.target) {
+-    try {options={...options,supervision_timeout_s:readTaskSupervision()};}
++    try {options={...options,supervision_timeout_s:options.supervision_timeout_s ?? readTaskSupervision()};}
+     catch(error){toast(error.message);return;}
+   }
+   if(active)stopHeld();
+@@ -525,11 +527,43 @@
+   stopHeld();try{await pendingRelease;await api('/api/logout',{});}catch(_){}showLogin();
+ });
+ for(const button of document.querySelectorAll('[data-control-mode]'))button.addEventListener('click',()=>{
+-  stopHeld();controlMode=button.dataset.controlMode;
++  stopHeld();manualPointPicking=false;controlMode=button.dataset.controlMode;
+   for(const item of document.querySelectorAll('[data-control-mode]'))item.classList.toggle('selected',item===button);
+   byId('timedFields').classList.toggle('hidden',controlMode!=='timed');
+-  byId('remoteHint').textContent=controlMode==='timed'?'设置时长，点击方向运行':'按住运动，松开停车';
+-});
++  byId('manualPointFields').classList.toggle('hidden',controlMode!=='point');byId('manualDriveGrid').classList.toggle('hidden',controlMode==='point');
++  byId('manualPointToggle').disabled=!canControl;
++  byId('remoteHint').textContent=controlMode==='point'?'编码器到点直达；点击地图即运动':controlMode==='timed'?'设置时长，点击方向运行':'按住运动，松开停车';
++});
++byId('manualPointHeadingMode').addEventListener('change',()=>{byId('manualPointYaw').disabled=byId('manualPointHeadingMode').value!=='fixed';});
++byId('manualPointToggle').addEventListener('click',()=>{
++  if(controlMode!=='point')return;
++  stopHeld();manualPointPicking=!manualPointPicking;
++  if(manualPointPicking){window.TulayMapManager?.setPicking(false);if(window.TulayH7)window.TulayH7.pickingInitial=false;if(window.TulayNavigation)window.TulayNavigation.pickingAlignment=false;}
++  byId('manualPointToggle').textContent=manualPointPicking?'结束点选直达':'开启点选直达';byId('manualPointToggle').setAttribute('aria-pressed',String(manualPointPicking));
++  toast(manualPointPicking?'已开启手动到点：点击地图即运动，不按地图障碍物绕行':'已结束手动到点');
++});
++byId('manualPointStop').addEventListener('click',()=>{manualPointPicking=false;byId('manualPointToggle').textContent='开启点选直达';globalOperation('stop');});
++function manualPointTarget(clicked){
++  try{
++    if(!odomFresh || !rawOdom || performance.now()-rawOdomObservedAt>500)throw new Error('请等待新鲜编码器数据');
++    const text=byId('manualPointSupervisionSeconds').value.trim(),seconds=Number(text);
++    if(!text || !Number.isFinite(seconds) || seconds<1 || seconds>30)throw new Error('手动到点监督时间需为 1 至 30 秒');
++    const fixed=byId('manualPointHeadingMode').value==='fixed',degrees=Number(byId('manualPointYaw').value);
++    if(fixed && (!byId('manualPointYaw').value.trim() || !Number.isFinite(degrees) || Math.abs(degrees)>180))throw new Error('请输入有效的到点角度');
++    const yaw=fixed?degrees*Math.PI/180:0;let target;
++    if(mapFrameActive()){
++      const converted=window.TulayNavigation?.mapToWheel(clicked.x,clicked.y,yaw,window.TulayDriveMap.view());
++      if(!converted)throw new Error('此地图还没有对齐，请先手动对齐显示或完成地图定位');
++      target={x_m:converted.x_m,y_m:converted.y_m};if(fixed)target.yaw_rad=converted.yaw_rad;
++    }else{
++      const o=displayOrigin || {x:0,y:0,yaw:0},c=Math.cos(o.yaw),s=Math.sin(o.yaw);
++      target={x_m:o.x+c*clicked.x-s*clicked.y,y_m:o.y+s*clicked.x+c*clicked.y};if(fixed)target.yaw_rad=Math.atan2(Math.sin(o.yaw+yaw),Math.cos(o.yaw+yaw));
++    }
++    const maximum=metadata?.max_point_distance_m ?? 5,distance=Math.hypot(target.x_m-rawOdom.x_m,target.y_m-rawOdom.y_m);
++    if(distance>maximum)throw new Error('手动直达单次最多 '+maximum+' m，当前距离 '+distance.toFixed(2)+' m');
++    startHeld('point','manual-point',{target,supervision_timeout_s:seconds});
++  }catch(error){toast(error.message);}
++}
+ for(const button of driveButtons) {
+   button.addEventListener('pointerdown',(event)=>{
+     if(controlMode!=='hold')return;
+@@ -718,6 +752,8 @@
+ function mapFrameActive(){return Boolean(window.TulayNavigation?.frameMode==='map' || window.TulayNavigation?.savedMap);}
+ function mapControlAllowed(){return !mapFrameActive() || window.TulayNavigation?.canOverlay?.()===true;}
+ window.TulayDriveMap={
++  motionActive(){return Boolean(active);},
++  cancelManualPointSelection(){manualPointPicking=false;if(active?.source==='manual-point')stopHeld();byId('manualPointToggle').textContent='开启点选直达';},
+   poseAt(at){
+     if(!odomFresh || performance.now()-rawOdomObservedAt>500 || !odomHistory.length || !Number.isFinite(at))return null;
+     const first=odomHistory[0],last=odomHistory.at(-1);
+@@ -733,12 +769,14 @@
+   view(){
+     const mapFrame=mapFrameActive(),view={process:baseProcess,offline:mapFrame,fresh:odomFresh && performance.now()-rawOdomObservedAt<=500,
+       scale:camera.scale,originYaw:mapFrame?0:(displayOrigin?.yaw || 0),poseAt:at=>this.poseAt(at)};
+-    if(mapFrame)view.mapAlignment=window.TulayNavigation?.alignment?.(view) || null;
++    if(mapFrame){view.controlAlignment=window.TulayNavigation?.alignment?.(view) || null;view.mapAlignment=window.TulayNavigation?.displayAlignment?.(view) || view.controlAlignment;}
++    view.currentPose=()=>view.fresh && rawOdom?view.toDisplay(rawOdom.x_m,rawOdom.y_m,rawOdom.yaw_rad):null;
+     view.toDisplay=(x,y,yaw=0)=>mapFrame?window.TulayNavigation?.wheelToMap?.(x,y,yaw,view):displayPosition(x,y,yaw);
+     return view;
+   },
+   changeFrame(offline){
+     if(active){toast('请先停车，再打开或切换保存地图');return false;}
++    manualPointPicking=false;byId('manualPointToggle').textContent='开启点选直达';byId('manualPointToggle').setAttribute('aria-pressed','false');
+     pointSelectionSerial++;mapSelect=false;dragging=null;if(window.TulayMapManager)window.TulayMapManager.picking=false;
+     byId('mapGoalToggle').textContent='地图加点';byId('mapGoalToggle').setAttribute('aria-pressed','false');
+     byId('editRoute').setAttribute('aria-pressed','false');canvas.classList.remove('select-goal');
+@@ -769,7 +807,16 @@
+   if(camera.fitted)fitTrail();
+   drawMap();
+ }
++let mapDrawPending=false,mapDrawLast=-Infinity;
+ function drawMap() {
++  if(typeof requestAnimationFrame!=='function'){paintMap();return;}
++  if(mapDrawPending)return;
++  mapDrawPending=true;
++  const paint=()=>requestAnimationFrame(()=>{mapDrawPending=false;mapDrawLast=performance.now();paintMap();});
++  const delay=Math.max(0,50-(performance.now()-mapDrawLast));
++  if(delay>0)setTimeout(paint,delay);else paint();
++}
++function paintMap() {
+   const bounds=canvas.getBoundingClientRect();if(bounds.width<=0 || bounds.height<=0)return;
+   const palette=window.TulayConsole?.mapPalette() || {grid:"#dae4e8",axis:"#a3b7bf",label:"#8a9ea5",path:"#8d9b64",route:"#c98c42",routeFill:"#fff9ed",routeText:"#8c591e",trail:"#2caa91",start:"#fff",target:"#d38b28",targetFill:"#d38b2820",heading:"#bd7418",aura:"#087f7a13",wheel:"#2d4f59",car:"#087f7a",carStroke:"#fff",carArrow:"#c3ede4"};
+   const ratio=window.devicePixelRatio || 1,w=canvas.width/ratio,h=canvas.height/ratio;
+@@ -870,15 +917,15 @@
+   const editable=window.TulayMapManager?.editable?.()===true;
+   byId('goalHeadingMode').disabled=localPreview || running || !editable;
+   byId('goalYaw').disabled=localPreview || running || !fixed || !editable;
+-  byId('useCurrentHeading').disabled=localPreview || running || !window.TulayNavigation?.value?.pose || !editable;
+-  byId('goalHeadingHint').textContent=fixed?'新导航点采用填写的角度，已有点可单独编辑。':'新导航点采用当前地图车头朝向。';
++  byId('useCurrentHeading').disabled=localPreview || running || !window.TulayDriveMap?.view?.().currentPose?.() || !editable;
++  byId('goalHeadingHint').textContent=fixed?'新导航点采用填写的角度，已有点可单独编辑。':byId('goalHeadingMode').value==='none'?'新导航点只要求到达位置，不限定最终朝向。':'新导航点采用当前显示的车头朝向。';
+   byId('mapGoalHint').textContent=window.TulayMapManager?.picking?'点击地图按顺序添加导航点':'拖动平移 · 滚轮缩放';
+ }
+ byId('goalHeadingMode').addEventListener('change',updateGoalHeadingControls);
+ byId('useCurrentHeading').addEventListener('click',()=>{
+-  const p=window.TulayNavigation?.value?.pose;
++  const p=window.TulayDriveMap?.view?.().currentPose?.();
+   if(!p){toast('请等待有效的地图车头朝向');return;}
+-  byId('goalHeadingMode').value='fixed';byId('goalYaw').value=number(p.yaw_rad*180/Math.PI,1);
++  byId('goalHeadingMode').value='fixed';byId('goalYaw').value=number(p.yaw*180/Math.PI,1);
+   updateGoalHeadingControls();toast('已填入当前地图朝向');
+ });
+ byId('mapGoalToggle').addEventListener('click',()=>window.TulayMapManager?.setPicking(!window.TulayMapManager.picking));
+@@ -891,7 +938,7 @@
+ }
+ canvas.addEventListener('pointerdown',event=>{
+   if(event.button!==0)return;
+-  dragging={x:event.clientX,y:event.clientY,cx:camera.x,cy:camera.y,moved:false,initial:Boolean(window.TulayH7?.pickingInitial)};
++  dragging={x:event.clientX,y:event.clientY,cx:camera.x,cy:camera.y,moved:false,initial:Boolean(window.TulayH7?.pickingInitial || window.TulayNavigation?.pickingAlignment),displayAlignment:Boolean(window.TulayNavigation?.pickingAlignment)};
+   canvas.setPointerCapture(event.pointerId);
+ });
+ canvas.addEventListener('pointermove',event=>{
+@@ -907,19 +954,21 @@
+     if(!press.moved){toast('请从小车实际位置按住拖向车头方向');return;}
+     const start=displayPointFromCanvas(press.x,press.y),end=displayPointFromCanvas(event.clientX,event.clientY);
+     if(Math.hypot(end.x-start.x,end.y-start.y)<.001){toast('拖动方向太短，请关闭网格吸附或拖长一些');return;}
+-    window.TulayH7?.setInitial(start,Math.atan2(end.y-start.y,end.x-start.x));return;
++    const yaw=Math.atan2(end.y-start.y,end.x-start.x);
++    if(press.displayAlignment)window.TulayNavigation?.setDisplayAlignment(start,yaw);else window.TulayH7?.setInitial(start,yaw);return;
+   }
+   if(press.moved)return;
+   const clicked=displayPointFromCanvas(event.clientX,event.clientY),manager=window.TulayMapManager;
++  if(controlMode==='point' && manualPointPicking){manualPointTarget(clicked);return;}
+   if(!manager?.picking){
+     const label=byId('navCursor');if(label)label.textContent=(mapFrameActive()?'地图':'里程计')+'：X '+clicked.x.toFixed(3)+' m，Y '+clicked.y.toFixed(3)+' m';return;
+   }
+   if(!mapFrameActive() || !manager.mapOnDrive()){toast('请先打开保存地图');return;}
+   try{
+-    const fixed=byId('goalHeadingMode').value==='fixed',text=byId('goalYaw').value.trim(),degrees=Number(text);
++    const mode=byId('goalHeadingMode').value,fixed=mode==='fixed',text=byId('goalYaw').value.trim(),degrees=Number(text);
+     if(fixed && (!text || !Number.isFinite(degrees) || degrees < -180 || degrees > 180))throw new Error('朝向请输入 -180 至 180 度');
+-    const yaw=fixed?degrees*Math.PI/180:window.TulayNavigation?.value?.pose?.yaw_rad;
+-    if(!Number.isFinite(yaw))throw new Error('未定位时请在任务设置中指定角度');
++    const yaw=mode==='none'?null:fixed?degrees*Math.PI/180:window.TulayDriveMap.view().currentPose()?.yaw;
++    if(yaw!==null && !Number.isFinite(yaw))throw new Error('当前朝向不可用，可选择“不指定角度”');
+     manager.addDrivePoint({x_m:clicked.x,y_m:clicked.y,yaw_rad:yaw});
+   }catch(error){toast(error.message);}
+ });
+--- before/web/navigation.js
++++ candidate/web/navigation.js
+@@ -3,26 +3,68 @@
+ window.TulayNavigation={
+   active:false,busy:false,timer:null,epoch:0,request:null,value:null,image:null,version:null,
+   mode:'cloud',frameMode:'odom',savedMap:null,liveValue:null,cloud:null,cloudBusy:false,mapAnchor:null,encoderOnly:false,
++  pickingAlignment:false,manualAlignment:null,lastDisplayAlignment:null,
+   byId(id){return document.getElementById(id);},
+   setup(){
+     this.checkViews=new WeakMap();
+     this.byId('navFitMap').addEventListener('click',()=>this.fit());
+-    for(const id of ['navShowScan','navShowRobot'])this.byId(id).addEventListener('change',()=>this.draw());
++    this.byId('navShowRobot').addEventListener('change',()=>this.draw());
++    this.byId('navShowScan').addEventListener('change',()=>{
++      if(this.active && this.wantsCloud())this.pollCloud();
++      else{clearTimeout(this.cloudTimer);this.cloudRequest?.abort();}
++      this.draw();
++    });
+     this.byId('encoderView')?.addEventListener('click',()=>this.showEncoderView());
++    for(const id of ['alignDisplay','alignDisplayMenu'])this.byId(id)?.addEventListener('click',()=>this.startDisplayAlignment());
++    this.byId('clearDisplayAlignment')?.addEventListener('click',()=>this.clearDisplayAlignment());
++    this.byId('viewCurrentMapping')?.addEventListener('click',()=>this.showLiveMap());
++    this.byId('applyDisplayAlignment')?.addEventListener('click',()=>{
++      const values=['initialPoseX','initialPoseY','initialPoseYaw'].map(id=>this.byId(id).value.trim()),numbers=values.map(Number);
++      if(values.some(v=>v==='') || !numbers.every(Number.isFinite) || Math.abs(numbers[2])>180){this.notify('请填写车辆在此地图中的 X、Y 和 -180 至 180 度朝向');return;}
++      if(this.startDisplayAlignment())this.setDisplayAlignment({x:numbers[0],y:numbers[1]},numbers[2]*Math.PI/180);
++    });
+     document.addEventListener('visibilitychange',()=>{if(document.hidden)this.deactivate();else if(window.TulayConsole.view==='drive')this.activate();});
+     setTimeout(()=>{if(typeof authenticated!=='undefined' && authenticated && window.TulayConsole.view==='drive')this.activate();},0);
+   },
+-  wantsCloud(){return this.mode==='cloud';},
++  wantsCloud(){return this.mode==='cloud' && this.byId('navShowScan').checked!==false;},
++  pollDelay(){return window.TulayDriveMap?.motionActive?.()?300:200;},
+   activate(){if(this.active)return;this.active=true;this.resize();this.poll();if(this.wantsCloud())this.pollCloud();},
+-  deactivate(){this.active=false;this.epoch++;clearTimeout(this.timer);clearTimeout(this.expireTimer);clearTimeout(this.cloudTimer);this.request?.abort();this.cloudRequest?.abort();},
++  deactivate(){this.active=false;this.epoch++;clearTimeout(this.timer);clearTimeout(this.expireTimer);this.expireTimer=null;clearTimeout(this.cloudTimer);this.request?.abort();this.cloudRequest?.abort();},
+   resize(){window.TulayDriveMap?.resize();},
+-  resetFrame(){this.mapAnchor=null;if(this.cloud)this.cloud.anchor=null;},
++  resetFrame(){this.mapAnchor=null;this.lastDisplayAlignment=null;this.manualAlignment=null;this.pickingAlignment=false;if(this.cloud)this.cloud.anchor=null;},
++  savedKey(){return this.savedMap?this.savedMap.id+':'+this.savedMap.revision:'';},
++  displayKey(){return this.savedKey() || 'live:'+(this.liveValue?.map?.source_reference || this.liveValue?.map?.version || '');},
++  notify(text){if(typeof toast==='function')toast(text);},
++  startDisplayAlignment(){
++    const view=window.TulayDriveMap?.view();
++    if(!this.savedMap || !this.image || !view?.fresh){this.notify('请先打开保存地图，并等待新鲜编码器数据');return false;}
++    if(window.TulayDriveMap?.motionActive?.()){this.notify('请先停车，再对齐显示位置');return false;}
++    if(window.TulayH7?.activeJob || this.liveValue?.gateway?.active_job || this.liveValue?.gateway?.operation_job){this.notify('请先结束当前任务再调整显示');return false;}
++    this.pickingAlignment=true;if(window.TulayH7)window.TulayH7.pickingInitial=false;
++    window.TulayDriveMap?.cancelManualPointSelection?.();
++    window.TulayMapManager?.setPicking?.(false);this.byId('mapViewTools').open=false;
++    this.byId('map').classList.add('display-align');this.notify('在地图上的小车实际位置按住，向车头方向拖动；仅调整显示');this.draw();return true;
++  },
++  setDisplayAlignment(position,yaw){
++    const view=window.TulayDriveMap?.view(),wheel=view?.poseAt(performance.now());
++    if(!this.pickingAlignment || !this.savedMap || !view?.fresh || !wheel || ![position?.x,position?.y,yaw].every(Number.isFinite)){
++      this.notify('缺少有效位置或新鲜编码器数据，请重新对齐');return false;
++    }
++    this.manualAlignment={key:this.savedKey(),process:view.process,frame:this.align({x_m:position.x,y_m:position.y,yaw_rad:yaw},wheel)};
++    this.byId('initialPoseX').value=position.x.toFixed(3);this.byId('initialPoseY').value=position.y.toFixed(3);this.byId('initialPoseYaw').value=(yaw*180/Math.PI).toFixed(1);
++    this.pickingAlignment=false;this.lastDisplayAlignment=null;this.byId('map').classList.remove('display-align');
++    this.byId('navShowRobot').checked=true;this.setMode('cloud');this.notify('已手动对齐显示；正式导航仍需地图定位');return true;
++  },
++  clearDisplayAlignment(){
++    this.manualAlignment=null;this.lastDisplayAlignment=null;this.pickingAlignment=false;this.byId('map').classList.remove('display-align');this.draw();
++  },
+   selectSaved(map){
+     const changed=(this.savedMap?.id || null)!==(map?.id || null) || this.savedMap?.revision!==map?.revision;
+     if(map && changed && window.TulayMapManager?.canChangeMap?.(map)===false)return false;
+     const frame=map || this.liveValue?.map?'map':'odom';
+     const frameChanged=frame!==this.frameMode;
+     if((changed || frameChanged) && window.TulayDriveMap?.changeFrame(frame==='map')===false)return false;
++    if(changed || frameChanged)this.resetFrame();
+     if(map && !this.savedMap)this.liveMode=this.mode;
+     this.savedMap=map;this.frameMode=frame;this.encoderOnly=false;this.lastPose=null;this.fitPending=changed || frameChanged;
+     this.byId('returnLiveMap').classList.toggle('hidden',!map);
+@@ -34,7 +76,7 @@
+   },
+   showEncoderView(){
+     if(window.TulayDriveMap?.changeFrame(false)===false)return false;
+-    this.savedMap=null;this.frameMode='odom';this.encoderOnly=true;this.mode='grid';this.mapAnchor=null;
++    this.resetFrame();this.savedMap=null;this.frameMode='odom';this.encoderOnly=true;this.mode='grid';
+     this.byId('mapRenderMode').value='grid';this.byId('returnLiveMap').classList.remove('hidden');
+     this.value=this.forDisplay(this.liveValue || {map:null,pose:null,scan:null,checks:[],reasons:[],data_ready:false});
+     window.TulayMapManager?.refreshControls();window.TulayDriveMap?.refresh();this.draw();return true;
+@@ -49,6 +91,8 @@
+   savedMatches(value){
+     const active=value?.gateway?.active_map;
+     if(active)return Boolean(this.savedMap && active.map_id===this.savedMap.id && active.map_revision===this.savedMap.revision && value?.gateway?.readiness?.map_loaded);
++    const saved=this.savedMap?.source_reference,current=value?.map?.source_reference;
++    if(saved && current)return saved===current && this.savedMap.frame_id===value.map.frame_id;
+     return Boolean(this.savedMap?.source_version && value?.map?.version===this.savedMap.source_version);
+   },
+   forDisplay(value){
+@@ -68,20 +112,23 @@
+   },
+   async pollCloud(){
+     if(!this.active || !this.wantsCloud() || this.cloudBusy)return;
++    if(this.busy){clearTimeout(this.cloudTimer);this.cloudTimer=setTimeout(()=>this.pollCloud(),80);return;}
+     clearTimeout(this.cloudTimer);this.cloudBusy=true;const epoch=this.epoch,start=performance.now();this.cloudRequest=new AbortController();
+     const timeout=setTimeout(()=>this.cloudRequest?.abort(),1400);
+     try{
+-      const response=await fetch('/api/v1/navigation/pointcloud',{signal:this.cloudRequest.signal,cache:'no-store'});
++      const response=await fetch('/api/v1/navigation/pointcloud',{signal:this.cloudRequest.signal,cache:'no-store',priority:'low'});
+       if(!response.ok)throw new Error('点云读取失败');const value=await response.json();
+       if(epoch===this.epoch && this.wantsCloud() && value.available){value.age_s+=(performance.now()-start)/1000;this.cloud=value;this.cloudAt=performance.now();this.draw();}
+     }catch(_){}finally{clearTimeout(timeout);this.cloudBusy=false;if(this.active && this.wantsCloud())this.cloudTimer=setTimeout(()=>this.pollCloud(),500);}
+   },
+   async poll(){
+     if(!this.active || this.busy || typeof authenticated==='undefined' || !authenticated)return;
++    if(this.cloudBusy){clearTimeout(this.timer);this.timer=setTimeout(()=>this.poll(),50);return;}
+     this.busy=true;const epoch=this.epoch,started=performance.now();this.request=new AbortController();
+     const timeout=setTimeout(()=>this.request?.abort(),1400);
+     try{
+-      const response=await fetch('/api/v1/navigation/status',{signal:this.request.signal,cache:'no-store'});
++      const points=this.mode==='map' && this.byId('navShowScan').checked!==false;
++      const response=await fetch('/api/v1/navigation/status?scan_points='+(points?'1':'0'),{signal:this.request.signal,cache:'no-store',priority:'low'});
+       if(!response.ok)throw new Error('地图数据服务暂不可用');const value=await response.json();
+       if(epoch!==this.epoch)return;
+       const received=performance.now(),latency=(received-started)/1000;
+@@ -89,7 +136,12 @@
+         if(!Number.isFinite(value[key].age_s) || value[key].age_s+latency>.5)value[key]=null;else value[key].age_s+=latency;
+       }
+       for(const row of value.checks || [])if(Number.isFinite(row.age_s))row.age_s+=latency;
+-      this.liveValue=value;this.value=this.forDisplay(value);this.receivedAt=received;this.transportDelayed=false;
++      this.liveValue=value;
++      const sourceReference=value.map?.source_reference;
++      if(sourceReference && this.liveSourceReference && sourceReference!==this.liveSourceReference)this.lastDisplayAlignment=null;
++      if(sourceReference)this.liveSourceReference=sourceReference;
++      if(this.manualAlignment && this.savedMatches(value) && value.data_ready){this.manualAlignment=null;this.lastDisplayAlignment=null;}
++      this.value=this.forDisplay(value);this.receivedAt=received;this.transportDelayed=false;
+       if(value.map && !this.savedMap && !this.encoderOnly && this.frameMode!=='map' && window.TulayDriveMap?.changeFrame(true)!==false){
+         this.frameMode='map';this.fitPending=true;this.mapAnchor=null;
+       }
+@@ -97,7 +149,7 @@
+       if(this.value.pose){this.lastPose={...this.value.pose};this.lastPoseAt=received;}
+       this.paint(this.value);this.loadMap(this.value.map);window.TulayDriveMap?.navigationChanged();this.draw();
+     }catch(error){if(epoch===this.epoch){this.transportDelayed=true;this.draw();this.paint(this.value);}}
+-    finally{clearTimeout(timeout);this.busy=false;if(this.active)this.timer=setTimeout(()=>this.poll(),Math.max(0,100-(performance.now()-started)));}
++    finally{clearTimeout(timeout);this.busy=false;if(this.active)this.timer=setTimeout(()=>this.poll(),Math.max(80,this.pollDelay()-(performance.now()-started)));}
+   },
+   paint(value){
+     this.byId('navViewUpdated').textContent=this.mapError?'地图更新延迟 · 保留上一版地图':this.transportDelayed?'连接延迟 · 保留地图，检查数据年龄':value?'更新于 '+new Date().toLocaleTimeString():'等待ROS数据';
+@@ -146,6 +198,10 @@
+   transform(point,frame){const c=Math.cos(frame.yaw),s=Math.sin(frame.yaw);return {x:frame.x+c*point[0]-s*point[1],y:frame.y+s*point[0]+c*point[1]};},
+   align(source,target){const yaw=target.yaw_rad-source.yaw_rad,c=Math.cos(yaw),s=Math.sin(yaw);return {x:target.x_m-c*source.x_m+s*source.y_m,y:target.y_m-s*source.x_m-c*source.y_m,yaw};},
+   alignment(view){
++    if(this.manualAlignment && (this.manualAlignment.key!==this.savedKey() || this.manualAlignment.process!==view?.process))this.manualAlignment=null;
++    const manual=this.manualAlignment;
++    if(manual && this.frameMode==='map' && view?.fresh && this.image && this.imageMap?.id===this.savedMap?.id && this.imageMap?.revision===this.savedMap?.revision)
++      return {...manual.frame,manual:true};
+     const p=this.value?.pose,elapsed=(performance.now()-(this.receivedAt ?? -Infinity))/1000;
+     if(this.frameMode!=='map' || !this.value?.data_ready || !this.value?.map || !p || p.frame_id!=='map' || this.transportDelayed ||
+        !Number.isFinite(p.age_s) || p.age_s+elapsed>.5 || !view?.fresh)return null;
+@@ -154,14 +210,21 @@
+     const wheel=view.poseAt(this.receivedAt-p.age_s*1000);
+     return wheel?this.align(p,wheel):null;
+   },
+-  canOverlay(){const view=window.TulayDriveMap?.view();return Boolean(view && ('mapAlignment' in view?view.mapAlignment:this.alignment(view)));},
++  displayAlignment(view){
++    const frame=this.alignment(view),key=this.displayKey(),now=performance.now();
++    if(frame){this.lastDisplayAlignment={frame,key,process:view.process,at:now};return frame;}
++    const previous=this.lastDisplayAlignment;
++    if(previous && previous.key===key && previous.process===view?.process && now-previous.at<=1500)return {...previous.frame,stale:true};
++    return null;
++  },
++  canOverlay(){const view=window.TulayDriveMap?.view();return Boolean(view && ('controlAlignment' in view?view.controlAlignment:this.alignment(view)));},
+   wheelToMap(x,y,yaw,view){
+     const frame=view && 'mapAlignment' in view?view.mapAlignment:this.alignment(view);if(!frame)return null;
+     const c=Math.cos(frame.yaw),s=Math.sin(frame.yaw),dx=x-frame.x,dy=y-frame.y,a=yaw-frame.yaw;
+     return {x:c*dx+s*dy,y:-s*dx+c*dy,yaw:Math.atan2(Math.sin(a),Math.cos(a))};
+   },
+   mapToWheel(x,y,yaw,view){
+-    const frame=view && 'mapAlignment' in view?view.mapAlignment:this.alignment(view);if(!frame)return null;
++    const frame=view && 'controlAlignment' in view?view.controlAlignment:this.alignment(view);if(!frame)return null;
+     const p=this.transform([x,y],frame),a=yaw+frame.yaw;
+     return {x_m:p.x,y_m:p.y,yaw_rad:Math.atan2(Math.sin(a),Math.cos(a))};
+   },
+@@ -191,21 +254,26 @@
+       ctx.save();ctx.globalAlpha=this.savedMap?1:.58;ctx.translate(...screen);ctx.rotate(-angle);ctx.translate(0,-m.height*m.resolution_m*view.scale);
+       ctx.scale(m.resolution_m*view.scale,m.resolution_m*view.scale);ctx.imageSmoothingEnabled=false;ctx.drawImage(this.image,0,0);ctx.restore();mapShown=true;
+     }
++    const alignment=this.frameMode==='map'?(view.mapAlignment || this.displayAlignment(view)):null;
+     const cloudFrame=this.cloudBasis(view),age=this.cloud?this.cloud.age_s+(performance.now()-this.cloudAt)/1000:Infinity;
+-    if(this.wantsCloud() && cloudFrame && age<=5 && (this.frameMode!=='map' || this.alignment(view))){
+-      ctx.save();cloudFresh=age<=1;ctx.globalAlpha=cloudFresh ? .85 : .25;
++    if(this.wantsCloud() && cloudFrame && age<=5 && (this.frameMode!=='map' || alignment)){
++      ctx.save();cloudFresh=age<=1 && !alignment?.stale;ctx.globalAlpha=cloudFresh ? .85 : .25;
+       for(const [x,y,z] of this.cloud.points){const s=rawScreen(this.transform([x,y],cloudFrame));if(!s || s[0]<0 || s[0]>w || s[1]<0 || s[1]>h)continue;
+         ctx.fillStyle=cloudFresh?(this.cloud.kind==='laser_scan_2d'?'#178cc5':z<.2?'#b88237':z>1.3?'#8771c3':'#178cc5'):'#87929d';ctx.fillRect(s[0]-1,s[1]-1,2.4,2.4);cloudCount++;
+       }ctx.restore();
+     }
+-    if(this.mode!=='grid' && frame && this.value?.scan && this.byId('navShowScan').checked && (this.frameMode!=='map' || this.alignment(view))){
++    if(this.mode!=='grid' && !this.wantsCloud() && frame && Array.isArray(this.value?.scan?.points) && this.byId('navShowScan').checked && !alignment?.manual && (this.frameMode!=='map' || alignment)){
+       ctx.fillStyle='#e87330';for(const [x,y] of this.value.scan.points){const s=mapScreen(this.transform([x,y],frame));ctx.fillRect(s[0]-1,s[1]-1,2,2);}
+     }
+-    const aligned=this.frameMode==='map' && Boolean(this.alignment(view));
+-    const status=this.frameMode==='map' && !aligned?(!mapShown?'等待地图数据':this.savedMap && !this.savedMatches(this.liveValue)?'地图已显示 · 当前定位未关联此地图':'地图已显示 · 等待新鲜地图定位与里程计对齐'):this.mode==='grid'?'里程计网格':[
++    const aligned=this.frameMode==='map' && Boolean(alignment);
++    const status=alignment?.stale?'显示延迟 · 暂时保留上次对齐，运动仍受新鲜度保护':alignment?.manual?'手动显示对齐 · 编码器 + /scan_merged · 正式导航需真实定位':this.frameMode==='map' && !aligned?(!mapShown?'等待地图数据':this.savedMap && !this.savedMatches(this.liveValue)?'地图未关联当前位置，可手动对齐显示':'地图已显示 · 等待新鲜地图定位与里程计对齐'):this.mode==='grid'?'里程计网格':[
+       mapShown?(this.value?.pose?(this.savedMap?'保存地图已对齐':'建图地图已对齐'):'保留上次地图对齐'):'等待地图定位对齐',
+       this.wantsCloud()?(cloudFrame && age<=5?(this.cloud.sources?.join(' + ') || '点云')+' · '+this.cloud.points.length+' 点 · '+(cloudFresh?Math.round(age*1000)+' ms':'点云已过期'):this.cloud && age<=1?'等待里程计与点云对齐':'等待新鲜点云'):null].filter(Boolean).join(' · ');
+     this.byId('driveLayerStatus').textContent=status;
++    const notice=this.byId('mapAlignmentNotice');
++    if(notice){notice.classList.toggle('hidden',!this.savedMap || (aligned && !alignment.manual && !alignment.stale));
++      this.byId('mapAlignmentHint').textContent=this.pickingAlignment?'在地图上的小车位置按住，向车头方向拖动。仅调整本页显示。':alignment?.manual?'手动显示对齐已启用；导航任务仍需真实定位。':'此地图尚未关联当前位置。可手动对齐查看车体与扫描，或查看当前建图。';
++      this.byId('viewCurrentMapping').disabled=!this.liveValue?.map;this.byId('clearDisplayAlignment').disabled=!this.manualAlignment && !this.pickingAlignment;}
+     const cursor=this.byId('navCursor');
+     if(this.frameMode==='map' && /^(保存地图|实时地图) map 坐标 · /.test(cursor.textContent))
+       cursor.textContent=(this.savedMap?'保存地图':'实时地图')+' map 坐标 · '+(aligned?'定位已对齐，可开启选点':'等待定位关联');
+@@ -222,7 +290,7 @@
+       const cloudFrame=this.cloudBasis(view);if(cloudFrame && this.cloud.age_s+(performance.now()-this.cloudAt)/1000<=1)drive.fitRawPoints(this.cloud.points.map(p=>{const v=this.transform(p,cloudFrame);return [v.x,v.y];}));
+     }
+   },
+-  draw(){this.expireData();window.TulayDriveMap?.draw();clearTimeout(this.expireTimer);if(this.active)this.expireTimer=setTimeout(()=>this.draw(),150);},
++  draw(){this.expireData();window.TulayDriveMap?.draw();if(this.active && !this.expireTimer)this.expireTimer=setTimeout(()=>{this.expireTimer=null;this.draw();},150);},
+   expireData(){
+     const elapsed=(performance.now()-(this.receivedAt ?? -Infinity))/1000;let expired=false;
+     for(const key of ['pose','scan'])if(this.value?.[key] && this.value[key].age_s+elapsed>.5){this.value[key]=null;expired=true;}
+--- before/web/map_manager.js
++++ candidate/web/map_manager.js
+@@ -7,6 +7,7 @@
+   async attempt(action){try{return await action();}catch(error){toast(error.message);return null;}},
+   button(text,action){const b=document.createElement('button');b.type='button';b.textContent=text;b.addEventListener('click',()=>this.attempt(action));return b;},
+   key(map=this.map){return map?map.id+':'+map.revision:'';},
++  nameKey(value){return String(value).normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();},
+   locked(){return Boolean(this.savePromise || window.TulayH7?.activeJob || window.TulayNavigation?.liveValue?.gateway?.active_job);},
+   editable(){return Boolean(this.map && this.map.revision===(this.map.latest_revision ?? this.map.revision) && !this.locked());},
+   mapOnDrive(){return Boolean(this.map && this.key()===this.key(window.TulayNavigation?.savedMap));},
+@@ -50,6 +51,11 @@
+       this.map.name=value.map.name;this.byId('managedMapTitle').textContent=this.map.name;await this.refreshCatalog();this.refreshControls();
+     }));
+     this.byId('newWaypoint').addEventListener('click',()=>this.newPoint());
++    this.byId('waypointHeadingMode').addEventListener('change',()=>this.updatePointHeading());
++    this.byId('addCurrentWaypoint').addEventListener('click',()=>this.attempt(()=>this.addCurrentPoint()));
++    this.byId('deleteManagedMap').addEventListener('click',()=>this.attempt(()=>this.deleteCurrentMap()));
++    this.byId('refreshMapRecycle').addEventListener('click',()=>this.attempt(()=>this.refreshRecycle()));
++    this.byId('mapRecyclePanel').addEventListener('toggle',()=>{if(this.byId('mapRecyclePanel').open)this.attempt(()=>this.refreshRecycle());});
+     this.byId('waypointForm').addEventListener('submit',event=>{event.preventDefault();this.attempt(()=>this.savePoint());});
+     this.byId('addWaypointToTask').addEventListener('click',()=>this.attempt(()=>this.addFormPoint()));
+     this.byId('newMapTask').addEventListener('click',()=>{if(this.locked())return;this.newTask();});
+@@ -94,7 +100,7 @@
+     rosSelect.value=(ros.maps || []).includes(previousRos)?previousRos:'';
+     for(const id of ['managedMapSelect','driveMapSelect']){
+       const select=this.byId(id),previous=select.value;select.replaceChildren();const empty=document.createElement('option');empty.value='';empty.textContent=this.maps.length?'请选择保存地图':'暂无保存地图';select.append(empty);
+-      for(const map of this.maps){const option=document.createElement('option');option.value=map.id;option.textContent=map.name+' · v'+map.revision;select.append(option);}
++      for(const map of this.maps){const option=document.createElement('option');option.value=map.id;const repeated=this.maps.filter(other=>this.nameKey(other.name)===this.nameKey(map.name)).length>1;option.textContent=map.name+' · v'+map.revision+(repeated?' · '+map.id.slice(0,6):'');select.append(option);}
+       select.value=this.maps.some(map=>map.id===previous)?previous:'';
+     }
+     if(this.map)this.byId('managedMapSelect').value=this.map.id;
+@@ -127,22 +133,39 @@
+     if(this.key(window.TulayNavigation?.savedMap)!==key)window.TulayNavigation.selectSaved(this.map);
+     return this.map;
+   },
+-  newPoint(){this.pointId=null;this.pendingPoint=null;for(const id of ['waypointName','waypointX','waypointY'])this.byId(id).value='';this.byId('waypointYaw').value='0';this.byId('waypointKind').value='navigation';this.draw();},
++  updatePointHeading(){const fixed=this.byId('waypointHeadingMode').value==='fixed';this.byId('waypointYaw').disabled=!fixed;this.byId('waypointYaw').required=fixed;},
++  newPoint(){this.pointId=null;this.pendingPoint=null;for(const id of ['waypointName','waypointX','waypointY'])this.byId(id).value='';this.byId('waypointYaw').value='0';this.byId('waypointHeadingMode').value='none';this.updatePointHeading();this.byId('waypointKind').value='navigation';this.draw();},
++  newPointYaw(current=null){
++    const mode=this.byId('goalHeadingMode').value;if(mode==='none')return null;
++    if(mode==='fixed'){
++      const text=this.byId('goalYaw').value.trim(),degrees=Number(text);
++      if(!text || !Number.isFinite(degrees) || Math.abs(degrees)>180)throw new Error('请填写 -180 至 180 度');return degrees*Math.PI/180;
++    }
++    const pose=current || window.TulayDriveMap?.view?.().currentPose?.() || window.TulayNavigation?.value?.pose;
++    const yaw=pose?.yaw ?? pose?.yaw_rad;if(!Number.isFinite(yaw))throw new Error('当前车头朝向不可用，可选择“不指定角度”');return yaw;
++  },
++  addCurrentPoint(){
++    const view=window.TulayDriveMap?.view?.(),pose=view?.currentPose?.();
++    if(!view?.fresh || !window.TulayNavigation?.canOverlay?.() || !pose || ![pose.x,pose.y].every(Number.isFinite))throw new Error('请先完成地图定位或手动显示对齐，并等待新鲜里程计');
++    this.addDrivePoint({x_m:pose.x,y_m:pose.y,yaw_rad:this.newPointYaw(pose)});
++  },
+   pointFromForm(){
+     if(!this.editable())throw new Error('请先打开当前版本地图，任务执行时不能编辑');
+-    const fields=['waypointX','waypointY','waypointYaw'].map(id=>this.byId(id).value.trim());
++    const fixed=this.byId('waypointHeadingMode').value==='fixed';
++    const fields=(fixed?['waypointX','waypointY','waypointYaw']:['waypointX','waypointY']).map(id=>this.byId(id).value.trim());
+     if(fields.some(value=>value==='') || fields.some(value=>!Number.isFinite(Number(value))))throw new Error('请填写有效的 X、Y 和朝向');
+-    const [x,y,degrees]=fields.map(Number);if(degrees < -180 || degrees > 180)throw new Error('朝向需在 -180 至 180 度');
++    const [x,y,degrees]=fields.map(Number);if(fixed && (degrees < -180 || degrees > 180))throw new Error('朝向需在 -180 至 180 度');
+     if(!this.inside({x,y}))throw new Error('点位超出地图范围');
+-    return {id:this.pointId || this.id(),name:this.byId('waypointName').value.trim() || '任务点 '+(this.steps.length+1),x,y,yaw:degrees*Math.PI/180,kind:this.byId('waypointKind').value};
++    return {id:this.pointId || this.id(),name:this.byId('waypointName').value.trim() || '任务点 '+(this.steps.length+1),x,y,yaw:fixed?degrees*Math.PI/180:null,kind:this.byId('waypointKind').value};
+   },
+   selectPoint(identity,index=null){
+     const point=this.points.find(p=>p.id===identity);if(!point)return;
+     this.pointId=identity;if(index!==null)this.selectedStep=index;else this.selectedStep=this.steps.indexOf(identity);
+     this.byId('waypointName').value=point.name;this.byId('waypointX').value=Number(point.x.toFixed(3));this.byId('waypointY').value=Number(point.y.toFixed(3));
+     this.byId('waypointYaw').value=point.yaw===null?'':Number((point.yaw*180/Math.PI).toFixed(1));this.byId('waypointKind').value=point.kind;
++    this.byId('waypointHeadingMode').value=point.yaw===null?'none':'fixed';this.updatePointHeading();
+     this.pendingPoint={x:point.x,y:point.y};
+-    if(point.yaw!==null && this.mapOnDrive())window.TulayH7?.chooseGoal({x_m:point.x,y_m:point.y,yaw_rad:point.yaw});
++    if(this.mapOnDrive())window.TulayH7?.chooseGoal({x_m:point.x,y_m:point.y,yaw_rad:point.yaw});
+     this.paintSteps();this.draw();window.TulayDriveMap?.draw();
+   },
+   upsertPoint(point){const index=this.points.findIndex(p=>p.id===point.id);if(index<0)this.points.push(point);else this.points[index]=point;},
+@@ -151,14 +174,17 @@
+     if(this.steps.length>=20)throw new Error('一条任务最多20个点');
+     if(!this.editable() || !this.mapOnDrive())throw new Error('请先打开保存地图再添加导航点');
+     if(!this.inside({x:pose.x_m,y:pose.y_m}))throw new Error('点位超出地图范围');
+-    if(!Number.isFinite(pose.yaw_rad))throw new Error('请选择有效的导航点朝向');
++    if(pose.yaw_rad!==null && !Number.isFinite(pose.yaw_rad))throw new Error('请选择有效的导航点朝向');
+     const point={id:this.id(),name:'任务点 '+(this.steps.length+1),x:Number(pose.x_m.toFixed(3)),y:Number(pose.y_m.toFixed(3)),yaw:pose.yaw_rad,kind:'navigation',_draft:true};
+     this.upsertPoint(point);this.appendStep(point.id);this.paintPoints();
+   },
+   appendStep(identity){
+     if(!this.editable())throw new Error('当前不能编辑导航任务');if(this.steps.length>=20)throw new Error('一条任务最多20个点');
+     this.steps.push(identity);this.selectedStep=this.steps.length-1;this.taskDirty=true;
+-    if(!this.byId('mapTaskName').value.trim())this.byId('mapTaskName').value='导航任务';
++    if(!this.byId('mapTaskName').value.trim()){
++      let name='导航任务',number=2;while(this.tasks.some(task=>this.nameKey(task.name)===this.nameKey(name)))name='导航任务 '+number++;
++      this.byId('mapTaskName').value=name;
++    }
+     this.selectPoint(identity,this.selectedStep);toast('已添加第 '+this.steps.length+' 个导航点');
+   },
+   async savePoint(){
+@@ -187,6 +213,7 @@
+   setPicking(value){
+     if(value && (!this.editable() || !this.mapOnDrive())){toast('请先打开保存地图');return;}
+     this.picking=Boolean(value);if(this.active && value)this.byId('mapEditTool').value='point';
++    if(value){window.TulayDriveMap?.cancelManualPointSelection?.();if(window.TulayNavigation)window.TulayNavigation.pickingAlignment=false;if(window.TulayH7)window.TulayH7.pickingInitial=false;}
+     this.refreshControls();this.byId('map').classList.toggle('select-goal',this.picking);
+     toast(this.picking?'点击地图按顺序添加导航点，尚不运动':'已结束地图加点');
+   },
+@@ -198,9 +225,12 @@
+     this.byId('routeSummary').textContent=this.map?(count+' 个导航点 · '+(this.taskDirty?'未保存更改':this.taskId?'已保存':'新任务')):'打开保存地图后，在地图上添加导航点。';
+     for(const id of ['mapGoalToggle','editRoute']){const button=this.byId(id);button.disabled=!editable || !this.mapOnDrive();button.textContent=this.picking?'加点中 · 点击结束':'地图加点';button.setAttribute('aria-pressed',String(this.picking));}
+     this.byId('snapGrid').disabled=!editable;this.byId('undoRoute').disabled=!editable || !count;this.byId('clearRoute').disabled=!editable || !count;
++    this.byId('addCurrentWaypoint').disabled=!editable || !this.mapOnDrive();
++    this.byId('deleteManagedMap').disabled=!editable || live?.active_map?.map_id===this.map?.id;
+     this.byId('saveNavigationTask').disabled=!editable || !count;this.byId('mapTaskLoops').disabled=this.locked();this.byId('mapTaskName').disabled=this.locked();
+-    this.byId('executeNavGoal').disabled=!count || !live?.readiness?.can_send_goal || this.locked() || live?.active_map?.map_id!==this.map?.id || live?.active_map?.map_revision!==this.map?.revision;
+-    this.byId('executeNavGoal').textContent=this.taskDirty || !this.taskId?'保存并执行任务':'执行导航任务';
++    this.byId('executeNavGoal').disabled=!count || this.locked() || !this.mapOnDrive();
++    this.byId('executeNavGoal').textContent=!live?.readiness?.can_send_goal?'查看导航准备':this.taskDirty || !this.taskId?'保存并执行任务':'执行导航任务';
++    this.byId('navigationPreparationHint').textContent=live?.readiness?.can_send_goal?'导航已就绪 · 按地图障碍物规划绕行':window.TulayNavigation?.liveValue?.mapping?.engine==='cartographer'?'当前 Cartographer 正在建图；使用旧地图导航需结束建图后加载地图定位。':'准备顺序：加载地图 → 设置并确认位姿 → 启动 Nav2 → 执行任务';
+   },
+   paintSteps(){
+     const list=this.byId('mapTaskSteps');list.replaceChildren();this.refreshControls();
+@@ -211,7 +241,7 @@
+     }
+     this.steps.forEach((identity,index)=>{const point=this.points.find(p=>p.id===identity),row=document.createElement('div');row.className='manager-step'+(index===this.selectedStep?' selected':'');
+       const select=this.button('',()=>this.selectPoint(identity,index));select.className='step-select';const name=document.createElement('b'),position=document.createElement('span');
+-      name.textContent=(index+1)+'. '+(point?.name || '点位已移除');position.className='step-position';position.textContent=point?point.x.toFixed(2)+', '+point.y.toFixed(2)+' m · '+(point.yaw===null?'需设置朝向':(point.yaw*180/Math.PI).toFixed(0)+'°'):'';select.append(name,position);
++      name.textContent=(index+1)+'. '+(point?.name || '点位已移除');position.className='step-position';position.textContent=point?point.x.toFixed(2)+', '+point.y.toFixed(2)+' m · '+(point.yaw===null?'不指定朝向':(point.yaw*180/Math.PI).toFixed(0)+'°'):'';select.append(name,position);
+       row.append(select,this.button('↑',()=>{if(this.locked())return;if(index>0)[this.steps[index-1],this.steps[index]]=[this.steps[index],this.steps[index-1]];this.taskDirty=true;this.selectedStep=Math.max(0,index-1);this.paintSteps();this.draw();window.TulayDriveMap?.draw();}),
+         this.button('↓',()=>{if(this.locked())return;if(index<this.steps.length-1)[this.steps[index+1],this.steps[index]]=[this.steps[index],this.steps[index+1]];this.taskDirty=true;this.selectedStep=Math.min(this.steps.length-1,index+1);this.paintSteps();this.draw();window.TulayDriveMap?.draw();}),
+         this.button('移除',()=>{if(this.locked())return;this.steps.splice(index,1);this.taskDirty=true;this.selectedStep=Math.min(this.selectedStep,this.steps.length-1);this.paintSteps();this.draw();window.TulayDriveMap?.draw();}));list.append(row);
+@@ -226,8 +256,9 @@
+     if(!this.editable() || !this.steps.length)throw new Error('请先选择地图并添加导航点');
+     const text=this.byId('mapTaskLoops').value.trim(),loops=Number(text),name=this.byId('mapTaskName').value.trim();
+     if(!name)throw new Error('请输入任务名称');if(!text || !Number.isInteger(loops) || loops<0 || loops>20)throw new Error('循环次数需为 0 至 20，0 为持续循环');
++    if(this.tasks.some(task=>task.id!==this.taskId && this.nameKey(task.name)===this.nameKey(name)))throw new Error('本地图的任务名称已存在，请使用其他名称');
+     const key=this.key(),points=this.steps.map(identity=>this.points.find(point=>point.id===identity));
+-    if(points.some(point=>!point || !Number.isFinite(point.yaw)))throw new Error('请为每个导航点设置朝向');
++    if(points.some(point=>!point || (point.yaw!==null && !Number.isFinite(point.yaw))))throw new Error('导航点或朝向无效');
+     for(const point of points){if(!point._draft)continue;
+       const value=await api('/api/v1/waypoints',{id:point.id,map_id:this.map.id,map_revision:this.map.revision,name:point.name,x_m:point.x,y_m:point.y,yaw_rad:point.yaw,kind:point.kind});
+       if(this.key()!==key)throw new Error('地图已切换，请重新检查任务');this.upsertPoint(value.waypoint);
+@@ -238,19 +269,43 @@
+   },
+   async executeCurrent(){
+     if(!this.map || !this.steps.length)throw new Error('请先添加导航任务点');
+-    const {state}=await window.TulayH7.current(this.map);if(!state.readiness?.can_send_goal)throw new Error(state.readiness?.reasons?.join('；') || '导航尚未就绪');
++    let state;
++    try{({state}=await window.TulayH7.current(this.map));if(!state.readiness?.can_send_goal)throw new Error(state.readiness?.reasons?.join('；') || '导航尚未就绪');}
++    catch(error){window.TulayH7.showPreparation?.(error.message);throw error;}
+     if(this.taskDirty || !this.taskId)await this.saveTask();
+     await window.TulayH7.executeTask(this.map,this.taskId);
+   },
+   paintTasks(){
+     const list=this.byId('mapTaskList');list.replaceChildren();if(!this.tasks.length){list.textContent='暂无已保存任务';return;}
+-    for(const task of this.tasks){const button=this.button(task.name+(task.needs_review?' · 需复核':''),()=>{
++    for(const task of this.tasks){const row=document.createElement('div');row.className='task-list-row';const button=this.button(task.name+(task.needs_review?' · 需复核':''),()=>{
+       if(this.locked())throw new Error('任务执行中不能切换任务');
+       if(this.taskDirty && !window.confirm('是否放弃当前任务的未保存更改？'))return;
+       this.taskId=task.id;this.steps=[...task.waypoint_ids];this.selectedStep=0;this.taskDirty=false;this.picking=false;
+       this.byId('mapTaskName').value=task.name;this.byId('mapTaskLoops').value=task.loops;this.paintSteps();this.paintTasks();this.draw();
+       if(this.steps.length)this.selectPoint(this.steps[0],0);
+-    });button.classList.toggle('selected',task.id===this.taskId);list.append(button);}
++    });button.classList.toggle('selected',task.id===this.taskId);row.append(button,this.button('删除',()=>this.deleteTask(task)));list.append(row);}
++  },
++  async deleteTask(task){
++    if(this.locked())throw new Error('请先结束当前任务');if(!window.confirm('删除任务“'+task.name+'”？将移入回收站，可恢复。'))return;
++    await api('/api/v1/tasks/'+task.id+'/archive',{map_id:this.map.id});
++    if(this.taskId===task.id)this.newTask();this.tasks=(await api('/api/v1/maps/'+this.map.id+'/tasks')).tasks;this.paintTasks();toast('任务已移入回收站');
++  },
++  async deleteCurrentMap(){
++    if(!this.map || this.locked() || window.TulayDriveMap?.motionActive?.())throw new Error('请先结束运动，再删除地图');
++    if(!window.confirm('删除地图“'+this.map.name+'”？地图、点位与任务会保留在回收站，未保存编辑将放弃。'))return;
++    await api('/api/v1/maps/'+this.map.id+'/archive',{expected_revision:this.map.revision});
++    this.taskDirty=false;this.strokes=[];this.points=[];this.tasks=[];this.map=null;this.image=null;this.newTask();window.TulayNavigation.selectSaved(null);
++    this.byId('managedMapTitle').textContent='选择一张保存地图';this.byId('managedMapMeta').textContent='';await this.refreshCatalog();this.paintPoints();toast('地图已移入回收站');
++  },
++  async refreshRecycle(){
++    const identity=this.map?.id,key=this.key();
++    const [maps,tasks]=await Promise.all([api('/api/v1/maps/archived'),identity?api('/api/v1/maps/'+identity+'/tasks?archived=1'):Promise.resolve({tasks:[]})]);
++    const render=(container,items,restore)=>{
++      container.replaceChildren();if(!items.length){container.textContent='暂无已删除记录';return;}
++      for(const item of items){const row=document.createElement('div'),input=document.createElement('input');row.className='restore-row';row.dataset.resourceId=item.id;input.value=item.name;input.maxLength=80;input.setAttribute('aria-label','恢复后的名称：'+item.name);row.append(input,this.button('恢复',()=>restore(item,input.value)));container.append(row);}
++    };
++    render(this.byId('mapTrashList'),maps.maps,async(item,name)=>{await api('/api/v1/maps/'+item.id+'/restore',{name});await this.refreshCatalog();await this.refreshRecycle();toast('地图已恢复');});
++    if(this.key()===key)render(this.byId('taskTrashList'),tasks.tasks,async(item,name)=>{await api('/api/v1/tasks/'+item.id+'/restore',{map_id:identity,name});this.tasks=(await api('/api/v1/maps/'+identity+'/tasks')).tasks;this.paintTasks();await this.refreshRecycle();toast('任务已恢复');});
+   },
+   renderDrive(ctx,project){
+     if(!this.mapOnDrive())return;const points=this.steps.map(identity=>this.points.find(point=>point.id===identity)).filter(Boolean);if(!points.length)return;
+@@ -271,9 +326,7 @@
+     if(tool==='point'){
+       if(this.picking){
+         try{
+-          const fixed=this.byId('goalHeadingMode').value==='fixed',text=this.byId('goalYaw').value.trim(),degrees=Number(text);
+-          const angle=fixed?degrees*Math.PI/180:window.TulayNavigation?.value?.pose?.yaw_rad;
+-          if((fixed && (!text || !Number.isFinite(degrees) || Math.abs(degrees)>180)) || !Number.isFinite(angle))throw new Error('请在任务设置中指定有效角度');
++          const angle=this.newPointYaw();
+           this.addDrivePoint({x_m:p.x,y_m:p.y,yaw_rad:angle});
+         }catch(error){toast(error.message);}
+       }else{this.byId('waypointX').value=p.x.toFixed(3);this.byId('waypointY').value=p.y.toFixed(3);this.pendingPoint=p;}
+--- before/web/h7_gateway_ui.js
++++ candidate/web/h7_gateway_ui.js
+@@ -21,7 +21,7 @@
+     const active=gateway?.active_map,key=active?active.map_id+':'+active.map_revision:'';
+     if(key!==this.identityKey){this.identityKey=key;this.path=null;this.pickingInitial=false;}
+     const manager=window.TulayMapManager,point=manager?.points.find(p=>p.id===manager.steps[manager.selectedStep]);
+-    if(point && manager.mapOnDrive() && Number.isFinite(point.yaw))this.goal={x_m:point.x,y_m:point.y,yaw_rad:point.yaw,...this.mapIdentity(manager.map)};
++    if(point && manager.mapOnDrive() && (point.yaw===null || Number.isFinite(point.yaw)))this.goal={x_m:point.x,y_m:point.y,yaw_rad:point.yaw,...this.mapIdentity(manager.map)};
+     else if(!manager?.steps.length)this.goal=null;
+     const r=gateway?.readiness,job=this.jobView;
+     let label=!gateway?.available?'未连接':!r?.inputs_ready?'等待传感器':!r?.map_loaded?'待加载地图':!r?.localization_initialized?'待设置位姿':!r?.localization_converged?'待确认定位':!r?.navigation_nodes_active?'待启动导航':r.can_send_goal?'导航就绪':'等待停稳';
+@@ -105,7 +105,7 @@
+   },
+   chooseGoal(pose){
+     const map=this.mapIdentity();this.goal={...pose,...map};this.path=null;
+-    this.byId('h7GoalLabel').textContent='当前点：X '+pose.x_m.toFixed(2)+' / Y '+pose.y_m.toFixed(2)+' m，'+(pose.yaw_rad*180/Math.PI).toFixed(0)+'°';
++    this.byId('h7GoalLabel').textContent='当前点：X '+pose.x_m.toFixed(2)+' / Y '+pose.y_m.toFixed(2)+' m，'+(pose.yaw_rad===null?'不指定朝向':(pose.yaw_rad*180/Math.PI).toFixed(0)+'°');
+     this.update(this.gateway || window.TulayNavigation?.liveValue?.gateway);window.TulayDriveMap?.draw();
+   },
+   async preview(){
+@@ -134,6 +134,11 @@
+     await this.submit('/api/v1/navigation/tasks',{...identity,task_id:taskId,control_epoch:state.control_epoch,
+       supervision_timeout_s:Math.max(1,Math.min(30,Number.isFinite(seconds)?seconds:5)),...this.limits()},true);
+   },
++  showPreparation(reason){
++    window.TulayConsole?.show('drive');this.byId('localizationTools').open=true;
++    this.byId('navigationTaskStatus').textContent=reason || '请依次加载地图、设置并确认位姿、启动 Nav2。';
++    this.byId('driveMapWorkspace').scrollIntoView?.({block:'start',behavior:'smooth'});
++  },
+   async cancel(){
+     const id=this.activeJob || window.TulayNavigation?.liveValue?.gateway?.active_job;
+     if(id)await api('/api/v1/navigation/goals/'+id+'/cancel',{}, {timeoutMs:2500});
+@@ -158,7 +163,7 @@
+     if(this.path?.length){ctx.strokeStyle='#a773dc';ctx.lineWidth=3;ctx.setLineDash([6,4]);ctx.beginPath();
+       this.path.forEach(([x,y],i)=>{const q=project(x,y);i?ctx.lineTo(...q):ctx.moveTo(...q);});ctx.stroke();ctx.setLineDash([]);}
+     if(this.goal && !window.TulayMapManager?.steps.length){const [x,y]=project(this.goal.x_m,this.goal.y_m),a=this.goal.yaw_rad;ctx.strokeStyle='#dc8c2d';ctx.fillStyle='#dc8c2d';ctx.lineWidth=2;
+-      ctx.beginPath();ctx.arc(x,y,9,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+28*Math.cos(a),y-28*Math.sin(a));ctx.stroke();}
++      ctx.beginPath();ctx.arc(x,y,9,0,Math.PI*2);ctx.stroke();if(Number.isFinite(a)){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+28*Math.cos(a),y-28*Math.sin(a));ctx.stroke();}}
+     ctx.restore();
+   },
+   setup(){
+@@ -169,6 +174,7 @@
+     bind('pickInitialPose',()=>this.pickInitial());bind('sendInitialPose',()=>this.initial());bind('globalLocalization',()=>this.global());
+     bind('nomotionUpdate',async()=>{await this.simpleLocalization('/api/v1/localization/nomotion-update');toast('已请求静止更新');});
+     bind('confirmLocalization',()=>this.confirm());bind('previewNavGoal',()=>this.preview());bind('executeNavGoal',()=>window.TulayMapManager.executeCurrent());bind('cancelNavGoal',()=>this.cancel());
++    bind('openNavigationPreparation',()=>this.showPreparation());
+     document.addEventListener('visibilitychange',()=>{if(document.hidden)this.onHidden();});window.addEventListener('pagehide',()=>this.onHidden());
+     const menus=[...document.querySelectorAll('.map-tool-menu')];
+     for(const menu of menus)menu.addEventListener('toggle',()=>{if(menu.open)for(const other of menus)if(other!==menu)other.open=false;});
+--- before/web/console.js
++++ candidate/web/console.js
+@@ -35,7 +35,7 @@
+   mapPalette() {return this.palettes[this.theme];},
+   modeText() {
+     if(this.view!=='drive')return {navigation:'地图与任务管理',diagnostics:'设备诊断',network:'网络设置',api:'API 接入'}[this.view];
+-    if(window.TulayNavigation?.savedMap)return '保存地图 · '+(window.TulayNavigation.canOverlay?.()?'定位已对齐':'等待地图定位');
++    if(window.TulayNavigation?.savedMap)return '保存地图 · '+(window.TulayNavigation.canOverlay?.()?(window.TulayNavigation.manualAlignment?'手动显示对齐':'定位叠加'):'等待地图定位');
+     return typeof displayOrigin!=='undefined' && displayOrigin?'统一驾驶 · 本页原点':'统一驾驶 · 里程计 / 点云';
+   },
+   batteryPercentage(voltage) {
+--- before/docs/api_v1.md
++++ candidate/docs/api_v1.md
+@@ -46,9 +46,30 @@
+ 
+ 驾驶页和地图管理页共用一个任务编辑器，地图点击只添加草稿点，不申请控制权或开始运动。保存点位与任务后，明确执行时调用 `POST /api/v1/navigation/tasks`；单点任务也使用这条接口。`GET /api/v1/capabilities` 的 `navigation.web_goal_mode` 为 `nav2_map_frame`，坐标为 `map`。导航就绪状态以 `/api/v1/navigation/readiness` 为准，`/health` 只检查底盘反馈和控制服务健康，不能代替定位及 Nav2 检查。
+ 
+-`POST /api/v1/tasks` 保存 `waypoint_ids`（1–20 个有朝向的点）、地图 ID、版本及 `loops`。`loops=1..20` 表示有限圈数，`loops=0` 为持续循环。执行接口提交 `task_id`、地图身份、`control_epoch`、`request_id` 和监督/逐点超时；通过 `/api/v1/jobs/{job_id}` 读取 `point_index`、`point_count`、`lap`、`loops`。任务依次使用 `NavigateToPose`，不是 `FollowWaypoints`。每点完成后关闭速度授权，下一目标接受后再授权；取消、断线、心跳过期或逐点超时会停止循环，不自动恢复。
++`POST /api/v1/tasks` 保存 `waypoint_ids`（1–20 个点）、地图 ID、版本及 `loops`。点位 `yaw_rad=null` 表示不指定末端角；固定角度仍按弧度提交。`loops=1..20` 表示有限圈数，`loops=0` 为持续循环。执行接口提交 `task_id`、地图身份、`control_epoch`、`request_id` 和监督/逐点超时；通过 `/api/v1/jobs/{job_id}` 读取 `point_index`、`point_count`、`lap`、`loops`。任务依次使用 `NavigateToPose`，不是 `FollowWaypoints`。每点完成后关闭速度授权，下一目标接受后再授权；取消、断线、心跳过期或逐点超时会停止循环，不自动恢复。
+ 
+-操作顺序与当前候选改动见 `docs/ui_navigation_workspace_20261029.md`。地图任务需要真实定位和 Nav2 就绪，打开背景图本身不会启动定位。当前导航配置没有实时障碍物层，且不支持自动选择倒车。
++操作顺序与当前候选改动见 `docs/map_overlay_tasks_20261029.md`。地图任务需要真实定位和 Nav2 就绪，打开背景图本身不会启动定位。位置任务使用 `PositionOnlyGridBased` 和 `position_only_goal_checker`，固定朝向使用原规划器与检查器。两者均可按已加载静态地图绕障；当前导航配置没有实时障碍物层，且不支持自动选择倒车。
++
++## 地图显示与低延迟读取
++
++GET `/api/v1/navigation/status?scan_points=0` 只省略扫描点数组，保留 `scan.age_s`、`scan.point_count` 和所有就绪检查；不传参数仍返回原完整格式。扫描坐标单独从 `/api/v1/navigation/pointcloud` 获取，来源仅为 `/scan_merged`。驾驶页状态约 5 Hz，运动期间约 3.3 Hz，扫描约 2 Hz；同页两类显示请求互斥，画布合帧且最多 20 FPS。原底盘 SSE、手动心跳、250 ms 租约及 300 ms 底盘超时不变。
++
++地图来源按 `/map`、`/cartographer/map` 顺序选取已收到数据的唯一发布者。`map.source_reference` 标识话题、发布端和坐标系；同源地图内容更新保持该标识，发布端更换会改变标识。此信息用于显示关联，不替代 Nav2 对已加载地图版本的核验。旧地图的“仅对齐显示”仅保存在本页，不写 `/initialpose`、TF、ROS 里程计或数据库，也不会使导航就绪。显示层可将上次对齐淡化保留 1.5 秒，控制转换仍要求新鲜位姿。
++
++## 可恢复删除与名称唯一
++
++地图名称按车辆范围唯一，任务名称按地图范围唯一；比较时执行 Unicode NFKC、空格合并和大小写归一。既有重名不会自动改名。冲突返回 HTTP 409，恢复时可以提供新名称。
++
++| 路径 | JSON / 作用 |
++|---|---|
++| POST /api/v1/maps/{map_id}/archive | `csrf,expected_revision`；将地图移入回收站 |
++| GET /api/v1/maps/archived | 查询回收站地图 |
++| POST /api/v1/maps/{map_id}/restore | `csrf,name?`；恢复地图 |
++| POST /api/v1/tasks/{task_id}/archive | `csrf,map_id`；将任务移入回收站 |
++| GET /api/v1/maps/{map_id}/tasks?archived=1 | 查询该地图的回收站任务 |
++| POST /api/v1/tasks/{task_id}/restore | `csrf,map_id,name?`；恢复任务 |
++
++地图删除仅记录独立 `map_archives` 表，保留地图版本、图片、点位、任务和导出文件；任务删除使用已有 `archived` 字段。原 `maps` 六列未改动。正在定位使用的地图、运动或模式切换期间拒绝删除；网关状态无法即时确认时也拒绝操作。API 不提供永久清空回收站。
+ 
+ ## 保留的编码器点动接口
+ 
+--- before/docs/openapi_v1.json
++++ candidate/docs/openapi_v1.json
+@@ -667,7 +667,22 @@
+               }
+             }
+           }
+-        }
++        },
++        "parameters": [
++          {
++            "name": "scan_points",
++            "in": "query",
++            "schema": {
++              "type": "integer",
++              "enum": [
++                0,
++                1
++              ],
++              "default": 1
++            },
++            "description": "0 只返回扫描年龄与点数；点坐标从 pointcloud 接口读取，避免重复传输"
++          }
++        ]
+       }
+     },
+     "/api/v1/navigation/pose": {
+@@ -1661,6 +1676,19 @@
+               "type": "string",
+               "pattern": "^[a-f0-9]{32}$"
+             }
++          },
++          {
++            "name": "archived",
++            "in": "query",
++            "schema": {
++              "type": "integer",
++              "enum": [
++                0,
++                1
++              ],
++              "default": 0
++            },
++            "description": "1 为已删除任务"
+           }
+         ]
+       }
+@@ -1730,6 +1758,68 @@
+     "/api/v1/navigation/pointcloud": {
+       "get": {
+         "summary": "底盘坐标系降采样XYZ点云",
++        "security": [
++          {
++            "sessionCookie": []
++          }
++        ],
++        "responses": {
++          "200": {
++            "description": "成功",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "type": "object"
++                }
++              }
++            }
++          },
++          "400": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          },
++          "401": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          },
++          "403": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          },
++          "503": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          }
++        }
++      }
++    },
++    "/api/v1/maps/archived": {
++      "get": {
++        "summary": "列出回收站地图，原图像和版本保留",
+         "security": [
+           {
+             "sessionCookie": []
+@@ -1859,6 +1949,338 @@
+             }
+           }
+         }
++      }
++    },
++    "/api/v1/maps/{map_id}/archive": {
++      "post": {
++        "summary": "将地图移入回收站",
++        "security": [
++          {
++            "sessionCookie": []
++          }
++        ],
++        "responses": {
++          "200": {
++            "description": "成功",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "type": "object"
++                }
++              }
++            }
++          },
++          "400": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          },
++          "401": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          },
++          "403": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          },
++          "503": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          }
++        },
++        "requestBody": {
++          "required": true,
++          "content": {
++            "application/json": {
++              "schema": {
++                "$ref": "#/components/schemas/ArchiveMap"
++              }
++            }
++          }
++        },
++        "parameters": [
++          {
++            "name": "map_id",
++            "in": "path",
++            "required": true,
++            "schema": {
++              "type": "string",
++              "pattern": "^[a-f0-9]{32}$"
++            }
++          }
++        ]
++      }
++    },
++    "/api/v1/maps/{map_id}/restore": {
++      "post": {
++        "summary": "恢复地图，可另设无冲突名称",
++        "security": [
++          {
++            "sessionCookie": []
++          }
++        ],
++        "responses": {
++          "200": {
++            "description": "成功",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "type": "object"
++                }
++              }
++            }
++          },
++          "400": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          },
++          "401": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          },
++          "403": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          },
++          "503": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          }
++        },
++        "requestBody": {
++          "required": true,
++          "content": {
++            "application/json": {
++              "schema": {
++                "$ref": "#/components/schemas/RestoreMap"
++              }
++            }
++          }
++        },
++        "parameters": [
++          {
++            "name": "map_id",
++            "in": "path",
++            "required": true,
++            "schema": {
++              "type": "string",
++              "pattern": "^[a-f0-9]{32}$"
++            }
++          }
++        ]
++      }
++    },
++    "/api/v1/tasks/{task_id}/archive": {
++      "post": {
++        "summary": "将任务移入回收站",
++        "security": [
++          {
++            "sessionCookie": []
++          }
++        ],
++        "responses": {
++          "200": {
++            "description": "成功",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "type": "object"
++                }
++              }
++            }
++          },
++          "400": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          },
++          "401": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          },
++          "403": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          },
++          "503": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          }
++        },
++        "requestBody": {
++          "required": true,
++          "content": {
++            "application/json": {
++              "schema": {
++                "$ref": "#/components/schemas/ArchiveWaypoint"
++              }
++            }
++          }
++        },
++        "parameters": [
++          {
++            "name": "task_id",
++            "in": "path",
++            "required": true,
++            "schema": {
++              "type": "string",
++              "pattern": "^[a-f0-9]{32}$"
++            }
++          }
++        ]
++      }
++    },
++    "/api/v1/tasks/{task_id}/restore": {
++      "post": {
++        "summary": "恢复任务，可另设无冲突名称",
++        "security": [
++          {
++            "sessionCookie": []
++          }
++        ],
++        "responses": {
++          "200": {
++            "description": "成功",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "type": "object"
++                }
++              }
++            }
++          },
++          "400": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          },
++          "401": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          },
++          "403": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          },
++          "503": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          }
++        },
++        "requestBody": {
++          "required": true,
++          "content": {
++            "application/json": {
++              "schema": {
++                "$ref": "#/components/schemas/RestoreTask"
++              }
++            }
++          }
++        },
++        "parameters": [
++          {
++            "name": "task_id",
++            "in": "path",
++            "required": true,
++            "schema": {
++              "type": "string",
++              "pattern": "^[a-f0-9]{32}$"
++            }
++          }
++        ]
+       }
+     },
+     "/api/v1/inputs/start": {
+@@ -4215,6 +4637,56 @@
+           }
+         }
+       },
++      "ArchiveMap": {
++        "type": "object",
++        "required": [
++          "csrf",
++          "expected_revision"
++        ],
++        "properties": {
++          "csrf": {
++            "type": "string"
++          },
++          "expected_revision": {
++            "type": "integer",
++            "minimum": 1
++          }
++        }
++      },
++      "RestoreMap": {
++        "type": "object",
++        "required": [
++          "csrf"
++        ],
++        "properties": {
++          "csrf": {
++            "type": "string"
++          },
++          "name": {
++            "type": "string",
++            "maxLength": 80
++          }
++        }
++      },
++      "RestoreTask": {
++        "type": "object",
++        "required": [
++          "csrf",
++          "map_id"
++        ],
++        "properties": {
++          "csrf": {
++            "type": "string"
++          },
++          "map_id": {
++            "type": "string"
++          },
++          "name": {
++            "type": "string",
++            "maxLength": 80
++          }
++        }
++      },
+       "H7Request": {
+         "type": "object",
+         "required": [
+@@ -4310,8 +4782,7 @@
+             "type": "object",
+             "required": [
+               "x_m",
+-              "y_m",
+-              "yaw_rad"
++              "y_m"
+             ],
+             "properties": {
+               "x_m": {
+@@ -4323,7 +4794,9 @@
+               "yaw_rad": {
+                 "type": "number",
+                 "minimum": -3.141592653589793,
+-                "maximum": 3.141592653589793
++                "maximum": 3.141592653589793,
++                "nullable": true,
++                "description": "省略或 null 表示只到位置，不要求最终朝向"
+               }
+             }
+           }
+@@ -4483,8 +4956,7 @@
+             "type": "object",
+             "required": [
+               "x_m",
+-              "y_m",
+-              "yaw_rad"
++              "y_m"
+             ],
+             "properties": {
+               "x_m": {
+@@ -4496,7 +4968,9 @@
+               "yaw_rad": {
+                 "type": "number",
+                 "minimum": -3.141592653589793,
+-                "maximum": 3.141592653589793
++                "maximum": 3.141592653589793,
++                "nullable": true,
++                "description": "省略或 null 表示只到位置，不要求最终朝向"
+               }
+             }
+           },
+--- before/docs/map_overlay_tasks_20261029.md
++++ candidate/docs/map_overlay_tasks_20261029.md
+@@ -0,0 +1,42 @@
++# 驾驶地图、任务与通信修复候选（2026-10-29）
++
++本文件描述本地候选。只有部署验证记录才能证明小车已安装该版本。本轮开发和隔离验证没有发送实车运动指令。
++
++## 打开旧地图
++
++打开地图只显示其背景。相同建图发布源保存的地图可以保留坐标关联；旧地图或建图进程已更换时，不能凭图片相似就拼接当前位置。
++
++查看扫描与车体有两种路径：
++
++1. 仅查看：在旧地图中使用“手动对齐显示”，拖出车体位置/车头方向；或在“定位”菜单填 X、Y、角度，点“仅对齐显示”。车体和 `/scan_merged` 依据新鲜原始编码器叠加。刷新或底盘进程更换后需重新对齐。
++2. 正式导航：结束其他窗口的 Cartographer 后，加载该地图定位，设置初始位姿，待稳定且扫描贴合，人工确认实车位置，再启动 Nav2。手动显示对齐不赋予导航权限。
++
++地图背景固定在 map 坐标，默认不跟随车体重设视角；短时数据延迟会淡化保留显示，运动仍按原新鲜度拒绝。当前 `/odom` 继续使用原始编码器，本候选不启用 IMU 融合。
++
++## 导航任务和手动直达
++
++驾驶页与地图管理页共用任务模型。“地图加点”只加入草稿；“添加小车当前点位”从有效显示坐标获取新鲜位置，缺少对齐时不会填入虚构原点。新点默认不指定角度，也可改成固定角度。
++
++未就绪时执行按钮显示“查看导航准备”，打开具体阻塞原因；不会绕过后台检查。正式地图任务经 Nav2 按静态地图与车体轮廓规划绕障，位置点不做最终固定转向，固定角度点保持原行为。静态地图不代表动态避障，当前没有接入实时障碍物层。
++
++手动遥控的“到点移动”保留编码器直达：显式开启后点击驾驶图移动，单次最多 5 m，支持不指定角度并按较小转角前进/倒车，监督时间可设置。它没有障碍物规划。旧地图未对齐时不能点击驱动；失焦、断线、取消和监督超时继续停车。
++
++## 地图、任务名称与回收站
++
++地图名称按整车唯一，导航任务按地图唯一；空格、Unicode 全角和大小写归一后判重，服务端事务覆盖并发保存。已有重名保留，列表附 ID 以便辨认。删除可在回收站恢复，恢复重名时先改名。地图图片、版本、点位和导出文件不会因删除被清理。正在执行任务或定位使用中的地图禁止删除。
++
++## 点云显示延迟
++
++现场只读测量：8 核主控板负载约 16，RViz、Cartographer 等进程占用较高。扫描响应约 10 KB，缓存读取中位数约 4 ms，网关状态约 5 ms。不能将整车延迟全部归因于数据量。
++
++本机隔离并发基准用 12 路并发、36 次只读请求：原服务器 95% 分位约 1051 ms，扩大连接队列后约 6 ms，所有请求成功。该结果只证明连接排队尖峰得到修复，Wi-Fi 和实车负载下仍需部署后验证。
++
++候选同时去掉重复扫描传输和绘制，将地图状态限制为 5 Hz（运动期间约 3.3 Hz），扫描约 2 Hz，同页显示请求串行且为低优先级，画布合并刷新至最多 20 FPS。手动心跳、底盘反馈阈值、250 ms 租约、300 ms 超时没有放宽。
++
++## 验证与部署范围
++
++Python 回归、前端回归、隔离 Humble 地图输入和隔离 Nav2 均需通过后才能申请部署。隔离 Nav2 已验证模拟墙体绕行、位置目标免最终转向、固定角度检查与取消；不代表真实定位精度或动态避障验收。
++
++部署重启网页、只读地图桥和网关，保留底盘、雷达、融合扫描与外部 Cartographer。先校验停稳、文件基线，备份代码与 SQLite 一致副本及导出地图哈希。新增兼容 `map_archives` 表，不改原表列或已有记录；失败回滚代码，保留所有地图数据。
++
++2026-10-30 复查发现：主控板重启后 `car-raw-encoder-odom.service` 未运行，单元为 static，`/odom` 发布者为 0；IMU 融合仍禁用。候选部署增加受保护的开机恢复：核对既有原始编码器单元哈希、确认没有其他 `/odom` 发布者后，执行 `systemctl add-wants multi-user.target car-raw-encoder-odom.service` 并启动该只读里程计。已运行时保留原 PID。新增链接位于 `/etc/systemd/system/multi-user.target.wants/car-raw-encoder-odom.service`，不改原服务程序。失败恢复本次新增链接和原运行状态；未确认部署前不执行。安装后验证唯一发布者、新鲜 odom/TF；重启验收仍是单独维护步骤，不会自动重启主控板。

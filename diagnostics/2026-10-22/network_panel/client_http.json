@@ -1,0 +1,17 @@
+{
+  "192.168.66.1": {
+    "status": 200,
+    "network_panel": true,
+    "latency_ms": 14.9
+  },
+  "192.168.30.66": {
+    "status": 200,
+    "network_panel": true,
+    "latency_ms": 15.3
+  },
+  "10.10.24.168": {
+    "status": 200,
+    "network_panel": true,
+    "latency_ms": 160.7
+  }
+}

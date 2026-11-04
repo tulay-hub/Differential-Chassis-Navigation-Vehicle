@@ -1,0 +1,15 @@
+{
+  "production_modified": false,
+  "real_hardware_used": false,
+  "tests": {
+    "test_manual_sequence.py": 7,
+    "test_manual_sequence_integration.py": 1,
+    "test_manual_network_jitter.py": 1,
+    "test_point_goal.py": 17,
+    "test_route_goal.py": 7,
+    "test_web_supervision.py": 6,
+    "test_api_v1.py": 5
+  },
+  "total": 44,
+  "stage": "/home/norco/car_controller/logs/teleop_5m_candidate_20261027T175659"
+}

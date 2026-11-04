@@ -1,0 +1,405 @@
+{
+  "time_utc": "2026-10-19T10:07:05.526781+00:00",
+  "stand_test_only": true,
+  "events": [
+    {
+      "action": "forward",
+      "pass": true,
+      "mean_v_mps": 0.024396528625303664,
+      "mean_w_radps": -0.0017449773710967495,
+      "odometry_start": {
+        "x_m": 0.0,
+        "y_m": 0.0,
+        "yaw_rad": 0.0,
+        "unwrapped_yaw_rad": 0.0,
+        "linear_mps": 0.0,
+        "angular_radps": 0.0,
+        "wheel_positions_rad": [
+          0.0,
+          0.0
+        ]
+      },
+      "odometry_end": {
+        "x_m": 0.03431078113162217,
+        "y_m": -1.2013297873051113e-05,
+        "yaw_rad": -0.004162822690534939,
+        "unwrapped_yaw_rad": -0.004162822690534939,
+        "linear_mps": 0.0,
+        "angular_radps": 0.0,
+        "wheel_positions_rad": [
+          0.42606316383523685,
+          0.4042039376078664
+        ]
+      },
+      "final_feedback": {
+        "firmware_raw": 26057,
+        "bus_voltage_V": 52.94,
+        "status_hex": "0x0000",
+        "hall_left": 3,
+        "hall_right": 3,
+        "temperature_left_C": 23,
+        "temperature_right_C": 23,
+        "fault_left_hex": "0x0000",
+        "fault_right_hex": "0x0000",
+        "encoder_left_counts": 204518,
+        "encoder_right_counts": 51162,
+        "speed_left_rpm": 0.0,
+        "speed_right_rpm": 0.0,
+        "current_left_A": 0.0,
+        "current_right_A": 0.0,
+        "host_connection_raw": 0,
+        "driver_temperature_C": 26.1
+      }
+    },
+    {
+      "action": "backward",
+      "pass": true,
+      "mean_v_mps": -0.02450471722231166,
+      "mean_w_radps": -0.0007478474447557492,
+      "odometry_start": {
+        "x_m": 0.03431078113162217,
+        "y_m": -1.2013297873051113e-05,
+        "yaw_rad": -0.004162822690534939,
+        "unwrapped_yaw_rad": -0.004162822690534939,
+        "linear_mps": 0.0,
+        "angular_radps": 0.0,
+        "wheel_positions_rad": [
+          0.42606316383523685,
+          0.4042039376078664
+        ]
+      },
+      "odometry_end": {
+        "x_m": 0.0005390568438408878,
+        "y_m": 0.00011305284368115334,
+        "yaw_rad": -0.00759532561080059,
+        "unwrapped_yaw_rad": -0.00759532561080059,
+        "linear_mps": 0.0,
+        "angular_radps": 0.0,
+        "wheel_positions_rad": [
+          0.026461168591027293,
+          -0.013422331893999476
+        ]
+      },
+      "final_feedback": {
+        "firmware_raw": 26057,
+        "bus_voltage_V": 52.94,
+        "status_hex": "0x0000",
+        "hall_left": 3,
+        "hall_right": 3,
+        "temperature_left_C": 23,
+        "temperature_right_C": 23,
+        "fault_left_hex": "0x0000",
+        "fault_right_hex": "0x0000",
+        "encoder_left_counts": 203476,
+        "encoder_right_counts": 52251,
+        "speed_left_rpm": 0.0,
+        "speed_right_rpm": 0.0,
+        "current_left_A": 0.0,
+        "current_right_A": 0.0,
+        "host_connection_raw": 0,
+        "driver_temperature_C": 26.1
+      }
+    },
+    {
+      "action": "spin_left",
+      "pass": true,
+      "mean_v_mps": 2.168404344971009e-19,
+      "mean_w_radps": 0.112675681676533,
+      "odometry_start": {
+        "x_m": 0.0005390568438408878,
+        "y_m": 0.00011305284368115334,
+        "yaw_rad": -0.00759532561080059,
+        "unwrapped_yaw_rad": -0.00759532561080059,
+        "linear_mps": 0.0,
+        "angular_radps": 0.0,
+        "wheel_positions_rad": [
+          0.026461168591027293,
+          -0.013422331893999476
+        ]
+      },
+      "odometry_end": {
+        "x_m": 0.0004915813974878649,
+        "y_m": 0.00010966879467107033,
+        "yaw_rad": 0.14847400929574606,
+        "unwrapped_yaw_rad": 0.14847400929574606,
+        "linear_mps": 0.0,
+        "angular_radps": 0.0,
+        "wheel_positions_rad": [
+          -0.3838786921683817,
+          0.3957670432744953
+        ]
+      },
+      "final_feedback": {
+        "firmware_raw": 26057,
+        "bus_voltage_V": 52.93,
+        "status_hex": "0x0000",
+        "hall_left": 3,
+        "hall_right": 3,
+        "temperature_left_C": 23,
+        "temperature_right_C": 23,
+        "fault_left_hex": "0x0000",
+        "fault_right_hex": "0x0000",
+        "encoder_left_counts": 202406,
+        "encoder_right_counts": 51184,
+        "speed_left_rpm": 0.0,
+        "speed_right_rpm": 0.0,
+        "current_left_A": 0.0,
+        "current_right_A": 0.0,
+        "host_connection_raw": 0,
+        "driver_temperature_C": 26.1
+      }
+    },
+    {
+      "action": "spin_right",
+      "pass": true,
+      "mean_v_mps": 0.00027047149251999613,
+      "mean_w_radps": -0.11292496415811824,
+      "odometry_start": {
+        "x_m": 0.0004915813974878649,
+        "y_m": 0.00010966879467107033,
+        "yaw_rad": 0.14847400929574606,
+        "unwrapped_yaw_rad": 0.14847400929574606,
+        "linear_mps": 0.0,
+        "angular_radps": 0.0,
+        "wheel_positions_rad": [
+          -0.3838786921683817,
+          0.3957670432744953
+        ]
+      },
+      "odometry_end": {
+        "x_m": 0.0006819050860665106,
+        "y_m": 0.00010854430502316129,
+        "yaw_rad": -0.019937729728351526,
+        "unwrapped_yaw_rad": -0.019937729728351526,
+        "linear_mps": 0.0,
+        "angular_radps": 0.0,
+        "wheel_positions_rad": [
+          0.06059224112148285,
+          -0.04410194765171231
+        ]
+      },
+      "final_feedback": {
+        "firmware_raw": 26057,
+        "bus_voltage_V": 52.93,
+        "status_hex": "0x0000",
+        "hall_left": 1,
+        "hall_right": 1,
+        "temperature_left_C": 23,
+        "temperature_right_C": 23,
+        "fault_left_hex": "0x0000",
+        "fault_right_hex": "0x0000",
+        "encoder_left_counts": 203565,
+        "encoder_right_counts": 52331,
+        "speed_left_rpm": 0.0,
+        "speed_right_rpm": 0.0,
+        "current_left_A": 0.0,
+        "current_right_A": 0.0,
+        "host_connection_raw": 0,
+        "driver_temperature_C": 26.1
+      }
+    },
+    {
+      "action": "arc_left",
+      "pass": true,
+      "mean_v_mps": 0.028453601013103607,
+      "mean_w_radps": 0.0997129926341,
+      "odometry_start": {
+        "x_m": 0.0006819050860665106,
+        "y_m": 0.00010854430502316129,
+        "yaw_rad": -0.019937729728351526,
+        "unwrapped_yaw_rad": -0.019937729728351526,
+        "linear_mps": 0.0,
+        "angular_radps": 0.0,
+        "wheel_positions_rad": [
+          0.06059224112148285,
+          -0.04410194765171231
+        ]
+      },
+      "odometry_end": {
+        "x_m": 0.03966300860378879,
+        "y_m": 0.002147450498160757,
+        "yaw_rad": 0.12678351211874828,
+        "unwrapped_yaw_rad": 0.12678351211874828,
+        "linear_mps": 0.0,
+        "angular_radps": 0.0,
+        "wheel_positions_rad": [
+          0.1480291460309644,
+          0.8137768079733325
+        ]
+      },
+      "final_feedback": {
+        "firmware_raw": 26057,
+        "bus_voltage_V": 52.94,
+        "status_hex": "0x0000",
+        "hall_left": 5,
+        "hall_right": 3,
+        "temperature_left_C": 23,
+        "temperature_right_C": 23,
+        "fault_left_hex": "0x0000",
+        "fault_right_hex": "0x0000",
+        "encoder_left_counts": 203793,
+        "encoder_right_counts": 50094,
+        "speed_left_rpm": 0.0,
+        "speed_right_rpm": 0.0,
+        "current_left_A": 0.0,
+        "current_right_A": 0.0,
+        "host_connection_raw": 0,
+        "driver_temperature_C": 26.1
+      }
+    },
+    {
+      "action": "arc_right",
+      "pass": true,
+      "mean_v_mps": 0.028669978207119605,
+      "mean_w_radps": -0.0997129926341,
+      "odometry_start": {
+        "x_m": 0.03966300860378879,
+        "y_m": 0.002147450498160757,
+        "yaw_rad": 0.12678351211874828,
+        "unwrapped_yaw_rad": 0.12678351211874828,
+        "linear_mps": 0.0,
+        "angular_radps": 0.0,
+        "wheel_positions_rad": [
+          0.1480291460309644,
+          0.8137768079733325
+        ]
+      },
+      "odometry_end": {
+        "x_m": 0.0791954815056208,
+        "y_m": 0.004247443768692219,
+        "yaw_rad": -0.014752459359439536,
+        "unwrapped_yaw_rad": -0.014752459359439538,
+        "linear_mps": 0.0,
+        "angular_radps": 0.0,
+        "wheel_positions_rad": [
+          0.9990049881105239,
+          0.9215389583222987
+        ]
+      },
+      "final_feedback": {
+        "firmware_raw": 26057,
+        "bus_voltage_V": 52.93,
+        "status_hex": "0x0000",
+        "hall_left": 5,
+        "hall_right": 2,
+        "temperature_left_C": 23,
+        "temperature_right_C": 23,
+        "fault_left_hex": "0x0000",
+        "fault_right_hex": "0x0000",
+        "encoder_left_counts": 206012,
+        "encoder_right_counts": 49813,
+        "speed_left_rpm": 0.0,
+        "speed_right_rpm": 0.0,
+        "current_left_A": 0.0,
+        "current_right_A": 0.0,
+        "host_connection_raw": 0,
+        "driver_temperature_C": 26.4
+      }
+    },
+    {
+      "goal": "distance",
+      "pass": true,
+      "goal_result": {
+        "completed": true,
+        "kind": "distance",
+        "remaining": 0.004770097745275911,
+        "reason": "已到达并确认停稳"
+      },
+      "odometry": {
+        "x_m": 0.10442228167941031,
+        "y_m": 0.0038510785829797617,
+        "yaw_rad": -0.01577490703781654,
+        "unwrapped_yaw_rad": -0.01577490703781654,
+        "linear_mps": 0.0001588136134000522,
+        "angular_radps": -0.0007318599695854941,
+        "wheel_positions_rad": [
+          1.3069516312785665,
+          1.2241166687327416
+        ]
+      }
+    },
+    {
+      "goal": "angle",
+      "pass": true,
+      "goal_result": {
+        "completed": true,
+        "kind": "angle",
+        "remaining": 0.025760038048115858,
+        "reason": "已到达并确认停稳"
+      },
+      "odometry": {
+        "x_m": 0.1042634324257594,
+        "y_m": 0.0038544114637568743,
+        "yaw_rad": 0.22026444271321702,
+        "unwrapped_yaw_rad": 0.22026444271321702,
+        "linear_mps": 0.0,
+        "angular_radps": 0.0,
+        "wheel_positions_rad": [
+          0.6853059169879105,
+          1.8419274310536833
+        ]
+      }
+    },
+    {
+      "deadman_timeout": "PASS",
+      "reason": "指令心跳超时"
+    },
+    {
+      "software_estop_reset": "PASS"
+    },
+    {
+      "final_status": {
+        "process_id": 268628,
+        "state": "DISABLED",
+        "reason": "锁定已复位，等待新的运动指令",
+        "enabled": false,
+        "allow_motion": true,
+        "owner": null,
+        "feedback_age_s": 0.08672710999962874,
+        "physical_target_rpm": [
+          0.0,
+          0.0
+        ],
+        "channel_target_rpm": [
+          0.0,
+          -0.0
+        ],
+        "feedback": {
+          "firmware_raw": 26057,
+          "bus_voltage_V": 52.93,
+          "status_hex": "0x0000",
+          "hall_left": 2,
+          "hall_right": 4,
+          "temperature_left_C": 23,
+          "temperature_right_C": 23,
+          "fault_left_hex": "0x0000",
+          "fault_right_hex": "0x0000",
+          "encoder_left_counts": 205347,
+          "encoder_right_counts": 47310,
+          "speed_left_rpm": 0.0,
+          "speed_right_rpm": 0.0,
+          "current_left_A": 0.0,
+          "current_right_A": 0.0,
+          "host_connection_raw": 0,
+          "driver_temperature_C": 26.9
+        },
+        "odometry": {
+          "x_m": 0.10822320397126207,
+          "y_m": 0.004737617312654395,
+          "yaw_rad": 0.21661284386187055,
+          "unwrapped_yaw_rad": 0.21661284386187057,
+          "linear_mps": 0.0,
+          "angular_radps": 0.0,
+          "wheel_positions_rad": [
+            0.7439806821245364,
+            1.8814274363417385
+          ]
+        },
+        "goal": null,
+        "goal_result": null,
+        "stop_errors": []
+      }
+    }
+  ],
+  "pass": true
+}

@@ -1,0 +1,9 @@
+{
+  "car_base/network_status.py": "980baf7a9240465cdb88afeb6fd8d6aeb513fe35f66f7c4ee0b89b1e5e15d5ad",
+  "car_base/web_server.py": "0f2ea7e00e9359ed174189090f38dd531c7c9feeb775a8d74a979f27c3b14d2a",
+  "web/index.html": "0a237154cdc2c248258585995577d740b0a8c6239c1b399b5b1e57ccccc08ad7",
+  "web/app.js": "48dc072108917b870cbbc081059da9a05c0f744c9a1bcd03956f5d6006db58e6",
+  "web/style.css": "95bd30734b5bb25a099ea7fdc638f2c91b74db5ac09125149ad5ad56a0ab1120",
+  "config/web_network.json": "9680ffaa7cc2c2258882f7271ccc4b33f2012e887574ed78e5eff7dd62c8a28c",
+  "tests/test_network_status.py": "c952595972e5c85e9e81a555bda4abc02a3b29c7dc4850946028d990b5b6b9ec"
+}

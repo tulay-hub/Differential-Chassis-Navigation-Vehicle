@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/home/norco/car_controller/logs/deploy_localization_v1_2txpk8yf/deploy_verified.py", line 134, in <module>
+    if __name__=='__main__':main()
+  File "/home/norco/car_controller/logs/deploy_localization_v1_2txpk8yf/deploy_verified.py", line 110, in main
+    http=wait(lambda:http_verify(m));after_base=parked()
+  File "/home/norco/car_controller/logs/deploy_localization_v1_2txpk8yf/deploy_verified.py", line 47, in wait
+    raise RuntimeError('Wait failed: '+str(last))
+RuntimeError: Wait failed: <urlopen error [Errno 111] Connection refused>

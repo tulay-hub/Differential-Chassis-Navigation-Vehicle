@@ -1,0 +1,299 @@
+                  ZLAC8015D V4 系列伺服轮毂电机驱动器 CANopen 通信说明 Version 1.0
+
+
+
+
+        ZLAC8015D V4 系列上位机使用说明
+      ZLAC8015D V4 Series PC software Usage Method
+    版本/versions              说明/explain                         日期/date
+      V1.00                  初版/publish
+
+
+
+
+0   深圳中菱科技有限公司 TEL：0755-29799302   FAX：0755-2912 4283 网址：www.zlingkj.com
+                                   ZLAC8015D V4 系列伺服轮毂电机驱动器 CANopen 通信说明 Version 1.0
+
+
+
+                                                                      目录
+                                                                   CATALOG
+一、 选择中英文版本上位机（上位机软件只能使用 RS485 连接） ...............................................2
+Open the upper computer software ...............................................................................................2
+二、使用上位机控制电机运行 ...........................................................................................................3
+USE PC SOFTWARE TO CONTROL THE MOTOR’S OPERATION ..............................................................3
+三、修改参数 ......................................................................................................................................9
+四、导出参数 ....................................................................................................................................12
+五、导入参数 ....................................................................................................................................14
+IMPORT PARAMETERS ............................................................................................................................... 14
+
+
+
+
+1   深圳中菱科技有限公司 TEL：0755-29799302                                     FAX：0755-2912 4283 网址：www.zlingkj.com
+                  ZLAC8015D V4 系列伺服轮毂电机驱动器 CANopen 通信说明 Version 1.0
+
+
+
+
+一、选择中英文版本上位机（上位机软件只能使用 RS485 连接）
+
+       Select the Chinese and English versions of the host
+
+computer（The host software can only be connected using RS485）
+
+    1.1、打开上位机软件
+      Open the upper computer software
+
+
+    双击上位机应用文件→出现如下图对话框→选择“English”上位机就是英文版本→不
+选择上位机就是中文版本
+    Double-click the application file of the upper computer → the dialog box as
+shown below appears → select "English" for the upper computer is the English
+version → do not select the upper computer is the Chinese version
+
+
+
+
+                          中文版本（Chinese version）
+
+
+
+
+                          英文版本（English version）
+
+
+
+
+2   深圳中菱科技有限公司 TEL：0755-29799302     FAX：0755-2912 4283 网址：www.zlingkj.com
+                   ZLAC8015D V4 系列伺服轮毂电机驱动器 CANopen 通信说明 Version 1.0
+
+
+
+
+二、使用上位机控制电机运行
+
+       Use PC software to control the motor’s operation
+
+     2.1、给驱动器上电，选择对应的串口、485 站号和波特率
+         注意：ZLAC8015D 上位机只支持 19200-128000
+
+       Power on the driver, then select the corresponding serial port, 485_ID and
+baud rate
+           Warning：The ZLAC8015D host software supports only 19200-128000
+
+
+
+
+3   深圳中菱科技有限公司 TEL：0755-29799302      FAX：0755-2912 4283 网址：www.zlingkj.com
+                   ZLAC8015D V4 系列伺服轮毂电机驱动器 CANopen 通信说明 Version 1.0
+
+
+
+  2.2、选择好相应的串口后，点击“连接”按钮→上位机就会弹出“设备连接成功”且
+自动读取上位机界面的参数→再点击“OK”
+
+    After selecting the corresponding serial port, click the "Connect" button →
+    software will pop up "Connecting the device successfully" and read driver’s
+    parameters automatically→then click "OK"
+
+
+
+
+4   深圳中菱科技有限公司 TEL：0755-29799302     FAX：0755-2912 4283 网址：www.zlingkj.com
+                   ZLAC8015D V4 系列伺服轮毂电机驱动器 CANopen 通信说明 Version 1.0
+
+
+
+     2.3、先看上位机“锁轴”是否开启，没有开启就要先点击“启动”
+
+    Check if the Initial state is "lock shaft”. If not, pleaseclick "Run" firstly
+
+
+
+
+5   深圳中菱科技有限公司 TEL：0755-29799302      FAX：0755-2912 4283 网址：www.zlingkj.com
+                   ZLAC8015D V4 系列伺服轮毂电机驱动器 CANopen 通信说明 Version 1.0
+
+
+
+     2.4、点击“启动”之后，电机的状态就会变成“锁轴”
+     After clicking "Run", the state of the motor will change to "lock shaft"
+
+
+
+
+6   深圳中菱科技有限公司 TEL：0755-29799302      FAX：0755-2912 4283 网址：www.zlingkj.com
+                    ZLAC8015D V4 系列伺服轮毂电机驱动器 CANopen 通信说明 Version 1.0
+
+
+
+    2.5、打钩就是同步控制、没打钩就是异步控制
+    If synchronization control is selected, it means synchronous control; if it is
+    not selected, it means asynchronous control
+
+     2.6、同步模式 synchronous mode
+       （1）同步控制 synchronous control
+       （2）给定“目标速度” Set target speed
+       （3）按键盘的“Enter”键 press the "Enter" key on the keyboard
+       （4）电机运行 then motor runs
+
+
+
+
+7   深圳中菱科技有限公司 TEL：0755-29799302       FAX：0755-2912 4283 网址：www.zlingkj.com
+                 ZLAC8015D V4 系列伺服轮毂电机驱动器 CANopen 通信说明 Version 1.0
+
+
+
+     2.7、异步模式 asynchronous mode
+       （1）异步控制 asynchronous control
+       （2）给定“目标速度” Set target speed
+      （3）按键盘的“Enter”键 press the "Enter" key on the keyboard
+      （4）电机运行 then motor runs
+      ※其他模式使用以上同样的方法
+      ※In other modes this method could be used
+
+
+
+
+8   深圳中菱科技有限公司 TEL：0755-29799302   FAX：0755-2912 4283 网址：www.zlingkj.com
+                     ZLAC8015D V4 系列伺服轮毂电机驱动器 CANopen 通信说明 Version 1.0
+
+
+
+
+三、修改参数
+
+    Change Parameter
+     3.1、调试界面修改参数 Change parameters on the debug page
+      （1）点击“调试界面”→修改想要修改的参数→按键盘的“Enter”键（目标值生效）
+       Click "Debug Interface" → Change the parameter you want to modify → press
+"Enter" on the keyboard (the target value takes effect)
+       （3）如果用户需要将参数保存（重启电源也生效）→需要点击“写入 EEPROM”
+      If the user needs to save the parameters (restart the power supply also takes effect)
+→ click "Write EEPROM"
+     （A）如果客户需要更改“A”区域三个参数：修改参数→按键盘的“Enter”键→写入
+     EEPROM→重启电源
+      If the customer needs to change three parameters in the A area: Modify parameters
+      → press Enter → Write EEPROM→ Restart the power supply
+
+
+
+
+9   深圳中菱科技有限公司 TEL：0755-29799302          FAX：0755-2912 4283 网址：www.zlingkj.com
+                   ZLAC8015D V4 系列伺服轮毂电机驱动器 CANopen 通信说明 Version 1.0
+
+
+
+     3.2、地址目录修改参数         Address Directory Change parameters
+      3.2.1、点击“地址目录”→ 读取全部参数 → OK
+           Click "Address Directory" → Read all parameters → OK
+
+
+
+
+10   深圳中菱科技有限公司 TEL：0755-29799302      FAX：0755-2912 4283 网址：www.zlingkj.com
+                    ZLAC8015D V4 系列伺服轮毂电机驱动器 CANopen 通信说明 Version 1.0
+
+
+
+     3.2.2、修改参数   Change Parameter
+     （1）修改想要修改的参数          Change the parameter to be modified
+     （2）按键盘的“Enter”键        Press Enter on the keyboard
+     （3）写入 EEPROM   Write EEPROM
+
+
+
+
+11    深圳中菱科技有限公司 TEL：0755-29799302    FAX：0755-2912 4283 网址：www.zlingkj.com
+                     ZLAC8015D V4 系列伺服轮毂电机驱动器 CANopen 通信说明 Version 1.0
+
+
+
+
+四、导出参数
+
+        Export parameters
+     4.1、先点击“地址目录”→再点击“读取全部参数”
+        Click "Register List " → then click "Read parameters"
+
+
+
+
+12    深圳中菱科技有限公司 TEL：0755-29799302     FAX：0755-2912 4283 网址：www.zlingkj.com
+                   ZLAC8015D V4 系列伺服轮毂电机驱动器 CANopen 通信说明 Version 1.0
+
+
+
+      4.2、点击“导出参数”→选择保存参数的目录→修改保存参数的“文件名”→保存
+     Click "Export Parameters" →select the directory to save the parameters →
+     modify the "file name" of saved parameters→Save
+
+
+
+
+13   深圳中菱科技有限公司 TEL：0755-29799302     FAX：0755-2912 4283 网址：www.zlingkj.com
+                   ZLAC8015D V4 系列伺服轮毂电机驱动器 CANopen 通信说明 Version 1.0
+
+
+
+
+五、导入参数
+
+       Import Parameters
+
+    5.1、点击“导入参数”按钮→双击选择想要导入参数的文件
+    Click "Import Parameters" button → Double-click to select the file to import
+parameters
+
+
+
+
+14   深圳中菱科技有限公司 TEL：0755-29799302     FAX：0755-2912 4283 网址：www.zlingkj.com
+                    ZLAC8015D V4 系列伺服轮毂电机驱动器 CANopen 通信说明 Version 1.0
+
+
+
+    5.2、选择相应文件之后进度条就开始变化，直到进度条到达 100%并弹出对话框“参数
+读取成功”→点击“OK”
+    After selecting the corresponding file, the progress bar will start then reaches
+100%, and "Parameter reading succeeded" will pop up → click"OK"
+
+
+
+
+15   深圳中菱科技有限公司 TEL：0755-29799302       FAX：0755-2912 4283 网址：www.zlingkj.com
+                    ZLAC8015D V4 系列伺服轮毂电机驱动器 CANopen 通信说明 Version 1.0
+
+
+
+      5.3、点击“写入 EEPROM”按钮→弹出对话框点击“YES”
+     Click "Save to EEPROM" button → click "YES" in the pop-up dialog box
+
+
+
+
+16   深圳中菱科技有限公司 TEL：0755-29799302      FAX：0755-2912 4283 网址：www.zlingkj.com
+                   ZLAC8015D V4 系列伺服轮毂电机驱动器 CANopen 通信说明 Version 1.0
+
+
+
+    5.4、点击“YES”之后进度条就会开始变化直到 100%并弹出对话框“写入 EEPROM 成功”
+字样→点击“OK”→重启电源
+    After clicking "YES", the progress bar will start then reaches 100%, and "Write
+EEPROM successfully" will pop up→ click "OK"→ restart the power supply
+
+
+
+
+                   注意：写入 EEPROM 成功之后必须重启电源
+
+     warning:The power supply must be restarted after the EEPROM
+
+                       is successfully written
+
+
+
+17    深圳中菱科技有限公司 TEL：0755-29799302     FAX：0755-2912 4283 网址：www.zlingkj.com
+

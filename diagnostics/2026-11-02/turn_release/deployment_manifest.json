@@ -1,0 +1,19 @@
+{
+  "status": "candidate_not_deployed",
+  "files": {
+    "car_base/controller.py": {
+      "baseline_sha256": "5f126c77d93c445417baf7fb568c6f9a3bf71a43dc5b382e1ee84fb16369dad2",
+      "candidate_sha256": "59e9d82378ebe814683cdc82f68329aeb46f0fa41d5819a7bf9a9072d2fc1ede"
+    },
+    "web/app.js": {
+      "baseline_sha256": "be72d3624f9c6da43f7f30dd8ed10db307e0a40ff96cafe038cae58a2179e40c",
+      "candidate_sha256": "06af5c9c82e1fcbde97e39abdf962440c5ebfbd66caf45aef378a04f1603db76"
+    }
+  },
+  "restart": [
+    "car-base-controller.service",
+    "car-web-controller.service"
+  ],
+  "parked_odometry_handoff": true,
+  "physical_motion_tests_performed": false
+}

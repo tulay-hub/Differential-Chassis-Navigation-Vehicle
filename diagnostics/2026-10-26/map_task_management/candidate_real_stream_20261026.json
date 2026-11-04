@@ -1,0 +1,27 @@
+{
+  "duration_s": 30,
+  "cloud_samples": 53,
+  "last_cloud": {
+    "points": 1917,
+    "age_s": 0.19724039300126606,
+    "sources": [
+      "/points_merged"
+    ]
+  },
+  "map": {
+    "width": 372,
+    "height": 352,
+    "resolution_m": 0.05000000074505806,
+    "origin": {
+      "x_m": -6.278854508603492,
+      "y_m": -5.46620928834442,
+      "yaw_rad": 0.0
+    },
+    "frame_id": "map",
+    "version": "58064e42b87bdcd4f558db32fa0b9eb6124675e79dac6970bbeda21a5c48150b"
+  },
+  "catalog_write_verified": true,
+  "http_verified": true,
+  "production_services_modified": false,
+  "motion_commands_sent": false
+}

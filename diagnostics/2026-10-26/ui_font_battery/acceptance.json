@@ -1,0 +1,69 @@
+{
+  "status": "deployed",
+  "default_theme": "light",
+  "frontend_tests": 48,
+  "font_restore_verified": true,
+  "battery_range_V": [
+    40,
+    58.4
+  ],
+  "battery_method": "linear voltage estimate, clamped and rounded",
+  "stale_or_invalid_battery": "--%",
+  "diagnostic_label": "距上次驱动反馈",
+  "operator_pc_http": {
+    "/": 200,
+    "style.css": 200,
+    "console.js": 200,
+    "app.js": 200
+  },
+  "mobile": {
+    "clientWidth": 375,
+    "items": [
+      {
+        "height": 24,
+        "id": "batteryIndicator",
+        "right": 189.71875,
+        "whiteSpace": "nowrap"
+      },
+      {
+        "height": 32,
+        "id": "stopButton",
+        "right": 275,
+        "whiteSpace": "nowrap"
+      },
+      {
+        "height": 32,
+        "id": "estopButton",
+        "right": 334,
+        "whiteSpace": "nowrap"
+      },
+      {
+        "height": 32,
+        "id": "logoutButton",
+        "right": 365,
+        "whiteSpace": "nowrap"
+      }
+    ],
+    "scrollWidth": 375,
+    "width": 390
+  },
+  "real_voltage_sample": {
+    "state": "DISABLED",
+    "owner": null,
+    "bus_voltage_V": 55.19,
+    "voltage_estimate_percent": 83,
+    "feedback_age_s": 0.026189848000285565
+  },
+  "backup": "/home/norco/car_controller/logs/source_backups/ui_brand_20261026T145044",
+  "services_restarted": false,
+  "base": {
+    "process_id": 4167,
+    "state": "DISABLED",
+    "owner": null,
+    "physical_target_rpm": [
+      0.0,
+      0.0
+    ]
+  },
+  "screenshots_use_simulated_data": true
+}

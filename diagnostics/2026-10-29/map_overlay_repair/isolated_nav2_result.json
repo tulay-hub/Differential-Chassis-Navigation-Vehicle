@@ -1,0 +1,13 @@
+{
+  "real_static_map_planner_avoids_wall": true,
+  "path_points": 137,
+  "maximum_lateral_m": 1.1887017218575124,
+  "position_only_goal_succeeds_without_final_rotation": true,
+  "fixed_heading_remains_enforced": true,
+  "cancel_stops_isolated_goal": true,
+  "isolated_domain": "185",
+  "real_hardware_used": false,
+  "real_motion_commands_sent": false,
+  "isolated_velocity_messages": 1,
+  "stage": "/home/norco/car_controller/logs/map_overlay_nav2_isolated_20261029T161113"
+}

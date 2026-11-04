@@ -1,0 +1,131 @@
+{
+  "direct_connection": true,
+  "resolved_address": "10.10.24.126",
+  "environment_proxy_protocols": [
+    "no",
+    "https",
+    "http"
+  ],
+  "requests": [
+    {
+      "host": "norco.local",
+      "path": "/",
+      "median_ms": 146.35,
+      "max_ms": 253.31,
+      "statuses": [
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "bytes": 38780,
+      "matches_installed_candidate": true
+    },
+    {
+      "host": "norco.local",
+      "path": "/app.js",
+      "median_ms": 232.02,
+      "max_ms": 317.46,
+      "statuses": [
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "bytes": 63483,
+      "matches_installed_candidate": true
+    },
+    {
+      "host": "norco.local",
+      "path": "/navigation.js",
+      "median_ms": 249.04,
+      "max_ms": 612.37,
+      "statuses": [
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "bytes": 24548,
+      "matches_installed_candidate": true
+    },
+    {
+      "host": "norco.local",
+      "path": "/api/v1/navigation/status?scan_points=0",
+      "median_ms": 165.23,
+      "max_ms": 1045.82,
+      "statuses": [
+        401,
+        401,
+        401,
+        401,
+        401
+      ],
+      "bytes": 24,
+      "matches_installed_candidate": null
+    },
+    {
+      "host": "10.10.24.126",
+      "path": "/",
+      "median_ms": 197.27,
+      "max_ms": 296.28,
+      "statuses": [
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "bytes": 38780,
+      "matches_installed_candidate": true
+    },
+    {
+      "host": "10.10.24.126",
+      "path": "/app.js",
+      "median_ms": 413.51,
+      "max_ms": 1476.53,
+      "statuses": [
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "bytes": 63483,
+      "matches_installed_candidate": true
+    },
+    {
+      "host": "10.10.24.126",
+      "path": "/navigation.js",
+      "median_ms": 158.47,
+      "max_ms": 1069.26,
+      "statuses": [
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "bytes": 24548,
+      "matches_installed_candidate": true
+    },
+    {
+      "host": "10.10.24.126",
+      "path": "/api/v1/navigation/status?scan_points=0",
+      "median_ms": 55.83,
+      "max_ms": 290.93,
+      "statuses": [
+        401,
+        401,
+        401,
+        401,
+        401
+      ],
+      "bytes": 24,
+      "matches_installed_candidate": null
+    }
+  ]
+}

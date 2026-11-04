@@ -1,0 +1,24 @@
+{
+  "wifi_source": "192.168.66.111",
+  "route": "192.168.66.1 from 192.168.66.111 dev wlo1 uid 1000 \n    cache",
+  "files": {
+    "index.html": {
+      "http": 200,
+      "bytes": 10303,
+      "matches_current_source": true
+    },
+    "app.js": {
+      "http": 200,
+      "bytes": 36589,
+      "matches_current_source": true
+    },
+    "style.css": {
+      "http": 200,
+      "bytes": 15385,
+      "matches_current_source": true
+    }
+  },
+  "ssh_host": "norco",
+  "shared_https_status": "000",
+  "shared_https_exit": 28
+}

@@ -1,0 +1,89 @@
+{
+  "source": "v3 URDF; photo-estimated sensor poses",
+  "joints": [
+    {
+      "name": "ultrasonic_left_front_mount_joint",
+      "parent": "base_link",
+      "child": "ultrasonic_left_front_link",
+      "xyz": "-0.2768941465 0.225 0.135",
+      "rpy": "0 0 1.570796327"
+    },
+    {
+      "name": "ultrasonic_left_front_sensor_frame_joint",
+      "parent": "ultrasonic_left_front_link",
+      "child": "ultrasonic_left_front_range",
+      "xyz": "0 0 0",
+      "rpy": "0 0 0"
+    },
+    {
+      "name": "ultrasonic_left_rear_mount_joint",
+      "parent": "base_link",
+      "child": "ultrasonic_left_rear_link",
+      "xyz": "-0.6568941465 0.225 0.135",
+      "rpy": "0 0 1.570796327"
+    },
+    {
+      "name": "ultrasonic_left_rear_sensor_frame_joint",
+      "parent": "ultrasonic_left_rear_link",
+      "child": "ultrasonic_left_rear_range",
+      "xyz": "0 0 0",
+      "rpy": "0 0 0"
+    },
+    {
+      "name": "ultrasonic_right_front_mount_joint",
+      "parent": "base_link",
+      "child": "ultrasonic_right_front_link",
+      "xyz": "-0.2768941465 -0.275 0.135",
+      "rpy": "0 0 -1.570796327"
+    },
+    {
+      "name": "ultrasonic_right_front_sensor_frame_joint",
+      "parent": "ultrasonic_right_front_link",
+      "child": "ultrasonic_right_front_range",
+      "xyz": "0 0 0",
+      "rpy": "0 0 0"
+    },
+    {
+      "name": "ultrasonic_right_rear_mount_joint",
+      "parent": "base_link",
+      "child": "ultrasonic_right_rear_link",
+      "xyz": "-0.6568941465 -0.275 0.135",
+      "rpy": "0 0 -1.570796327"
+    },
+    {
+      "name": "ultrasonic_right_rear_sensor_frame_joint",
+      "parent": "ultrasonic_right_rear_link",
+      "child": "ultrasonic_right_rear_range",
+      "xyz": "0 0 0",
+      "rpy": "0 0 0"
+    },
+    {
+      "name": "ultrasonic_front_center_mount_joint",
+      "parent": "base_link",
+      "child": "ultrasonic_front_center_link",
+      "xyz": "-0.1618941465 -0.025 0.135",
+      "rpy": "0 0 0"
+    },
+    {
+      "name": "ultrasonic_front_center_sensor_frame_joint",
+      "parent": "ultrasonic_front_center_link",
+      "child": "ultrasonic_front_center_range",
+      "xyz": "0 0 0",
+      "rpy": "0 0 0"
+    },
+    {
+      "name": "ultrasonic_rear_center_mount_joint",
+      "parent": "base_link",
+      "child": "ultrasonic_rear_center_link",
+      "xyz": "-0.7718941465 -0.025 0.135",
+      "rpy": "0 0 3.141592654"
+    },
+    {
+      "name": "ultrasonic_rear_center_sensor_frame_joint",
+      "parent": "ultrasonic_rear_center_link",
+      "child": "ultrasonic_rear_center_range",
+      "xyz": "0 0 0",
+      "rpy": "0 0 0"
+    }
+  ]
+}

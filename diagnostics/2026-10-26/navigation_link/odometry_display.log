@@ -1,0 +1,14 @@
+{
+  "passed": 8,
+  "checks": [
+    "local preview cannot set a real origin",
+    "setting origin zeros display without changing raw feedback",
+    "90 degree origin transforms both motion and map fitting correctly",
+    "clear preserves coordinates and old trail does not return on replay",
+    "restore recovers original pose and distance without resurrecting cleared trail",
+    "chassis restart discards stale offsets and zero-distance clear is represented correctly",
+    "web stream sequence restart resumes fresh trail",
+    "stale feedback cannot define origin and every display action sends zero requests"
+  ],
+  "network_requests": 0
+}

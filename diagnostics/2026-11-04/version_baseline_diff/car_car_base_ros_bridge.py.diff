@@ -1,0 +1,57 @@
+--- local/car_base/ros_bridge.py
++++ car/car_base/ros_bridge.py
+@@ -9,6 +9,7 @@
+ from .ipc import Client
+ from .model import finite, load_config
+ from .h7_motion_interlock import MotionInterlock
++from .feedback_timestamp import FeedbackTimestampGate
+ 
+ 
+ def navigation_values(status, cfg):
+@@ -60,7 +61,6 @@
+ def main(args=None):
+     import rclpy
+     from rclpy.node import Node
+-    from rclpy.duration import Duration
+     from rclpy.executors import ExternalShutdownException
+     from geometry_msgs.msg import Twist, TwistStamped, TransformStamped
+     from nav_msgs.msg import Odometry
+@@ -79,6 +79,7 @@
+             self.client = None
+             self.gate = CommandGate()
+             self.interlock = MotionInterlock()
++            self.feedback_stamps = FeedbackTimestampGate()
+             self.last_warning = 0.0
+             self.stamped = self.get_parameter("enable_stamped_cmd_vel").value
+             self.subscription = self.create_subscription(TwistStamped if self.stamped else Twist,
+@@ -143,9 +144,19 @@
+ 
+         def publish_status(self, status):
+             nav = self.cfg["navigation"]
++            # Status remains available even when the timer polls one sample twice.
++            state = String()
++            state.data = json.dumps({**status,"bridge_source_id":self.client.owner_id}, ensure_ascii=False)
++            self.status_pub.publish(state)
++            stamp_ns, reason = self.feedback_stamps.accept(status, self.get_clock().now().nanoseconds)
++            if stamp_ns is None:
++                if reason != 'duplicate':
++                    self.warn('拒绝无效的反馈采样时间戳：'+reason)
++                return
+             values = navigation_values(status, self.cfg)
+-            stamp = (self.get_clock().now()-Duration(seconds=status["feedback_age_s"])).to_msg()
+             msg = Odometry()
++            stamp = msg.header.stamp
++            stamp.sec, stamp.nanosec = divmod(stamp_ns, 1_000_000_000)
+             msg.header.stamp, msg.header.frame_id = stamp, nav["odom_frame"]
+             msg.child_frame_id = nav["base_frame"]
+             msg.pose.pose.position.x, msg.pose.pose.position.y, msg.pose.pose.position.z = values["position"]
+@@ -165,9 +176,6 @@
+             joints.name = self.cfg["geometry"]["wheel_joint_names"]
+             joints.position = values["joint_positions"]
+             self.joint_pub.publish(joints)
+-            state = String()
+-            state.data = json.dumps({**status,"bridge_source_id":self.client.owner_id}, ensure_ascii=False)
+-            self.status_pub.publish(state)
+             if self.tf:
+                 tf = TransformStamped()
+                 tf.header, tf.child_frame_id = msg.header, msg.child_frame_id

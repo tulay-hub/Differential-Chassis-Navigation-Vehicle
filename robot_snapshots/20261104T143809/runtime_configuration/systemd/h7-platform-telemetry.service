@@ -1,0 +1,26 @@
+[Unit]
+PartOf=h7-platform.target
+Description=H7 platform - independent read-only ROS telemetry for the web console
+After=car-base-ros2.service
+Conflicts=car-navigation-view.service
+
+[Service]
+Type=simple
+User=norco
+Group=norco
+WorkingDirectory=/home/norco/algorithm_ws
+RuntimeDirectory=norco-navigation-view
+RuntimeDirectoryMode=0750
+RuntimeDirectoryPreserve=yes
+UMask=0077
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/bin/bash /home/norco/algorithm_ws/scripts/platform/telemetry.sh
+Restart=on-failure
+RestartSec=3
+KillSignal=SIGINT
+KillMode=control-group
+TimeoutStopSec=10
+
+[Install]
+WantedBy=multi-user.target
+

@@ -1,0 +1,301 @@
+--- before/car_base/network_status.py
++++ car_base/network_status.py
+@@ -97,20 +97,37 @@
+         return {k:config[k] for k in EDITABLE}
+ 
+     def save_access(self, values, current_address, required_addresses):
+-        if set(values)!={'interface_macs'} or not isinstance(values['interface_macs'],list):
+-            raise ValueError('请选择要开放的网络接口')
+-        selected=values['interface_macs']
+-        if len(selected)>8 or any(not isinstance(mac,str) for mac in selected):
+-            raise ValueError('网络接口格式无效')
+-        selected=list(dict.fromkeys(mac.lower() for mac in selected))
++        by_interface=set(values)=={'interface_macs'}
++        by_address=set(values)=={'action','address'}
++        if not by_interface and not by_address:raise ValueError('请选择网络接口或填写控制地址')
+         with self.lock:
+             if not self.cached.get('available'):raise ValueError('请等待网络状态就绪')
++            config=self.config()
++            selected=values['interface_macs'] if by_interface else config.get('enabled_interface_macs',[])
++            if not isinstance(selected,list) or len(selected)>8 or any(not isinstance(mac,str) for mac in selected):
++                raise ValueError('网络接口格式无效')
++            selected=list(dict.fromkeys(mac.lower() for mac in selected))
+             known={r['mac']:r for r in self.cached['interfaces'] if r.get('mac') and r['role']!='sensor'}
+-            if any(mac not in known for mac in selected):raise ValueError('网络接口不存在或为雷达专用接口')
+-            addresses=set(required_addresses)|{ip for mac in selected for ip in known[mac]['addresses'] if lan_address(ip)}
++            if by_interface and any(mac not in known for mac in selected):
++                raise ValueError('网络接口不存在或为雷达专用接口')
++            local={ip for row in self.cached['interfaces'] if row['role']!='sensor'
++                   for ip in row['addresses'] if lan_address(ip)}
++            explicit=list(config.get('enabled_addresses',[]))
++            if by_address:
++                action,address=values['action'],values['address']
++                if action not in ('add','remove') or not isinstance(address,str) or not lan_address(address):
++                    raise ValueError('请填写有效的局域网 IPv4 地址，不含 http:// 或端口')
++                if action=='add':
++                    if address not in local:raise ValueError('该地址不是小车当前接口的 IP；请先让小车接入对应网络，再刷新选择地址')
++                    if address not in explicit and address not in required_addresses:explicit.append(address)
++                    if len(explicit)>16:raise ValueError('额外控制地址最多16个')
++                else:explicit=[ip for ip in explicit if ip!=address]
++            addresses=set(required_addresses)|(set(explicit)&local)|{ip for mac in selected if mac in known
++                for ip in known[mac]['addresses'] if lan_address(ip)}
+             if current_address not in addresses:
+                 raise ValueError('不能关闭当前使用的入口，请先从保留入口登录后再关闭此网络')
+-            config=self.config();config['enabled_interface_macs']=selected
++            config['enabled_interface_macs']=selected
++            config['enabled_addresses']=explicit
+             temp=self.path.with_name(self.path.name+'.new')
+             temp.write_text(json.dumps(config,ensure_ascii=False,indent=2)+'\n');temp.replace(self.path)
+         self.wake.set()
+--- before/car_base/web_server.py
++++ car_base/web_server.py
+@@ -540,6 +540,7 @@
+                     'configurable':False,'required_addresses':[self.server.server_address[0]],
+                     'listening_addresses':[self.server.server_address[0]],'port':self.server.server_address[1]}
+                 value['access']['enabled_interface_macs'] = self.app.network.config().get('enabled_interface_macs',[])
++                value['access']['enabled_addresses'] = self.app.network.config().get('enabled_addresses',[])
+                 value['access']['current_address'] = self.server.server_address[0]
+                 return self.send(200, value)
+             if path.path == "/api/status":
+@@ -634,7 +635,7 @@
+ 
+ 
+ class ListenerManager:
+-    """Keep fixed entrances and follow explicitly enabled physical interfaces."""
++    """Keep fixed entrances, selected local addresses and enabled interfaces."""
+     def __init__(self, hosts, port, app, configurable=False, server_factory=Server):
+         self.required=list(dict.fromkeys(hosts))
+         self.port,self.app,self.configurable=port,app,configurable
+@@ -657,10 +658,13 @@
+         if self.configurable:
+             state=self.app.network.snapshot()
+             if state.get('available'):
+-                selected=self.app.network.config().get('enabled_interface_macs',[])
++                config=self.app.network.config()
++                selected=config.get('enabled_interface_macs',[])
++                explicit=config.get('enabled_addresses',[])
+                 targets.extend(ip for interface in state['interfaces']
+-                    if interface.get('mac') in selected and interface['role']!='sensor'
+-                    for ip in interface['addresses'] if lan_address(ip))
++                    if interface['role']!='sensor'
++                    for ip in interface['addresses'] if lan_address(ip)
++                    and (interface.get('mac') in selected or ip in explicit))
+             else:
+                 # A transient collection error must not close an active listener.
+                 with self.lock:targets.extend(self.servers)
+--- before/web/index.html
++++ web/index.html
+@@ -93,6 +93,7 @@
+       <article class="card"><small>右轮 · 目标 / 实际</small><strong id="rightRpm">-- / -- <em>RPM</em></strong><span>电流 <b id="rightCurrent">--</b> A</span></article>
+       <article class="card"><small>母线电压</small><strong><span id="voltage">--</span> <em>V</em></strong><span>驱动器温度 <b id="temperature">--</b> °C</span></article>
+     </section>
++    <section class="card health"><div><span id="healthDot" class="dot"></span><b id="reasonLabel">等待底盘连接</b></div><span id="faultLabel">故障码 -- / --</span></section>
+     <section id="taskPanel" class="card task-panel" aria-labelledby="taskTitle">
+       <div class="card-title"><div><h2 id="taskTitle">任务 <span class="tag">多点路线</span></h2><p>编辑路线、设置循环与到点朝向，再开始执行。</p></div><a class="panel-link" href="#mapContainer">返回地图选点 ↑</a></div>
+       <div class="task-grid">
+@@ -127,15 +128,17 @@
+       </div>
+     </section>
+     <section id="networkPanel" class="card network-panel" aria-labelledby="networkTitle">
+-      <div class="card-title"><div><h2 id="networkTitle">Wi-Fi 与网络 <span class="tag">网页访问设置</span></h2><p>选择开放的网络，查看各网络对应的小车控制网址。</p></div><button id="refreshNetwork" type="button">刷新网络</button></div>
+-      <div class="network-access"><div><small>小车热点固定入口</small><div class="network-url-row"><input id="networkUrl" aria-label="小车控制地址" value="http://192.168.66.1:8080/" readonly><button id="copyNetworkUrl" type="button">复制地址</button></div><p id="networkAccessHint">连接腾达等其他网络时，请使用下面对应的已开放地址。</p></div><span id="networkConnectionTag" class="tag">等待读取</span></div>
++      <div class="card-title"><div><h2 id="networkTitle">Wi-Fi 与网络 <span class="tag">控制地址设置</span></h2><p>添加其他网络中的小车控制地址，适用于任意品牌的外接路由器。</p></div><button id="refreshNetwork" type="button">刷新网络</button></div>
++      <div class="network-access"><div><small>小车热点固定入口</small><div class="network-url-row"><input id="networkUrl" aria-label="小车控制地址" value="http://192.168.66.1:8080/" readonly><button id="copyNetworkUrl" type="button">复制地址</button></div><p id="networkAccessHint">连接其他 Wi-Fi 或外接路由器时，请使用下面对应的已开放地址。</p></div><span id="networkConnectionTag" class="tag">等待读取</span></div>
+       <div class="network-access-settings"><h3>已开放的控制网址</h3><div id="networkOpenedUrls" class="network-opened-urls">等待读取监听状态</div>
+-        <form id="networkAccessForm"><fieldset id="networkAccessFields" disabled><h3>允许哪些网络访问网页</h3><div id="networkAccessOptions" class="network-access-options">等待读取网卡</div><div class="network-access-footer"><p>按网卡开放，局域网 IP 改变后自动跟随。该网络内的设备仍需登录；热点和原有有线入口保留。</p><button class="primary" type="submit">应用访问设置</button></div></fieldset></form><p id="networkAccessSaveHint" class="network-muted"></p>
++        <form id="networkAddressForm"><fieldset id="networkAddressFields" disabled><h3>添加新的控制地址</h3><div class="network-address-add"><label for="networkNewAddress">小车在新网络中的 IP</label><input id="networkNewAddress" list="networkAddressChoices" placeholder="例如 10.10.24.168" autocomplete="off" required><datalist id="networkAddressChoices"></datalist><button class="primary" type="submit">添加控制地址</button></div><p class="network-muted">选择或填写下方“小车接口地址”中已有的 IP，不含端口。添加后使用该 IP 的 8080 端口登录；路由器管理地址不能代替小车地址。</p></fieldset></form>
++        <div id="networkExplicitAddresses" class="network-explicit-addresses"></div>
++        <details class="network-follow"><summary>高级：按网卡自动跟随 IP</summary><form id="networkAccessForm"><fieldset id="networkAccessFields" disabled><div id="networkAccessOptions" class="network-access-options">等待读取网卡</div><div class="network-access-footer"><p>勾选网卡后，局域网 IP 改变时自动跟随。单独添加的地址继续保留；同一网络内的设备仍需登录。</p><button class="primary" type="submit">应用网卡设置</button></div></fieldset></form></details><p id="networkAccessSaveHint" class="network-muted" role="status"></p>
+       </div>
+       <div class="network-grid">
+         <article><span class="eyebrow">UPLINK · 上联网</span><h3 id="networkUplinkSsid">--</h3><p id="networkUplinkInfo">等待小车网络状态</p><small>小车用于访问公司网络／互联网的连接</small></article>
+-        <article><span class="eyebrow">HOTSPOT · 小车热点</span><h3 id="networkHotspotSsid">--</h3><p id="networkHotspotInfo">等待小车网络状态</p><small>外置路由器上级 Wi-Fi 应选择这个热点</small></article>
+-        <article><span class="eyebrow">ROUTER · 外置路由器</span><h3 id="networkRouterName">腾达路由器</h3><p id="networkRouterStatus">尚未验证腾达接入</p><p id="networkRouterWifi">--</p><a id="networkRouterAdmin" target="_blank" rel="noopener noreferrer">打开路由器管理页 ↗</a></article>
++        <article><span class="eyebrow">HOTSPOT · 小车热点</span><h3 id="networkHotspotSsid">--</h3><p id="networkHotspotInfo">等待小车网络状态</p><small>连接此热点后，可使用上方固定入口</small></article>
++        <article><span class="eyebrow">ROUTER · 外接路由器记录</span><h3 id="networkRouterName">外接路由器</h3><p id="networkRouterStatus">等待读取网络记录</p><p id="networkRouterWifi">--</p><a id="networkRouterAdmin" target="_blank" rel="noopener noreferrer">打开路由器管理页 ↗</a></article>
+       </div>
+       <div class="network-details"><h3>主控板接口地址</h3><div id="networkInterfaces" class="network-interfaces">等待读取</div><p id="networkUpdated" class="network-muted">网络信息独立更新，不影响遥控刷新。</p></div>
+       <details class="network-record"><summary>路由器设置记录</summary><p>保存名称、管理地址和接入方案，便于换设备时查找。这里不会修改路由器网络，也不保存 Wi-Fi 或管理员密码。</p>
+@@ -147,9 +150,8 @@
+           <label>接入方案<select id="routerMode"><option value="repeater">无线中继 / Client+AP</option><option value="wisp">WISP，上级连接小车热点</option><option value="wired_ap">有线 AP，需桥接同一局域网</option></select></label>
+           <button class="primary" type="submit">保存记录</button></div></fieldset><p id="networkSaveHint" class="network-muted"></p></form>
+       </details>
+-      <div class="network-guide"><b>如何从腾达 Wi-Fi 访问</b><p>若腾达与小车的上联网处于同一局域网，勾选对应网卡并应用，再使用“已开放的控制网址”中的地址。若希望继续使用热点固定地址，可将腾达中继／WISP 接入 <strong id="networkRouterTarget">NORCO-CAR</strong>；两种方式可按现场组网选择。</p></div>
++      <div class="network-guide"><b>换一个路由器，也可以添加新的入口</b><p>先让小车接入该路由器网络，再刷新并添加小车在这个网络中的 IP。操作电脑连接同一网络，打开“已开放的控制网址”即可登录。只有网址出现在已开放列表后才表示监听已生效；能否跨网段访问取决于现场路由。也可以将支持中继的路由器接入小车热点 <strong id="networkRouterTarget">NORCO-CAR</strong>。</p></div>
+     </section>
+-    <section class="card health"><div><span id="healthDot" class="dot"></span><b id="reasonLabel">等待底盘连接</b></div><span id="faultLabel">故障码 -- / --</span></section>
+     <footer><span>坐标：X 向前、Y 向左；角速度正值左转。里程计存在累计误差。</span><span id="updateLabel">--</span></footer>
+   </main>
+   <div id="toast" class="toast hidden" role="alert"></div>
+--- before/web/app.js
++++ web/app.js
+@@ -94,13 +94,13 @@
+   byId('networkHotspotSsid').textContent=hotspot.ssid || '热点未就绪';
+   byId('networkHotspotInfo').textContent=[hotspot.name,(hotspot.addresses || []).join(' / ')].filter(Boolean).join(' · ') || '--';
+   byId('networkRouterName').textContent=router.router_name || '外置路由器';
+-  byId('networkRouterStatus').textContent=value.request_via_router?'当前已通过腾达访问小车':router.lease?
++  byId('networkRouterStatus').textContent=value.request_via_router?'当前已通过已记录的路由器访问小车':router.lease?
+     '已检测到路由器上联小车热点：'+router.lease.ip:'热点中尚未检测到路由器；可使用同网段的已开放地址';
+   byId('networkRouterWifi').textContent=[router.router_ssid_24g,router.router_ssid_5g].filter(Boolean).join(' / ') || '尚未记录 Wi-Fi 名称';
+   byId('networkRouterTarget').textContent=router.upstream_target || 'NORCO-CAR';
+   byId('networkRouterAdmin').href=router.admin_url;
+   byId('networkConnectionTag').textContent=value.request_via_router?'通过路由器访问':access.current_address?'当前入口 '+access.current_address:'网络状态已更新';
+-  byId('networkAccessHint').textContent='NORCO-CAR 使用此固定地址；连接腾达等其他网络时，请使用下方与其网段对应的已开放网址。';
++  byId('networkAccessHint').textContent='NORCO-CAR 使用此固定地址；连接其他 Wi-Fi 或外接路由器时，使用下方对应的已开放网址。';
+   const roles={hotspot:'小车热点',uplink:'上联网',wired:'有线局域网',sensor:'雷达专用'};
+   const opened=byId('networkOpenedUrls');opened.replaceChildren();
+   for(const address of access.listening_addresses || []) {
+@@ -108,6 +108,26 @@
+     link.textContent=link.href;link.target='_blank';link.rel='noopener noreferrer';opened.append(link);
+   }
+   if(!access.listening_addresses?.length)opened.textContent='尚未读取已开放地址';
++  byId('networkAddressFields').disabled=!access.configurable;
++  const choices=byId('networkAddressChoices');choices.replaceChildren();
++  for(const entry of value.interfaces) {
++    if(entry.role==='sensor')continue;
++    for(const ip of entry.addresses || []) {
++      const option=document.createElement('option');option.value=ip;
++      option.textContent=entry.name+(entry.ssid?' · '+entry.ssid:'');choices.append(option);
++    }
++  }
++  const explicit=byId('networkExplicitAddresses');explicit.replaceChildren();
++  for(const ip of access.enabled_addresses || []) {
++    const row=document.createElement('div');row.className='network-explicit-row';
++    const text=document.createElement('span');
++    const following=value.interfaces.some(entry=>(access.enabled_interface_macs || []).includes(entry.mac) && entry.addresses?.includes(ip));
++    text.textContent=ip+' · '+((access.listening_addresses || []).includes(ip)?'已开放':'等待小车接口拥有此地址')+(following?' · 同时按网卡开放':'');
++    const remove=document.createElement('button');remove.type='button';remove.textContent='移除单地址设置';
++    remove.disabled=!access.configurable || (ip===access.current_address && !following);
++    remove.addEventListener('click',()=>saveNetworkAddress('remove',ip));
++    row.append(text,remove);explicit.append(row);
++  }
+   if(!networkAccessDirty) {
+     const options=byId('networkAccessOptions');options.replaceChildren();
+     for(const entry of value.interfaces) {
+@@ -151,6 +171,20 @@
+ }
+ 
+ byId('refreshNetwork').addEventListener('click',()=>refreshNetwork(true));
++async function saveNetworkAddress(action,address) {
++  if(localPreview || !authenticated)return;
++  const button=byId('networkAddressForm').querySelector('button[type="submit"]');button.disabled=true;
++  try {
++    await api('/api/network/access',{action,address},{timeoutMs:2500});
++    byId('networkAccessSaveHint').textContent=action==='add'?'地址设置已保存，正在开放；请查看上方已开放网址。':'单地址设置已移除；按网卡开放的入口需在高级设置中关闭。';
++    if(action==='add')byId('networkNewAddress').value='';
++    refreshNetwork(true);setTimeout(()=>refreshNetwork(),2500);
++  } catch(error) {byId('networkAccessSaveHint').textContent=error.message;}
++  finally {button.disabled=false;}
++}
++byId('networkAddressForm').addEventListener('submit',event=>{
++  event.preventDefault();saveNetworkAddress('add',byId('networkNewAddress').value.trim());
++});
+ byId('networkAccessForm').addEventListener('submit',async event=>{
+   event.preventDefault();if(localPreview || !authenticated)return;
+   const selected=[...document.querySelectorAll('input[data-network-mac]:checked')]
+@@ -178,7 +212,7 @@
+     router_mode:byId('routerMode').value};
+   try {
+     await api('/api/network/settings',record,{timeoutMs:2500});
+-    byId('networkSaveHint').textContent='记录已保存。接入方式需在腾达管理页应用；管理员和 Wi-Fi 密码不保存在这里。';
++    byId('networkSaveHint').textContent='记录已保存。接入方式需在对应路由器管理页应用；管理员和 Wi-Fi 密码不保存在这里。';
+     refreshNetwork(true);
+   } catch(error) {byId('networkSaveHint').textContent=error.message;}
+ });
+--- before/web/style.css
++++ web/style.css
+@@ -38,3 +38,4 @@
+ @media(max-width:460px){.network-form-grid{grid-template-columns:1fr}.network-shortcut{max-width:46px;white-space:normal;text-align:center;line-height:1.4}.header-actions{gap:5px}}
+ .network-access-settings{padding:20px;border-bottom:1px solid var(--line)}.network-access-settings h3{font-size:12px;margin:0 0 12px}.network-opened-urls{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}.network-opened-urls a{font:12px var(--mono);color:var(--teal);background:var(--teal-soft);border:1px solid #c9e7df;border-radius:7px;padding:10px 12px;text-decoration:none}.network-access-settings fieldset{border:0;margin:0;padding:0}.network-access-options{display:grid;grid-template-columns:1fr 1fr;gap:9px}.network-access-option{display:flex;align-items:center;gap:10px;padding:12px;background:#f7f9fa;border:1px solid var(--line);border-radius:8px;cursor:pointer}.network-access-option input{width:16px;height:16px;margin:0;accent-color:var(--teal);flex-shrink:0}.network-access-option b{display:block;font-size:11px;font-weight:600}.network-access-option small{display:block;font:10px var(--mono);color:var(--muted);margin-top:6px;overflow-wrap:anywhere}.network-access-footer{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-top:14px}.network-access-footer p{font-size:10px;color:var(--muted);line-height:1.8}.network-access-footer button{font-size:11px;white-space:nowrap}
+ @media(max-width:780px){.network-access-settings{padding:16px 15px}.network-access-options{grid-template-columns:1fr}.network-access-footer{align-items:flex-start;flex-direction:column}.network-opened-urls a{font-size:11px}}
++.network-address-add{display:grid;grid-template-columns:auto minmax(140px,1fr) auto;align-items:center;gap:12px}.network-address-add label{font-size:11px;color:var(--muted)}.network-address-add input{margin:0;min-width:0;font:12px var(--mono)}.network-address-add button{font-size:11px;white-space:nowrap}.network-explicit-addresses{display:grid;gap:8px;margin:14px 0}.network-explicit-row{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#f7f9fa;padding:10px 12px;border-radius:7px}.network-explicit-row span{font-size:11px;overflow-wrap:anywhere}.network-explicit-row button{font-size:10px;white-space:nowrap}.network-follow summary{font-size:11px;cursor:pointer;color:var(--muted);margin:18px 0 12px}@media(max-width:600px){.network-address-add{grid-template-columns:1fr}.network-explicit-row{align-items:flex-start;flex-direction:column}}
+--- before/config/web_network.json
++++ config/web_network.json
+@@ -1,5 +1,5 @@
+ {
+-  "router_name": "腾达路由器",
++  "router_name": "外接路由器",
+   "router_admin_ip": "10.10.24.55",
+   "router_ssid_24g": "Tenda_E3D560",
+   "router_ssid_5g": "Tenda_E3D560_5G",
+--- before/tests/test_network_status.py
++++ tests/test_network_status.py
+@@ -5,6 +5,7 @@
+ import tempfile
+ import threading
+ import unittest
++from types import SimpleNamespace
+ from unittest.mock import patch
+ 
+ from car_base.model import load_config
+@@ -68,6 +69,26 @@
+             self.assertEqual(result,['aa:bb:cc:dd:ee:01'])
+             self.assertEqual(json.loads(path.read_text())['enabled_interface_macs'],result)
+ 
++    def test_explicit_address_add_remove_and_validation(self):
++        with tempfile.TemporaryDirectory() as folder:
++            path=Path(folder)/'network.json';path.write_text(DEFAULT_PATH.read_text());info=NetworkInfo(path)
++            info.cached={'available':True,'interfaces':[
++                {'name':'eth1','mac':'aa:bb:cc:dd:ee:01','role':'wired','addresses':['192.168.20.55']},
++                {'name':'eth2','mac':'aa:bb:cc:dd:ee:02','role':'sensor','addresses':['192.168.1.50']}]}
++            original=info.config()
++            for address in ('8.8.8.8','0.0.0.0','192.168.20.99','192.168.1.50','http://192.168.20.55:8080/'):
++                with self.assertRaises(ValueError):
++                    info.save_access({'action':'add','address':address},'192.168.66.1',['192.168.66.1'])
++                self.assertEqual(info.config(),original)
++            with patch.object(info,'command',side_effect=AssertionError('must not change IPs')):
++                for _ in range(2):info.save_access({'action':'add','address':'192.168.20.55'},'192.168.66.1',['192.168.66.1'])
++            self.assertEqual(info.config()['enabled_addresses'],['192.168.20.55'])
++            self.assertEqual(info.config()['enabled_interface_macs'],original['enabled_interface_macs'])
++            with self.assertRaises(ValueError):
++                info.save_access({'action':'remove','address':'192.168.20.55'},'192.168.20.55',['192.168.66.1'])
++            info.save_access({'action':'remove','address':'192.168.20.55'},'192.168.66.1',['192.168.66.1'])
++            self.assertEqual(info.config()['enabled_addresses'],[])
++
+ 
+ class NetworkApiTests(unittest.TestCase):
+     def setUp(self):
+@@ -128,8 +149,43 @@
+         self.login()
+         self.assertEqual(self.call('POST','/api/network/access',{'csrf':self.csrf,'interface_macs':[]})[0],403)
+ 
++    def test_address_api_requires_login_and_csrf_and_preserves_interface_selection(self):
++        self.app.listener_manager=SimpleNamespace(configurable=True,required=['127.0.0.1'])
++        self.app.network.cached={'available':True,'interfaces':[
++            {'name':'eth1','mac':'aa:bb:cc:dd:ee:01','role':'wired','addresses':['192.168.20.55']}]}
++        request={'action':'add','address':'192.168.20.55'}
++        self.assertEqual(self.call('POST','/api/network/access',request)[0],401)
++        self.login()
++        self.assertEqual(self.call('POST','/api/network/access',{**request,'csrf':'wrong'})[0],403)
++        self.assertEqual(self.call('POST','/api/network/access',{**request,'csrf':self.csrf})[0],200)
++        self.assertEqual(self.app.network.config()['enabled_addresses'],['192.168.20.55'])
++        self.assertEqual(self.app.network.config()['enabled_interface_macs'],self.original['enabled_interface_macs'])
++        self.assertEqual(self.call('POST','/api/network/access',{'csrf':self.csrf,'action':'remove','address':'192.168.20.55'})[0],200)
++        self.assertEqual(self.app.network.config()['enabled_addresses'],[])
++
+ 
+ class DynamicListenerTests(unittest.TestCase):
++    def test_explicit_local_address_listener_does_not_follow_dhcp(self):
++        class FakeNetwork:
++            def __init__(self):self.address='127.0.0.2';self.explicit=['127.0.0.2']
++            def snapshot(self,*args):return {'available':True,'interfaces':[
++                {'mac':'test-mac','role':'wired','addresses':[self.address]}]}
++            def config(self):return {'enabled_addresses':self.explicit}
++        app=WebApp(load_config(DEFAULT_PATH.parent/'base_controller.json'),password_record('listener-test-only'))
++        app.network=FakeNetwork();manager=ListenerManager(['127.0.0.1'],0,app,True);app.listener_manager=manager
++        with patch('car_base.web_server.lan_address',side_effect=lambda ip:ip.startswith('127.')):
++            try:
++                manager.sync();self.assertEqual(manager.snapshot()['listening_addresses'],['127.0.0.1','127.0.0.2'])
++                conn=http.client.HTTPConnection('127.0.0.2',manager.port,timeout=2)
++                conn.request('GET','/');reply=conn.getresponse();reply.read();self.assertEqual(reply.status,200);conn.close()
++                app.network.address='127.0.0.3';manager.sync()
++                self.assertEqual(manager.snapshot()['listening_addresses'],['127.0.0.1'])
++                app.network.address='127.0.0.2';manager.sync()
++                self.assertTrue(manager.is_listening('127.0.0.2'))
++                app.network.explicit=[];manager.sync()
++                self.assertEqual(manager.snapshot()['listening_addresses'],['127.0.0.1'])
++            finally:manager.close()
++
+     def test_add_replace_remove_listener_preserves_fixed_entry(self):
+         class FakeNetwork:
+             def __init__(self):

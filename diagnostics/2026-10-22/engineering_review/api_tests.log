@@ -1,0 +1,10 @@
+test_client_lost_command_response_consumes_local_token (test_api_v1.PublicApiTests.test_client_lost_command_response_consumes_local_token) ... ok
+test_openapi_documents_all_control_operations (test_api_v1.PublicApiTests.test_openapi_documents_all_control_operations) ... ok
+test_public_reads_are_authenticated_and_describe_actual_navigation (test_api_v1.PublicApiTests.test_public_reads_are_authenticated_and_describe_actual_navigation) ... ok
+test_sse_limits_and_other_reads_remain_available (test_api_v1.PublicApiTests.test_sse_limits_and_other_reads_remain_available) ... ok
+test_write_alias_uses_existing_csrf_and_control_handler (test_api_v1.PublicApiTests.test_write_alias_uses_existing_csrf_and_control_handler) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 2.859s
+
+OK

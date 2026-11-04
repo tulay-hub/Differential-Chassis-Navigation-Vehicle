@@ -1,0 +1,21 @@
+[
+  "scripts/navigation_view_bridge.py",
+  "config/navigation_view.json",
+  "car_base/navigation_data.py",
+  "car_base/map_store.py",
+  "car_base/web_server.py",
+  "car_base/h7_gateway_runtime.py",
+  "car_base/h7_ros_adapter.py",
+  "car_base/api_contract.py",
+  "config/navigation_position_only.xml",
+  "web/index.html",
+  "web/style.css",
+  "web/app.js",
+  "web/navigation.js",
+  "web/map_manager.js",
+  "web/h7_gateway_ui.js",
+  "web/console.js",
+  "docs/api_v1.md",
+  "docs/openapi_v1.json",
+  "docs/map_overlay_tasks_20261029.md"
+]

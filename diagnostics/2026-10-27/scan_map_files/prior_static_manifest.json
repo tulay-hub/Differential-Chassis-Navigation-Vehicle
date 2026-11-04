@@ -1,0 +1,21 @@
+{
+  "candidate": "/home/norco/car_controller/logs/unified_drive_candidate_20261027T114020",
+  "files": {
+    "web/style.css": "4160e71594cc1af861a548d999d215cf8e2fe004405b6b6e5db4afc8b1817654",
+    "web/console.js": "cc8e1a290c4c61400cef789b0c1a216099f4cbe8e3c1c028032ee527ad596f19",
+    "web/app.js": "e7a4f86c19a1e4e4d4f97c52650f8da8af56c60784b895679526bcdda5c9e1c8",
+    "web/navigation.js": "8ac1a2d1742cab8d754117952eeea1476d75de0f70cba1c625ee15f1cb9ea521",
+    "web/map_manager.js": "50285dc0719469bdfd0108c258f76d47ee2a52cb6345d119e99e993c81284cc9",
+    "web/index.html": "d6672ca90b2f677fe8ff0a28e76d6dbe958a1e85d67ee872425668afc9acd7bd"
+  },
+  "expected": {
+    "web/style.css": "8f467b8656b0fa00a45d55cb5e6de0160eb95ccae1e2c7d5185258584b7c65ff",
+    "web/console.js": "1f2a96c874112ce1f2f59ba532876a035ce395303949bdf33994cb238badc9e3",
+    "web/app.js": "eb64faf57eeaa1f97d8102e7819158d2a79b4dad7033429dc8243c0e5794629f",
+    "web/navigation.js": "9c36861d29a628bbc092203bd5d3f4dede63ffa5e8dc26146b57792ccd04769a",
+    "web/map_manager.js": "6a5967de35cac684f6998490380fdb24882e7a2698ffb2c948348b93881c2eac",
+    "web/index.html": "36a3b21ff374400fc106389fe948194fd70e57938446dfd24a1f1b86909478e4"
+  },
+  "isolated_http_assets_verified": 6,
+  "production_modified": false
+}

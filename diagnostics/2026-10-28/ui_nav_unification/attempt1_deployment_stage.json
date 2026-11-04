@@ -1,0 +1,7 @@
+{
+  "stage": "/home/norco/car_controller/logs/ui_workspace_deploy_20261029T111346",
+  "bundle_sha256": "e645a6c73e4e36b41019b89abadbb171292587acb46f8e30060ef336b899d592",
+  "script_sha256": "ed0f63bae3cd60c8191b30a96853c89191715f9b56e668ac311f10aea85e6ac8",
+  "remote_transfer_hashes_match": true,
+  "apply_started": false
+}

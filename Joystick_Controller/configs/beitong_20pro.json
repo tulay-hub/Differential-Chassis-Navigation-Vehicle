@@ -1,0 +1,97 @@
+﻿{
+    "device_profile": "beitong_kunpeng_20pro_xinput",
+    "input_backend": "xinput",
+    "device": "/dev/input/js0",
+    "pygame_index": 0,
+    "axes": {
+        "left_x": 0,
+        "left_y": 1,
+        "right_x": 2
+    },
+    "buttons": {
+        "enable": 4,
+        "estop": 5,
+        "reset_estop": 7,
+        "slow_mode": "axis4",
+        "fast_mode": "axis5",
+        "takeover": 6
+    },
+    "invert": {
+        "vx": false,
+        "vy": true,
+        "omega": true
+    },
+    "control": {
+        "deadzone": 0.08,
+        "deadzone_enter": 0.1,
+        "deadzone_exit": 0.06,
+        "curve_exponent": 1.6,
+        "vector_limit": "elliptical",
+        "speed_profiles": {
+            "default": "normal",
+            "slow_button": "low",
+            "fast_button": "high",
+            "modes": {
+                "low": {
+                    "max_vx": 0.35,
+                    "max_vy": 0.15,
+                    "max_omega": 0.35
+                },
+                "normal": {
+                    "max_vx": 0.5,
+                    "max_vy": 0.3,
+                    "max_omega": 0.6
+                },
+                "high": {
+                    "max_vx": 0.9,
+                    "max_vy": 0.45,
+                    "max_omega": 0.8
+                }
+            }
+        },
+        "accel_limit_v": 1.0,
+        "accel_limit_omega": 1.2,
+        "decel_limit_v": 2.0,
+        "decel_limit_omega": 3.0,
+        "stop_snap_threshold": 0.02,
+        "send_interval_ms": 50,
+        "command_duration_ms": 800,
+        "command_change_threshold": 0.005,
+        "input_timeout_ms": 500,
+        "enable_mode": "hold",
+        "smooth_stop": true,
+        "send_zero_on_disable": true
+    },
+    "robot": {
+        "transport": "http",
+        "api_url": "http://10.160.128.121:1448/api/core/motion/v1/actions",
+        "api_mode": "manual_action",
+        "timeout_sec": 0.25,
+        "current_action_guard": true,
+        "allow_takeover": false
+    },
+    "physical_map_xinput": {
+        "axis0": "left_stick_x",
+        "axis1": "left_stick_y",
+        "axis2": "right_stick_x",
+        "axis3": "right_stick_y",
+        "axis4": "LT",
+        "axis5": "RT",
+        "button0": "A",
+        "button1": "B",
+        "button2": "X",
+        "button3": "Y",
+        "button4": "LB",
+        "button5": "RB",
+        "button6": "BACK",
+        "button7": "START",
+        "button8": "left_stick_press",
+        "button9": "right_stick_press",
+        "hat0_up": "dpad_up",
+        "hat0_down": "dpad_down",
+        "hat0_left": "dpad_left",
+        "hat0_right": "dpad_right"
+    }
+}
+
+

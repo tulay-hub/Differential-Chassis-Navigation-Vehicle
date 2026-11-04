@@ -1,0 +1,8 @@
+{
+  "syntax": "passed",
+  "logic_checks": 7,
+  "status_bridge_stale_does_not_cancel_active_run": true,
+  "waiting_ignores_bridge_age": true,
+  "direct_feedback_owner_estop_preserved": true,
+  "motion_commands_sent": false
+}

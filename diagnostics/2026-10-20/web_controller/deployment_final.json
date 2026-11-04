@@ -1,0 +1,22 @@
+{
+  "backup": "/home/norco/car_controller/logs/source_backups/before_web_20261020T153709.tar.gz",
+  "hashes": {
+    "car_base/wifi.py": "58a71ce55186fb81148c7f5b8b7ff96ecc5bcd21d51cd1ef6c042800fac9f68a",
+    "car_base/launcher.py": "735bc10c8e612e4aec4d4c10e86ec183d21ab5a2c188a0fc66adc91c3b39c03f",
+    "car_base/controller.py": "1404e80b1ddedac9b608efc4368aa4343dce37a0b115dba52385d6ae218a9428",
+    "car_base/ipc.py": "bfb374496ba7ff25e15a1e81c39351bf061d07fcd71c8a927577f87da0eee6e7",
+    "car_base/web_server.py": "b5e3b0ad5d16ce51b905fab9724e4779cc3824fbbb2dea2fac1b1c931c463ab7",
+    "scripts/car_base_web.py": "9f853b8064ba781068f85b01cccefc04a7105082ec742fc3e86df2b08f7ebf24",
+    "scripts/setup_car_web_auth.py": "038a6bd839a05d5ddefce0f34b9f6eee6e3a94b047c37e09de8a152e78be6b64",
+    "deployment/car-web-controller.service": "2f336713b265964a1e5abce5b4a824e801265f6d6c721937faf47d310f324c9c",
+    "tests/test_wifi_startup.py": "71dd83311b9c4863a9a5f98a89de40b9166b228de3b4b6d448bba5d724c5e319",
+    "tests/test_web_control.py": "e34e0eae7fccf1e151096b823acc323e222f11b8feee3796211e037028894006",
+    "tests/web_test_support.py": "911fdb21b0edc8c7f3f28258af5d15130327ff79fc3e4c435ad182b0280fc61f",
+    "tests/integration_web_control.py": "d9e7bae58b2057736921d7fbdac2c73bbde1474b171ac8aa5ba712a1fdb5268a",
+    "tests/run_web_simulation.py": "c351bb183ffa9d358acac95891935fa1b0d815bd7584f4403576d62b446cfe95",
+    "web/index.html": "3018f0171740239fe8b63cbcf004b5cd8785e21175c931a9f9025b28b670a3a0",
+    "web/style.css": "234d690632ba71e7e0b1f89a465608cd77c878160e942cba1c01a431929d4676",
+    "web/app.js": "db9e3dfbf5fc1e74f209511b314be0268a522dc76b0b2bc140c85c493274974e",
+    "README.md": "41afdd533bcceda3af2a7ad9e6e91350ee7f3c0656b05e3797e095640ca08a8f"
+  }
+}

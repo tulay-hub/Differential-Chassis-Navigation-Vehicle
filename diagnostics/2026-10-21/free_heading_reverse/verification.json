@@ -1,0 +1,11 @@
+{
+  "local_python_tests": 130,
+  "remote_python_tests": 126,
+  "frontend_input_tests": 17,
+  "odometry_display_tests": 8,
+  "local_http_scenarios": 25,
+  "remote_http_scenarios": 25,
+  "reverse_stress_cases": 3,
+  "hardware_motion_tested": false,
+  "deployment": "/home/norco/car_controller/logs/source_backups/free_heading_reverse_20261021T170035"
+}

@@ -1,0 +1,80 @@
+{
+  "backup": "/home/norco/car_controller/logs/source_backups/web_network_20261022T160903",
+  "before": {
+    "process_id": 4096,
+    "state": "DISABLED",
+    "owner": null,
+    "physical_target_rpm": [
+      0.0,
+      -0.0
+    ]
+  },
+  "files": {
+    "car_base/network_status.py": {
+      "existed": false,
+      "sha256": "980baf7a9240465cdb88afeb6fd8d6aeb513fe35f66f7c4ee0b89b1e5e15d5ad"
+    },
+    "car_base/web_server.py": {
+      "existed": true,
+      "sha256": "80b8be74bdd11444ef32fa1cca427c9ac8e12b005c55b077e0411ce3d357c1da"
+    },
+    "config/web_network.json": {
+      "existed": false,
+      "sha256": "19559ff2a6eec6f1743d1f86ce3847f88521f30510352c08ea6b977b754820dd"
+    },
+    "web/index.html": {
+      "existed": true,
+      "sha256": "0a237154cdc2c248258585995577d740b0a8c6239c1b399b5b1e57ccccc08ad7"
+    },
+    "web/app.js": {
+      "existed": true,
+      "sha256": "48dc072108917b870cbbc081059da9a05c0f744c9a1bcd03956f5d6006db58e6"
+    },
+    "web/style.css": {
+      "existed": true,
+      "sha256": "95bd30734b5bb25a099ea7fdc638f2c91b74db5ac09125149ad5ad56a0ab1120"
+    },
+    "tests/test_network_status.py": {
+      "existed": false,
+      "sha256": "606bde3c4a9fee92417e513314935b814f531fe340735c5d8ec5bf195e08dfd6"
+    },
+    "deployment/car-web-controller.service": {
+      "existed": true,
+      "sha256": "884a45a224bdb3eddd374af0a1cb9117b18516d67c8598d018d0a280a3d2b57a"
+    }
+  },
+  "after": {
+    "process_id": 4096,
+    "state": "DISABLED",
+    "owner": null,
+    "physical_target_rpm": [
+      0.0,
+      -0.0
+    ]
+  },
+  "http": {
+    "192.168.66.1": {
+      "homepage": 200,
+      "network_api_without_login": 401
+    },
+    "192.168.30.66": {
+      "homepage": 200,
+      "network_api_without_login": 401
+    },
+    "10.10.24.168": {
+      "homepage": 200,
+      "network_api_without_login": 401
+    }
+  },
+  "service": "active",
+  "actual_hashes": {
+    "car_base/network_status.py": "980baf7a9240465cdb88afeb6fd8d6aeb513fe35f66f7c4ee0b89b1e5e15d5ad",
+    "car_base/web_server.py": "80b8be74bdd11444ef32fa1cca427c9ac8e12b005c55b077e0411ce3d357c1da",
+    "config/web_network.json": "19559ff2a6eec6f1743d1f86ce3847f88521f30510352c08ea6b977b754820dd",
+    "web/index.html": "0a237154cdc2c248258585995577d740b0a8c6239c1b399b5b1e57ccccc08ad7",
+    "web/app.js": "48dc072108917b870cbbc081059da9a05c0f744c9a1bcd03956f5d6006db58e6",
+    "web/style.css": "95bd30734b5bb25a099ea7fdc638f2c91b74db5ac09125149ad5ad56a0ab1120",
+    "tests/test_network_status.py": "606bde3c4a9fee92417e513314935b814f531fe340735c5d8ec5bf195e08dfd6",
+    "deployment/car-web-controller.service": "884a45a224bdb3eddd374af0a1cb9117b18516d67c8598d018d0a280a3d2b57a"
+  }
+}

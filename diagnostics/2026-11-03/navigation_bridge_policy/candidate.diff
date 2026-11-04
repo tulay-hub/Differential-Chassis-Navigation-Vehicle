@@ -1,0 +1,80 @@
+--- deployed/h7_gateway_runtime.py
++++ candidate/h7_gateway_runtime.py
+@@ -411,14 +411,15 @@
+                 return self.jobs.update(job['job_id'],'REJECTED',reason='无进展超时需为 10 至 600 秒')
+             try:self.interlock.reserve(epoch,job['job_id'])
+             except ValueError as error:return self.jobs.update(job['job_id'],'REJECTED',reason=str(error))
++            self.motion_source_id=status['bridge']['source_id']
+             self.active_job=job['job_id'];self.deadline=time.monotonic()+supervision
+             self.supervision=float(supervision);self.cancel_event=threading.Event();self.mode='GOAL_PENDING'
+-            job=self.jobs.update(job['job_id'],'GOAL_PENDING',map_id=value['map_id'],map_revision=value['map_revision'],point_count=len(targets),loops=loops,total_points=len(targets)*loops if loops else None)
++            job=self.jobs.update(job['job_id'],'GOAL_PENDING',map_id=value['map_id'],map_revision=value['map_revision'],point_count=len(targets),loops=loops,total_points=len(targets)*loops if loops else None,bridge_source_id=self.motion_source_id)
+             self.pool.submit(self._motion_worker,job['job_id'],epoch,targets,float(total),float(progress),loops,arrivals)
+             return job
+ 
+     @staticmethod
+-    def _control_issue(status):
++    def _control_issue(status,expected_source=None):
+         base=status['base_control'];bridge=status['bridge'];age=base.get('feedback_age_s')
+         if base.get('state') in ('FAULT','ESTOP','OFFLINE'):
+             return 'BASE_'+base['state'], '底盘故障、急停或状态连接中断：'+str(base.get('communication_error') or base.get('reason') or base['state'])
+@@ -426,9 +427,12 @@
+             return 'MOTION_DISABLED','底盘当前禁止运动'
+         if type(age) not in (int,float) or not 0<=age<=.3:
+             return 'BASE_FEEDBACK_STALE','底盘反馈超过 0.3 秒或无有效反馈，导航已停止'
+-        if not status['readiness']['velocity_bridge_ready']:
+-            return 'VELOCITY_BRIDGE_STALE','底盘 ROS 控制桥状态过期或发布来源异常，导航已停止'
+-        if base.get('owner') is not None and base['owner']!=bridge.get('source_id'):
++        # Start-up validates the ROS bridge; an accepted run uses the pinned IPC owner.
++        if expected_source is None:
++            if not status['readiness']['velocity_bridge_ready']:
++                return 'VELOCITY_BRIDGE_STALE','底盘 ROS 控制桥状态过期或发布来源异常，导航已停止'
++            expected_source=bridge.get('source_id')
++        if base.get('owner') is not None and base['owner']!=expected_source:
+             return 'FOREIGN_OWNER','底盘控制权被其他来源占用，导航已停止'
+         return None
+ 
+@@ -477,8 +481,9 @@
+         state=self.status();r=state['readiness'];base=state['base_control'];age=base.get('feedback_age_s')
+         if base.get('state') in ('FAULT','ESTOP','OFFLINE') or base.get('allow_motion') is not True:return '等待期间底盘故障、急停或禁止运动'
+         if type(age) not in (float,int) or not 0<=age<=.3:return '等待期间底盘反馈过期'
+-        if base.get('owner') not in (None,state.get('bridge',{}).get('source_id')):return '等待期间控制权被其他来源占用'
+-        if not all(r.get(k) for k in ('inputs_ready','map_loaded','localization_converged','navigation_nodes_active','velocity_bridge_ready')) or not self.cache.snapshot().get('data_ready'):return '等待期间定位、传感器或导航数据失效'
++        expected_source=getattr(self,'motion_source_id',None) or state.get('bridge',{}).get('source_id')
++        if base.get('owner') not in (None,expected_source):return '等待期间控制权被其他来源占用'
++        if not all(r.get(k) for k in ('inputs_ready','map_loaded','localization_converged','navigation_nodes_active')) or not self.cache.snapshot().get('data_ready'):return '等待期间定位、传感器或导航数据失效'
+         return None
+ 
+     def _wait_after_arrival(self,job_id,epoch,step,fields):
+@@ -548,6 +553,7 @@
+ 
+     def _motion_worker(self,job_id,epoch,targets,goal_timeout,no_progress_timeout,loops=1,arrivals=None):
+         terminal='ABORTED';reason='导航未完成';stop_context={}
++        expected_source=getattr(self,'motion_source_id',None)
+         try:
+             arrivals=arrivals or [{'wait_s':0.,'require_continue':False,'target_name':'地图目标'} for _ in targets]
+             route=cycle(targets)
+@@ -567,11 +573,11 @@
+                     issue=watchdog.reason()
+                     if issue:stop_reason[:]=[issue];return False
+                     snap=self.cache.snapshot();status=self.status();r=status['readiness'];base=status['base_control'];bridge=status['bridge']
+-                    age=base.get('feedback_age_s');owner=base.get('owner');bridge_id=bridge.get('source_id')
+-                    control_issue=self._control_issue(status)
++                    age=base.get('feedback_age_s');owner=base.get('owner');bridge_id=expected_source or bridge.get('source_id')
++                    control_issue=self._control_issue(status,expected_source)
+                     if control_issue:
+                         if not stop_context:
+-                            stop_context.update(code=control_issue[0],base=dict(base),bridge=dict(bridge),wall_time=time.time())
++                            stop_context.update(code=control_issue[0],base=dict(base),bridge=dict(bridge),expected_control_source=expected_source,wall_time=time.time())
+                             stop_reason[:]=[control_issue[1]]
+                         return False
+                     if owner==bridge_id:saw_bridge_owner[0]=True
+@@ -610,7 +616,7 @@
+             with self.lock:
+                 self.active_leg=None
+                 retained=self._settle_localization_after_motion()
+-                if self.active_job==job_id:self.active_job=None
++                if self.active_job==job_id:self.active_job=None;self.motion_source_id=None
+                 self.mode='NAVIGATION_READY' if self.processes.running('navigation') else 'IDLE'
+             self.jobs.update(job_id,terminal,wait_token=None,wait_remaining_s=0,reason=reason,stop_context=stop_context,
+                              localization_confirmation_retained=retained)

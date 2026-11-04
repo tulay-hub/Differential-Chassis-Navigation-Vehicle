@@ -1,0 +1,19 @@
+{
+  "services": "MainPID=4116\nId=car-base-controller.service\nActiveState=active\n\nMainPID=56003\nId=car-web-controller.service\nActiveState=active\n\nMainPID=1111\nId=car-base-ros2.service\nActiveState=active\n\nMainPID=36907\nId=car-encoder-imu-fusion.service\nActiveState=active\n\nMainPID=1116\nId=car-lidar-frames.service\nActiveState=active\n\nMainPID=0\nId=car-livox-runtime.service\nActiveState=inactive\n\nMainPID=1115\nId=car-robot-description.service\nActiveState=active\n",
+  "live_file_hashes": {
+    "car_base/web_server.py": "d026b7847d93847651e3861d7f332b226cd0674ffadbd19e899d0e0fdec99a83",
+    "car_base/api_contract.py": "b4c90629e67da2c6e72057f07e7809ee67c20518aeb2fc81dee14f66b96a9799",
+    "car_base/api_client.py": "5411440d1504af19d4dc89223b2c0dd235cb2686227f59a9fc5be648a82ddd49",
+    "web/index.html": "8736232105a10ff2290ed2359f703972532cf5e3d4f5b45b1547055feacd4c20",
+    "web/app.js": "c17e7e6ae9ab270939dcfc8c8420777c6b0c15842ea86722d064038dea9ee759",
+    "web/style.css": "26d6a8dd5206088766cd995133ecff43d529f5d57b6a45f39e4d5ca0f9fdd238",
+    "web/telemetry.js": "f9eb604dd4b7f579e58cb63d7245aa10678cd1bed5c93cc7ae0c1531149fc113",
+    "web/console.js": "9cd61a7b0b77861bc22ec83065021e9d0f632a51a0b1efbda1577e49363a16a0",
+    "scripts/navigation_preflight.py": "831fd7f3f2b86f086e909ad9feea8e4dbb75af75a6d76f2a0c707a5f82a40187",
+    "examples/read_chassis_api.py": "51fdd59a9d5c3e5c829f47288ed219bd7f5c39493ca6ac07700002d0e8cbee32",
+    "docs/openapi_v1.json": "8d66a9cb283fc0c7d3eb216b10f5a569352a63b2dbd53956800ccb19b696d198",
+    "docs/api_v1.md": "09dbc431489917d9c13e5013b09ba85e65a506962615dfe6441e064db84f4320",
+    "docs/engineering_review_20261022.md": "74bdb97a867eecc045a4ee863100c451c50eeffe68b14f737d686d39f86861b5"
+  },
+  "uplink_method": "auto"
+}

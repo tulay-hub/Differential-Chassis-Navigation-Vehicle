@@ -1,0 +1,84 @@
+{
+  "status": "deployed_verified_no_motion_test",
+  "validation": {
+    "python": 346,
+    "frontend": 121,
+    "frontend_groups": 8
+  },
+  "browser_preview": "simulated only",
+  "browser_console_errors": [],
+  "database_backup_helpers_checked": true,
+  "map_approval_guard_checked": true,
+  "robot_motion_requests_sent": false,
+  "existing_localization_navigation_not_restarted": true,
+  "waypoint_audit": {
+    "active_waypoints": 21,
+    "duplicate_name_groups": 5,
+    "extra_duplicate_points": 11,
+    "policy": "preserve IDs and task references; show short ID; no automatic deletion or rename"
+  },
+  "browser_preview_checks": [
+    "new point survives browser reload",
+    "task draft restored without execution",
+    "saved point coordinates editable with shared task update"
+  ],
+  "last_live_baseline_mismatches": [],
+  "no_waypoint_schema_migration": true,
+  "vehicle_display": {
+    "length_m": 0.7,
+    "width_m": 0.55,
+    "width_includes_wheels": true,
+    "metric_zoom": true,
+    "navigation_parameters_changed": false
+  },
+  "deployment": {
+    "status": "deployed_verified_no_motion_test",
+    "backup": "/home/norco/car_controller/logs/source_backups/task_arrival_workflow_20261103T163558",
+    "http": [
+      "http://192.168.66.1:8080",
+      "http://192.168.30.66:8080",
+      "http://10.10.24.172:8080"
+    ],
+    "inputs_restored": true,
+    "other_services_preserved": true,
+    "network_preserved": true,
+    "map_exports_preserved": true,
+    "odometry_preserved": true,
+    "motion_requests_sent": false,
+    "gateway_mode": "INPUTS_READY",
+    "database_backups": "/home/norco/car_controller/logs/source_backups/task_arrival_workflow_20261103T163558/databases",
+    "existing_map_and_terminal_job_data_preserved": true,
+    "new_read_apis_verified": true,
+    "ended_localization_navigation": false
+  },
+  "installed_isolated_verification": {
+    "status": "passed",
+    "checks": [
+      "persisted_point_and_edit_token",
+      "explicit_duplicate_rejected",
+      "stale_edit_rejected",
+      "atomic_unique_auto_names",
+      "per_point_wait_continue_persisted",
+      "runtime_openapi_updated",
+      "existing_navigation_run_detail_readable"
+    ],
+    "installed_code": true,
+    "production_database_test_writes": 0,
+    "motion_requests_sent": false
+  },
+  "current_gateway_mode": "INPUTS_READY",
+  "operator_http": {
+    "http://norco.local:8080": {
+      "http": 200,
+      "new_cache_version": true,
+      "log_button": true,
+      "refresh_points_button": true
+    },
+    "http://10.10.24.172:8080": {
+      "http": 200,
+      "new_cache_version": true,
+      "log_button": true,
+      "refresh_points_button": true
+    }
+  }
+}

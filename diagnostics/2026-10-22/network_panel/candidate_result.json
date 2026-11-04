@@ -1,0 +1,103 @@
+{
+  "stage": "/home/norco/car_controller/logs/network_panel_candidate_20261022T154025",
+  "pid": 449392,
+  "port": 41879,
+  "network": {
+    "available": true,
+    "observed_at": 1792654826.113233,
+    "interfaces": [
+      {
+        "name": "eth0",
+        "role": "wired",
+        "connected": true,
+        "addresses": [
+          "192.168.30.66"
+        ],
+        "ssid": null,
+        "signal_pct": null
+      },
+      {
+        "name": "eth2",
+        "role": "sensor",
+        "connected": true,
+        "addresses": [
+          "192.168.1.50"
+        ],
+        "ssid": null,
+        "signal_pct": null
+      },
+      {
+        "name": "wlan0",
+        "role": "hotspot",
+        "connected": true,
+        "addresses": [
+          "192.168.66.1"
+        ],
+        "ssid": "NORCO-CAR",
+        "signal_pct": null
+      },
+      {
+        "name": "p2p0",
+        "role": "uplink",
+        "connected": true,
+        "addresses": [
+          "10.10.24.168"
+        ],
+        "ssid": "灵心巧手",
+        "signal_pct": 77
+      }
+    ],
+    "upstream": {
+      "name": "p2p0",
+      "role": "uplink",
+      "connected": true,
+      "addresses": [
+        "10.10.24.168"
+      ],
+      "ssid": "灵心巧手",
+      "signal_pct": 77,
+      "gateway": "10.10.24.1"
+    },
+    "hotspot": {
+      "name": "wlan0",
+      "role": "hotspot",
+      "connected": true,
+      "addresses": [
+        "192.168.66.1"
+      ],
+      "ssid": "NORCO-CAR",
+      "signal_pct": null
+    },
+    "primary_url": "http://192.168.66.1:8080/",
+    "wired_url": "http://192.168.30.66:8080/",
+    "router": {
+      "router_name": "腾达路由器",
+      "router_admin_ip": "10.10.24.55",
+      "router_ssid_24g": "Tenda_5_E3D560",
+      "router_ssid_5g": "Tenda_5_E3D560_5G",
+      "router_mode": "repeater",
+      "lease": null,
+      "known_macs": [
+        "d8:32:14:e3:d5:60",
+        "d8:32:14:e3:d5:6b"
+      ],
+      "upstream_target": "NORCO-CAR",
+      "admin_url": "http://10.10.24.55/"
+    },
+    "warnings": [],
+    "request_via_router": false
+  },
+  "network_api_latency_ms": [
+    13.921280999056762,
+    3.390270001546014,
+    3.362561998073943,
+    2.969402001326671,
+    2.513827999791829,
+    7.54265000068699,
+    2.232958002423402,
+    4.75786899914965,
+    8.191305001673754,
+    14.184650000970578
+  ],
+  "real_hardware_control": false
+}

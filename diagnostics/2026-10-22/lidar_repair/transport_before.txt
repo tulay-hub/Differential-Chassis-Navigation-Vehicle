@@ -1,0 +1,124 @@
+{
+  "/livox/lidar_192_168_1_116": {
+    "publishers": [
+      {
+        "node": "livox_lidar_publisher",
+        "gid": "010f1b6470683a5400000000000012030000000000000000"
+      }
+    ],
+    "subscribers": [
+      {
+        "node": "lidar_frame_bridge_v3",
+        "gid": "010f7f0115041f5e00000000000012040000000000000000"
+      }
+    ]
+  },
+  "/livox/points_116": {
+    "publishers": [
+      {
+        "node": "lidar_frame_bridge_v3",
+        "gid": "010f7f0115041f5e00000000000011030000000000000000"
+      }
+    ],
+    "subscribers": []
+  }
+}
+State  Recv-Q Send-Q   Local Address:Port   Peer Address:Port  Process                                     
+UNCONN 0      0         192.168.1.50:56301       0.0.0.0:*      users:(("livox_ros_drive",pid=92272,fd=41))
+UNCONN 0      0         10.10.24.168:60487       0.0.0.0:*      users:(("livox_ros_drive",pid=92272,fd=28))
+UNCONN 0      0         192.168.1.50:56401       0.0.0.0:*      users:(("livox_ros_drive",pid=92272,fd=42))
+ESTAB  0      0         10.10.24.168:40131  202.106.0.20:domain                                            
+UNCONN 0      0              0.0.0.0:7400        0.0.0.0:*      users:(("livox_ros_drive",pid=92272,fd=18))
+UNCONN 0      0              0.0.0.0:7400        0.0.0.0:*      users:(("python3",pid=1036,fd=8))          
+UNCONN 0      0              0.0.0.0:7400        0.0.0.0:*      users:(("python3",pid=1045,fd=8))          
+UNCONN 0      0              0.0.0.0:7400        0.0.0.0:*      users:(("robot_state_pub",pid=1042,fd=8))  
+--
+UNCONN 0      0              0.0.0.0:7411        0.0.0.0:*      users:(("robot_state_pub",pid=1042,fd=11)) 
+UNCONN 0      0              0.0.0.0:7412        0.0.0.0:*      users:(("python3",pid=1045,fd=9))          
+UNCONN 0      0              0.0.0.0:7413        0.0.0.0:*      users:(("python3",pid=1045,fd=11))         
+UNCONN 0      0              0.0.0.0:7414        0.0.0.0:*      users:(("python3",pid=1036,fd=9))          
+UNCONN 0      0              0.0.0.0:7415        0.0.0.0:*      users:(("python3",pid=1036,fd=11))         
+UNCONN 0      0              0.0.0.0:7416        0.0.0.0:*      users:(("livox_ros_drive",pid=92272,fd=19))
+UNCONN 0      0              0.0.0.0:7417        0.0.0.0:*      users:(("livox_ros_drive",pid=92272,fd=21))
+UNCONN 0      0         192.168.1.50:44332       0.0.0.0:*      users:(("livox_ros_drive",pid=92272,fd=43))
+UNCONN 0      0         192.168.66.1:domain      0.0.0.0:*                                                 
+--
+UNCONN 0      0              0.0.0.0:41208       0.0.0.0:*                                                 
+UNCONN 0      0         192.168.66.1:53516       0.0.0.0:*      users:(("livox_ros_drive",pid=92272,fd=27))
+UNCONN 0      0              0.0.0.0:41392       0.0.0.0:*      users:(("robot_state_pub",pid=1042,fd=12)) 
+UNCONN 0      0              0.0.0.0:mdns        0.0.0.0:*                                                 
+UNCONN 0      0        192.168.0.134:42323       0.0.0.0:*      users:(("livox_ros_drive",pid=92272,fd=24))
+UNCONN 0      0              0.0.0.0:42518       0.0.0.0:*      users:(("livox_ros_drive",pid=92272,fd=22))
+UNCONN 0      0         192.168.1.50:34373       0.0.0.0:*      users:(("livox_ros_drive",pid=92272,fd=26))
+UNCONN 0      0        192.168.30.66:34500       0.0.0.0:*      users:(("livox_ros_drive",pid=92272,fd=23))
+UNCONN 0      0              0.0.0.0:51492       0.0.0.0:*      users:(("python3",pid=1045,fd=12))         
+UNCONN 0      0        192.168.20.55:51555       0.0.0.0:*      users:(("livox_ros_drive",pid=92272,fd=25))
+UNCONN 0      0         192.168.1.50:56000       0.0.0.0:*      users:(("livox_ros_drive",pid=92272,fd=40))
+UNCONN 0      0      255.255.255.255:56000       0.0.0.0:*      users:(("livox_ros_drive",pid=92272,fd=39))
+UNCONN 0      0         192.168.1.50:56101       0.0.0.0:*      users:(("livox_ros_drive",pid=92272,fd=44))
+UNCONN 0      0      255.255.255.255:56201       0.0.0.0:*      users:(("livox_ros_drive",pid=92272,fd=48))
+UNCONN 0      0      255.255.255.255:56201       0.0.0.0:*      users:(("livox_ros_drive",pid=92272,fd=47))
+UNCONN 0      0      255.255.255.255:56201       0.0.0.0:*      users:(("livox_ros_drive",pid=92272,fd=46))
+UNCONN 0      0         192.168.1.50:56201       0.0.0.0:*      users:(("livox_ros_drive",pid=92272,fd=45))
+UNCONN 0      0                    *:tftp              *:*                                                 
+7f7a869000-7f7a8f0000 rw-s 00000000 00:14 26                             /dev/shm/fastrtps_7aed3d8925bb48cb
+7f7a970000-7f7a97f000 r-xp 00000000 b3:07 929678                         /opt/ros/humble/lib/libstd_msgs__rosidl_typesupport_fastrtps_c.so
+7f7a97f000-7f7a98e000 ---p 0000f000 b3:07 929678                         /opt/ros/humble/lib/libstd_msgs__rosidl_typesupport_fastrtps_c.so
+7f7a98e000-7f7a98f000 r--p 0000e000 b3:07 929678                         /opt/ros/humble/lib/libstd_msgs__rosidl_typesupport_fastrtps_c.so
+7f7a98f000-7f7a990000 rw-p 0000f000 b3:07 929678                         /opt/ros/humble/lib/libstd_msgs__rosidl_typesupport_fastrtps_c.so
+7f7a9a0000-7f7a9b1000 r-xp 00000000 b3:07 932550                         /opt/ros/humble/lib/libgeometry_msgs__rosidl_typesupport_fastrtps_c.so
+7f7a9b1000-7f7a9c0000 ---p 00011000 b3:07 932550                         /opt/ros/humble/lib/libgeometry_msgs__rosidl_typesupport_fastrtps_c.so
+7f7a9c0000-7f7a9c1000 r--p 00010000 b3:07 932550                         /opt/ros/humble/lib/libgeometry_msgs__rosidl_typesupport_fastrtps_c.so
+7f7a9c1000-7f7a9c2000 rw-p 00011000 b3:07 932550                         /opt/ros/humble/lib/libgeometry_msgs__rosidl_typesupport_fastrtps_c.so
+7f7a9d0000-7f7a9e5000 r-xp 00000000 b3:07 933753                         /opt/ros/humble/lib/libsensor_msgs__rosidl_typesupport_fastrtps_c.so
+7f7a9e5000-7f7a9f4000 ---p 00015000 b3:07 933753                         /opt/ros/humble/lib/libsensor_msgs__rosidl_typesupport_fastrtps_c.so
+7f7a9f4000-7f7a9f5000 r--p 00014000 b3:07 933753                         /opt/ros/humble/lib/libsensor_msgs__rosidl_typesupport_fastrtps_c.so
+7f7a9f5000-7f7a9f6000 rw-p 00015000 b3:07 933753                         /opt/ros/humble/lib/libsensor_msgs__rosidl_typesupport_fastrtps_c.so
+7f7af89000-7f7b010000 rw-s 00000000 00:14 4                              /dev/shm/fastrtps_1f87f8185241995f
+7f7b010000-7f7b012000 r-xp 00000000 b3:07 926823                         /opt/ros/humble/lib/libbuiltin_interfaces__rosidl_typesupport_fastrtps_c.so
+7f7b012000-7f7b021000 ---p 00002000 b3:07 926823                         /opt/ros/humble/lib/libbuiltin_interfaces__rosidl_typesupport_fastrtps_c.so
+7f7b021000-7f7b022000 r--p 00001000 b3:07 926823                         /opt/ros/humble/lib/libbuiltin_interfaces__rosidl_typesupport_fastrtps_c.so
+7f7b022000-7f7b023000 rw-p 00002000 b3:07 926823                         /opt/ros/humble/lib/libbuiltin_interfaces__rosidl_typesupport_fastrtps_c.so
+7f7b030000-7f7b040000 r-xp 00000000 b3:07 927654                         /opt/ros/humble/lib/librcl_interfaces__rosidl_typesupport_fastrtps_c.so
+7f7b040000-7f7b050000 ---p 00010000 b3:07 927654                         /opt/ros/humble/lib/librcl_interfaces__rosidl_typesupport_fastrtps_c.so
+7f7b050000-7f7b051000 r--p 00010000 b3:07 927654                         /opt/ros/humble/lib/librcl_interfaces__rosidl_typesupport_fastrtps_c.so
+7f7b051000-7f7b052000 rw-p 00011000 b3:07 927654                         /opt/ros/humble/lib/librcl_interfaces__rosidl_typesupport_fastrtps_c.so
+7f7e9a9000-7f7ea30000 rw-s 00000000 00:14 12                             /dev/shm/fastrtps_a625a767cfbb5b83
+7f80360000-7f80364000 r-xp 00000000 b3:07 928688                         /opt/ros/humble/lib/librmw_dds_common__rosidl_typesupport_fastrtps_cpp.so
+7f80364000-7f80373000 ---p 00004000 b3:07 928688                         /opt/ros/humble/lib/librmw_dds_common__rosidl_typesupport_fastrtps_cpp.so
+7f80373000-7f80374000 r--p 00003000 b3:07 928688                         /opt/ros/humble/lib/librmw_dds_common__rosidl_typesupport_fastrtps_cpp.so
+7f80374000-7f80375000 rw-p 00004000 b3:07 928688                         /opt/ros/humble/lib/librmw_dds_common__rosidl_typesupport_fastrtps_cpp.so
+7f80440000-7f80442000 r-xp 00000000 b3:07 926515                         /opt/ros/humble/lib/librosidl_typesupport_fastrtps_cpp.so
+7f80442000-7f80451000 ---p 00002000 b3:07 926515                         /opt/ros/humble/lib/librosidl_typesupport_fastrtps_cpp.so
+7f80451000-7f80452000 r--p 00001000 b3:07 926515                         /opt/ros/humble/lib/librosidl_typesupport_fastrtps_cpp.so
+7f80452000-7f80453000 rw-p 00002000 b3:07 926515                         /opt/ros/humble/lib/librosidl_typesupport_fastrtps_cpp.so
+7f80460000-7f80b6c000 r-xp 00000000 b3:07 928593                         /opt/ros/humble/lib/libfastrtps.so.2.6.12
+7f80b6c000-7f80b7b000 ---p 0070c000 b3:07 928593                         /opt/ros/humble/lib/libfastrtps.so.2.6.12
+7f80b7b000-7f80b8d000 r--p 0070b000 b3:07 928593                         /opt/ros/humble/lib/libfastrtps.so.2.6.12
+7f80b8d000-7f80ba7000 rw-p 0071d000 b3:07 928593                         /opt/ros/humble/lib/libfastrtps.so.2.6.12
+7f80c10000-7f80c6e000 r-xp 00000000 b3:07 928846                         /opt/ros/humble/lib/librmw_fastrtps_shared_cpp.so
+7f80c6e000-7f80c7e000 ---p 0005e000 b3:07 928846                         /opt/ros/humble/lib/librmw_fastrtps_shared_cpp.so
+7f80c7e000-7f80c80000 r--p 0005e000 b3:07 928846                         /opt/ros/humble/lib/librmw_fastrtps_shared_cpp.so
+7f80c80000-7f80c81000 rw-p 00060000 b3:07 928846                         /opt/ros/humble/lib/librmw_fastrtps_shared_cpp.so
+7f80ca0000-7f80cd7000 r-xp 00000000 b3:07 928893                         /opt/ros/humble/lib/librmw_fastrtps_cpp.so
+7f80cd7000-7f80ce6000 ---p 00037000 b3:07 928893                         /opt/ros/humble/lib/librmw_fastrtps_cpp.so
+7f80ce6000-7f80ce8000 r--p 00036000 b3:07 928893                         /opt/ros/humble/lib/librmw_fastrtps_cpp.so
+7f80ce8000-7f80ce9000 rw-p 00038000 b3:07 928893                         /opt/ros/humble/lib/librmw_fastrtps_cpp.so
+7f81de0000-7f81de1000 r-xp 00000000 b3:07 926575                         /opt/ros/humble/lib/librosidl_typesupport_fastrtps_c.so
+7f81de1000-7f81df0000 ---p 00001000 b3:07 926575                         /opt/ros/humble/lib/librosidl_typesupport_fastrtps_c.so
+7f81df0000-7f81df1000 r--p 00000000 b3:07 926575                         /opt/ros/humble/lib/librosidl_typesupport_fastrtps_c.so
+7f81df1000-7f81df2000 rw-p 00001000 b3:07 926575                         /opt/ros/humble/lib/librosidl_typesupport_fastrtps_c.so
+7f832a3000-7f832b0000 rw-s 00000000 00:14 34                             /dev/shm/fastrtps_port7415
+7f834d3000-7f834e0000 rw-s 00000000 00:14 8                              /dev/shm/fastrtps_port7411
+7f83703000-7f83710000 rw-s 00000000 00:14 18                             /dev/shm/fastrtps_port7413
+ActiveState=active
+ActiveEnterTimestamp=Thu 2026-10-22 09:52:51 CST
+masked
+  File: /run/NetworkManager/devices/6
+  Size: 110       	Blocks: 8          IO Block: 4096   regular file
+Device: 16h/22d	Inode: 1353        Links: 1
+Access: (0644/-rw-r--r--)  Uid: (    0/    root)   Gid: (    0/    root)
+Access: 2026-10-22 09:52:54.896667409 +0800
+Modify: 2026-10-22 09:52:54.896667409 +0800
+Change: 2026-10-22 09:52:54.896667409 +0800
+ Birth: -

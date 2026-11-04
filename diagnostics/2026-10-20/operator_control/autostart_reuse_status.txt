@@ -1,0 +1,59 @@
+正在检查并自动启动底盘服务……
+底盘服务已就绪（reuse），状态 DISABLED，允许运动；当前未使能。
+{
+  "process_id": 32991,
+  "state": "DISABLED",
+  "reason": "等待指令",
+  "enabled": false,
+  "allow_motion": true,
+  "owner": null,
+  "feedback_age_s": 0.08665971699997499,
+  "physical_target_rpm": [
+    0.0,
+    0.0
+  ],
+  "physical_feedback_rpm": [
+    0.0,
+    -0.0
+  ],
+  "command_remaining_s": 0,
+  "channel_target_rpm": [
+    0.0,
+    -0.0
+  ],
+  "feedback": {
+    "firmware_raw": 26057,
+    "bus_voltage_V": 52.76,
+    "status_hex": "0x0000",
+    "hall_left": 5,
+    "hall_right": 5,
+    "temperature_left_C": 22,
+    "temperature_right_C": 22,
+    "fault_left_hex": "0x0000",
+    "fault_right_hex": "0x0000",
+    "encoder_left_counts": 0,
+    "encoder_right_counts": 0,
+    "speed_left_rpm": 0.0,
+    "speed_right_rpm": 0.0,
+    "current_left_A": 0.0,
+    "current_right_A": 0.0,
+    "host_connection_raw": 0,
+    "driver_temperature_C": 26.1
+  },
+  "odometry": {
+    "x_m": 0.0,
+    "y_m": 0.0,
+    "yaw_rad": 0.0,
+    "distance_total_m": 0.0,
+    "unwrapped_yaw_rad": 0.0,
+    "linear_mps": 0.0,
+    "angular_radps": 0.0,
+    "wheel_positions_rad": [
+      0.0,
+      0.0
+    ]
+  },
+  "goal": null,
+  "goal_result": null,
+  "stop_errors": []
+}

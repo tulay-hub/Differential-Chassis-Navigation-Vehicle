@@ -1,0 +1,11 @@
+{
+  "map_goal_delivered": true,
+  "requires_operator_confirmation": true,
+  "heartbeat_and_cancel": true,
+  "new_confirmation_after_goal": true,
+  "isolated_domain": "150",
+  "input_lifecycle_and_base_simulated": true,
+  "real_hardware_used": false,
+  "motion_commands_sent": false,
+  "stage": "/home/norco/car_controller/logs/h7_gateway_e2e_test_20261028T124721"
+}

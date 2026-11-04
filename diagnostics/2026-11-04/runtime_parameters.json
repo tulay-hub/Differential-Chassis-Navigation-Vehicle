@@ -1,0 +1,25 @@
+{
+  "/controller_server": {
+    "unavailable": true
+  },
+  "/planner_server": {
+    "GridBased.use_astar": true,
+    "PositionOnlyGridBased.use_astar": true
+  },
+  "/velocity_smoother": {
+    "max_accel": [
+      0.1,
+      0,
+      0.6
+    ],
+    "max_velocity": [
+      0.15,
+      0,
+      0.35
+    ]
+  },
+  "/norco_car_base_bridge": {
+    "config": "/home/norco/encoder_imu_fusion/config/base_controller_encoder.json",
+    "enable_stamped_cmd_vel": false
+  }
+}

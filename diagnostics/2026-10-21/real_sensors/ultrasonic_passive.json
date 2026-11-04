@@ -1,0 +1,58 @@
+[
+  {
+    "port": "/dev/ttyVIZ2",
+    "baud": 9600,
+    "rx_bytes": 0,
+    "rx_hex": "",
+    "tx_bytes": 0
+  },
+  {
+    "port": "/dev/ttyVIZ2",
+    "baud": 115200,
+    "rx_bytes": 0,
+    "rx_hex": "",
+    "tx_bytes": 0
+  },
+  {
+    "port": "/dev/ttyVIZ3",
+    "baud": 9600,
+    "rx_bytes": 0,
+    "rx_hex": "",
+    "tx_bytes": 0
+  },
+  {
+    "port": "/dev/ttyVIZ3",
+    "baud": 115200,
+    "rx_bytes": 0,
+    "rx_hex": "",
+    "tx_bytes": 0
+  },
+  {
+    "port": "/dev/ttyS4",
+    "baud": 9600,
+    "rx_bytes": 0,
+    "rx_hex": "",
+    "tx_bytes": 0
+  },
+  {
+    "port": "/dev/ttyS4",
+    "baud": 115200,
+    "rx_bytes": 0,
+    "rx_hex": "",
+    "tx_bytes": 0
+  },
+  {
+    "port": "/dev/ttyS7",
+    "baud": 9600,
+    "rx_bytes": 0,
+    "rx_hex": "",
+    "tx_bytes": 0
+  },
+  {
+    "port": "/dev/ttyS7",
+    "baud": 115200,
+    "rx_bytes": 0,
+    "rx_hex": "",
+    "tx_bytes": 0
+  }
+]

@@ -1,0 +1,1 @@
+{"integration": "PASS", "simulation_only": true, "real_ssh": true, "events": [{"real_ssh_operator_heartbeat": "PASS"}, {"frozen_operator_board_relay_stops": "PASS", "reason": "控制连接断开"}, {"ssh_resume_rejects_old_motion": "PASS"}, {"new_ssh_session_starts_stopped": "PASS"}]}

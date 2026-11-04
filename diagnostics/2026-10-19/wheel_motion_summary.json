@@ -1,0 +1,92 @@
+{
+  "wheel_left_5rpm_2s_20261019.jsonl": {
+    "time_utc": "2026-10-19T09:22:23.254847+00:00",
+    "event": "jog_result",
+    "completed": true,
+    "requested_seconds": 2.0,
+    "total_with_stop_seconds": 2.395,
+    "feedback_samples": 20,
+    "peak_left_rpm": 5.4,
+    "peak_right_rpm": 0.0,
+    "delta_left_counts": 2628,
+    "delta_right_counts": 0,
+    "counts_per_turn": 16384,
+    "final": {
+      "firmware_raw": 26057,
+      "bus_voltage_V": 52.95,
+      "status_hex": "0x0000",
+      "hall_left": 3,
+      "hall_right": 5,
+      "temperature_left_C": 23,
+      "temperature_right_C": 23,
+      "fault_left_hex": "0x0000",
+      "fault_right_hex": "0x0000",
+      "encoder_left_counts": 54906,
+      "encoder_right_counts": -15093,
+      "speed_left_rpm": 0.0,
+      "speed_right_rpm": 0.0,
+      "current_left_A": 0.0,
+      "current_right_A": 0.0,
+      "host_connection_raw": 0,
+      "driver_temperature_C": 26.1
+    },
+    "stop": {
+      "time_utc": "2026-10-19T09:22:23.254570+00:00",
+      "event": "stop_result",
+      "verified": true,
+      "targets": [
+        0,
+        0
+      ],
+      "control_word": 7,
+      "command_errors": []
+    },
+    "turns": 0.160400390625,
+    "degrees": 57.744140625
+  },
+  "wheel_left_10rpm_5s_20261019.jsonl": {
+    "time_utc": "2026-10-19T09:23:42.811992+00:00",
+    "event": "jog_result",
+    "completed": true,
+    "requested_seconds": 5.0,
+    "total_with_stop_seconds": 5.396,
+    "feedback_samples": 50,
+    "peak_left_rpm": 10.7,
+    "peak_right_rpm": 0.0,
+    "delta_left_counts": 13463,
+    "delta_right_counts": 0,
+    "counts_per_turn": 16384,
+    "final": {
+      "firmware_raw": 26057,
+      "bus_voltage_V": 52.95,
+      "status_hex": "0x0000",
+      "hall_left": 5,
+      "hall_right": 5,
+      "temperature_left_C": 23,
+      "temperature_right_C": 23,
+      "fault_left_hex": "0x0000",
+      "fault_right_hex": "0x0000",
+      "encoder_left_counts": 68369,
+      "encoder_right_counts": -15093,
+      "speed_left_rpm": 0.0,
+      "speed_right_rpm": 0.0,
+      "current_left_A": 0.0,
+      "current_right_A": 0.0,
+      "host_connection_raw": 0,
+      "driver_temperature_C": 26.1
+    },
+    "stop": {
+      "time_utc": "2026-10-19T09:23:42.811682+00:00",
+      "event": "stop_result",
+      "verified": true,
+      "targets": [
+        0,
+        0
+      ],
+      "control_word": 7,
+      "command_errors": []
+    },
+    "turns": 0.82171630859375,
+    "degrees": 295.81787109375
+  }
+}

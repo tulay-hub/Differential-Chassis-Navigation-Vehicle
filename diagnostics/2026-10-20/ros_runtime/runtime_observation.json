@@ -1,0 +1,159 @@
+{
+  "duration_s": 8.006829552999989,
+  "nodes": [
+    "_ros2cli_daemon_0_ef95e88218eb4c44b64b896283964ebb",
+    "livox_lidar_publisher",
+    "norco_car_base_bridge",
+    "robot_state_publisher",
+    "rviz",
+    "transform_listener_impl_55c1c9c7b0",
+    "tulay_runtime_observer"
+  ],
+  "messages": {
+    "/livox/imu_192_168_1_197": {
+      "count": 1587,
+      "frame_id": "livox_frame",
+      "stamp_sec": 1792484214.3302805,
+      "orientation_covariance_first": 0.0
+    },
+    "/livox/imu_192_168_1_116": {
+      "count": 1589,
+      "frame_id": "livox_frame",
+      "stamp_sec": 1792484214.3342392,
+      "orientation_covariance_first": 0.0
+    },
+    "/tf_static": {
+      "count": 1
+    },
+    "/odom": {
+      "count": 80,
+      "frame_id": "odom",
+      "stamp_sec": 1792484214.1688957,
+      "child_frame_id": "base_footprint",
+      "x_m": 1.7513756886942629,
+      "y_m": -0.48723628895065396,
+      "linear_mps": 0.0,
+      "angular_radps": 0.0
+    },
+    "/joint_states": {
+      "count": 80,
+      "frame_id": "",
+      "stamp_sec": 1792484214.1688957,
+      "names": [
+        "L-DLL",
+        "R-DLL"
+      ],
+      "positions": [
+        -21.747245629854735,
+        22.98401764008754
+      ]
+    },
+    "/base_controller/status": {
+      "count": 80,
+      "state": "DISABLED",
+      "feedback_age_s": 0.09950837699943804
+    },
+    "/tf": {
+      "count": 156
+    },
+    "/livox/lidar_192_168_1_116": {
+      "count": 65,
+      "frame_id": "livox_frame",
+      "stamp_sec": 1792484214.1015525,
+      "points": 19968
+    },
+    "/livox/lidar_192_168_1_197": {
+      "count": 68,
+      "frame_id": "livox_frame",
+      "stamp_sec": 1792484214.2022004,
+      "points": 19872
+    }
+  },
+  "transforms": {
+    "base_footprint -> base_link": {
+      "count": 1,
+      "topic": "/tf_static",
+      "xyz_m": [
+        0.466894146462788,
+        0.025,
+        0.05015
+      ],
+      "quaternion_xyzw": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    "base_link -> L-name-DLL": {
+      "count": 76,
+      "topic": "/tf",
+      "xyz_m": [
+        -0.466894146462788,
+        0.192,
+        0.0325
+      ],
+      "quaternion_xyzw": [
+        0.0,
+        0.9925731304764288,
+        0.0,
+        0.12164941699910589
+      ]
+    },
+    "base_link -> R-name-DLL": {
+      "count": 76,
+      "topic": "/tf",
+      "xyz_m": [
+        -0.466894146462788,
+        -0.242,
+        0.0325
+      ],
+      "quaternion_xyzw": [
+        0.0,
+        0.8792863563010318,
+        0.0,
+        -0.4762935057533904
+      ]
+    },
+    "odom -> base_footprint": {
+      "count": 80,
+      "topic": "/tf",
+      "xyz_m": [
+        1.7513756886942629,
+        -0.48723628895065396,
+        0.0
+      ],
+      "quaternion_xyzw": [
+        0.0,
+        0.0,
+        0.11749205228665227,
+        0.9930738228598469
+      ]
+    }
+  },
+  "cmd_vel_publishers": [],
+  "base_before": {
+    "process_id": 305591,
+    "state": "DISABLED",
+    "enabled": false,
+    "owner": null,
+    "physical_target_rpm": [
+      0.0,
+      -0.0
+    ],
+    "feedback_age_s": 0.03028226700189407
+  },
+  "base_after": {
+    "process_id": 305591,
+    "state": "DISABLED",
+    "enabled": false,
+    "owner": null,
+    "physical_target_rpm": [
+      0.0,
+      -0.0
+    ],
+    "feedback_age_s": 0.08387740899706841
+  },
+  "chassis_publication_ok": true,
+  "missing_chassis_transforms": []
+}

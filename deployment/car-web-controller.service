@@ -1,0 +1,18 @@
+[Unit]
+Description=Norco local browser control console
+After=NetworkManager.service norco-car-hotspot.service
+Wants=norco-car-hotspot.service
+
+[Service]
+Type=simple
+User=norco
+Group=norco
+WorkingDirectory=/home/norco/car_controller
+ExecStart=/usr/bin/python3 -B /home/norco/car_controller/scripts/car_base_web.py --host 192.168.66.1 --host 192.168.30.66 --port 8080 --ensure-base --allow-network-access
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=8
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

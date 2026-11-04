@@ -1,0 +1,2 @@
+{"uuid": "2147c4b6-8c73-42e5-b7a5-e786127c28c0", "backup": "/var/backups/car-hotspot-20261020T144552", "rollback_timer": "car-hotspot-rollback-144552", "profile": "/etc/NetworkManager/system-connections/norco-car-hotspot.nmconnection"}
+{"activation_returncode": 0, "stdout": "Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/22)\n", "stderr": ""}

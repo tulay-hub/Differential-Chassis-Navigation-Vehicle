@@ -1,0 +1,21 @@
+{
+  "status": "deployed_and_tenda_client_verified",
+  "urls": [
+    "http://192.168.66.1:8080/",
+    "http://192.168.30.66:8080/",
+    "http://10.10.24.168:8080/"
+  ],
+  "tenda_ssid": "Tenda_E3D560",
+  "test_client_ip": "10.10.24.150",
+  "http_from_tenda": 200,
+  "client_connection_restored": true,
+  "base_process_unchanged": true,
+  "base_state": "DISABLED",
+  "backup": "/home/norco/car_controller/logs/source_backups/web_network_20261022T160903",
+  "refinement_backup": "/home/norco/car_controller/logs/source_backups/web_network_20261022T160903/final_refinement_162506",
+  "ssh_forwarding": {
+    "global_allow_tcp_forwarding": true,
+    "authorized_key_restrict": true,
+    "modified": false
+  }
+}

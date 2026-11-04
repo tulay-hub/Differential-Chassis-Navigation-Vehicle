@@ -1,0 +1,21 @@
+[Unit]
+Description=Read-only ROS map, pose and navigation readiness cache
+After=car-base-ros2.service car-encoder-imu-fusion.service
+
+[Service]
+Type=simple
+User=norco
+Group=norco
+WorkingDirectory=/home/norco/car_controller
+Environment=ROS_DOMAIN_ID=0
+Environment=ROS_LOCALHOST_ONLY=0
+RuntimeDirectory=norco-navigation-view
+RuntimeDirectoryMode=0750
+ExecStart=/bin/bash /home/norco/car_controller/scripts/start_navigation_view.sh
+Restart=on-failure
+RestartSec=3
+KillSignal=SIGINT
+TimeoutStopSec=10
+
+[Install]
+WantedBy=multi-user.target

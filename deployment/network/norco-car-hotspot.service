@@ -1,0 +1,15 @@
+[Unit]
+Description=Norco car 2.4 GHz hotspot and shared uplink
+After=NetworkManager.service
+Wants=NetworkManager.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/python3 /usr/local/libexec/norco-car-hotspot-network.py start
+ExecStop=/usr/bin/python3 /usr/local/libexec/norco-car-hotspot-network.py stop
+TimeoutStartSec=75
+TimeoutStopSec=20
+
+[Install]
+WantedBy=multi-user.target

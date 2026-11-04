@@ -1,0 +1,11 @@
+{
+  "source_host": "10.10.24.126",
+  "imported_at": "2026-10-30",
+  "files": {
+    "src/perception/h7_lidar_fusion_cpp/src/fusion.cpp": "180006074a84ac74e7d187c3079c4a25b9a2da54fcb9dbbed88ab1514a698d3e",
+    "src/bringup/h7_platform_bringup/config/fusion/fusion.yaml": "8521c190f1058b7d9bb11547e2d86b3569433777584718b84e3dccd60078dff4",
+    "src/bringup/h7_platform_bringup/config/scan/scan.yaml": "11e707d8cd6ff80abfe53b9d1be132bcfddb10929e388047e8526952bbd443bc",
+    "src/bringup/h7_platform_bringup/config/mapping/slam.yaml": "15a905209ff4ac2116046008147d6478b64ced2adfb0ab5bc29398c3a2afac0b",
+    "src/bringup/h7_platform_bringup/config/navigation/navigation.yaml": "032faf21368ded259ef6bc7eb387c721f1ab9cf73753b00447f9aaf850e6d769"
+  }
+}

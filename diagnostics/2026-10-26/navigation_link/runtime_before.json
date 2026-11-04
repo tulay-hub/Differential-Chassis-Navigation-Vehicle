@@ -1,0 +1,83 @@
+{
+  "units": {
+    "car-encoder-imu-fusion.service": "MainPID=226669\nExecStart={ path=/bin/bash ; argv[]=/bin/bash /home/norco/encoder_imu_fusion/start_fusion.sh ; ignore_errors=no ; start_time=[Mon 2026-10-26 14:36:40 CST] ; stop_time=[n/a] ; pid=226669 ; code=(null) ; status=0/0 }\nFragmentPath=/etc/systemd/system/car-encoder-imu-fusion.service\nDropInPaths=/etc/systemd/system/car-encoder-imu-fusion.service.d/30-async-publication.conf\n",
+    "car-base-ros2.service": "MainPID=973\nExecStart={ path=/bin/bash ; argv[]=/bin/bash /home/norco/car_controller/scripts/start_base_ros2.sh --ros-args -p config:=/home/norco/encoder_imu_fusion/config/base_controller_encoder.json ; ignore_errors=no ; start_time=[Mon 2026-10-26 11:05:42 CST] ; stop_time=[n/a] ; pid=973 ; code=(null) ; status=0/0 }\nFragmentPath=/etc/systemd/system/car-base-ros2.service\nDropInPaths=/etc/systemd/system/car-base-ros2.service.d/60-encoder-imu-fusion.conf\n",
+    "car-lidar-frames.service": "MainPID=993\nExecStart={ path=/bin/bash ; argv[]=/bin/bash -c source /opt/ros/humble/setup.bash; exec /usr/bin/python3 -B /home/norco/car_controller/scripts/lidar_frame_bridge.py ; ignore_errors=no ; start_time=[Mon 2026-10-26 11:05:42 CST] ; stop_time=[n/a] ; pid=993 ; code=(null) ; status=0/0 }\nFragmentPath=/etc/systemd/system/car-lidar-frames.service\nDropInPaths=\n",
+    "car-livox-runtime.service": "MainPID=0\nFragmentPath=\nDropInPaths=\n"
+  },
+  "processes": {
+    "23426": {
+      "args": "/usr/bin/python3 /opt/ros/humble/bin/ros2 run livox_ros_driver2 livox_ros_driver2_node --ros-args -r __node:=livox_lidar_publisher -p xfer_format:=0 -p multi_topic:=1 -p data_src:=0 -p publish_freq:=10.0 -p output_data_type:=0 -p frame_id:=livox_frame -p user_config_path:=/home/norco/ros2_ws/src/livox_ros_driver2/config/MID360s_config.json -p cmdline_input_bd_code:=livox0000000001 ",
+      "dds_environment": {
+        "FASTRTPS_DEFAULT_PROFILES_FILE": "/home/norco/h7_mapping_ws/src/h7_lidar_mapping/config/fastdds.xml",
+        "ROS_DOMAIN_ID": "0",
+        "RMW_FASTRTPS_PUBLICATION_MODE": "ASYNCHRONOUS",
+        "ROS_LOCALHOST_ONLY": "0"
+      }
+    },
+    "23551": {
+      "args": "/home/norco/ros2_ws/install/livox_ros_driver2/lib/livox_ros_driver2/livox_ros_driver2_node --ros-args -r __node:=livox_lidar_publisher -p xfer_format:=0 -p multi_topic:=1 -p data_src:=0 -p publish_freq:=10.0 -p output_data_type:=0 -p frame_id:=livox_frame -p user_config_path:=/home/norco/ros2_ws/src/livox_ros_driver2/config/MID360s_config.json -p cmdline_input_bd_code:=livox0000000001 ",
+      "dds_environment": {
+        "FASTRTPS_DEFAULT_PROFILES_FILE": "/home/norco/h7_mapping_ws/src/h7_lidar_mapping/config/fastdds.xml",
+        "ROS_DOMAIN_ID": "0",
+        "RMW_FASTRTPS_PUBLICATION_MODE": "ASYNCHRONOUS",
+        "ROS_LOCALHOST_ONLY": "0"
+      }
+    },
+    "226723": {
+      "args": "/opt/ros/humble/lib/robot_localization/ekf_node --ros-args -r __node:=encoder_imu_ekf -r __ns:=/fusion --params-file /home/norco/encoder_imu_fusion/config/ekf_runtime.yaml -r odometry/filtered:=/fusion/odom_candidate ",
+      "dds_environment": {
+        "FASTRTPS_DEFAULT_PROFILES_FILE": "/home/norco/encoder_imu_fusion/config/fastdds_local_udp.xml",
+        "ROS_DOMAIN_ID": "0",
+        "RMW_FASTRTPS_PUBLICATION_MODE": "ASYNCHRONOUS",
+        "ROS_LOCALHOST_ONLY": "0"
+      }
+    },
+    "249536": {
+      "args": "/usr/bin/python3 /opt/ros/humble/bin/ros2 run pointcloud_to_laserscan pointcloud_to_laserscan_node --ros-args -r __node:=pointcloud_to_laserscan --params-file /home/norco/h7_mapping_ws/src/h7_lidar_mapping/config/scan.yaml -r cloud_in:=/points_merged -r scan:=/scan_merged ",
+      "dds_environment": {
+        "FASTRTPS_DEFAULT_PROFILES_FILE": "/home/norco/h7_mapping_ws/src/h7_lidar_mapping/config/fastdds.xml",
+        "ROS_DOMAIN_ID": "0",
+        "ROS_LOCALHOST_ONLY": "0"
+      }
+    },
+    "249537": {
+      "args": "/opt/ros/humble/lib/pointcloud_to_laserscan/pointcloud_to_laserscan_node --ros-args -r __node:=pointcloud_to_laserscan --params-file /home/norco/h7_mapping_ws/src/h7_lidar_mapping/config/scan.yaml -r cloud_in:=/points_merged -r scan:=/scan_merged ",
+      "dds_environment": {
+        "FASTRTPS_DEFAULT_PROFILES_FILE": "/home/norco/h7_mapping_ws/src/h7_lidar_mapping/config/fastdds.xml",
+        "ROS_DOMAIN_ID": "0",
+        "ROS_LOCALHOST_ONLY": "0"
+      }
+    },
+    "258204": {
+      "args": "/usr/bin/python3 /opt/ros/humble/bin/ros2 run rviz2 rviz2 -d /home/norco/h7_mapping_ws/logs/scan_height040.rviz --ros-args -r __node:=h7_mapping_rviz ",
+      "dds_environment": {
+        "FASTRTPS_DEFAULT_PROFILES_FILE": "/home/norco/h7_mapping_ws/src/h7_lidar_mapping/config/fastdds.xml",
+        "ROS_DOMAIN_ID": "0",
+        "ROS_LOCALHOST_ONLY": "0"
+      }
+    },
+    "258208": {
+      "args": "/opt/ros/humble/lib/rviz2/rviz2 -d /home/norco/h7_mapping_ws/logs/scan_height040.rviz --ros-args -r __node:=h7_mapping_rviz ",
+      "dds_environment": {
+        "FASTRTPS_DEFAULT_PROFILES_FILE": "/home/norco/h7_mapping_ws/src/h7_lidar_mapping/config/fastdds.xml",
+        "ROS_DOMAIN_ID": "0",
+        "ROS_LOCALHOST_ONLY": "0"
+      }
+    }
+  },
+  "load": [
+    "    PID %CPU %MEM COMMAND",
+    " 226721 52.0  0.7 python3",
+    " 258208 50.8  2.5 rviz2",
+    "  23551 46.1  0.8 livox_ros_drive",
+    " 227330 31.7  0.6 dual_fusion_cpp",
+    "   2224 30.0  3.9 gnome-shell",
+    " 226723 10.6  0.3 ekf_node",
+    " 265579  9.0  0.1 python3",
+    "    993  8.7  0.9 python3",
+    "   1446  8.5  1.3 Xorg",
+    "  23650  6.4  0.2 x11vnc",
+    " 265540  6.0  0.1 sshd"
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "hashes": {
+    "/home/norco/algorithm_ws/build/h7_web_gateway/h7_web_gateway/h7_gateway_core.py": "d6458596e54cc74735a9b6ef79b7763fb94c0ff1da809d8324c133a81a975e61",
+    "/home/norco/algorithm_ws/build/h7_web_gateway/h7_web_gateway/h7_gateway_runtime.py": "463054b8dab1ed04293c3fb1f2eed9008add303a372036b3b64b7b539e79f6ef",
+    "/home/norco/algorithm_ws/src/web/h7_web_gateway/h7_web_gateway/h7_gateway_core.py": "d6458596e54cc74735a9b6ef79b7763fb94c0ff1da809d8324c133a81a975e61",
+    "/home/norco/algorithm_ws/src/web/h7_web_gateway/h7_web_gateway/h7_gateway_runtime.py": "463054b8dab1ed04293c3fb1f2eed9008add303a372036b3b64b7b539e79f6ef",
+    "/home/norco/car_controller/car_base/api_contract.py": "8e7fd5e2ee104d3fb58b9dd79a47c8c65bd6cd42bf35b726487010c6bf989705",
+    "/home/norco/car_controller/car_base/map_store.py": "4191dd80150183927eff913a448622866409ef0abb512e9d9ea54f64d1faa89a",
+    "/home/norco/car_controller/car_base/task_steps.py": null,
+    "/home/norco/car_controller/car_base/web_server.py": "b27adbc5a54471cfb176cc77ff542348ecae0b612f474f59604130457ba4615d",
+    "/home/norco/car_controller/web/h7_gateway_ui.js": "023593ab2787b34a79b5af5a4ddfef90f1ad82dd32e6be28d6800cd7694e6206",
+    "/home/norco/car_controller/web/index.html": "a712308a2445f25bfa984d413358df0f01f24b59012368bec37aaf50dabba462",
+    "/home/norco/car_controller/web/map_manager.js": "0ece264f1b020a43f6a8f85ae1c5473d792277684ab04a4df29da7caa31e0a34",
+    "/home/norco/car_controller/web/style.css": "035dc214113c6deabde08137f2f4f9724d873ff847f6746a3b91734bc61f9059",
+    "/home/norco/car_controller/web/task_log.js": null,
+    "/home/norco/car_controller/web/app.js": "332fe42a24913489757e8b0363861336748da6ca0488ec980414d65b6ae27ab6"
+  },
+  "gateway": {
+    "mode": "NAVIGATION_READY",
+    "active_map": {
+      "map_id": "be8b68d28071471f8e439c7ea2eee724",
+      "map_revision": 1,
+      "name": "test1103"
+    },
+    "active_job": null,
+    "operation_job": null,
+    "managed_processes": {
+      "driver": true,
+      "fusion": true,
+      "scan": true,
+      "mapping": false,
+      "localization": true,
+      "navigation": true
+    }
+  },
+  "base": {
+    "state": "DISABLED",
+    "owner": null,
+    "feedback_age_s": 0.00906647300143959,
+    "physical_target_rpm": [
+      0.0,
+      -0.0
+    ],
+    "physical_feedback_rpm": [
+      0.0,
+      -0.0
+    ]
+  },
+  "baseline_mismatches": []
+}

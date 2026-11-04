@@ -1,0 +1,52 @@
+{
+  "queries": 105,
+  "valid_register_replies": 105,
+  "feedback_samples": 100,
+  "valid_feedback": 100,
+  "response_min_ms": 4.24,
+  "response_mean_ms": 8.615238095238094,
+  "response_max_ms": 9.3,
+  "first_utc": "2026-10-19T08:45:57.988810+00:00",
+  "last_utc": "2026-10-19T08:46:21.913893+00:00",
+  "last_feedback": {
+    "firmware_raw": 26057,
+    "bus_voltage_V": 52.96,
+    "status_hex": "0x0000",
+    "hall_left": 6,
+    "hall_right": 5,
+    "temperature_left_C": 23,
+    "temperature_right_C": 23,
+    "fault_left_hex": "0x0000",
+    "fault_right_hex": "0x0000",
+    "encoder_left_counts": 52278,
+    "encoder_right_counts": -15093,
+    "speed_left_rpm": 0.0,
+    "speed_right_rpm": 0.0,
+    "current_left_A": 0.0,
+    "current_right_A": 0.0,
+    "host_connection_raw": 0,
+    "driver_temperature_C": 26.1
+  },
+  "configuration": {
+    "communication": {
+      "watchdog_ms": 0,
+      "node_id": 1,
+      "baud_enum": 2,
+      "input_bits": 0,
+      "output_bits": 12
+    },
+    "mode": {
+      "mode_raw": 3,
+      "control_word_raw": 0
+    },
+    "encoder_left": {
+      "encoder_lines": 4096,
+      "expected_quadrature_counts_per_turn": 16384
+    },
+    "encoder_right": {
+      "encoder_lines": 4096,
+      "expected_quadrature_counts_per_turn": 16384
+    }
+  },
+  "remote_script_sha256": "fab90d9cdce1dd585c13e6753fe47a6a01d40261732c318a6ce2a1ac6b9a080d"
+}

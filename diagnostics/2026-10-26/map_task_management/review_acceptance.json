@@ -1,0 +1,18 @@
+{
+  "installer_syntax": "passed",
+  "without_apply": "refused_before_remote_actions",
+  "staged_files": 12,
+  "production_deployment_executed": false,
+  "python_tests": 171,
+  "frontend_checks": 62,
+  "simulated_http_cases": 17,
+  "api_followup_tests": 5,
+  "ui_browser_workflow": "passed",
+  "responsive_widths": [
+    1280,
+    390
+  ],
+  "all_source_hashes_match": true,
+  "latest_verified_ssh_host": "10.10.24.178",
+  "upstream_services_left_unchanged": true
+}

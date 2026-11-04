@@ -1,0 +1,64 @@
+{
+  "status": "deployed_verified_no_motion_test",
+  "baseline": "current_deployed_baseline",
+  "files": {
+    "web/index.html": {
+      "baseline_sha256": "69c1dcdf751379e5fd7d62bc13c47a3dc4e46cfb795f6ac14c2358c06e6a9a82",
+      "candidate_sha256": "416b2fe5d449d21fb8a570d7b2e4972d8407a0970fe3c65b26cf80c5717ef2f6"
+    },
+    "web/style.css": {
+      "baseline_sha256": "1be518321da5866d66e3cf37b11af442eb33fbcb54788d74416bf49e0fdf265e",
+      "candidate_sha256": "e6975c71ecb8faf8d71e9469bba7c4549d1142167014587411bcc19d7eb211de"
+    },
+    "web/app.js": {
+      "baseline_sha256": "6084f96b8527a4aa9f775c7b7e586556a8d96fc599fc1ad30ec87f632115f0dc",
+      "candidate_sha256": "332fe42a24913489757e8b0363861336748da6ca0488ec980414d65b6ae27ab6"
+    },
+    "web/navigation.js": {
+      "baseline_sha256": "aa1468576121897c89c3e74c717fcc840388b2554c737cf3d7ab3dddbe1af249",
+      "candidate_sha256": "5f604bfce30386c5d62f2fe907f41a0f03dceba495fea512b654512b45be6afe"
+    },
+    "web/map_manager.js": {
+      "baseline_sha256": "e8f7ab66286070cc4b3d9924abbe3c45906ce3ec94d596025b40feec1e413485",
+      "candidate_sha256": "0ece264f1b020a43f6a8f85ae1c5473d792277684ab04a4df29da7caa31e0a34"
+    },
+    "web/h7_gateway_ui.js": {
+      "baseline_sha256": "5287c6e6b436e4f5c027be87d4973e192d82870ec5d7e8f2dd458b60b726c857",
+      "candidate_sha256": "1eca23838cd2498fc9da9fe8c98c6658309a9c1132f93ea176c685a501c44d36"
+    },
+    "car_base/map_store.py": {
+      "baseline_sha256": "48cd25e3995979381cebff58e47848e43a3ebf58acef99a41a9a908e4db28e76",
+      "candidate_sha256": "4191dd80150183927eff913a448622866409ef0abb512e9d9ea54f64d1faa89a"
+    },
+    "car_base/mapping_capture.py": {
+      "baseline_sha256": null,
+      "candidate_sha256": "724a3c42ecd8599ed0a60f57fdf41735b25fc075b7236009337450b3660687ec"
+    },
+    "car_base/web_server.py": {
+      "baseline_sha256": "37f03d39165e2d7f34b237db301631b730f1baf02a2760e8e003a4398c0c89fa",
+      "candidate_sha256": "b27adbc5a54471cfb176cc77ff542348ecae0b612f474f59604130457ba4615d"
+    },
+    "car_base/api_contract.py": {
+      "baseline_sha256": "12a95cd6f3eb339678743e909b4143e1f547e8637c0b1579658d98e0fda42700",
+      "candidate_sha256": "8e7fd5e2ee104d3fb58b9dd79a47c8c65bd6cd42bf35b726487010c6bf989705"
+    }
+  },
+  "restart_services": [
+    "car-web-controller.service"
+  ],
+  "preserve": [
+    "current deployed localization and heading enhancements",
+    "base controller",
+    "platform gateway",
+    "Nav2 and BT configuration",
+    "lidar, SLAM and localization processes",
+    "map database schema and existing data",
+    "network configuration"
+  ],
+  "no_motion_commands": true,
+  "validation": {
+    "python": 284,
+    "frontend": 109
+  },
+  "backup": "/home/norco/car_controller/logs/source_backups/mapping_workflow_rebased_20261103T104601"
+}

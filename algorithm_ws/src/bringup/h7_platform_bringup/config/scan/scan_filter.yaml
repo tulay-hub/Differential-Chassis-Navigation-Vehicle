@@ -1,0 +1,22 @@
+h7_scan_filter:
+  ros__parameters:
+    input_topic: /points_merged
+    raw_topic: /scan_unfiltered
+    filtered_topic: /scan_filtered
+    # Existing SLAM, AMCL, RViz and web subscribers keep this topic.
+    compatibility_topic: /scan_merged
+    publish_compatibility_scan: true
+    filter_enabled: true
+    max_input_age_s: 0.7
+    # XY neighbourhood radius = min(max, base + scale * range).
+    support_radius_m: 0.08
+    support_radius_scale: 0.01
+    support_radius_max_m: 0.22
+    # One additional real return; avoid requiring many points per angular bin.
+    min_spatial_neighbors: 1
+    depth_cluster_gap_m: 0.05
+    depth_cluster_width_m: 0.08
+    # Lower median of the closest supported group, never of all depths.
+    representative_quantile: 0.5
+    # Report each bin's center, reducing angular quantization bias.
+    center_angle_bins: true

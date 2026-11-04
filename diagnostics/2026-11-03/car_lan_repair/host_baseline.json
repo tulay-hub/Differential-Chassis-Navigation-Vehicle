@@ -1,0 +1,15 @@
+{
+  "files": {
+    "avahi-daemon.conf": {
+      "target": "/etc/avahi/avahi-daemon.conf",
+      "text": "# This file is part of avahi.\n#\n# avahi is free software; you can redistribute it and/or modify it\n# under the terms of the GNU Lesser General Public License as\n# published by the Free Software Foundation; either version 2 of the\n# License, or (at your option) any later version.\n#\n# avahi is distributed in the hope that it will be useful, but WITHOUT\n# ANY WARRANTY; without even the implied warranty of MERCHANTABILITY\n# or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public\n# License for more details.\n#\n# You should have received a copy of the GNU Lesser General Public\n# License along with avahi; if not, write to the Free Software\n# Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111-1307\n# USA.\n\n# See avahi-daemon.conf(5) for more information on this configuration\n# file!\n\n[server]\n# Limit car name discovery to the Wi-Fi uplink and car hotspot.\nallow-interfaces=p2p0,wlan0\n#host-name=foo\n#domain-name=local\n#browse-domains=0pointer.de, zeroconf.org\nuse-ipv4=yes\nuse-ipv6=yes\n#allow-interfaces=eth0\n#deny-interfaces=eth1\n#check-response-ttl=no\n#use-iff-running=no\n#enable-dbus=yes\n#disallow-other-stacks=no\n#allow-point-to-point=no\n#cache-entries-max=4096\n#clients-max=4096\n#objects-per-client-max=1024\n#entries-per-entry-group-max=32\nratelimit-interval-usec=1000000\nratelimit-burst=1000\n\n[wide-area]\nenable-wide-area=yes\n\n[publish]\n#disable-publishing=no\n#disable-user-service-publishing=no\n#add-service-cookie=no\n#publish-addresses=yes\npublish-hinfo=no\npublish-workstation=no\n#publish-domain=yes\n#publish-dns-servers=192.168.50.1, 192.168.50.2\n#publish-resolv-conf-dns-servers=yes\n#publish-aaaa-on-ipv4=yes\n#publish-a-on-ipv6=no\n\n[reflector]\n#enable-reflector=no\n#reflect-ipv=no\n#reflect-filters=_airplay._tcp.local,_raop._tcp.local\n\n[rlimits]\n#rlimit-as=\n#rlimit-core=0\n#rlimit-data=8388608\n#rlimit-fsize=0\n#rlimit-nofile=768\n#rlimit-stack=8388608\n#rlimit-nproc=3\n",
+      "sha256": "61c6bbfe13ba86f17f0a62fdb5eb43617b6786e50a6af28872ae9eb33ac5b988"
+    },
+    "web_network.json": {
+      "target": "/home/norco/car_controller/config/web_network.json",
+      "text": "{\n  \"router_name\": \"外接路由器\",\n  \"router_admin_ip\": \"10.10.24.55\",\n  \"router_ssid_24g\": \"Tenda_E3D560\",\n  \"router_ssid_5g\": \"Tenda_E3D560_5G\",\n  \"router_mode\": \"repeater\",\n  \"router_macs\": [\n    \"d8:32:14:e3:d5:60\",\n    \"d8:32:14:e3:d5:6b\"\n  ],\n  \"hotspot_interface\": \"wlan0\",\n  \"hotspot_address\": \"192.168.66.1\",\n  \"wired_address\": \"192.168.30.66\",\n  \"web_port\": 8080,\n  \"enabled_interface_macs\": [\n    \"3a:7a:cc:25:ab:8d\"\n  ]\n}\n",
+      "sha256": "64a5d6dcc9a99deb97886748b4588069a0e4d9091b56dd5b45c5776ffb3452e4"
+    }
+  },
+  "company_profile": "d7636546-f6d2-46d3-b7f2-1046cf29abac"
+}

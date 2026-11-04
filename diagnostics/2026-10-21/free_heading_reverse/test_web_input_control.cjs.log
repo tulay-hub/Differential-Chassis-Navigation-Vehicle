@@ -1,0 +1,23 @@
+{
+  "passed": 17,
+  "checks": [
+    "arrow combinations switch continuously with one lease and release stops",
+    "older polling response cannot cancel a newer successful command",
+    "release while waiting for stop prevents delayed movement",
+    "a genuinely held new input starts once stopping is confirmed",
+    "late acquire is released before the next input can acquire",
+    "timed click survives pointer release and stops without replay at its deadline",
+    "losing focus cancels timed movement immediately",
+    "map click converts display origin back to odom and completion releases control",
+    "dragging the map never starts point movement",
+    "software estop sends immediately even if a prior release is stalled",
+    "fresh state is fetched before selection; transient display and goal reply failures do not cancel local goal; blur still cancels",
+    "specified display-frame heading converts to raw odom and is locked for the active goal",
+    "invalid angles are rejected, unspecified heading stays compatible, current-heading shortcut sends no motion",
+    "grid snapping adds exact visible-grid route points; edit, undo and clear send no motion",
+    "continuous route starts only explicitly, has no browser overall timer, locks editing and cancels on blur",
+    "snap is applied in the displayed grid before conversion to raw odom",
+    "position-only mode discards stale heading, permits reverse requests and displays reverse progress"
+  ],
+  "simulated_only": true
+}

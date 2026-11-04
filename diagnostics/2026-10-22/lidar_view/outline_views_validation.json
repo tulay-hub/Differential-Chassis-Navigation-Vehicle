@@ -1,0 +1,200 @@
+{
+  "views": [
+    {
+      "mode": "alignment",
+      "passed": true,
+      "state": {
+        "pid": 397204,
+        "mode": "alignment",
+        "config": "/home/norco/car_controller/config/rviz/lidar_alignment.rviz",
+        "log": "/home/norco/.cache/norco_car/lidar_view_alignment.log",
+        "headless_compatibility": false,
+        "config_sha256": "336d46b11f9b7bb1a1403a114e5a734d22457ed21aba4edde9503d9a9c1cfae8",
+        "outline_pid": 395488
+      },
+      "subscriptions": {
+        "/chassis/outline": [
+          "visualization_msgs/msg/Marker"
+        ],
+        "/chassis/outline_array": [
+          "visualization_msgs/msg/MarkerArray"
+        ],
+        "/livox/points_116": [
+          "sensor_msgs/msg/PointCloud2"
+        ],
+        "/livox/points_197": [
+          "sensor_msgs/msg/PointCloud2"
+        ],
+        "/parameter_events": [
+          "rcl_interfaces/msg/ParameterEvent"
+        ]
+      },
+      "publishers": {
+        "/parameter_events": [
+          "rcl_interfaces/msg/ParameterEvent"
+        ],
+        "/rosout": [
+          "rcl_interfaces/msg/Log"
+        ]
+      },
+      "current_startup_log": "[INFO] [1792652112.558061855] [rviz2]: Stereo is NOT SUPPORTED\n[INFO] [1792652112.558315245] [rviz2]: OpenGl version: 4.5 (GLSL 4.5)\n[INFO] [1792652113.455114143] [rviz2]: Stereo is NOT SUPPORTED\n",
+      "render_error": false
+    },
+    {
+      "mode": "height",
+      "passed": true,
+      "state": {
+        "pid": 397385,
+        "mode": "height",
+        "config": "/home/norco/car_controller/config/rviz/lidar_height.rviz",
+        "log": "/home/norco/.cache/norco_car/lidar_view_height.log",
+        "headless_compatibility": false,
+        "config_sha256": "96c0afd0545591ab2a58d3956d6cccd838dffe95873c2da202e08f099d4113ee",
+        "outline_pid": 395488
+      },
+      "subscriptions": {
+        "/chassis/outline": [
+          "visualization_msgs/msg/Marker"
+        ],
+        "/chassis/outline_array": [
+          "visualization_msgs/msg/MarkerArray"
+        ],
+        "/livox/points_116": [
+          "sensor_msgs/msg/PointCloud2"
+        ],
+        "/livox/points_197": [
+          "sensor_msgs/msg/PointCloud2"
+        ],
+        "/parameter_events": [
+          "rcl_interfaces/msg/ParameterEvent"
+        ]
+      },
+      "publishers": {
+        "/parameter_events": [
+          "rcl_interfaces/msg/ParameterEvent"
+        ],
+        "/rosout": [
+          "rcl_interfaces/msg/Log"
+        ]
+      },
+      "current_startup_log": "[INFO] [1792652118.895885066] [rviz2]: Stereo is NOT SUPPORTED\n[INFO] [1792652118.896141667] [rviz2]: OpenGl version: 4.5 (GLSL 4.5)\n[INFO] [1792652119.773458203] [rviz2]: Stereo is NOT SUPPORTED\n",
+      "render_error": false
+    },
+    {
+      "mode": "odom",
+      "passed": true,
+      "state": {
+        "pid": 397432,
+        "mode": "odom",
+        "config": "/home/norco/car_controller/config/rviz/lidar_odom.rviz",
+        "log": "/home/norco/.cache/norco_car/lidar_view_odom.log",
+        "headless_compatibility": false,
+        "config_sha256": "9a220be21e8a60421881436ade05c4785d528010adc0a5b8c3300d42e3494903",
+        "outline_pid": 395488
+      },
+      "subscriptions": {
+        "/chassis/outline": [
+          "visualization_msgs/msg/Marker"
+        ],
+        "/chassis/outline_array": [
+          "visualization_msgs/msg/MarkerArray"
+        ],
+        "/livox/points_116": [
+          "sensor_msgs/msg/PointCloud2"
+        ],
+        "/livox/points_197": [
+          "sensor_msgs/msg/PointCloud2"
+        ],
+        "/parameter_events": [
+          "rcl_interfaces/msg/ParameterEvent"
+        ]
+      },
+      "publishers": {
+        "/parameter_events": [
+          "rcl_interfaces/msg/ParameterEvent"
+        ],
+        "/rosout": [
+          "rcl_interfaces/msg/Log"
+        ]
+      },
+      "current_startup_log": "[INFO] [1792652125.503872416] [rviz2]: Stereo is NOT SUPPORTED\n[INFO] [1792652125.504380375] [rviz2]: OpenGl version: 4.5 (GLSL 4.5)\n[INFO] [1792652126.330248757] [rviz2]: Stereo is NOT SUPPORTED\n[INFO] [1792652127.083734243] [tulay_lidar_view]: Message Filter dropping message: frame 'lidar_rear_right_scan' at time 1792652126.403 for reason 'discarding message because the queue is full'\n",
+      "render_error": false
+    },
+    {
+      "mode": "overview",
+      "passed": true,
+      "state": {
+        "pid": 397507,
+        "mode": "overview",
+        "config": "/home/norco/car_controller/config/rviz/lidar_overview.rviz",
+        "log": "/home/norco/.cache/norco_car/lidar_view_overview.log",
+        "headless_compatibility": false,
+        "config_sha256": "ea19019ebce3f68ada89af25812aa692dcfeb232b9fb385dee36d77f783ec72a",
+        "outline_pid": 395488
+      },
+      "subscriptions": {
+        "/chassis/outline": [
+          "visualization_msgs/msg/Marker"
+        ],
+        "/chassis/outline_array": [
+          "visualization_msgs/msg/MarkerArray"
+        ],
+        "/livox/points_116": [
+          "sensor_msgs/msg/PointCloud2"
+        ],
+        "/livox/points_197": [
+          "sensor_msgs/msg/PointCloud2"
+        ],
+        "/parameter_events": [
+          "rcl_interfaces/msg/ParameterEvent"
+        ]
+      },
+      "publishers": {
+        "/parameter_events": [
+          "rcl_interfaces/msg/ParameterEvent"
+        ],
+        "/rosout": [
+          "rcl_interfaces/msg/Log"
+        ]
+      },
+      "current_startup_log": "[INFO] [1792652131.721429518] [rviz2]: Stereo is NOT SUPPORTED\n[INFO] [1792652131.721712660] [rviz2]: OpenGl version: 4.5 (GLSL 4.5)\n[INFO] [1792652132.562524618] [rviz2]: Stereo is NOT SUPPORTED\n",
+      "render_error": false
+    }
+  ],
+  "outline": {
+    "type": 4,
+    "frame": "base_footprint",
+    "frame_locked": true,
+    "points": [
+      [
+        0.325,
+        0.27,
+        0.025
+      ],
+      [
+        0.325,
+        -0.27,
+        0.025
+      ],
+      [
+        -0.35336465,
+        -0.27,
+        0.025
+      ],
+      [
+        -0.35336465,
+        0.27,
+        0.025
+      ],
+      [
+        0.325,
+        0.27,
+        0.025
+      ]
+    ],
+    "length_m": 0.67836465,
+    "width_m": 0.54,
+    "passed": true
+  },
+  "passed": true
+}

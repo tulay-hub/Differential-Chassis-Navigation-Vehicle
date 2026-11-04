@@ -1,0 +1,19 @@
+{
+  "supervision_timeout_s": 5.0,
+  "position_tolerance_m": 0.02,
+  "stall_timeout_s": 4.0,
+  "startup_grace_s": 3.0,
+  "turn_enter_rad": 0.35,
+  "turn_exit_rad": 0.035,
+  "distance_progress_m": 0.001,
+  "angle_progress_rad": 0.01,
+  "max_timeout_s": 180.0,
+  "heading_tolerance_rad": 0.05,
+  "final_turn_max_radps": 0.2,
+  "path_lookahead_m": 0.2,
+  "drive_max_radps": 0.2,
+  "drive_min_turn_radius_m": 0.3,
+  "yaw_rate_damping": 0.5,
+  "yaw_rate_filter_s": 0.15,
+  "turn_settle_rate_radps": 0.04
+}

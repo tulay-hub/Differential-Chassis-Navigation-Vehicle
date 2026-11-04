@@ -1,0 +1,345 @@
+--- deployed/home/norco/algorithm_ws/build/h7_web_gateway/h7_web_gateway/h7_gateway_core.py
++++ candidate/home/norco/algorithm_ws/build/h7_web_gateway/h7_web_gateway/h7_gateway_core.py
+@@ -157,7 +157,7 @@
+     data=bool(snapshot.get('data_ready')) and inputs and map_loaded
+     initialized=bool(localization.get('initialized')) and map_loaded
+     converged=(initialized and data and bool(localization.get('covariance_ok')) and
+-               bool(localization.get('stable')) and bool(localization.get('scan_alignment',{}).get('passes')) and
++               bool(localization.get('scan_alignment',{}).get('passes')) and
+                bool(localization.get('operator_confirmed')))
+     command_publishers=snapshot.get('publishers',{}).get('/cmd_vel',[])
+     nav_nodes=(navigation_owned and len(command_publishers)==1 and command_publishers[0].get('node')=='velocity_smoother' and all(active(n) for n in
+@@ -171,7 +171,7 @@
+            'motion_owner_available':motion_available}
+     flags['can_send_goal']=all(flags.values())
+     labels={'inputs_ready':'扫描、里程计或 TF 不新鲜','map_loaded':'加载地图与当前版本不一致或定位节点未激活',
+-            'localization_initialized':'AMCL 尚未初始化','localization_converged':'定位尚未完成稳定、扫描贴合及人工核对',
++            'localization_initialized':'AMCL 尚未初始化','localization_converged':('定位确认已保留，等待当前定位数据与扫描贴合恢复' if localization.get('operator_confirmed') else '请先完成本地图首次定位与实车位姿确认'),
+             'navigation_nodes_active':'受管理 Nav2 节点、动作服务或速度发布者未就绪','motion_owner_available':'底盘反馈、停车或控制权未就绪'}
+     return {**flags,'reasons':[label for key,label in labels.items() if not flags[key]]}
+ 
+--- deployed/home/norco/algorithm_ws/build/h7_web_gateway/h7_web_gateway/h7_gateway_runtime.py
++++ candidate/home/norco/algorithm_ws/build/h7_web_gateway/h7_web_gateway/h7_gateway_runtime.py
+@@ -29,6 +29,7 @@
+         # several web clients or a diagnostic reader query status frequently.
+         self.poses = deque()
+         self.confirmed_pose = None
++        self.confirmed_localization_process = None
+         self.active_job = None
+         self.active_leg = None
+         self.operation_job = None
+@@ -62,14 +63,13 @@
+         stationary = (base.get('state') == 'DISABLED' and base.get('owner') is None and
+                       base.get('feedback_age_s') is not None and base['feedback_age_s'] <= .3)
+         now = time.monotonic()
+-        if self.localization.get('operator_confirmed') and not self.active_job:
+-            confirmed=self.confirmed_pose
+-            if not pose or not snapshot.get('data_ready') or not confirmed:
+-                self.localization['operator_confirmed']=False;self.confirmed_pose=None
+-            else:
+-                delta=pose['yaw_rad']-confirmed['yaw_rad']
+-                if math.hypot(pose['x_m']-confirmed['x_m'],pose['y_m']-confirmed['y_m'])>.15 or abs(math.atan2(math.sin(delta),math.cos(delta)))>.2:
+-                    self.localization['operator_confirmed']=False;self.confirmed_pose=None
++        if self.localization.get('operator_confirmed'):
++            process = self.processes.identity('localization')
++            if process is None or process != self.confirmed_localization_process:
++                self.localization['operator_confirmed'] = False
++                self.confirmed_pose = None
++                self.confirmed_localization_process = None
++                self.poses.clear()
+         if stationary and pose and snapshot.get('data_ready') and not self.active_job:
+             self.poses.append((now, dict(pose)))
+             while self.poses and now-self.poses[0][0] > 4:
+@@ -81,8 +81,6 @@
+         elif not self.active_job:
+             self.poses.clear()
+             self.localization['stable'] = False
+-        if not self.localization['initialized'] or not self.localization['covariance_ok']:
+-            self.localization['operator_confirmed'] = False
+ 
+     def status(self):
+         with self.lock:
+@@ -256,6 +254,10 @@
+ 
+     def _mode_localization(self, value):
+         identity=self._identity(value)
++        if (self.resolved and all(self.resolved[k] == v for k,v in identity.items())
++                and self.processes.running('localization')):
++            return {'mode':self.mode,'active_map':identity,'already_loaded':True,
++                    'localization_confirmation_retained':bool(self.localization.get('operator_confirmed'))}
+         resolved=resolve_map(self.store,identity['map_id'],identity['map_revision'])
+         self._parked();snap=self._ensure_inputs()
+         if not self.processes.running('mapping'):
+@@ -349,6 +351,9 @@
+                 and status['readiness']['map_loaded'] and self.cache.snapshot().get('data_ready')):
+             raise ValueError('需先完成定位初始化、稳定与扫描贴合检查')
+         if value.get('observed') is not True:raise ValueError('请先核对实车与地图的位置和朝向')
++        process = self.processes.identity('localization')
++        if process is None:raise ValueError('定位进程未运行，请重新加载地图')
++        self.confirmed_localization_process = process
+         self.confirmed_pose=dict(self.cache.snapshot()['pose'])
+         self.localization['operator_confirmed']=True;self.mode='LOCALIZATION_READY';return {'confirmed':True}
+ 
+@@ -437,25 +442,16 @@
+         return 'Nav2 返回任务失败，请检查导航日志'
+ 
+     def _settle_localization_after_motion(self):
+-        """Preserve an existing verified localization session after trusted motion.
+-
+-        Readiness still requires a new parked stability window. Localization
+-        loss, manual motion and reinitialization keep invalidating confirmation.
++        """Keep approval for this map/localization process across completed motion.
++
++        A missing observation can block readiness, but it does not require the
++        operator to repeat initialization when that observation recovers.
+         """
+-        retained=False
+         try:
+-            state=self.status();snap=self.cache.snapshot();loc=state['localization'];r=state['readiness']
+-            pose=snap.get('pose')
+-            retained=bool(loc.get('operator_confirmed') and loc.get('initialized') and loc.get('covariance_ok')
+-                          and r.get('inputs_ready') and r.get('map_loaded') and snap.get('data_ready')
+-                          and pose and pose.get('frame_id')=='map' and self._control_issue(state) is None)
+-        except Exception:
+-            # A failed status read cannot silently carry operator approval on.
+-            retained=False
+-        self.localization['operator_confirmed']=retained
+-        self.confirmed_pose=dict(pose) if retained else None
+-        self.localization['stable']=False;self.poses.clear()
+-        return retained
++            self._refresh_localization(self.cache.snapshot(), self._base())
++        except (OSError, RuntimeError, ValueError, KeyError):
++            pass
++        return bool(self.localization.get('operator_confirmed'))
+ 
+     def _motion_worker(self,job_id,epoch,targets,goal_timeout,no_progress_timeout,loops=1):
+         terminal='ABORTED';reason='导航未完成';stop_context={}
+@@ -526,8 +522,7 @@
+             with self.lock:
+                 if self.active_job or self.operation_job or self.ros.unresolved():
+                     raise ValueError('导航任务或模式切换尚未结束')
+-                self.localization['operator_confirmed']=False;self.localization['stable']=False;self.confirmed_pose=None;self.poses.clear()
+-                return {'accepted':True}
++                return {'accepted':True,'localization_confirmation_retained':bool(self.localization.get('operator_confirmed'))}
+         if op=='job':return self.jobs.get(value.get('job_id'))
+         if op in ('inputs_start','inputs_stop','modes_stop','mapping_start','mapping_stop','localization_start','navigation_start','initial_pose','global_localization','preview'):return self._submit(op,value)
+         if op=='cancel':
+--- deployed/home/norco/algorithm_ws/src/web/h7_web_gateway/h7_web_gateway/h7_gateway_core.py
++++ candidate/home/norco/algorithm_ws/src/web/h7_web_gateway/h7_web_gateway/h7_gateway_core.py
+@@ -157,7 +157,7 @@
+     data=bool(snapshot.get('data_ready')) and inputs and map_loaded
+     initialized=bool(localization.get('initialized')) and map_loaded
+     converged=(initialized and data and bool(localization.get('covariance_ok')) and
+-               bool(localization.get('stable')) and bool(localization.get('scan_alignment',{}).get('passes')) and
++               bool(localization.get('scan_alignment',{}).get('passes')) and
+                bool(localization.get('operator_confirmed')))
+     command_publishers=snapshot.get('publishers',{}).get('/cmd_vel',[])
+     nav_nodes=(navigation_owned and len(command_publishers)==1 and command_publishers[0].get('node')=='velocity_smoother' and all(active(n) for n in
+@@ -171,7 +171,7 @@
+            'motion_owner_available':motion_available}
+     flags['can_send_goal']=all(flags.values())
+     labels={'inputs_ready':'扫描、里程计或 TF 不新鲜','map_loaded':'加载地图与当前版本不一致或定位节点未激活',
+-            'localization_initialized':'AMCL 尚未初始化','localization_converged':'定位尚未完成稳定、扫描贴合及人工核对',
++            'localization_initialized':'AMCL 尚未初始化','localization_converged':('定位确认已保留，等待当前定位数据与扫描贴合恢复' if localization.get('operator_confirmed') else '请先完成本地图首次定位与实车位姿确认'),
+             'navigation_nodes_active':'受管理 Nav2 节点、动作服务或速度发布者未就绪','motion_owner_available':'底盘反馈、停车或控制权未就绪'}
+     return {**flags,'reasons':[label for key,label in labels.items() if not flags[key]]}
+ 
+--- deployed/home/norco/algorithm_ws/src/web/h7_web_gateway/h7_web_gateway/h7_gateway_runtime.py
++++ candidate/home/norco/algorithm_ws/src/web/h7_web_gateway/h7_web_gateway/h7_gateway_runtime.py
+@@ -29,6 +29,7 @@
+         # several web clients or a diagnostic reader query status frequently.
+         self.poses = deque()
+         self.confirmed_pose = None
++        self.confirmed_localization_process = None
+         self.active_job = None
+         self.active_leg = None
+         self.operation_job = None
+@@ -62,14 +63,13 @@
+         stationary = (base.get('state') == 'DISABLED' and base.get('owner') is None and
+                       base.get('feedback_age_s') is not None and base['feedback_age_s'] <= .3)
+         now = time.monotonic()
+-        if self.localization.get('operator_confirmed') and not self.active_job:
+-            confirmed=self.confirmed_pose
+-            if not pose or not snapshot.get('data_ready') or not confirmed:
+-                self.localization['operator_confirmed']=False;self.confirmed_pose=None
+-            else:
+-                delta=pose['yaw_rad']-confirmed['yaw_rad']
+-                if math.hypot(pose['x_m']-confirmed['x_m'],pose['y_m']-confirmed['y_m'])>.15 or abs(math.atan2(math.sin(delta),math.cos(delta)))>.2:
+-                    self.localization['operator_confirmed']=False;self.confirmed_pose=None
++        if self.localization.get('operator_confirmed'):
++            process = self.processes.identity('localization')
++            if process is None or process != self.confirmed_localization_process:
++                self.localization['operator_confirmed'] = False
++                self.confirmed_pose = None
++                self.confirmed_localization_process = None
++                self.poses.clear()
+         if stationary and pose and snapshot.get('data_ready') and not self.active_job:
+             self.poses.append((now, dict(pose)))
+             while self.poses and now-self.poses[0][0] > 4:
+@@ -81,8 +81,6 @@
+         elif not self.active_job:
+             self.poses.clear()
+             self.localization['stable'] = False
+-        if not self.localization['initialized'] or not self.localization['covariance_ok']:
+-            self.localization['operator_confirmed'] = False
+ 
+     def status(self):
+         with self.lock:
+@@ -256,6 +254,10 @@
+ 
+     def _mode_localization(self, value):
+         identity=self._identity(value)
++        if (self.resolved and all(self.resolved[k] == v for k,v in identity.items())
++                and self.processes.running('localization')):
++            return {'mode':self.mode,'active_map':identity,'already_loaded':True,
++                    'localization_confirmation_retained':bool(self.localization.get('operator_confirmed'))}
+         resolved=resolve_map(self.store,identity['map_id'],identity['map_revision'])
+         self._parked();snap=self._ensure_inputs()
+         if not self.processes.running('mapping'):
+@@ -349,6 +351,9 @@
+                 and status['readiness']['map_loaded'] and self.cache.snapshot().get('data_ready')):
+             raise ValueError('需先完成定位初始化、稳定与扫描贴合检查')
+         if value.get('observed') is not True:raise ValueError('请先核对实车与地图的位置和朝向')
++        process = self.processes.identity('localization')
++        if process is None:raise ValueError('定位进程未运行，请重新加载地图')
++        self.confirmed_localization_process = process
+         self.confirmed_pose=dict(self.cache.snapshot()['pose'])
+         self.localization['operator_confirmed']=True;self.mode='LOCALIZATION_READY';return {'confirmed':True}
+ 
+@@ -437,25 +442,16 @@
+         return 'Nav2 返回任务失败，请检查导航日志'
+ 
+     def _settle_localization_after_motion(self):
+-        """Preserve an existing verified localization session after trusted motion.
+-
+-        Readiness still requires a new parked stability window. Localization
+-        loss, manual motion and reinitialization keep invalidating confirmation.
++        """Keep approval for this map/localization process across completed motion.
++
++        A missing observation can block readiness, but it does not require the
++        operator to repeat initialization when that observation recovers.
+         """
+-        retained=False
+         try:
+-            state=self.status();snap=self.cache.snapshot();loc=state['localization'];r=state['readiness']
+-            pose=snap.get('pose')
+-            retained=bool(loc.get('operator_confirmed') and loc.get('initialized') and loc.get('covariance_ok')
+-                          and r.get('inputs_ready') and r.get('map_loaded') and snap.get('data_ready')
+-                          and pose and pose.get('frame_id')=='map' and self._control_issue(state) is None)
+-        except Exception:
+-            # A failed status read cannot silently carry operator approval on.
+-            retained=False
+-        self.localization['operator_confirmed']=retained
+-        self.confirmed_pose=dict(pose) if retained else None
+-        self.localization['stable']=False;self.poses.clear()
+-        return retained
++            self._refresh_localization(self.cache.snapshot(), self._base())
++        except (OSError, RuntimeError, ValueError, KeyError):
++            pass
++        return bool(self.localization.get('operator_confirmed'))
+ 
+     def _motion_worker(self,job_id,epoch,targets,goal_timeout,no_progress_timeout,loops=1):
+         terminal='ABORTED';reason='导航未完成';stop_context={}
+@@ -526,8 +522,7 @@
+             with self.lock:
+                 if self.active_job or self.operation_job or self.ros.unresolved():
+                     raise ValueError('导航任务或模式切换尚未结束')
+-                self.localization['operator_confirmed']=False;self.localization['stable']=False;self.confirmed_pose=None;self.poses.clear()
+-                return {'accepted':True}
++                return {'accepted':True,'localization_confirmation_retained':bool(self.localization.get('operator_confirmed'))}
+         if op=='job':return self.jobs.get(value.get('job_id'))
+         if op in ('inputs_start','inputs_stop','modes_stop','mapping_start','mapping_stop','localization_start','navigation_start','initial_pose','global_localization','preview'):return self._submit(op,value)
+         if op=='cancel':
+--- deployed/home/norco/car_controller/web/h7_gateway_ui.js
++++ candidate/home/norco/car_controller/web/h7_gateway_ui.js
+@@ -24,7 +24,7 @@
+     if(!loc?.initialized)reasons.push('尚未收到初始化后的 AMCL 位姿，请先设置粗定位或全局重定位');
+     else{
+       if(!loc.covariance_ok)reasons.push('定位粒子尚未收敛');
+-      if(!loc.stable)reasons.push('请停车并等待位置稳定');
++      if(!loc.operator_confirmed && !loc.stable)reasons.push('请停车并等待初次定位稳定');
+       if(!loc.scan_alignment?.passes)reasons.push('雷达扫描尚未与地图贴合'+(Number.isFinite(loc.scan_alignment?.ratio)?'（当前 '+Math.round(loc.scan_alignment.ratio*100)+'%）':''));
+     }
+     if(state.active_job || state.operation_job)reasons.push('请等待当前任务结束');
+@@ -33,14 +33,15 @@
+   updateLocalization(state){
+     const loc=state?.localization,r=state?.readiness,issues=this.confirmationReasons(state);
+     const method=loc?.method==='global'?'全局重定位':loc?.method==='initial_pose'?'粗定位':'未选择初始化方式';
+-    const label=!state?.available?'等待定位后台':!r?.map_loaded?'第 1 步：加载地图并定位':!loc?.initialized?'第 2 步：选择粗定位或全局重定位':!loc?.covariance_ok || !loc.stable || !loc.scan_alignment?.passes?'第 3 步：等待扫描匹配并停稳':!loc.operator_confirmed?'第 4 步：核对后确认实车位姿':'AMCL 定位已确认';
++    const label=!state?.available?'等待定位后台':loc?.operator_confirmed?(r?.localization_converged?'定位已确认 · 可连续导航':'定位确认已保留 · 等待实时数据'):!r?.map_loaded?'第 1 步：加载地图并定位':!loc?.initialized?'第 2 步：选择粗定位或全局重定位':!loc?.covariance_ok || !loc.stable || !loc.scan_alignment?.passes?'第 3 步：等待初次扫描匹配并停稳':'第 4 步：核对后确认实车位姿';
+     this.byId('localizationStatusText').textContent=label;
+-    this.byId('localizationStatusDetail').textContent=issues.length?issues.join('；'):method+' · 扫描贴合 '+Math.round((loc.scan_alignment?.ratio || 0)*100)+'%'+(loc.operator_confirmed?' · 可继续导航':' · 请核对地图中的实际位置及车头方向');
++    this.byId('localizationStatusDetail').textContent=loc?.operator_confirmed?'本地图定位确认已保留，无需每次导航重新定位。'+(issues.length?issues.join('；')+'。':'')+'位置不正确时，可手动设置粗定位或全局重定位。':issues.length?issues.join('；'):method+' · 扫描贴合 '+Math.round((loc?.scan_alignment?.ratio || 0)*100)+'% · 请核对地图中的实际位置及车头方向';
+     const busy=Boolean(state?.active_job || state?.operation_job);
+     for(const id of ['pickInitialPose','sendInitialPose','globalLocalization'])this.byId(id).disabled=busy || !r?.map_loaded;
+     this.byId('loadLocalization').disabled=busy;
+     this.byId('nomotionUpdate').disabled=busy || !r?.map_loaded || !loc?.initialized;
+-    this.byId('confirmLocalization').disabled=issues.length>0;
++    this.byId('confirmLocalization').disabled=Boolean(loc?.operator_confirmed) || issues.length>0;
++    this.byId('confirmLocalization').textContent=loc?.operator_confirmed?'本地图位姿已确认':'3. 核对并确认实车位姿';
+     this.byId('confirmLocalization').title=issues.join('；');
+     this.byId('startNav2').disabled=busy || !r?.localization_converged;
+   },
+@@ -61,7 +62,7 @@
+     else if(!manager?.steps.length)this.goal=null;
+     const r=gateway?.readiness,job=this.jobView;
+     const loc=gateway?.localization;
+-    let label=!gateway?.available?'未连接':!r?.inputs_ready?'等待传感器':!r?.map_loaded?'待加载地图':!r?.localization_initialized?'待设置初始位姿':!loc?.covariance_ok || !loc?.scan_alignment?.passes?(loc?.method==='global'?'全局重定位搜索中':'定位匹配中'):!loc.stable?'等待停稳':!loc.operator_confirmed?'待人工核对确认':!r?.navigation_nodes_active?'待启动导航':r.can_send_goal?'导航就绪':'等待停稳';
++    let label=!gateway?.available?'未连接':loc?.operator_confirmed?(!r?.localization_converged?'定位已确认 · 等待实时数据':!r.navigation_nodes_active?'待启动导航':r.can_send_goal?'导航就绪':'定位已确认'):!r?.inputs_ready?'等待传感器':!r?.map_loaded?'待加载地图':!r?.localization_initialized?'待设置初始位姿':!loc?.covariance_ok || !loc?.scan_alignment?.passes?(loc?.method==='global'?'全局重定位搜索中':'定位匹配中'):!loc.stable?'等待初次定位稳定':'待人工核对确认';
+     if(gateway?.active_job || this.activeJob)label=job?.state==='CANCELING'?'正在取消':'导航执行中';
+     else if(gateway?.operation_job)label='正在处理';
+     this.byId('h7NavStatus').textContent=label;
+@@ -135,7 +136,7 @@
+   async load(){
+     const identity=this.mapIdentity(),state=await api('/api/v1/navigation/readiness');
+     if(state.active_map?.map_id===identity.map_id && state.active_map?.map_revision===identity.map_revision && state.readiness?.map_loaded){
+-      this.update(state);toast('当前地图和 AMCL 已加载；选择粗定位或全局重定位即可');return;
++      this.update(state);toast('当前地图定位会话已加载，无需重复定位；位置不正确时可手动重新定位');return;
+     }
+     this.goal=null;this.path=null;this.initialDraft=null;
+     await this.submit('/api/v1/localization/start',identity);
+--- deployed/home/norco/car_controller/web/index.html
++++ candidate/home/norco/car_controller/web/index.html
+@@ -2,7 +2,7 @@
+ <html lang="zh-CN" data-theme="light">
+ <head>
+   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+-  <title>灵心tulay · 小车控制台</title><link rel="stylesheet" href="./style.css?v=20261103_workflow">
++  <title>灵心tulay · 小车控制台</title><link rel="stylesheet" href="./style.css?v=1.0.0-localization">
+ </head>
+ <body>
+ <section id="loginView" class="login-view">
+@@ -45,7 +45,7 @@
+ </section>
+ <div id="appView" class="app hidden">
+   <header>
+-    <div class="brand"><span class="logo" aria-label="灵心tulay 标识"><svg class="brand-mark" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M12 10v20h18M19 10v13h11M26 10v6h4"/><circle cx="12" cy="10" r="2"/><circle cx="19" cy="10" r="2"/><circle cx="26" cy="10" r="2"/></svg></span><div><b>灵心tulay</b><small>LINKERBOT · ROBOT CONTROL</small></div></div>
++    <div class="brand"><span class="logo" aria-label="灵心tulay 标识"><svg class="brand-mark" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M12 10v20h18M19 10v13h11M26 10v6h4"/><circle cx="12" cy="10" r="2"/><circle cx="19" cy="10" r="2"/><circle cx="26" cy="10" r="2"/></svg></span><div><b>灵心tulay <span class="app-version" aria-label="软件版本">v1.0.0</span></b><small>LINKERBOT · ROBOT CONTROL</small></div></div>
+     <div class="header-state"><span id="connectionDot" class="dot"></span><span id="connectionLabel">正在连接</span><span class="divider"></span><span id="modeLabel">ROS地图 / 点云</span></div>
+     <div class="header-actions">
+       <div id="batteryIndicator" class="header-battery" data-level="unknown" role="meter" aria-label="电池电量（电压估算）" aria-valuemin="0" aria-valuemax="100" aria-valuetext="等待电压数据" title="等待电压数据；按40V=0%、58.4V=100%估算">
+@@ -78,7 +78,7 @@
+             <details id="localizationTools" class="map-tool-menu"><summary>定位 <span class="menu-chevron">⌄</span></summary>
+               <div class="map-tool-popover localization-popover">
+                 <b>地图定位</b>
+-                <p class="localization-flow">加载地图 → 粗定位或全局重定位 → 核对确认；导航在下方任务区操作</p>
++                <p class="localization-flow">首次加载地图 → 定位并确认 → 连续导航；位置不准时再手动重新定位</p>
+                 <div class="localization-state" role="status" aria-live="polite"><strong id="localizationStatusText">第 1 步：加载地图并定位</strong><p id="localizationStatusDetail">等待读取定位状态</p></div>
+                 <button id="loadLocalization" type="button">1. 加载地图并定位（开启 AMCL）</button>
+                 <section class="localization-option"><b>2A. 知道大概位置：粗定位</b>
+@@ -257,5 +257,5 @@
+   </main>
+   <div id="toast" class="toast hidden" role="alert"></div>
+ </div>
+-<script src="./telemetry.js"></script><script src="./console.js"></script><script src="./app.js?v=20261103_workflow"></script><script src="./navigation.js?v=20261103_workflow"></script><script src="./map_manager.js?v=20261103_workflow"></script><script src="./h7_gateway_ui.js?v=20261103_workflow"></script>
++<script src="./telemetry.js"></script><script src="./console.js"></script><script src="./app.js?v=1.0.0-localization"></script><script src="./navigation.js?v=1.0.0-localization"></script><script src="./map_manager.js?v=1.0.0-localization"></script><script src="./h7_gateway_ui.js?v=1.0.0-localization"></script>
+ </body></html>
+--- deployed/home/norco/car_controller/web/style.css
++++ candidate/home/norco/car_controller/web/style.css
+@@ -170,3 +170,6 @@
+ /* One compact status group below the driving map. */
+ .compact-telemetry{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}.compact-telemetry article{padding:7px 13px;min-height:0;border-radius:10px}.compact-telemetry article>small{font-size:11px;line-height:1.35}.compact-telemetry strong{font-size:18px;line-height:1.2;margin:3px 0 0;font-variant-numeric:tabular-nums}.compact-telemetry article>span{font-size:10px;line-height:1.4}.compact-telemetry em{font-size:11px}@media(max-width:700px){.compact-telemetry{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.compact-telemetry article{padding:7px 10px;min-height:0}.compact-telemetry strong{font-size:16px}}
+ .navigation-preparation{flex-wrap:wrap}.navigation-preparation>.popover-actions{flex:0 1 auto;justify-content:flex-end}.navigation-preparation>.popover-actions>button{flex:0 0 auto;white-space:nowrap;padding:8px 10px}.navigation-preparation>.popover-actions>span{flex:0 1 auto}
++
++/* Release label stays subtle beside the product name. */
++.brand .app-version{display:inline-block;vertical-align:middle;font:400 10px/1.4 var(--mono);letter-spacing:0;color:#a3acb8;margin-left:6px;white-space:nowrap}

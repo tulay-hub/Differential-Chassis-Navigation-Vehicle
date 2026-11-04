@@ -1,0 +1,60 @@
+{
+  "backup": "/home/norco/car_controller/logs/source_backups/engineering_20261026T103549",
+  "candidate": "/home/norco/car_controller/logs/engineering_candidate_20261022T182619",
+  "http": {
+    "192.168.66.1": {
+      "homepage": 200,
+      "v1_login_protected": true,
+      "new_assets_verified": true
+    },
+    "192.168.30.66": {
+      "homepage": 200,
+      "v1_login_protected": true,
+      "new_assets_verified": true
+    },
+    "10.10.24.203": {
+      "homepage": 200,
+      "v1_login_protected": true,
+      "new_assets_verified": true
+    }
+  },
+  "base_before": {
+    "process_id": 4116,
+    "state": "DISABLED",
+    "owner": null,
+    "physical_target_rpm": [
+      0.0,
+      0.0
+    ]
+  },
+  "base_after": {
+    "process_id": 4116,
+    "state": "DISABLED",
+    "owner": null,
+    "physical_target_rpm": [
+      0.0,
+      0.0
+    ]
+  },
+  "service": "active",
+  "api_live": {
+    "authenticated": true,
+    "api_version": "1.0.0",
+    "api_paths": 17,
+    "health": "ok",
+    "feedback_age_s": 0.0995105169999988,
+    "sse_samples": 20,
+    "sse_hz": 9.9,
+    "states": [
+      "DISABLED"
+    ],
+    "read_only": true
+  },
+  "status": "deployed",
+  "active_address": "http://10.10.24.203:8080/",
+  "address_assignment": {
+    "method": "auto",
+    "fixed_ip_pending_user_choice": true
+  },
+  "browser_visual_check": "automation timed out; deployed files verified by hash and HTTP"
+}

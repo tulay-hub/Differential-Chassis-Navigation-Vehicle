@@ -1,0 +1,44 @@
+[
+  {
+    "test": "python_regression",
+    "exit_code": 0,
+    "elapsed_s": 15.554,
+    "log": "/home/tulay/\u684c\u9762/car/diagnostics/2026-10-28/ui_nav_unification/python_regression.log"
+  },
+  {
+    "test": "test_web_input_control",
+    "exit_code": 0,
+    "elapsed_s": 0.059,
+    "log": "/home/tulay/\u684c\u9762/car/diagnostics/2026-10-28/ui_nav_unification/test_web_input_control.log"
+  },
+  {
+    "test": "test_web_navigation",
+    "exit_code": 0,
+    "elapsed_s": 0.037,
+    "log": "/home/tulay/\u684c\u9762/car/diagnostics/2026-10-28/ui_nav_unification/test_web_navigation.log"
+  },
+  {
+    "test": "test_web_navigation_tasks",
+    "exit_code": 0,
+    "elapsed_s": 0.029,
+    "log": "/home/tulay/\u684c\u9762/car/diagnostics/2026-10-28/ui_nav_unification/test_web_navigation_tasks.log"
+  },
+  {
+    "test": "test_web_network",
+    "exit_code": 0,
+    "elapsed_s": 0.026,
+    "log": "/home/tulay/\u684c\u9762/car/diagnostics/2026-10-28/ui_nav_unification/test_web_network.log"
+  },
+  {
+    "test": "test_web_odometry_display",
+    "exit_code": 0,
+    "elapsed_s": 0.044,
+    "log": "/home/tulay/\u684c\u9762/car/diagnostics/2026-10-28/ui_nav_unification/test_web_odometry_display.log"
+  },
+  {
+    "test": "test_web_telemetry",
+    "exit_code": 0,
+    "elapsed_s": 0.023,
+    "log": "/home/tulay/\u684c\u9762/car/diagnostics/2026-10-28/ui_nav_unification/test_web_telemetry.log"
+  }
+]

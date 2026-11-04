@@ -1,0 +1,315 @@
+{
+  "base": {
+    "process_id": 4310,
+    "state": "DISABLED",
+    "reason": "停止请求",
+    "enabled": false,
+    "allow_motion": true,
+    "owner": null,
+    "manual_resume_allowed": true,
+    "configured_limits": {
+      "wheel_rpm": 40.0,
+      "linear_mps": 0.3,
+      "angular_radps": 0.8,
+      "wheel_accel_rpmps": 20.0,
+      "wheel_decel_rpmps": 30.0,
+      "encoder_plausible_rpm": 400.0,
+      "distance_m": 1.0,
+      "angle_rad": 3.141592653589793
+    },
+    "motion_profile": null,
+    "hardware_max_wheel_rpm": 1000,
+    "feedback_age_s": 0.09921854299955157,
+    "feedback_stamp_ns": 1793675543299737597,
+    "physical_target_rpm": [
+      0.0,
+      -0.0
+    ],
+    "physical_feedback_rpm": [
+      0.0,
+      -0.0
+    ],
+    "command_remaining_s": 0,
+    "channel_target_rpm": [
+      0.0,
+      0.0
+    ],
+    "feedback": {
+      "firmware_raw": 26057,
+      "bus_voltage_V": 52.63,
+      "status_hex": "0x0000",
+      "hall_left": 4,
+      "hall_right": 5,
+      "temperature_left_C": 22,
+      "temperature_right_C": 21,
+      "fault_left_hex": "0x0000",
+      "fault_right_hex": "0x0000",
+      "encoder_left_counts": -6020,
+      "encoder_right_counts": -6993,
+      "speed_left_rpm": 0.0,
+      "speed_right_rpm": 0.0,
+      "current_left_A": 0.0,
+      "current_right_A": 0.0,
+      "host_connection_raw": 0,
+      "driver_temperature_C": 25.8
+    },
+    "odometry": {
+      "x_m": -0.17132774477083684,
+      "y_m": 1.052593359375665,
+      "yaw_rad": 0.9503651170514259,
+      "distance_total_m": 5.590091072522787,
+      "unwrapped_yaw_rad": 0.9503651170514259,
+      "linear_mps": 0.0,
+      "angular_radps": 0.0,
+      "wheel_positions_rad": [
+        -2.308257590570904,
+        2.6821654076180215
+      ]
+    },
+    "goal": null,
+    "goal_result": null,
+    "stop_errors": []
+  },
+  "gateway": {
+    "platform": {
+      "root": "/home/norco/algorithm_ws",
+      "release": "2026.10.30",
+      "algorithm_mode": "source"
+    },
+    "mode": "INPUTS_READY",
+    "active_map": null,
+    "localization": {
+      "initialized": false,
+      "covariance_ok": false,
+      "stable": false,
+      "scan_alignment": {
+        "passes": false,
+        "samples": 0,
+        "ratio": 0
+      },
+      "operator_confirmed": false,
+      "method": null
+    },
+    "readiness": {
+      "inputs_ready": true,
+      "map_loaded": false,
+      "localization_initialized": false,
+      "localization_converged": false,
+      "navigation_nodes_active": false,
+      "motion_owner_available": true,
+      "can_send_goal": false,
+      "reasons": [
+        "加载地图与当前版本不一致或定位节点未激活",
+        "AMCL 尚未初始化",
+        "定位尚未完成稳定、扫描贴合及人工核对",
+        "受管理 Nav2 节点、动作服务或速度发布者未就绪"
+      ],
+      "velocity_bridge_ready": true
+    },
+    "active_job": null,
+    "operation_job": null,
+    "control_epoch": 10,
+    "base_control": {
+      "state": "DISABLED",
+      "reason": "停止请求",
+      "owner": null,
+      "feedback_age_s": 0.010011649000261968,
+      "allow_motion": true,
+      "communication_error": null
+    },
+    "bridge": {
+      "source_id": "2963c5fb03bc",
+      "age_s": 0.08134082600008696
+    },
+    "managed_processes": {
+      "driver": true,
+      "fusion": true,
+      "scan": true,
+      "mapping": false,
+      "localization": false,
+      "navigation": false
+    },
+    "warning": "当前 Nav2 配置未接入实时障碍物层；软件停止不能替代硬件急停。"
+  },
+  "protected": {
+    "car-base-controller.service": {
+      "MainPID": "4310",
+      "ActiveState": "active",
+      "UnitFileState": "transient"
+    },
+    "car-base-ros2.service": {
+      "MainPID": "1036",
+      "ActiveState": "active",
+      "UnitFileState": "enabled"
+    },
+    "car-robot-description.service": {
+      "MainPID": "1041",
+      "ActiveState": "active",
+      "UnitFileState": "enabled"
+    },
+    "h7-platform-fusion.service": {
+      "MainPID": "77630",
+      "ActiveState": "active",
+      "UnitFileState": "enabled"
+    },
+    "h7-platform-lidar.service": {
+      "MainPID": "77628",
+      "ActiveState": "active",
+      "UnitFileState": "enabled"
+    },
+    "h7-platform-odometry.service": {
+      "MainPID": "1053",
+      "ActiveState": "active",
+      "UnitFileState": "enabled"
+    },
+    "h7-platform-scan.service": {
+      "MainPID": "77634",
+      "ActiveState": "active",
+      "UnitFileState": "enabled"
+    },
+    "h7-platform-telemetry.service": {
+      "MainPID": "1059",
+      "ActiveState": "active",
+      "UnitFileState": "enabled"
+    },
+    "norco-car-hotspot.service": {
+      "MainPID": "0",
+      "ActiveState": "active",
+      "UnitFileState": "enabled"
+    }
+  },
+  "network": {
+    "addr": {
+      "lo": [
+        "127.0.0.1/8"
+      ],
+      "eth0": [
+        "192.168.30.66/24"
+      ],
+      "eth2": [
+        "192.168.1.50/24"
+      ],
+      "wlan0": [
+        "192.168.66.1/24"
+      ],
+      "p2p0": [
+        "10.10.24.172/24"
+      ]
+    },
+    "routes": [
+      {
+        "dst": "default",
+        "gateway": "10.10.24.1",
+        "dev": "p2p0",
+        "protocol": "dhcp",
+        "metric": 600,
+        "flags": []
+      },
+      {
+        "dst": "10.10.24.0/24",
+        "dev": "p2p0",
+        "protocol": "kernel",
+        "scope": "link",
+        "prefsrc": "10.10.24.172",
+        "metric": 600,
+        "flags": []
+      },
+      {
+        "dst": "169.254.0.0/16",
+        "dev": "eth2",
+        "scope": "link",
+        "metric": 1000,
+        "flags": []
+      },
+      {
+        "dst": "192.168.1.0/24",
+        "dev": "eth2",
+        "protocol": "kernel",
+        "scope": "link",
+        "prefsrc": "192.168.1.50",
+        "metric": 100,
+        "flags": []
+      },
+      {
+        "dst": "192.168.30.0/24",
+        "dev": "eth0",
+        "protocol": "kernel",
+        "scope": "link",
+        "prefsrc": "192.168.30.66",
+        "metric": 101,
+        "flags": []
+      },
+      {
+        "dst": "192.168.66.0/24",
+        "dev": "wlan0",
+        "protocol": "kernel",
+        "scope": "link",
+        "prefsrc": "192.168.66.1",
+        "metric": 601,
+        "flags": []
+      }
+    ],
+    "config": {
+      "/home/norco/car_controller/config/base_controller.json": "b0c87d7ddded1cae7a81e95d5919f342c2a293449644d5615a5dce802d7e856b",
+      "/home/norco/car_controller/config/web_network.json": "64a5d6dcc9a99deb97886748b4588069a0e4d9091b56dd5b45c5776ffb3452e4",
+      "/etc/avahi/avahi-daemon.conf": "61c6bbfe13ba86f17f0a62fdb5eb43617b6786e50a6af28872ae9eb33ac5b988"
+    }
+  },
+  "maps": {
+    "/home/norco/h7_mapping_ws/maps/webmap_38ca92e637e54f3f8716e816fb7a3d3e_r0001.png": "dcb9103ddbcd40531c042e76473a33c86aa89a6c9409bfa83b6ba280cf169a5b",
+    "/home/norco/h7_mapping_ws/maps/webmap_38ca92e637e54f3f8716e816fb7a3d3e_r0001.pgm": "9580dde8f4eebf0a8872807a6445b81327d1eec1124636956053ca6abd4fb541",
+    "/home/norco/h7_mapping_ws/maps/test01.pgm": "4573364a0f7a8edc4343327da3f83d1feb661a0a432875324edcebce22f299ca",
+    "/home/norco/h7_mapping_ws/maps/webmap_8910b57c44ee49f1ae8bff6dc36112cd_r0001.yaml": "cc59e84671032934caf0980b9cffb506731ee152846023e6de81c12f3d672743",
+    "/home/norco/h7_mapping_ws/maps/h7_office_recovered_20261026.pgm": "004f0f6f63e9562a2aa90f211f91cba9ffa49be2547baf64d59587e5a4b1be20",
+    "/home/norco/h7_mapping_ws/maps/test02.pgm": "8dc62282ca2a59b202f06e8694dcbfcd8de46f2f30165501ae70bc2807ac9aa9",
+    "/home/norco/h7_mapping_ws/maps/test04.pgm": "98c0420dfba28df59d3405954be10ea32b70dcc65d8363903dea6a5df504effc",
+    "/home/norco/h7_mapping_ws/maps/webmap_427f42e922bc46688409be0e7ffed5da_r0001.pgm": "c234c2d49c6fb9e9eae0cedc9a03e01391901a3bad0d1ef8360972f2ab049d07",
+    "/home/norco/h7_mapping_ws/maps/webmap_7a34b9b550724f4486f6cae77b93d247_r0001.pgm": "9ab7d511d1be306f7773fc0ec531e92cb837d374e24b2bc3c887256dc3a6abd0",
+    "/home/norco/h7_mapping_ws/maps/webmap_f3d383f4c19c444cadc8a87f889d42d7_r0001.png": "e430c10b12814fdf0e5c3db41ec086562eb62528c84c1dbe174ed570e3d0c6cc",
+    "/home/norco/h7_mapping_ws/maps/webmap_cef83eb23c9149bbab1039b21bf812c0_r0001.pgm": "e836eeb2d80ddab3d52ec1db7c36f485d39b99256ec0d341e2e3f9eeaac4cdae",
+    "/home/norco/h7_mapping_ws/maps/test03.yaml": "bbe7b245078bea04f69fb9149c83ecb7e0bb42f4f9521217b2c66a2476ee29a3",
+    "/home/norco/h7_mapping_ws/maps/h7_office_recovered_20261026.yaml": "8222b6b4903d46474f69c7134616d59a150de5720251041f6f612a77c12876a0",
+    "/home/norco/h7_mapping_ws/maps/webmap_f3d383f4c19c444cadc8a87f889d42d7_r0001.pgm": "34ca6cc096f60ce09f8acd74ab85da7933a25862dce4a7326e572b860744e280",
+    "/home/norco/h7_mapping_ws/maps/webmap_103aeace5d2645fda2e0442b78cb153e_r0001.png": "dcb9103ddbcd40531c042e76473a33c86aa89a6c9409bfa83b6ba280cf169a5b",
+    "/home/norco/h7_mapping_ws/maps/smoke_only_20261022_160938.pgm": "32567acedbfc22fa1aba5b504aeeb9dfb82dd0c60cbb14a94e17ac06eea2ed6f",
+    "/home/norco/h7_mapping_ws/maps/webmap_ad0a9050909a4e8d91d52f72ce0c6521_r0001.pgm": "726fd82ad4e706d5ea0604e71bc920d5e83a59e591deba4cb7f9755f9db478ee",
+    "/home/norco/h7_mapping_ws/maps/smoke_only_20261022_161316.yaml": "7b17e198e05447b88a9d25a617548316c39b88170762b90d7519cceeaf935441",
+    "/home/norco/h7_mapping_ws/maps/test04.yaml": "baa6e476e4bd01feca81cba139c6bae9d2df7b82409ed345bd6fc1a03c5f5006",
+    "/home/norco/h7_mapping_ws/maps/webmap_14c59c88127c49509f69193560629ebc_r0001.yaml": "710bdfcb210913392c6b040898be149e7d738d6af9c0e729bf21662ee54d1480",
+    "/home/norco/h7_mapping_ws/maps/webmap_ad0a9050909a4e8d91d52f72ce0c6521_r0001.yaml": "d12204fae6cc4c53fa26aaf2f27e1e4018554eb49d03ad116a3e18ac15ed424b",
+    "/home/norco/h7_mapping_ws/maps/test03.pgm": "b665e6662f3ad5351971724bd0ba038760b83db08ae6ac44f3ae064c7f292b07",
+    "/home/norco/h7_mapping_ws/maps/test02.yaml": "de293427228a64c895b241e99bdef3f1a10622d8bfbee3900c1c5d2b915e7e1e",
+    "/home/norco/h7_mapping_ws/maps/smoke_only_20261022_160938.yaml": "fe5c4860d8a313805b2b0f76e4fe8d2ffde19948cc93a4c6d62f1f09fa9d8c46",
+    "/home/norco/h7_mapping_ws/maps/webmap_cef83eb23c9149bbab1039b21bf812c0_r0001.png": "9783582b57b0681ad50d0e4064cdee2e421ec1080ce110c52d42855203263f7a",
+    "/home/norco/h7_mapping_ws/maps/test01.yaml": "c217622b4d6172b4b001dccbfa615447c75da71576962d88a76dda6b1b418d45",
+    "/home/norco/h7_mapping_ws/maps/webmap_ad0a9050909a4e8d91d52f72ce0c6521_r0001.png": "77f4e2ed670fa732fbcaf9c88fa70b99fc60b9a09d2a73271b0df9e6069f1b04",
+    "/home/norco/h7_mapping_ws/maps/webmap_103aeace5d2645fda2e0442b78cb153e_r0001.yaml": "51801a9c5ceed741c64ebb5f7fd326ff6ec0a917e48025ff5e65fbc6cde55693",
+    "/home/norco/h7_mapping_ws/maps/webmap_f3d383f4c19c444cadc8a87f889d42d7_r0001.yaml": "751ce3955457a9e75af8b1b6283a617a3ef962bfd51f754518b8f4b4eb521153",
+    "/home/norco/h7_mapping_ws/maps/webmap_8910b57c44ee49f1ae8bff6dc36112cd_r0001.pgm": "f24c48a7136ab400cd1c57587a2e370986f28afbb8befe3a6b086835a2f39eb8",
+    "/home/norco/h7_mapping_ws/maps/webmap_14c59c88127c49509f69193560629ebc_r0001.pgm": "c234c2d49c6fb9e9eae0cedc9a03e01391901a3bad0d1ef8360972f2ab049d07",
+    "/home/norco/h7_mapping_ws/maps/smoke_only_20261022_161316.pgm": "32567acedbfc22fa1aba5b504aeeb9dfb82dd0c60cbb14a94e17ac06eea2ed6f",
+    "/home/norco/h7_mapping_ws/maps/webmap_7a34b9b550724f4486f6cae77b93d247_r0001.png": "dd6edd1f0e32d41c4816e01b85e78d73f70ea129e69079ef33bc689939069825",
+    "/home/norco/h7_mapping_ws/maps/webmap_38ca92e637e54f3f8716e816fb7a3d3e_r0001.yaml": "7c094a47c69e350ae63003fbbe0656b59556002ce210df592f9181f52e8a35fd",
+    "/home/norco/h7_mapping_ws/maps/webmap_7a34b9b550724f4486f6cae77b93d247_r0001.yaml": "0ea4ee8557ac5e8ba15b5352b42ae6bcac4dd9ad7ea7f0b07cba8d82de167c4b",
+    "/home/norco/h7_mapping_ws/maps/webmap_427f42e922bc46688409be0e7ffed5da_r0001.yaml": "e1f5636cd13fd6e5d35868666f47e87c057587b0a7f3b2d443242da7905b7b0c",
+    "/home/norco/h7_mapping_ws/maps/webmap_427f42e922bc46688409be0e7ffed5da_r0001.png": "1c7f1206939c209f595375a0103c86678b953c81ca9ecb57cf6b44ed3404c82a",
+    "/home/norco/h7_mapping_ws/maps/test05.yaml": "12421357d8ef7882ca1de2c239c034065bae3cef298e240a998a599a0dbe16f0",
+    "/home/norco/h7_mapping_ws/maps/test05.pgm": "7d1bbb66875a092594a86ab4c0a4ca8fb9c51d12d7348801bd0dc808498329c0",
+    "/home/norco/h7_mapping_ws/maps/webmap_8910b57c44ee49f1ae8bff6dc36112cd_r0001.png": "b73937a3472658495e7b1fdd9ad033b8f5879ba7c0c54356988aa9e62897f761",
+    "/home/norco/h7_mapping_ws/maps/webmap_cef83eb23c9149bbab1039b21bf812c0_r0001.yaml": "e1f5445d0dbb138b41fb6739fa5289977c5217bc357cae39ca0140c98728300e",
+    "/home/norco/h7_mapping_ws/maps/webmap_103aeace5d2645fda2e0442b78cb153e_r0001.pgm": "9580dde8f4eebf0a8872807a6445b81327d1eec1124636956053ca6abd4fb541",
+    "/home/norco/h7_mapping_ws/maps/webmap_14c59c88127c49509f69193560629ebc_r0001.png": "1c7f1206939c209f595375a0103c86678b953c81ca9ecb57cf6b44ed3404c82a"
+  },
+  "services": {
+    "car-web-controller.service": {
+      "MainPID": "120840",
+      "ActiveState": "active",
+      "UnitFileState": "enabled"
+    },
+    "h7-platform.service": {
+      "MainPID": "120794",
+      "ActiveState": "active",
+      "UnitFileState": "enabled"
+    }
+  }
+}

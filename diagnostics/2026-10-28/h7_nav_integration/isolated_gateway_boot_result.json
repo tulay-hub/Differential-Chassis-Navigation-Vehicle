@@ -1,0 +1,10 @@
+{
+  "gateway_socket": true,
+  "offline_base_rejected": true,
+  "no_nav_ready": true,
+  "isolated_domain": "186",
+  "real_hardware_used": false,
+  "motion_commands_sent": false,
+  "shutdown_interlock_stopped": true,
+  "stage": "/home/norco/car_controller/logs/h7_gateway_boot_test_20261028T124721"
+}

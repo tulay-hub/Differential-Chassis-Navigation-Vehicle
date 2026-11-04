@@ -1,0 +1,26 @@
+{
+  "old_connection": "norco-car-hotspot-client",
+  "target_profile": "Tenda_E3D560",
+  "watchdog_pid": 3362921,
+  "connect": {
+    "code": 0,
+    "stdout": "Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/95)",
+    "stderr": ""
+  },
+  "connected_network": "Tenda_E3D560\n10.10.24.150/24\n10.10.24.1",
+  "http": {
+    "status": 200,
+    "network_panel": true,
+    "elapsed_ms": 183.6
+  },
+  "tenda_aps": [
+    " :Tenda_E3D560_5G:D8\\:32\\:14\\:E3\\:D5\\:68:94",
+    "*:Tenda_E3D560:D8\\:32\\:14\\:E3\\:D5\\:64:79"
+  ],
+  "restore": {
+    "code": 0,
+    "stdout": "Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/96)",
+    "stderr": ""
+  },
+  "final_connection": "norco-car-hotspot-client\n192.168.66.111/24"
+}

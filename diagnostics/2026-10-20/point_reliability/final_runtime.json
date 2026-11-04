@@ -1,0 +1,32 @@
+{
+  "process_id": 2196,
+  "state": "DISABLED",
+  "enabled": false,
+  "owner": null,
+  "feedback_age_s": 0.0095316179999827,
+  "physical_target_rpm": [
+    0.0,
+    0.0
+  ],
+  "physical_feedback_rpm": [
+    0.0,
+    -0.0
+  ],
+  "services": {
+    "car-web-controller.service": {
+      "MainPID": "18341",
+      "NRestarts": "0",
+      "ActiveState": "active"
+    },
+    "car-base-ros2.service": {
+      "MainPID": "1025",
+      "NRestarts": "0",
+      "ActiveState": "active"
+    },
+    "car-robot-description.service": {
+      "MainPID": "1032",
+      "NRestarts": "0",
+      "ActiveState": "active"
+    }
+  }
+}

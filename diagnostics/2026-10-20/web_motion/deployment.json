@@ -1,0 +1,8 @@
+{
+  "backup": "/home/norco/car_controller/logs/source_backups/web_motion_20261020T165320",
+  "base_pid_before": 305591,
+  "base_pid_after": 305591,
+  "state": "DISABLED",
+  "enabled": false,
+  "owner": null
+}

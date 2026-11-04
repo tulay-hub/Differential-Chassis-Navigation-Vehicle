@@ -1,0 +1,8 @@
+[Unit]
+Description=H7 complete platform with existing chassis services and port 8080 web console
+Wants=car-base-controller.service car-base-ros2.service car-robot-description.service car-web-controller.service h7-platform.service h7-platform-lidar.service h7-platform-odometry.service h7-platform-fusion.service h7-platform-scan.service
+After=network-online.target
+
+[Install]
+WantedBy=multi-user.target
+

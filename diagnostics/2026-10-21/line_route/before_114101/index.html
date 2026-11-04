@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>灵心tulay · 小车控制台</title><link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<section id="loginView" class="login-view">
+  <div class="login-brand"><span class="logo" aria-label="灵心tulay 标识">灵</span><span>灵心tulay <small>MOBILE ROBOT</small></span></div>
+  <div class="login-card">
+    <span class="eyebrow">LOCAL CONTROL · 本地控制</span>
+    <h1>连接你的移动机器人</h1>
+    <p>实时观察位置与轨迹，掌握每一次移动。</p>
+    <form id="loginForm">
+      <label>账号<input id="username" autocomplete="username" value="norco" required></label>
+      <label>密码<input id="password" type="password" autocomplete="current-password" placeholder="输入网页登录密码" required></label>
+      <p id="loginError" class="error-text" role="alert"></p>
+      <button id="loginButton" class="primary" type="submit">进入控制台 <span>→</span></button>
+    </form>
+    <div class="login-note"><span class="dot"></span>热点：192.168.66.1:8080 · 有线：192.168.30.66:8080</div>
+  </div>
+  <div class="login-footer">双轮差速底盘 · 局域网独立运行</div>
+</section>
+<div id="appView" class="app hidden">
+  <header>
+    <div class="brand"><span class="logo" aria-label="灵心tulay 标识">灵</span><div><b>灵心tulay</b><small>移动机器人控制台</small></div></div>
+    <div class="header-state"><span id="connectionDot" class="dot"></span><span id="connectionLabel">正在连接</span><span class="divider"></span><span id="modeLabel">里程计视图</span></div>
+    <div class="header-actions"><button id="stopButton" class="stop-button">■ 停车 <kbd>Space</kbd></button><button id="estopButton" class="danger">软件急停</button><button id="logoutButton" class="icon-button" title="退出登录">退出</button></div>
+  </header>
+  <main>
+    <div id="previewBanner" class="preview-banner hidden" role="status"><div><b>本地只读预览</b><p>网格和小车为界面示意，当前位置、轨迹及状态需连接小车后读取。遥控和参数设置在本地预览中不可用。</p></div><a href="http://192.168.30.66:8080/">有线控制台 →</a><a href="http://192.168.66.1:8080/">热点控制台 →</a></div>
+    <div class="page-title"><div><span class="eyebrow">ROBOT WORKSPACE</span><h1>运动控制</h1><p>观察实时轨迹，按住方向控制小车。</p></div><div id="statePill" class="state-pill">等待底盘</div></div>
+    <div class="metrics">
+      <article><span class="metric-icon">X</span><div><small>X 位置</small><b id="xValue">-- <em>m</em></b></div></article>
+      <article><span class="metric-icon">Y</span><div><small>Y 位置</small><b id="yValue">-- <em>m</em></b></div></article>
+      <article><span class="metric-icon">↗</span><div><small>车体朝向</small><b id="yawValue">-- <em>°</em></b></div></article>
+      <article><span class="metric-icon">⌁</span><div><small id="distanceLabel">底盘累计距离</small><b id="distanceValue">-- <em>m</em></b></div></article>
+    </div>
+    <div class="workspace">
+      <section class="map-card card">
+        <div class="card-title"><div><h2>实时位置与轨迹 <span id="odomTag" class="tag">ODOM</span></h2><p>轮式里程计网格 · 非 SLAM 环境地图</p></div></div>
+        <div class="odometry-actions" aria-label="里程计显示设置">
+          <button id="clearTrail" disabled>清空轨迹 / 距离</button>
+          <button id="setOrigin" disabled>当前位置设为原点</button>
+          <button id="restoreOdom" disabled>恢复 odom 显示</button>
+        </div>
+        <div class="map-goal-actions"><button id="mapGoalToggle" aria-pressed="false" disabled>开启选点移动</button><span id="mapGoalHint">里程计直达 · 无避障 · 单次最多 1 m · 到点容差 2 cm</span></div>
+        <div class="goal-heading-controls">
+          <label>到点朝向<select id="goalHeadingMode" disabled><option value="free">不指定 · 只到位置</option><option value="fixed">指定朝向</option></select></label>
+          <label>角度（°）<input id="goalYaw" type="number" min="-180" max="180" step="1" value="0" disabled></label>
+          <button id="useCurrentHeading" disabled>使用当前朝向</button>
+        </div>
+        <p id="goalHeadingHint" class="odometry-hint">角度按当前显示坐标系：0° 沿 +X，90° 沿 +Y，−90° 沿 −Y；先设置，再点击目标。到点后慢速转向，默认角度容差约3°。</p>
+        <p id="displayHint" class="odometry-hint">“清空 / 设原点 / 恢复”仅调整显示，刷新后恢复；不修改 ROS /odom、TF 或编码器。选点移动会驱动实车。</p>
+        <div class="map-container" id="mapContainer">
+          <canvas id="map" aria-label="小车轮式里程计位置轨迹"></canvas>
+          <div class="map-legend"><span class="legend-line"></span>行驶轨迹 <span class="legend-car"></span>当前位姿</div>
+          <div class="map-tools"><button id="zoomIn" title="放大">+</button><button id="zoomOut" title="缩小">−</button><button id="centerMap" title="跟随小车">◎</button><button id="fitMap" title="显示全轨迹">⊡</button></div>
+          <div id="mapEmpty" class="map-empty">等待里程计数据</div>
+          <div class="map-bottom"><span id="mapScale">网格 1 m</span><span>拖动平移 · 滚轮缩放 · 外形为位置示意</span></div>
+        </div>
+        <div class="map-status"><span><i class="dot"></i><span id="feedbackLabel">等待反馈</span></span><span id="frameLabel">odom → base_footprint</span><span id="ownerLabel">无控制来源</span></div>
+      </section>
+      <aside class="controls">
+        <section class="card parameters">
+          <div class="card-title"><div><h2>运动参数</h2><p>设置不会启动运动</p></div><span id="presetName" class="tag">低速</span></div>
+          <div class="presets"><button data-preset="l" class="selected">低速</button><button data-preset="m">中速</button><button data-preset="h">高速</button></div>
+          <div class="field-grid">
+            <label>前后速度 <span>m/s</span><input id="linearSpeed" type="number" min="0.005" max="0.3" step="0.01" value="0.02"></label>
+            <label>转向速度 <span>rad/s</span><input id="angularSpeed" type="number" min="0.01" max="0.8" step="0.01" value="0.08"></label>
+            <label>线加速度 <span>m/s²</span><input id="linearAccel" type="number" min="0.005" step="0.005" value="0.12"></label>
+            <label>角加速度 <span>rad/s²</span><input id="angularAccel" type="number" min="0.01" step="0.01" value="0.4"></label>
+          </div>
+          <button id="applySettings" class="secondary full">应用参数</button>
+          <p id="limitLabel" class="field-hint">正在读取底盘限值</p>
+        </section>
+        <section class="card remote">
+          <div class="card-title"><div><h2>手动遥控</h2><p id="remoteHint">按住运动，松开停车</p></div><span id="controlLabel" class="mini-status">待命</span></div>
+          <div class="control-modes" aria-label="遥控方式"><button data-control-mode="hold" class="selected">按住控制</button><button data-control-mode="timed">定时点动</button></div>
+          <div id="timedFields" class="timed-fields hidden"><label>运行时长 <span>秒</span><input id="motionDuration" type="number" min="0.2" max="10" step="0.1" value="2"></label><small>点击方向启动；从首条指令计时，到时请求停车，减速另计。</small></div>
+          <div id="motionCountdown" class="motion-countdown" aria-live="polite">方向键 / WASD 按住控制；前进 + 左右键可差速转向。</div>
+          <div class="drive-grid">
+            <button data-drive="arc_left" aria-label="差速左转"><b>↖</b><small>差速左转 <kbd>Q</kbd></small></button>
+            <button data-drive="forward" aria-label="前进"><b>↑</b><small>前进 <kbd>W</kbd></small></button>
+            <button data-drive="arc_right" aria-label="差速右转"><b>↗</b><small>差速右转 <kbd>C</kbd></small></button>
+            <button data-drive="spin_left" aria-label="原地左转"><b>↶</b><small>原地左转 <kbd>A</kbd></small></button>
+            <button id="padStop" class="pad-stop" aria-label="停车"><b>■</b><small>停车</small></button>
+            <button data-drive="spin_right" aria-label="原地右转"><b>↷</b><small>原地右转 <kbd>D</kbd></small></button>
+            <span></span><button data-drive="backward" aria-label="后退"><b>↓</b><small>后退 <kbd>S</kbd></small></button><span></span>
+          </div>
+          <div class="remote-note">遥控尚未接入障碍物保护，请观察周围。失焦或断线自动请求停车；软件急停不能替代物理急停。</div>
+          <button id="resetButton" class="text-button full">明确解除软件锁定</button>
+        </section>
+      </aside>
+    </div>
+    <section class="telemetry">
+      <article class="card"><small>实际车体速度</small><strong><span id="actualLinear">--</span> <em>m/s</em></strong><span>角速度 <b id="actualAngular">--</b> rad/s</span></article>
+      <article class="card"><small>左轮 · 目标 / 实际</small><strong id="leftRpm">-- / -- <em>RPM</em></strong><span>电流 <b id="leftCurrent">--</b> A</span></article>
+      <article class="card"><small>右轮 · 目标 / 实际</small><strong id="rightRpm">-- / -- <em>RPM</em></strong><span>电流 <b id="rightCurrent">--</b> A</span></article>
+      <article class="card"><small>母线电压</small><strong><span id="voltage">--</span> <em>V</em></strong><span>驱动器温度 <b id="temperature">--</b> °C</span></article>
+    </section>
+    <section class="card health"><div><span id="healthDot" class="dot"></span><b id="reasonLabel">等待底盘连接</b></div><span id="faultLabel">故障码 -- / --</span></section>
+    <footer><span>坐标：X 向前、Y 向左；角速度正值左转。里程计存在累计误差。</span><span id="updateLabel">--</span></footer>
+  </main>
+  <div id="toast" class="toast hidden" role="alert"></div>
+</div>
+<script src="./app.js"></script>
+</body></html>

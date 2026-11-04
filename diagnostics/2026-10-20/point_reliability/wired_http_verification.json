@@ -1,0 +1,32 @@
+{
+  "index.html": {
+    "http": 200,
+    "matches_local": true
+  },
+  "app.js": {
+    "http": 200,
+    "matches_local": true
+  },
+  "style.css": {
+    "http": 200,
+    "matches_local": true
+  },
+  "wired_http": {
+    "samples_ms": [
+      1.66,
+      0.56,
+      0.52,
+      0.53,
+      0.52,
+      0.52,
+      0.5,
+      0.52,
+      0.51,
+      0.51,
+      0.51,
+      0.5
+    ],
+    "median_ms": 0.52,
+    "scope": "HTTP only, not motor response"
+  }
+}

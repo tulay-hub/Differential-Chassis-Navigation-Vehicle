@@ -1,0 +1,16 @@
+{
+  "passed": 10,
+  "checks": [
+    "arrow combinations switch continuously with one lease and release stops",
+    "older polling response cannot cancel a newer successful command",
+    "release while waiting for stop prevents delayed movement",
+    "a genuinely held new input starts once stopping is confirmed",
+    "late acquire is released before the next input can acquire",
+    "timed click survives pointer release and stops without replay at its deadline",
+    "losing focus cancels timed movement immediately",
+    "map click converts display origin back to odom and completion releases control",
+    "dragging the map never starts point movement",
+    "software estop sends immediately even if a prior release is stalled"
+  ],
+  "simulated_only": true
+}

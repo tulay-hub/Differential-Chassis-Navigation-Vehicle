@@ -1,0 +1,438 @@
+{
+  "event": "deployment_verified",
+  "services": {
+    "car-base-controller.service": {
+      "MainPID": "4066",
+      "ActiveState": "active",
+      "UnitFileState": "transient"
+    },
+    "car-base-ros2.service": {
+      "MainPID": "982",
+      "ActiveState": "active",
+      "UnitFileState": "enabled"
+    },
+    "car-navigation-view.service": {
+      "MainPID": "987",
+      "ActiveState": "active",
+      "UnitFileState": "enabled"
+    },
+    "car-raw-encoder-odom.service": {
+      "MainPID": "16071",
+      "ActiveState": "active",
+      "UnitFileState": "static"
+    },
+    "car-robot-description.service": {
+      "MainPID": "126151",
+      "ActiveState": "active",
+      "UnitFileState": "enabled"
+    },
+    "car-lidar-frames.service": {
+      "MainPID": "997",
+      "ActiveState": "active",
+      "UnitFileState": "enabled"
+    },
+    "h7-web-gateway.service": {
+      "MainPID": "132540",
+      "ActiveState": "active",
+      "UnitFileState": "enabled"
+    },
+    "car-web-controller.service": {
+      "MainPID": "115233",
+      "ActiveState": "active",
+      "UnitFileState": "enabled"
+    }
+  },
+  "base": {
+    "state": "DISABLED",
+    "owner": null,
+    "feedback_age_s": 0.0518323030000829,
+    "physical_feedback_rpm": [
+      0.0,
+      -0.0
+    ],
+    "physical_target_rpm": [
+      0.0,
+      -0.0
+    ],
+    "process_id": 4066
+  },
+  "http": [
+    {
+      "address": "http://192.168.66.1:8080/",
+      "http": 200,
+      "api_requires_login": true
+    },
+    {
+      "address": "http://192.168.30.66:8080/",
+      "http": 200,
+      "api_requires_login": true
+    },
+    {
+      "address": "http://10.10.24.161:8080/",
+      "http": 200,
+      "api_requires_login": true
+    }
+  ],
+  "gateway": {
+    "mode": "IDLE",
+    "active_map": null,
+    "localization": {
+      "initialized": false,
+      "covariance_ok": false,
+      "stable": false,
+      "scan_alignment": {
+        "passes": false,
+        "samples": 0,
+        "ratio": 0
+      },
+      "operator_confirmed": false,
+      "method": null
+    },
+    "readiness": {
+      "inputs_ready": true,
+      "map_loaded": false,
+      "localization_initialized": false,
+      "localization_converged": false,
+      "navigation_nodes_active": false,
+      "motion_owner_available": true,
+      "can_send_goal": false,
+      "reasons": [
+        "加载地图与当前版本不一致或定位节点未激活",
+        "AMCL 尚未初始化",
+        "定位尚未完成稳定、扫描贴合及人工核对",
+        "受管理 Nav2 节点、动作服务或速度发布者未就绪"
+      ],
+      "velocity_bridge_ready": true
+    },
+    "active_job": null,
+    "operation_job": null,
+    "control_epoch": 6,
+    "base_control": {
+      "state": "DISABLED",
+      "reason": "停止请求",
+      "owner": null,
+      "feedback_age_s": 0.07754487700003665,
+      "allow_motion": true
+    },
+    "bridge": {
+      "source_id": "2e382bb57d54",
+      "age_s": 0.06384612700003345
+    },
+    "managed_processes": {
+      "mapping": false,
+      "localization": false,
+      "navigation": false
+    },
+    "warning": "当前 Nav2 配置未接入实时障碍物层；软件停止不能替代硬件急停。"
+  },
+  "raw_encoder_only": true,
+  "external_processes_preserved": {
+    "16148": {
+      "executable": "livox_ros_driver2_node",
+      "start_ticks": "69933"
+    },
+    "16195": {
+      "executable": "dual_fusion_cpp",
+      "start_ticks": "71096"
+    },
+    "16697": {
+      "executable": "pointcloud_to_laserscan_node",
+      "start_ticks": "71385"
+    },
+    "72894": {
+      "executable": "cartographer_node",
+      "start_ticks": "356848"
+    },
+    "72896": {
+      "executable": "cartographer_occupancy_grid_node",
+      "start_ticks": "356848"
+    },
+    "74678": {
+      "executable": "rviz2",
+      "start_ticks": "366490"
+    }
+  },
+  "maps_and_existing_database_unchanged": true,
+  "motion_commands_sent": false,
+  "backup": "/home/norco/car_controller/logs/source_backups/ui_navigation_workspace_20261029T112215",
+  "project_files": 13,
+  "external_files": 1,
+  "bundle_sha256": "71ba21344384575223d1a9baf2b4044218c49686c95cc4ea2fd27918432315cd",
+  "local_validation": {
+    "python_tests": 238,
+    "frontend_checks": 76,
+    "isolated_ros": {
+      "finite_task_map_order": true,
+      "continuous_task_cancel": true,
+      "goal_count": 8,
+      "requires_operator_confirmation": true,
+      "heartbeat_and_cancel": true,
+      "new_confirmation_after_goal": true,
+      "isolated_domain": "205",
+      "input_lifecycle_and_base_simulated": true,
+      "real_hardware_used": false,
+      "motion_commands_sent": false,
+      "stage": "/home/norco/car_controller/logs/h7_ui_task_e2e_test_20261029T102354"
+    }
+  },
+  "operator_http_checks": [
+    {
+      "url": "http://norco.local:8080/",
+      "http": 200,
+      "html_sha256_matches": true
+    },
+    {
+      "url": "http://192.168.66.1:8080/",
+      "error": "<urlopen error timed out>"
+    },
+    {
+      "url": "http://192.168.30.66:8080/",
+      "error": "<urlopen error [Errno 113] No route to host>"
+    },
+    {
+      "url": "http://10.10.24.161:8080/",
+      "http": 200,
+      "html_sha256_matches": true
+    }
+  ],
+  "norco_local_resolves_to": "10.10.24.161",
+  "deployed_manifest": {
+    "web/index.html": "be6c830a6bbb8e5e7e0d7f80b4a4ba1a2d7ac5e4b9c25653082b184ded8423d9",
+    "web/style.css": "2269f49b61ce9671cac1644c893ce7743e46bff4352b3368fd8b48cf47ba9172",
+    "web/app.js": "902e684787a12fbe4fcde0e619f9bd2f14149dd51708d17b09e2fafa1130359e",
+    "web/navigation.js": "b4f691f120a108148b5c76e6397f6d4370fed6b9ef0916b35fc6cf2f8412a6ed",
+    "web/map_manager.js": "3809108d035afa3039f570601427ac00781b2797308a80d855112e6bbeb8469c",
+    "web/h7_gateway_ui.js": "4ed0640f1c7b704863599abbb14a6c960442e56a193991366812cd0d7b67044e",
+    "web/console.js": "31786b0139cee4084d46d26bc78c4cd2ffa2d497cb2e1cf57d8c973f509b8853",
+    "car_base/h7_gateway_runtime.py": "e54013904b52723990d8e03a82ad29d2e525a2ea3a4554b836b09dfb228a3d24",
+    "car_base/h7_motion_interlock.py": "ec40e271e5f97e5819e2a108e5011e583b25ca7f083d7f21c6fa1e106393678f",
+    "car_base/api_contract.py": "18cbdc094f33f9df5fafa422fe39c3d83620f1831383f4f24ce48156e27f9ee7",
+    "docs/api_v1.md": "2f08cd4daffad296ececf04e5982d524a7adec329dcc4e13be7cf6bbdbc710f5",
+    "docs/openapi_v1.json": "8725279f18e7b597957dba9e0130681318748a310ee8abf432a28402fc3d955f",
+    "docs/ui_navigation_workspace_20261029.md": "a4a888c26aa5b60f16a72d3519f4541cccc0d9aa95ba7d5403db8e9aa5b1366a",
+    "/home/norco/h7_mapping_ws/src/h7_navigation_bringup/config/navigation.yaml": "e225daacbd989acf13624cdaf8c49cf9b3ce2cbcce5ec456ec99a4b860f5d14f"
+  },
+  "package": {
+    "project_files": 13,
+    "external_files": 1,
+    "bundle_sha256": "71ba21344384575223d1a9baf2b4044218c49686c95cc4ea2fd27918432315cd",
+    "bundle_size_bytes": 93380,
+    "deployment_script_sha256": "544fa7a34014bf9691921106a6f3e13c29b69409a5ce1a16c5c0f547b25506b5",
+    "baseline_matches_current_remote": true,
+    "html_ids_unique": true,
+    "openapi_matches_runtime": true,
+    "python_310_syntax_valid": true,
+    "load_bundle_validation_passed": true,
+    "deployed": false,
+    "http_startup_retry_test_passed": true
+  },
+  "status": "deployed_and_verified",
+  "first_attempt_rolled_back": true,
+  "guard_patch": {
+    "event": "guard_patch_verified",
+    "backup": "/home/norco/car_controller/logs/source_backups/cartographer_mode_guard_20261029T113836",
+    "files": {
+      "car_base/h7_gateway_runtime.py": {
+        "before": "947f45713556128bb399614ca2aa9249f55fca634a1ce56d74ca1b3c761f2b02",
+        "after": "e54013904b52723990d8e03a82ad29d2e525a2ea3a4554b836b09dfb228a3d24"
+      },
+      "docs/ui_navigation_workspace_20261029.md": {
+        "before": "dd88b7ee8ce9caeb118f47ba6ad46223a20e10e175d58946a317d38956f4b9bc",
+        "after": "a4a888c26aa5b60f16a72d3519f4541cccc0d9aa95ba7d5403db8e9aa5b1366a"
+      }
+    },
+    "services": {
+      "car-base-controller.service": {
+        "MainPID": "4066",
+        "ActiveState": "active",
+        "UnitFileState": "transient"
+      },
+      "car-base-ros2.service": {
+        "MainPID": "982",
+        "ActiveState": "active",
+        "UnitFileState": "enabled"
+      },
+      "car-navigation-view.service": {
+        "MainPID": "987",
+        "ActiveState": "active",
+        "UnitFileState": "enabled"
+      },
+      "car-raw-encoder-odom.service": {
+        "MainPID": "16071",
+        "ActiveState": "active",
+        "UnitFileState": "static"
+      },
+      "car-robot-description.service": {
+        "MainPID": "126151",
+        "ActiveState": "active",
+        "UnitFileState": "enabled"
+      },
+      "car-lidar-frames.service": {
+        "MainPID": "997",
+        "ActiveState": "active",
+        "UnitFileState": "enabled"
+      },
+      "h7-web-gateway.service": {
+        "MainPID": "132540",
+        "ActiveState": "active",
+        "UnitFileState": "enabled"
+      },
+      "car-web-controller.service": {
+        "MainPID": "115233",
+        "ActiveState": "active",
+        "UnitFileState": "enabled"
+      }
+    },
+    "base": {
+      "state": "DISABLED",
+      "owner": null,
+      "feedback_age_s": 0.05114562300059333,
+      "physical_feedback_rpm": [
+        0.0,
+        -0.0
+      ],
+      "physical_target_rpm": [
+        0.0,
+        -0.0
+      ],
+      "process_id": 4066
+    },
+    "live_node_interlock_rejection": "检测到其他窗口运行的节点：h7_cartographer, h7_cartographer_grid；请先由其负责人结束",
+    "existing_processes_preserved": true,
+    "web_service_restarted": false,
+    "maps_unchanged": true,
+    "motion_commands_sent": false
+  },
+  "final_audit": {
+    "hashes_match": true,
+    "file_count": 14,
+    "imu": {
+      "ActiveState": "inactive",
+      "UnitFileState": "disabled"
+    },
+    "odom_publishers": [
+      {
+        "node": "raw_encoder_odom",
+        "namespace": "/",
+        "type": "nav_msgs/msg/Odometry",
+        "gid": "010f5426c73e8e9300000000000011030000000000000000"
+      }
+    ],
+    "gateway": {
+      "mode": "IDLE",
+      "active_map": null,
+      "localization": {
+        "initialized": false,
+        "covariance_ok": false,
+        "stable": false,
+        "scan_alignment": {
+          "passes": false,
+          "samples": 0,
+          "ratio": 0
+        },
+        "operator_confirmed": false,
+        "method": null
+      },
+      "readiness": {
+        "inputs_ready": true,
+        "map_loaded": false,
+        "localization_initialized": false,
+        "localization_converged": false,
+        "navigation_nodes_active": false,
+        "motion_owner_available": true,
+        "can_send_goal": false,
+        "reasons": [
+          "加载地图与当前版本不一致或定位节点未激活",
+          "AMCL 尚未初始化",
+          "定位尚未完成稳定、扫描贴合及人工核对",
+          "受管理 Nav2 节点、动作服务或速度发布者未就绪"
+        ],
+        "velocity_bridge_ready": true
+      },
+      "active_job": null,
+      "operation_job": null,
+      "control_epoch": 7,
+      "base_control": {
+        "state": "DISABLED",
+        "reason": "停止请求",
+        "owner": null,
+        "feedback_age_s": 0.07899448999978631,
+        "allow_motion": true
+      },
+      "bridge": {
+        "source_id": "2e382bb57d54",
+        "age_s": 0.060779037000429526
+      },
+      "managed_processes": {
+        "mapping": false,
+        "localization": false,
+        "navigation": false
+      },
+      "warning": "当前 Nav2 配置未接入实时障碍物层；软件停止不能替代硬件急停。"
+    },
+    "readonly_map_view": {
+      "available": true,
+      "data_ready": false,
+      "map_present": false,
+      "pose_present": true
+    }
+  },
+  "final_operator_http": {
+    "url": "http://norco.local:8080/",
+    "http": 200,
+    "html_hash_matches": true,
+    "resolved_ip": "10.10.24.161"
+  },
+  "services_before_guard": {
+    "h7-web-gateway.service": {
+      "MainPID": "115214",
+      "ActiveState": "active",
+      "UnitFileState": "enabled"
+    },
+    "car-web-controller.service": {
+      "MainPID": "115233",
+      "ActiveState": "active",
+      "UnitFileState": "enabled"
+    },
+    "car-base-controller.service": {
+      "MainPID": "4066",
+      "ActiveState": "active",
+      "UnitFileState": "transient"
+    },
+    "car-base-ros2.service": {
+      "MainPID": "982",
+      "ActiveState": "active",
+      "UnitFileState": "enabled"
+    },
+    "car-navigation-view.service": {
+      "MainPID": "987",
+      "ActiveState": "active",
+      "UnitFileState": "enabled"
+    },
+    "car-raw-encoder-odom.service": {
+      "MainPID": "16071",
+      "ActiveState": "active",
+      "UnitFileState": "static"
+    },
+    "car-robot-description.service": {
+      "MainPID": "995",
+      "ActiveState": "active",
+      "UnitFileState": "enabled"
+    },
+    "car-lidar-frames.service": {
+      "MainPID": "997",
+      "ActiveState": "active",
+      "UnitFileState": "enabled"
+    }
+  },
+  "final_map_topic_diagnosis": {
+    "ros2 topic list -t": {
+      "returncode": 0,
+      "text": "/cartographer/map [nav_msgs/msg/OccupancyGrid]\n/cartographer/submap_list [cartographer_ros_msgs/msg/SubmapList]\n/global_costmap/costmap [nav_msgs/msg/OccupancyGrid]\n/global_costmap/costmap_raw [nav2_msgs/msg/Costmap]\n/global_costmap/costmap_updates [map_msgs/msg/OccupancyGridUpdate]\n/global_costmap/footprint [geometry_msgs/msg/Polygon]\n/global_costmap/global_costmap/transition_event [lifecycle_msgs/msg/TransitionEvent]\n/global_costmap/published_footprint [geometry_msgs/msg/PolygonStamped]\n/h7_mapping/diagnostics [diagnostic_msgs/msg/DiagnosticArray]\n/livox/imu_192_168_1_116 [sensor_msgs/msg/Imu]\n/livox/imu_192_168_1_197 [sensor_msgs/msg/Imu]\n/map [nav_msgs/msg/OccupancyGrid]\n/map_server/transition_event [lifecycle_msgs/msg/TransitionEvent]\n/odom [nav_msgs/msg/Odometry]\n/wheel/odom [nav_msgs/msg/Odometry]"
+    },
+    "ros2 node info /cartographer/h7_cartographer_grid": {
+      "returncode": 0,
+      "text": "/cartographer/h7_cartographer_grid\n  Subscribers:\n    /cartographer/submap_list: cartographer_ros_msgs/msg/SubmapList\n    /parameter_events: rcl_interfaces/msg/ParameterEvent\n  Publishers:\n    /cartographer/map: nav_msgs/msg/OccupancyGrid\n    /parameter_events: rcl_interfaces/msg/ParameterEvent\n    /rosout: rcl_interfaces/msg/Log\n  Service Servers:\n    /cartographer/h7_cartographer_grid/describe_parameters: rcl_interfaces/srv/DescribeParameters\n    /cartographer/h7_cartographer_grid/get_parameter_types: rcl_interfaces/srv/GetParameterTypes\n    /cartographer/h7_cartographer_grid/get_parameters: rcl_interfaces/srv/GetParameters\n    /cartographer/h7_cartographer_grid/list_parameters: rcl_interfaces/srv/ListParameters\n    /cartographer/h7_cartographer_grid/set_parameters: rcl_interfaces/srv/SetParameters\n    /cartographer/h7_cartographer_grid/set_parameters_atomically: rcl_interfaces/srv/SetParametersAtomically\n  Service Clients:\n    /cartographer/submap_query: cartographer_ros_msgs/srv/SubmapQuery\n  Action Servers:\n\n  Action Clients:\n\n"
+    }
+  }
+}

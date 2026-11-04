@@ -1,0 +1,1 @@
+{"passed":7,"checks":["SSE suppresses polling","stale buffered events rejected","HTTP fallback","old callbacks ignored","background closes stream","failure backoff","logout closes transport"],"read_only":true}

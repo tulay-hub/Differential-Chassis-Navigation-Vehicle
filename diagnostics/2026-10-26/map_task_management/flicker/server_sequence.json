@@ -1,0 +1,1892 @@
+[
+  {
+    "t": 21754.797,
+    "ready": true,
+    "map": "4ab31feff8",
+    "pose_age": 0.15739181200049013,
+    "scan_age": 0.2964900830004902,
+    "checks": {
+      "bridge": {
+        "ok": true,
+        "age": 0.10958333400049014,
+        "reason": null
+      },
+      "fusion": {
+        "ok": true,
+        "age": 0.6006484249992354,
+        "reason": null
+      },
+      "odom": {
+        "ok": true,
+        "age": 0.15595224400049013,
+        "reason": null
+      },
+      "odom_tf": {
+        "ok": true,
+        "age": 0.15662507300049014,
+        "reason": null
+      },
+      "localization": {
+        "ok": true,
+        "age": -0.004015048999509857,
+        "reason": null
+      },
+      "map": {
+        "ok": true,
+        "age": null,
+        "reason": null
+      },
+      "scan": {
+        "ok": true,
+        "age": 0.2964900830004902,
+        "reason": null
+      },
+      "calibration": {
+        "ok": false,
+        "age": null,
+        "reason": null
+      },
+      "execution": {
+        "ok": false,
+        "age": null,
+        "reason": "本版仅开放真实地图只读查看；导航执行尚未接入"
+      }
+    }
+  },
+  {
+    "t": 21754.999,
+    "ready": true,
+    "map": "4ab31feff8",
+    "pose_age": 0.1489221010007922,
+    "scan_age": 0.1974017650007922,
+    "checks": {
+      "bridge": {
+        "ok": true,
+        "age": 0.1135395220007922,
+        "reason": null
+      },
+      "fusion": {
+        "ok": true,
+        "age": 0.2905017039993254,
+        "reason": null
+      },
+      "odom": {
+        "ok": true,
+        "age": 0.1485522930007922,
+        "reason": null
+      },
+      "odom_tf": {
+        "ok": true,
+        "age": 0.1487669450007922,
+        "reason": null
+      },
+      "localization": {
+        "ok": true,
+        "age": -0.10270264499920781,
+        "reason": null
+      },
+      "map": {
+        "ok": true,
+        "age": null,
+        "reason": null
+      },
+      "scan": {
+        "ok": true,
+        "age": 0.1974017650007922,
+        "reason": null
+      },
+      "calibration": {
+        "ok": false,
+        "age": null,
+        "reason": null
+      },
+      "execution": {
+        "ok": false,
+        "age": null,
+        "reason": "本版仅开放真实地图只读查看；导航执行尚未接入"
+      }
+    }
+  },
+  {
+    "t": 21755.201,
+    "ready": true,
+    "map": "4ab31feff8",
+    "pose_age": 0.15154575400001546,
+    "scan_age": 0.20044690800001547,
+    "checks": {
+      "bridge": {
+        "ok": true,
+        "age": 0.11536406300001545,
+        "reason": null
+      },
+      "fusion": {
+        "ok": true,
+        "age": 0.4925708749979094,
+        "reason": null
+      },
+      "odom": {
+        "ok": true,
+        "age": 0.15035496000001544,
+        "reason": null
+      },
+      "odom_tf": {
+        "ok": true,
+        "age": 0.15085746700001545,
+        "reason": null
+      },
+      "localization": {
+        "ok": true,
+        "age": -0.09999172799998454,
+        "reason": null
+      },
+      "map": {
+        "ok": true,
+        "age": null,
+        "reason": null
+      },
+      "scan": {
+        "ok": true,
+        "age": 0.20044690800001547,
+        "reason": null
+      },
+      "calibration": {
+        "ok": false,
+        "age": null,
+        "reason": null
+      },
+      "execution": {
+        "ok": false,
+        "age": null,
+        "reason": "本版仅开放真实地图只读查看；导航执行尚未接入"
+      }
+    }
+  },
+  {
+    "t": 21755.404,
+    "ready": true,
+    "map": "4ab31feff8",
+    "pose_age": 0.16748716399982239,
+    "scan_age": 0.20184631399982236,
+    "checks": {
+      "bridge": {
+        "ok": true,
+        "age": 0.11782701999982237,
+        "reason": null
+      },
+      "fusion": {
+        "ok": true,
+        "age": 0.20401124699856155,
+        "reason": null
+      },
+      "odom": {
+        "ok": true,
+        "age": 0.16701936199982237,
+        "reason": null
+      },
+      "odom_tf": {
+        "ok": true,
+        "age": 0.16730255099982239,
+        "reason": null
+      },
+      "localization": {
+        "ok": true,
+        "age": -0.09827326100017764,
+        "reason": null
+      },
+      "map": {
+        "ok": true,
+        "age": null,
+        "reason": null
+      },
+      "scan": {
+        "ok": true,
+        "age": 0.20184631399982236,
+        "reason": null
+      },
+      "calibration": {
+        "ok": false,
+        "age": null,
+        "reason": null
+      },
+      "execution": {
+        "ok": false,
+        "age": null,
+        "reason": "本版仅开放真实地图只读查看；导航执行尚未接入"
+      }
+    }
+  },
+  {
+    "t": 21755.606,
+    "ready": true,
+    "map": "4ab31feff8",
+    "pose_age": 0.1555133220000528,
+    "scan_age": 0.2044197850000528,
+    "checks": {
+      "bridge": {
+        "ok": true,
+        "age": 0.1202940650000528,
+        "reason": null
+      },
+      "fusion": {
+        "ok": true,
+        "age": 0.40656776699688635,
+        "reason": null
+      },
+      "odom": {
+        "ok": true,
+        "age": 0.1550134400000528,
+        "reason": null
+      },
+      "odom_tf": {
+        "ok": true,
+        "age": 0.15532958500005278,
+        "reason": null
+      },
+      "localization": {
+        "ok": true,
+        "age": -0.0956994979999472,
+        "reason": null
+      },
+      "map": {
+        "ok": true,
+        "age": null,
+        "reason": null
+      },
+      "scan": {
+        "ok": true,
+        "age": 0.2044197850000528,
+        "reason": null
+      },
+      "calibration": {
+        "ok": false,
+        "age": null,
+        "reason": null
+      },
+      "execution": {
+        "ok": false,
+        "age": null,
+        "reason": "本版仅开放真实地图只读查看；导航执行尚未接入"
+      }
+    }
+  },
+  {
+    "t": 21755.809,
+    "ready": true,
+    "map": "4ab31feff8",
+    "pose_age": 0.15777154300165525,
+    "scan_age": 0.20714626600165525,
+    "checks": {
+      "bridge": {
+        "ok": true,
+        "age": 0.12291509400165523,
+        "reason": null
+      },
+      "fusion": {
+        "ok": true,
+        "age": 0.6092135330000019,
+        "reason": null
+      },
+      "odom": {
+        "ok": true,
+        "age": 0.15729995000165523,
+        "reason": null
+      },
+      "odom_tf": {
+        "ok": true,
+        "age": 0.15759859700165524,
+        "reason": null
+      },
+      "localization": {
+        "ok": true,
+        "age": -0.09297185099834476,
+        "reason": null
+      },
+      "map": {
+        "ok": true,
+        "age": null,
+        "reason": null
+      },
+      "scan": {
+        "ok": true,
+        "age": 0.20714626600165525,
+        "reason": null
+      },
+      "calibration": {
+        "ok": false,
+        "age": null,
+        "reason": null
+      },
+      "execution": {
+        "ok": false,
+        "age": null,
+        "reason": "本版仅开放真实地图只读查看；导航执行尚未接入"
+      }
+    }
+  },
+  {
+    "t": 21756.016,
+    "ready": true,
+    "map": "4ab31feff8",
+    "pose_age": 0.16539285600168252,
+    "scan_age": 0.3099187890016825,
+    "checks": {
+      "bridge": {
+        "ok": true,
+        "age": 0.12545242100168252,
+        "reason": null
+      },
+      "fusion": {
+        "ok": true,
+        "age": 0.31347852000180865,
+        "reason": null
+      },
+      "odom": {
+        "ok": true,
+        "age": 0.16483347700168252,
+        "reason": null
+      },
+      "odom_tf": {
+        "ok": true,
+        "age": 0.16519220300168252,
+        "reason": null
+      },
+      "localization": {
+        "ok": true,
+        "age": 0.009795130001682528,
+        "reason": null
+      },
+      "map": {
+        "ok": true,
+        "age": null,
+        "reason": null
+      },
+      "scan": {
+        "ok": true,
+        "age": 0.3099187890016825,
+        "reason": null
+      },
+      "calibration": {
+        "ok": false,
+        "age": null,
+        "reason": null
+      },
+      "execution": {
+        "ok": false,
+        "age": null,
+        "reason": "本版仅开放真实地图只读查看；导航执行尚未接入"
+      }
+    }
+  },
+  {
+    "t": 21756.222,
+    "ready": true,
+    "map": "4ab31feff8",
+    "pose_age": 0.19226022699990986,
+    "scan_age": 0.21667969999990985,
+    "checks": {
+      "bridge": {
+        "ok": true,
+        "age": 0.13258843299990986,
+        "reason": null
+      },
+      "fusion": {
+        "ok": true,
+        "age": 0.5204628230021626,
+        "reason": null
+      },
+      "odom": {
+        "ok": true,
+        "age": 0.19178834299990985,
+        "reason": null
+      },
+      "odom_tf": {
+        "ok": true,
+        "age": 0.19209311399990986,
+        "reason": null
+      },
+      "localization": {
+        "ok": true,
+        "age": -0.08343345800009014,
+        "reason": null
+      },
+      "map": {
+        "ok": true,
+        "age": null,
+        "reason": null
+      },
+      "scan": {
+        "ok": true,
+        "age": 0.21667969999990985,
+        "reason": null
+      },
+      "calibration": {
+        "ok": false,
+        "age": null,
+        "reason": null
+      },
+      "execution": {
+        "ok": false,
+        "age": null,
+        "reason": "本版仅开放真实地图只读查看；导航执行尚未接入"
+      }
+    }
+  },
+  {
+    "t": 21756.429,
+    "ready": true,
+    "map": "4ab31feff8",
+    "pose_age": 0.18967740399922473,
+    "scan_age": 0.2242098329992247,
+    "checks": {
+      "bridge": {
+        "ok": true,
+        "age": 0.1387331379992247,
+        "reason": null
+      },
+      "fusion": {
+        "ok": true,
+        "age": 0.2260451660004037,
+        "reason": null
+      },
+      "odom": {
+        "ok": true,
+        "age": 0.1883378699992247,
+        "reason": null
+      },
+      "odom_tf": {
+        "ok": true,
+        "age": 0.18897365999922472,
+        "reason": null
+      },
+      "localization": {
+        "ok": true,
+        "age": -0.0762410530007753,
+        "reason": null
+      },
+      "map": {
+        "ok": true,
+        "age": null,
+        "reason": null
+      },
+      "scan": {
+        "ok": true,
+        "age": 0.2242098329992247,
+        "reason": null
+      },
+      "calibration": {
+        "ok": false,
+        "age": null,
+        "reason": null
+      },
+      "execution": {
+        "ok": false,
+        "age": null,
+        "reason": "本版仅开放真实地图只读查看；导航执行尚未接入"
+      }
+    }
+  },
+  {
+    "t": 21756.636,
+    "ready": true,
+    "map": "4ab31feff8",
+    "pose_age": 0.19099886099892843,
+    "scan_age": 0.22967530799892844,
+    "checks": {
+      "bridge": {
+        "ok": true,
+        "age": 0.14565654499892844,
+        "reason": null
+      },
+      "fusion": {
+        "ok": true,
+        "age": 0.43263196100087953,
+        "reason": null
+      },
+      "odom": {
+        "ok": true,
+        "age": 0.19054709999892844,
+        "reason": null
+      },
+      "odom_tf": {
+        "ok": true,
+        "age": 0.19082912299892843,
+        "reason": null
+      },
+      "localization": {
+        "ok": true,
+        "age": 0.029578247998928442,
+        "reason": null
+      },
+      "map": {
+        "ok": true,
+        "age": null,
+        "reason": null
+      },
+      "scan": {
+        "ok": true,
+        "age": 0.22967530799892844,
+        "reason": null
+      },
+      "calibration": {
+        "ok": false,
+        "age": null,
+        "reason": null
+      },
+      "execution": {
+        "ok": false,
+        "age": null,
+        "reason": "本版仅开放真实地图只读查看；导航执行尚未接入"
+      }
+    }
+  },
+  {
+    "t": 21756.843,
+    "ready": true,
+    "map": "4ab31feff8",
+    "pose_age": 0.20225117799843087,
+    "scan_age": 0.23662197299843085,
+    "checks": {
+      "bridge": {
+        "ok": true,
+        "age": 0.15248807899843086,
+        "reason": null
+      },
+      "fusion": {
+        "ok": true,
+        "age": 0.6394856160004565,
+        "reason": null
+      },
+      "odom": {
+        "ok": true,
+        "age": 0.20179212599843085,
+        "reason": null
+      },
+      "odom_tf": {
+        "ok": true,
+        "age": 0.20208260699843086,
+        "reason": null
+      },
+      "localization": {
+        "ok": true,
+        "age": -0.06349293600156913,
+        "reason": null
+      },
+      "map": {
+        "ok": true,
+        "age": null,
+        "reason": null
+      },
+      "scan": {
+        "ok": true,
+        "age": 0.23662197299843085,
+        "reason": null
+      },
+      "calibration": {
+        "ok": false,
+        "age": null,
+        "reason": null
+      },
+      "execution": {
+        "ok": false,
+        "age": null,
+        "reason": "本版仅开放真实地图只读查看；导航执行尚未接入"
+      }
+    }
+  },
+  {
+    "t": 21757.054,
+    "ready": true,
+    "map": "4ab31feff8",
+    "pose_age": 0.20957675999924408,
+    "scan_age": 0.2438420389992441,
+    "checks": {
+      "bridge": {
+        "ok": true,
+        "age": 0.15984749199924408,
+        "reason": null
+      },
+      "fusion": {
+        "ok": true,
+        "age": 0.34919709300083923,
+        "reason": null
+      },
+      "odom": {
+        "ok": true,
+        "age": 0.2091232499992441,
+        "reason": null
+      },
+      "odom_tf": {
+        "ok": true,
+        "age": 0.20940877199924407,
+        "reason": null
+      },
+      "localization": {
+        "ok": true,
+        "age": -0.05627316200075591,
+        "reason": null
+      },
+      "map": {
+        "ok": true,
+        "age": null,
+        "reason": null
+      },
+      "scan": {
+        "ok": true,
+        "age": 0.2438420389992441,
+        "reason": null
+      },
+      "calibration": {
+        "ok": false,
+        "age": null,
+        "reason": null
+      },
+      "execution": {
+        "ok": false,
+        "age": null,
+        "reason": "本版仅开放真实地图只读查看；导航执行尚未接入"
+      }
+    }
+  },
+  {
+    "t": 21757.256,
+    "ready": true,
+    "map": "4ab31feff8",
+    "pose_age": 0.2103469999995721,
+    "scan_age": 0.2547064549995721,
+    "checks": {
+      "bridge": {
+        "ok": true,
+        "age": 0.1705911749995721,
+        "reason": null
+      },
+      "fusion": {
+        "ok": true,
+        "age": 0.5599497729999712,
+        "reason": null
+      },
+      "odom": {
+        "ok": true,
+        "age": 0.2098281599995721,
+        "reason": null
+      },
+      "odom_tf": {
+        "ok": true,
+        "age": 0.2101670529995721,
+        "reason": null
+      },
+      "localization": {
+        "ok": true,
+        "age": 0.0548540659995721,
+        "reason": null
+      },
+      "map": {
+        "ok": true,
+        "age": null,
+        "reason": null
+      },
+      "scan": {
+        "ok": true,
+        "age": 0.2547064549995721,
+        "reason": null
+      },
+      "calibration": {
+        "ok": false,
+        "age": null,
+        "reason": null
+      },
+      "execution": {
+        "ok": false,
+        "age": null,
+        "reason": "本版仅开放真实地图只读查看；导航执行尚未接入"
+      }
+    }
+  },
+  {
+    "t": 21757.459,
+    "ready": true,
+    "map": "4ab31feff8",
+    "pose_age": 0.21945629300059621,
+    "scan_age": 0.2583781440005962,
+    "checks": {
+      "bridge": {
+        "ok": true,
+        "age": 0.17279631500059622,
+        "reason": null
+      },
+      "fusion": {
+        "ok": true,
+        "age": 0.2615277929980948,
+        "reason": null
+      },
+      "odom": {
+        "ok": true,
+        "age": 0.21811646700059623,
+        "reason": null
+      },
+      "odom_tf": {
+        "ok": true,
+        "age": 0.21869042800059624,
+        "reason": null
+      },
+      "localization": {
+        "ok": true,
+        "age": -0.04208411599940379,
+        "reason": null
+      },
+      "map": {
+        "ok": true,
+        "age": null,
+        "reason": null
+      },
+      "scan": {
+        "ok": true,
+        "age": 0.2583781440005962,
+        "reason": null
+      },
+      "calibration": {
+        "ok": false,
+        "age": null,
+        "reason": null
+      },
+      "execution": {
+        "ok": false,
+        "age": null,
+        "reason": "本版仅开放真实地图只读查看；导航执行尚未接入"
+      }
+    }
+  },
+  {
+    "t": 21757.666,
+    "ready": true,
+    "map": "4ab31feff8",
+    "pose_age": 0.22114202099883426,
+    "scan_age": 0.25973489399883426,
+    "checks": {
+      "bridge": {
+        "ok": true,
+        "age": 0.17558329999883426,
+        "reason": null
+      },
+      "fusion": {
+        "ok": true,
+        "age": 0.46411495599750197,
+        "reason": null
+      },
+      "odom": {
+        "ok": true,
+        "age": 0.22065992799883427,
+        "reason": null
+      },
+      "odom_tf": {
+        "ok": true,
+        "age": 0.22097053199883426,
+        "reason": null
+      },
+      "localization": {
+        "ok": true,
+        "age": -0.04038468100116574,
+        "reason": null
+      },
+      "map": {
+        "ok": true,
+        "age": null,
+        "reason": null
+      },
+      "scan": {
+        "ok": true,
+        "age": 0.25973489399883426,
+        "reason": null
+      },
+      "calibration": {
+        "ok": false,
+        "age": null,
+        "reason": null
+      },
+      "execution": {
+        "ok": false,
+        "age": null,
+        "reason": "本版仅开放真实地图只读查看；导航执行尚未接入"
+      }
+    }
+  },
+  {
+    "t": 21757.872,
+    "ready": true,
+    "map": "4ab31feff8",
+    "pose_age": 0.2233827419999912,
+    "scan_age": 0.2677542389999912,
+    "checks": {
+      "bridge": {
+        "ok": true,
+        "age": 0.1824544959999912,
+        "reason": null
+      },
+      "fusion": {
+        "ok": true,
+        "age": 0.6712229349977861,
+        "reason": null
+      },
+      "odom": {
+        "ok": true,
+        "age": 0.2220449589999912,
+        "reason": null
+      },
+      "odom_tf": {
+        "ok": true,
+        "age": 0.2226469179999912,
+        "reason": null
+      },
+      "localization": {
+        "ok": true,
+        "age": -0.032701897000008806,
+        "reason": null
+      },
+      "map": {
+        "ok": true,
+        "age": null,
+        "reason": null
+      },
+      "scan": {
+        "ok": true,
+        "age": 0.2677542389999912,
+        "reason": null
+      },
+      "calibration": {
+        "ok": false,
+        "age": null,
+        "reason": null
+      },
+      "execution": {
+        "ok": false,
+        "age": null,
+        "reason": "本版仅开放真实地图只读查看；导航执行尚未接入"
+      }
+    }
+  },
+  {
+    "t": 21758.08,
+    "ready": true,
+    "map": "4ab31feff8",
+    "pose_age": 0.22978205600137241,
+    "scan_age": 0.27427878900137237,
+    "checks": {
+      "bridge": {
+        "ok": true,
+        "age": 0.1889001810013724,
+        "reason": null
+      },
+      "fusion": {
+        "ok": true,
+        "age": 0.3735239460002049,
+        "reason": null
+      },
+      "odom": {
+        "ok": true,
+        "age": 0.2284632290013724,
+        "reason": null
+      },
+      "odom_tf": {
+        "ok": true,
+        "age": 0.2290529390013724,
+        "reason": null
+      },
+      "localization": {
+        "ok": true,
+        "age": -0.026172971998627587,
+        "reason": null
+      },
+      "map": {
+        "ok": true,
+        "age": null,
+        "reason": null
+      },
+      "scan": {
+        "ok": true,
+        "age": 0.27427878900137237,
+        "reason": null
+      },
+      "calibration": {
+        "ok": false,
+        "age": null,
+        "reason": null
+      },
+      "execution": {
+        "ok": false,
+        "age": null,
+        "reason": "本版仅开放真实地图只读查看；导航执行尚未接入"
+      }
+    }
+  },
+  {
+    "t": 21758.286,
+    "ready": true,
+    "map": "4ab31feff8",
+    "pose_age": 0.23668970999935487,
+    "scan_age": 0.28117530799935486,
+    "checks": {
+      "bridge": {
+        "ok": true,
+        "age": 0.19699921199935488,
+        "reason": null
+      },
+      "fusion": {
+        "ok": true,
+        "age": 0.5812793820005027,
+        "reason": null
+      },
+      "odom": {
+        "ok": true,
+        "age": 0.2362443649993549,
+        "reason": null
+      },
+      "odom_tf": {
+        "ok": true,
+        "age": 0.23652055499935487,
+        "reason": null
+      },
+      "localization": {
+        "ok": true,
+        "age": -0.018940475000645107,
+        "reason": null
+      },
+      "map": {
+        "ok": true,
+        "age": null,
+        "reason": null
+      },
+      "scan": {
+        "ok": true,
+        "age": 0.28117530799935486,
+        "reason": null
+      },
+      "calibration": {
+        "ok": false,
+        "age": null,
+        "reason": null
+      },
+      "execution": {
+        "ok": false,
+        "age": null,
+        "reason": "本版仅开放真实地图只读查看；导航执行尚未接入"
+      }
+    }
+  },
+  {
+    "t": 21758.493,
+    "ready": true,
+    "map": "4ab31feff8",
+    "pose_age": 0.24279066699783688,
+    "scan_age": 0.2870942769978369,
+    "checks": {
+      "bridge": {
+        "ok": true,
+        "age": 0.2030771299978369,
+        "reason": null
+      },
+      "fusion": {
+        "ok": true,
+        "age": 0.29253247899760026,
+        "reason": null
+      },
+      "odom": {
+        "ok": true,
+        "age": 0.2423251989978369,
+        "reason": null
+      },
+      "odom_tf": {
+        "ok": true,
+        "age": 0.2426145129978369,
+        "reason": null
+      },
+      "localization": {
+        "ok": true,
+        "age": -0.013023840002163112,
+        "reason": null
+      },
+      "map": {
+        "ok": true,
+        "age": null,
+        "reason": null
+      },
+      "scan": {
+        "ok": true,
+        "age": 0.2870942769978369,
+        "reason": null
+      },
+      "calibration": {
+        "ok": false,
+        "age": null,
+        "reason": null
+      },
+      "execution": {
+        "ok": false,
+        "age": null,
+        "reason": "本版仅开放真实地图只读查看；导航执行尚未接入"
+      }
+    }
+  },
+  {
+    "t": 21758.7,
+    "ready": true,
+    "map": "4ab31feff8",
+    "pose_age": 0.05502032900238164,
+    "scan_age": 0.09356540100238164,
+    "checks": {
+      "bridge": {
+        "ok": true,
+        "age": 0.009694922002381645,
+        "reason": null
+      },
+      "fusion": {
+        "ok": true,
+        "age": 0.4991245450000861,
+        "reason": null
+      },
+      "odom": {
+        "ok": true,
+        "age": 0.054591025002381645,
+        "reason": null
+      },
+      "odom_tf": {
+        "ok": true,
+        "age": 0.05485088200238165,
+        "reason": null
+      },
+      "localization": {
+        "ok": true,
+        "age": -0.20654921599761836,
+        "reason": null
+      },
+      "map": {
+        "ok": true,
+        "age": null,
+        "reason": null
+      },
+      "scan": {
+        "ok": true,
+        "age": 0.09356540100238164,
+        "reason": null
+      },
+      "calibration": {
+        "ok": false,
+        "age": null,
+        "reason": null
+      },
+      "execution": {
+        "ok": false,
+        "age": null,
+        "reason": "本版仅开放真实地图只读查看；导航执行尚未接入"
+      }
+    }
+  },
+  {
+    "t": 21758.91,
+    "ready": true,
+    "map": "4ab31feff8",
+    "pose_age": 0.06275625800017871,
+    "scan_age": 0.10136343500017872,
+    "checks": {
+      "bridge": {
+        "ok": true,
+        "age": 0.017302819000178715,
+        "reason": null
+      },
+      "fusion": {
+        "ok": true,
+        "age": 0.20608693300164305,
+        "reason": null
+      },
+      "odom": {
+        "ok": true,
+        "age": 0.06231441300017872,
+        "reason": null
+      },
+      "odom_tf": {
+        "ok": true,
+        "age": 0.06258681100017871,
+        "reason": null
+      },
+      "localization": {
+        "ok": true,
+        "age": -0.19875176599982128,
+        "reason": null
+      },
+      "map": {
+        "ok": true,
+        "age": null,
+        "reason": null
+      },
+      "scan": {
+        "ok": true,
+        "age": 0.10136343500017872,
+        "reason": null
+      },
+      "calibration": {
+        "ok": false,
+        "age": null,
+        "reason": null
+      },
+      "execution": {
+        "ok": false,
+        "age": null,
+        "reason": "本版仅开放真实地图只读查看；导航执行尚未接入"
+      }
+    }
+  },
+  {
+    "t": 21759.117,
+    "ready": true,
+    "map": "4ab31feff8",
+    "pose_age": 0.06672294599935696,
+    "scan_age": 0.11107811699935696,
+    "checks": {
+      "bridge": {
+        "ok": true,
+        "age": 0.026917245999356965,
+        "reason": null
+      },
+      "fusion": {
+        "ok": true,
+        "age": 0.4157762870017905,
+        "reason": null
+      },
+      "odom": {
+        "ok": true,
+        "age": 0.06624347799935697,
+        "reason": null
+      },
+      "odom_tf": {
+        "ok": true,
+        "age": 0.06655262399935696,
+        "reason": null
+      },
+      "localization": {
+        "ok": true,
+        "age": -0.18903883400064303,
+        "reason": null
+      },
+      "map": {
+        "ok": true,
+        "age": null,
+        "reason": null
+      },
+      "scan": {
+        "ok": true,
+        "age": 0.11107811699935696,
+        "reason": null
+      },
+      "calibration": {
+        "ok": false,
+        "age": null,
+        "reason": null
+      },
+      "execution": {
+        "ok": false,
+        "age": null,
+        "reason": "本版仅开放真实地图只读查看；导航执行尚未接入"
+      }
+    }
+  },
+  {
+    "t": 21759.325,
+    "ready": true,
+    "map": "4ab31feff8",
+    "pose_age": 0.069812068002582,
+    "scan_age": 0.11843291700258199,
+    "checks": {
+      "bridge": {
+        "ok": true,
+        "age": 0.033393846002581995,
+        "reason": null
+      },
+      "fusion": {
+        "ok": true,
+        "age": 0.10482367900112877,
+        "reason": null
+      },
+      "odom": {
+        "ok": true,
+        "age": 0.068597068002582,
+        "reason": null
+      },
+      "odom_tf": {
+        "ok": true,
+        "age": 0.06907595200258199,
+        "reason": null
+      },
+      "localization": {
+        "ok": true,
+        "age": -0.182012135997418,
+        "reason": null
+      },
+      "map": {
+        "ok": true,
+        "age": null,
+        "reason": null
+      },
+      "scan": {
+        "ok": true,
+        "age": 0.11843291700258199,
+        "reason": null
+      },
+      "calibration": {
+        "ok": false,
+        "age": null,
+        "reason": null
+      },
+      "execution": {
+        "ok": false,
+        "age": null,
+        "reason": "本版仅开放真实地图只读查看；导航执行尚未接入"
+      }
+    }
+  },
+  {
+    "t": 21759.532,
+    "ready": true,
+    "map": "4ab31feff8",
+    "pose_age": 0.07840106700162248,
+    "scan_age": 0.12699296200162247,
+    "checks": {
+      "bridge": {
+        "ok": true,
+        "age": 0.04167428200162249,
+        "reason": null
+      },
+      "fusion": {
+        "ok": true,
+        "age": 0.31326391200127546,
+        "reason": null
+      },
+      "odom": {
+        "ok": true,
+        "age": 0.07704170200162248,
+        "reason": null
+      },
+      "odom_tf": {
+        "ok": true,
+        "age": 0.07770374000162249,
+        "reason": null
+      },
+      "localization": {
+        "ok": true,
+        "age": -0.1734555909983775,
+        "reason": null
+      },
+      "map": {
+        "ok": true,
+        "age": null,
+        "reason": null
+      },
+      "scan": {
+        "ok": true,
+        "age": 0.12699296200162247,
+        "reason": null
+      },
+      "calibration": {
+        "ok": false,
+        "age": null,
+        "reason": null
+      },
+      "execution": {
+        "ok": false,
+        "age": null,
+        "reason": "本版仅开放真实地图只读查看；导航执行尚未接入"
+      }
+    }
+  },
+  {
+    "t": 21759.743,
+    "ready": true,
+    "map": "4ab31feff8",
+    "pose_age": 0.08452827500073554,
+    "scan_age": 0.13307226600073552,
+    "checks": {
+      "bridge": {
+        "ok": true,
+        "age": 0.04896574300073553,
+        "reason": null
+      },
+      "fusion": {
+        "ok": true,
+        "age": 0.5201835059997393,
+        "reason": null
+      },
+      "odom": {
+        "ok": true,
+        "age": 0.08406280700073553,
+        "reason": null
+      },
+      "odom_tf": {
+        "ok": true,
+        "age": 0.08435387100073552,
+        "reason": null
+      },
+      "localization": {
+        "ok": true,
+        "age": -0.16704730999926448,
+        "reason": null
+      },
+      "map": {
+        "ok": true,
+        "age": null,
+        "reason": null
+      },
+      "scan": {
+        "ok": true,
+        "age": 0.13307226600073552,
+        "reason": null
+      },
+      "calibration": {
+        "ok": false,
+        "age": null,
+        "reason": null
+      },
+      "execution": {
+        "ok": false,
+        "age": null,
+        "reason": "本版仅开放真实地图只读查看；导航执行尚未接入"
+      }
+    }
+  },
+  {
+    "t": 21759.953,
+    "ready": true,
+    "map": "4ab31feff8",
+    "pose_age": 0.10511416300137494,
+    "scan_age": 0.14357454900137495,
+    "checks": {
+      "bridge": {
+        "ok": true,
+        "age": 0.059482526001374936,
+        "reason": null
+      },
+      "fusion": {
+        "ok": true,
+        "age": 0.24776151600235607,
+        "reason": null
+      },
+      "odom": {
+        "ok": true,
+        "age": 0.10467931800137494,
+        "reason": null
+      },
+      "odom_tf": {
+        "ok": true,
+        "age": 0.10494588300137495,
+        "reason": null
+      },
+      "localization": {
+        "ok": true,
+        "age": -0.15654035999862506,
+        "reason": null
+      },
+      "map": {
+        "ok": true,
+        "age": null,
+        "reason": null
+      },
+      "scan": {
+        "ok": true,
+        "age": 0.14357454900137495,
+        "reason": null
+      },
+      "calibration": {
+        "ok": false,
+        "age": null,
+        "reason": null
+      },
+      "execution": {
+        "ok": false,
+        "age": null,
+        "reason": "本版仅开放真实地图只读查看；导航执行尚未接入"
+      }
+    }
+  },
+  {
+    "t": 21760.161,
+    "ready": true,
+    "map": "4ab31feff8",
+    "pose_age": 0.10505670900042768,
+    "scan_age": 0.15359893400042768,
+    "checks": {
+      "bridge": {
+        "ok": true,
+        "age": 0.06946384500042768,
+        "reason": null
+      },
+      "fusion": {
+        "ok": true,
+        "age": 0.45783235400085687,
+        "reason": null
+      },
+      "odom": {
+        "ok": true,
+        "age": 0.10459036500042768,
+        "reason": null
+      },
+      "odom_tf": {
+        "ok": true,
+        "age": 0.10488959500042769,
+        "reason": null
+      },
+      "localization": {
+        "ok": true,
+        "age": -0.1465153919995723,
+        "reason": null
+      },
+      "map": {
+        "ok": true,
+        "age": null,
+        "reason": null
+      },
+      "scan": {
+        "ok": true,
+        "age": 0.15359893400042768,
+        "reason": null
+      },
+      "calibration": {
+        "ok": false,
+        "age": null,
+        "reason": null
+      },
+      "execution": {
+        "ok": false,
+        "age": null,
+        "reason": "本版仅开放真实地图只读查看；导航执行尚未接入"
+      }
+    }
+  },
+  {
+    "t": 21760.37,
+    "ready": true,
+    "map": "4ab31feff8",
+    "pose_age": 0.12367543900069505,
+    "scan_age": 0.16218849100069505,
+    "checks": {
+      "bridge": {
+        "ok": true,
+        "age": 0.07810038100069505,
+        "reason": null
+      },
+      "fusion": {
+        "ok": true,
+        "age": 0.16766160499901162,
+        "reason": null
+      },
+      "odom": {
+        "ok": true,
+        "age": 0.12320967900069504,
+        "reason": null
+      },
+      "odom_tf": {
+        "ok": true,
+        "age": 0.12350074300069505,
+        "reason": null
+      },
+      "localization": {
+        "ok": true,
+        "age": -0.03786603799930495,
+        "reason": null
+      },
+      "map": {
+        "ok": true,
+        "age": null,
+        "reason": null
+      },
+      "scan": {
+        "ok": true,
+        "age": 0.16218849100069505,
+        "reason": null
+      },
+      "calibration": {
+        "ok": false,
+        "age": null,
+        "reason": null
+      },
+      "execution": {
+        "ok": false,
+        "age": null,
+        "reason": "本版仅开放真实地图只读查看；导航执行尚未接入"
+      }
+    }
+  },
+  {
+    "t": 21760.577,
+    "ready": true,
+    "map": "4ab31feff8",
+    "pose_age": 0.12397000700023497,
+    "scan_age": 0.17041561600023497,
+    "checks": {
+      "bridge": {
+        "ok": true,
+        "age": 0.08648960400023498,
+        "reason": null
+      },
+      "fusion": {
+        "ok": true,
+        "age": 0.37603535399830434,
+        "reason": null
+      },
+      "odom": {
+        "ok": true,
+        "age": 0.12349987200023498,
+        "reason": null
+      },
+      "odom_tf": {
+        "ok": true,
+        "age": 0.12379676800023498,
+        "reason": null
+      },
+      "localization": {
+        "ok": true,
+        "age": -0.129700458999765,
+        "reason": null
+      },
+      "map": {
+        "ok": true,
+        "age": null,
+        "reason": null
+      },
+      "scan": {
+        "ok": true,
+        "age": 0.17041561600023497,
+        "reason": null
+      },
+      "calibration": {
+        "ok": false,
+        "age": null,
+        "reason": null
+      },
+      "execution": {
+        "ok": false,
+        "age": null,
+        "reason": "本版仅开放真实地图只读查看；导航执行尚未接入"
+      }
+    }
+  },
+  {
+    "t": 21760.784,
+    "ready": true,
+    "map": "4ab31feff8",
+    "pose_age": 0.1298636060014646,
+    "scan_age": 0.27838070800146464,
+    "checks": {
+      "bridge": {
+        "ok": true,
+        "age": 0.0943261540014646,
+        "reason": null
+      },
+      "fusion": {
+        "ok": true,
+        "age": 0.5838377719992422,
+        "reason": null
+      },
+      "odom": {
+        "ok": true,
+        "age": 0.1294389680014646,
+        "reason": null
+      },
+      "odom_tf": {
+        "ok": true,
+        "age": 0.1296999920014646,
+        "reason": null
+      },
+      "localization": {
+        "ok": true,
+        "age": -0.0217307009985354,
+        "reason": null
+      },
+      "map": {
+        "ok": true,
+        "age": null,
+        "reason": null
+      },
+      "scan": {
+        "ok": true,
+        "age": 0.27838070800146464,
+        "reason": null
+      },
+      "calibration": {
+        "ok": false,
+        "age": null,
+        "reason": null
+      },
+      "execution": {
+        "ok": false,
+        "age": null,
+        "reason": "本版仅开放真实地图只读查看；导航执行尚未接入"
+      }
+    }
+  },
+  {
+    "t": 21760.993,
+    "ready": true,
+    "map": "4ab31feff8",
+    "pose_age": 0.13698095399700677,
+    "scan_age": 0.2855232159970068,
+    "checks": {
+      "bridge": {
+        "ok": true,
+        "age": 0.09987269199700677,
+        "reason": null
+      },
+      "fusion": {
+        "ok": true,
+        "age": 0.28848766800001613,
+        "reason": null
+      },
+      "odom": {
+        "ok": true,
+        "age": 0.13569158399700676,
+        "reason": null
+      },
+      "odom_tf": {
+        "ok": true,
+        "age": 0.13629120999700678,
+        "reason": null
+      },
+      "localization": {
+        "ok": true,
+        "age": -0.014923003002993235,
+        "reason": null
+      },
+      "map": {
+        "ok": true,
+        "age": null,
+        "reason": null
+      },
+      "scan": {
+        "ok": true,
+        "age": 0.2855232159970068,
+        "reason": null
+      },
+      "calibration": {
+        "ok": false,
+        "age": null,
+        "reason": null
+      },
+      "execution": {
+        "ok": false,
+        "age": null,
+        "reason": "本版仅开放真实地图只读查看；导航执行尚未接入"
+      }
+    }
+  },
+  {
+    "t": 21761.2,
+    "ready": true,
+    "map": "4ab31feff8",
+    "pose_age": 0.14509981800044586,
+    "scan_age": 0.19353298300044586,
+    "checks": {
+      "bridge": {
+        "ok": true,
+        "age": 0.10956674000044586,
+        "reason": null
+      },
+      "fusion": {
+        "ok": true,
+        "age": 0.49748612900293665,
+        "reason": null
+      },
+      "odom": {
+        "ok": true,
+        "age": 0.14469297100044587,
+        "reason": null
+      },
+      "odom_tf": {
+        "ok": true,
+        "age": 0.14492278900044586,
+        "reason": null
+      },
+      "localization": {
+        "ok": true,
+        "age": -0.10658805099955415,
+        "reason": null
+      },
+      "map": {
+        "ok": true,
+        "age": null,
+        "reason": null
+      },
+      "scan": {
+        "ok": true,
+        "age": 0.19353298300044586,
+        "reason": null
+      },
+      "calibration": {
+        "ok": false,
+        "age": null,
+        "reason": null
+      },
+      "execution": {
+        "ok": false,
+        "age": null,
+        "reason": "本版仅开放真实地图只读查看；导航执行尚未接入"
+      }
+    }
+  },
+  {
+    "t": 21761.408,
+    "ready": true,
+    "map": "4ab31feff8",
+    "pose_age": 0.1532665099984138,
+    "scan_age": 0.2020746539984138,
+    "checks": {
+      "bridge": {
+        "ok": true,
+        "age": 0.11647818499841378,
+        "reason": null
+      },
+      "fusion": {
+        "ok": true,
+        "age": 0.20296662199689308,
+        "reason": null
+      },
+      "odom": {
+        "ok": true,
+        "age": 0.15203867699841378,
+        "reason": null
+      },
+      "odom_tf": {
+        "ok": true,
+        "age": 0.15256334999841378,
+        "reason": null
+      },
+      "localization": {
+        "ok": true,
+        "age": -0.09837769000158622,
+        "reason": null
+      },
+      "map": {
+        "ok": true,
+        "age": null,
+        "reason": null
+      },
+      "scan": {
+        "ok": true,
+        "age": 0.2020746539984138,
+        "reason": null
+      },
+      "calibration": {
+        "ok": false,
+        "age": null,
+        "reason": null
+      },
+      "execution": {
+        "ok": false,
+        "age": null,
+        "reason": "本版仅开放真实地图只读查看；导航执行尚未接入"
+      }
+    }
+  },
+  {
+    "t": 21761.616,
+    "ready": true,
+    "map": "4ab31feff8",
+    "pose_age": 0.17626024099722554,
+    "scan_age": 0.21059399299722553,
+    "checks": {
+      "bridge": {
+        "ok": true,
+        "age": 0.12514680799722555,
+        "reason": null
+      },
+      "fusion": {
+        "ok": true,
+        "age": 0.41169910799726495,
+        "reason": null
+      },
+      "odom": {
+        "ok": true,
+        "age": 0.17489445899722555,
+        "reason": null
+      },
+      "odom_tf": {
+        "ok": true,
+        "age": 0.17555124699722555,
+        "reason": null
+      },
+      "localization": {
+        "ok": true,
+        "age": -0.08986243400277444,
+        "reason": null
+      },
+      "map": {
+        "ok": true,
+        "age": null,
+        "reason": null
+      },
+      "scan": {
+        "ok": true,
+        "age": 0.21059399299722553,
+        "reason": null
+      },
+      "calibration": {
+        "ok": false,
+        "age": null,
+        "reason": null
+      },
+      "execution": {
+        "ok": false,
+        "age": null,
+        "reason": "本版仅开放真实地图只读查看；导航执行尚未接入"
+      }
+    }
+  },
+  {
+    "t": 21761.822,
+    "ready": true,
+    "map": "4ab31feff8",
+    "pose_age": 0.1733408570000588,
+    "scan_age": 0.21755472400005882,
+    "checks": {
+      "bridge": {
+        "ok": true,
+        "age": 0.1320632110000588,
+        "reason": null
+      },
+      "fusion": {
+        "ok": true,
+        "age": 0.6187764999995125,
+        "reason": null
+      },
+      "odom": {
+        "ok": true,
+        "age": 0.1719584510000588,
+        "reason": null
+      },
+      "odom_tf": {
+        "ok": true,
+        "age": 0.1726522790000588,
+        "reason": null
+      },
+      "localization": {
+        "ok": true,
+        "age": -0.0828947039999412,
+        "reason": null
+      },
+      "map": {
+        "ok": true,
+        "age": null,
+        "reason": null
+      },
+      "scan": {
+        "ok": true,
+        "age": 0.21755472400005882,
+        "reason": null
+      },
+      "calibration": {
+        "ok": false,
+        "age": null,
+        "reason": null
+      },
+      "execution": {
+        "ok": false,
+        "age": null,
+        "reason": "本版仅开放真实地图只读查看；导航执行尚未接入"
+      }
+    }
+  }
+]

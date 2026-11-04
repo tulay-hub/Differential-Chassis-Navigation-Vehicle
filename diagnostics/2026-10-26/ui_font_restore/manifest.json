@@ -1,0 +1,25 @@
+{
+  "file": "web/style.css",
+  "expected": "48e74c0a8c8008f7b899477920dc48e59b1710a42b9d6e448ae2ef56ce14e85e",
+  "updated": "3c31a69c4b5d1a5fcee69342e43cfea2d7f4d381e620ff7c017114657a8b5d40",
+  "restored_selectors": [
+    ".connection-strip",
+    ".connection-strip b",
+    ".diagnostic-grid strong",
+    ".health",
+    ".health b",
+    ".health>span",
+    ".map-bottom",
+    ".map-legend",
+    ".map-status",
+    ".metrics b",
+    ".metrics em",
+    ".metrics small",
+    ".telemetry article>span",
+    ".telemetry article>span b",
+    ".telemetry em",
+    ".telemetry small",
+    ".telemetry strong"
+  ],
+  "original_font_stack": "ui-monospace, \"SFMono-Regular\", Consolas, monospace"
+}

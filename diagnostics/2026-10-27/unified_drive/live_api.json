@@ -1,0 +1,135 @@
+{
+  "authenticated_api_verified": true,
+  "base_url": "http://10.10.24.178:8080",
+  "catalog_count": 1,
+  "mapping": {
+    "running": true,
+    "data_ready": false,
+    "reasons": [
+      "编码器/IMU 融合未就绪",
+      "轮径/轮距落地标定未就绪",
+      "本版仅开放真实地图只读查看；导航执行尚未接入"
+    ],
+    "managed_start": false
+  },
+  "pointcloud": {
+    "generated_mono_s": 2987.13765832,
+    "frame_id": "base_footprint",
+    "age_s": 0.5373320840003544,
+    "sources": [
+      "/points_merged"
+    ],
+    "outline": {
+      "frame_id": "base_footprint",
+      "topic": "/chassis/outline",
+      "length_m": 0.67836465,
+      "width_m": 0.54,
+      "center_x_m": -0.014182325,
+      "center_y_m": 0.0,
+      "z_m": 0.025,
+      "line_width_m": 0.015,
+      "color_rgba": [
+        0.65,
+        1.0,
+        0.35,
+        1.0
+      ],
+      "source": "CAD base_link.STL lower chassis z<=0.5m plus wheel assemblies; base_footprint frame, not a physical survey",
+      "mesh_sha256": "7dc4b332175273c4374d91fb057028bbb732c19f6e805f2040dfafbbe27134fe"
+    },
+    "available": true,
+    "decimated": true
+  },
+  "documented_paths_verified": [
+    "/api/v1/maps",
+    "/api/v1/maps/{map_id}/edits",
+    "/api/v1/navigation/pointcloud",
+    "/api/v1/waypoints",
+    "/api/v1/tasks"
+  ],
+  "status_samples": [
+    {
+      "bridge_age_s": 0.1825040829999125,
+      "data_ready": false,
+      "map_received": true,
+      "pose_received": false
+    },
+    {
+      "bridge_age_s": 0.11421131999986756,
+      "data_ready": false,
+      "map_received": true,
+      "pose_received": false
+    },
+    {
+      "bridge_age_s": 0.18501528400020106,
+      "data_ready": false,
+      "map_received": true,
+      "pose_received": false
+    },
+    {
+      "bridge_age_s": 0.03464030899976933,
+      "data_ready": false,
+      "map_received": true,
+      "pose_received": false
+    },
+    {
+      "bridge_age_s": 0.1727238070002386,
+      "data_ready": false,
+      "map_received": true,
+      "pose_received": false
+    },
+    {
+      "bridge_age_s": 0.15601949299980333,
+      "data_ready": false,
+      "map_received": true,
+      "pose_received": false
+    },
+    {
+      "bridge_age_s": 0.046532793999631394,
+      "data_ready": false,
+      "map_received": true,
+      "pose_received": false
+    },
+    {
+      "bridge_age_s": 0.14122935299974415,
+      "data_ready": false,
+      "map_received": true,
+      "pose_received": false
+    },
+    {
+      "bridge_age_s": 0.20143989000007423,
+      "data_ready": false,
+      "map_received": true,
+      "pose_received": false
+    },
+    {
+      "bridge_age_s": 0.0305838849999418,
+      "data_ready": false,
+      "map_received": true,
+      "pose_received": false
+    },
+    {
+      "bridge_age_s": 0.12983035700017354,
+      "data_ready": false,
+      "map_received": true,
+      "pose_received": false
+    },
+    {
+      "bridge_age_s": 0.04454745600014576,
+      "data_ready": false,
+      "map_received": true,
+      "pose_received": false
+    }
+  ],
+  "base": {
+    "state": "DISABLED",
+    "owner": null,
+    "physical_target_rpm": [
+      0.0,
+      -0.0
+    ],
+    "process_id": 4061
+  },
+  "map_writes_sent": false,
+  "motion_commands_sent": false
+}

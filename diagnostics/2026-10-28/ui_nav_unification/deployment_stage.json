@@ -1,0 +1,8 @@
+{
+  "stage": "/home/norco/car_controller/logs/ui_workspace_deploy_retry_20261029T112057",
+  "bundle_sha256": "71ba21344384575223d1a9baf2b4044218c49686c95cc4ea2fd27918432315cd",
+  "script_sha256": "544fa7a34014bf9691921106a6f3e13c29b69409a5ce1a16c5c0f547b25506b5",
+  "remote_transfer_hashes_match": true,
+  "attempt": 2,
+  "apply_started": false
+}

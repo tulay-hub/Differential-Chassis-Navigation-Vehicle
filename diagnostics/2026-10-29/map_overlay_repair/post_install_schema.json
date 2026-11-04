@@ -1,0 +1,76 @@
+{
+  "schema_initialized": true,
+  "existing_tables_unchanged": true,
+  "database": {
+    "map_archives": {
+      "columns": [
+        "map_id",
+        "archived_at"
+      ],
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "maps": {
+      "columns": [
+        "id",
+        "name",
+        "revision",
+        "created",
+        "updated",
+        "request_id"
+      ],
+      "count": 5,
+      "sha256": "c616973ca7fc3056da1482e0a4941401aaedba97b871268b0336c99604b99b8e"
+    },
+    "tasks": {
+      "columns": [
+        "id",
+        "map_id",
+        "name",
+        "points",
+        "loops",
+        "map_revision",
+        "archived"
+      ],
+      "count": 2,
+      "sha256": "5d83b69ca86fc959ad8638ba9ab83c15903ccef9d79cae94c3a6b3a9195fee10"
+    },
+    "versions": {
+      "columns": [
+        "map_id",
+        "revision",
+        "meta",
+        "png",
+        "pixels"
+      ],
+      "count": 5,
+      "sha256": "d16dcb43244ea3f2ffbdf91323a47bfe3f6a54df3670cb03f89fd87011e9fcf4"
+    },
+    "waypoints": {
+      "columns": [
+        "id",
+        "map_id",
+        "name",
+        "x",
+        "y",
+        "yaw",
+        "kind",
+        "archived"
+      ],
+      "count": 3,
+      "sha256": "9846a7e73a477fd533836b5b41492e49e0770b174fb6c1cec0100a561c899765"
+    }
+  },
+  "workspace_read_scope": "backend adapter with actual production data",
+  "reads": {
+    "/api/v1/maps": {
+      "adapter_status": 200,
+      "map_count": 5
+    },
+    "/api/v1/maps/archived": {
+      "adapter_status": 200,
+      "map_count": 0
+    }
+  },
+  "motion_commands_sent": false
+}

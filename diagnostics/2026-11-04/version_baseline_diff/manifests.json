@@ -1,0 +1,740 @@
+{
+  "local": {
+    "car_base/h7_gateway_runtime.py": {
+      "sha256": "bce21bfccd715c406decf9713c8a3d31fb2bb92a340b44c58ce38fbb1ce70f26",
+      "size": 38276
+    },
+    "car_base/cli.py": {
+      "sha256": "e5147b15979af449ce63374898e4cbfcc8ca2c58e629294ae87f2b50606f9392",
+      "size": 20686
+    },
+    "car_base/ipc.py": {
+      "sha256": "deea818534c402c00388fa65725537afebff6c8e20266a42d5cd05a3f2a87f30",
+      "size": 11730
+    },
+    "car_base/controller.py": {
+      "sha256": "59e9d82378ebe814683cdc82f68329aeb46f0fa41d5819a7bf9a9072d2fc1ede",
+      "size": 19192
+    },
+    "car_base/network_status.py": {
+      "sha256": "b7f4b1e87661d8a9652cee013f9da6f7d053cabdaaf6bb5e8645ba226aca940f",
+      "size": 10297
+    },
+    "car_base/h7_gateway_core.py": {
+      "sha256": "e195e8aa8861dbf5d13df9a294fb25f1b367a35340df8d7d1f385573d45cc691",
+      "size": 17076
+    },
+    "car_base/h7_process_manager.py": {
+      "sha256": "7a8ed45dd1a1c019875ea28f6f935168cd399df4eacb96a1d2870132bea9bea7",
+      "size": 2797
+    },
+    "car_base/model.py": {
+      "sha256": "ee386f652606125bab734882a7f82fb089d075623c2b5476cc728379fe795993",
+      "size": 6068
+    },
+    "car_base/web_server.py": {
+      "sha256": "c6d0e6e5faa93c3d31358814a7ef053b656b6b2244c03f009938accbd1df9d1c",
+      "size": 62908
+    },
+    "car_base/h7_gateway_socket.py": {
+      "sha256": "9ab495671b233ad2a0c6a06d083e81a612f2bdfc0896a2f59ab01d0167170f42",
+      "size": 3062
+    },
+    "car_base/h7_motion_interlock.py": {
+      "sha256": "ec40e271e5f97e5819e2a108e5011e583b25ca7f083d7f21c6fa1e106393678f",
+      "size": 5614
+    },
+    "car_base/h7_system_services.py": {
+      "sha256": "3aba68de4549f04349dd112c8258219c5a7e7a3aa15bd8553086e9f5027f01b5",
+      "size": 1259
+    },
+    "car_base/route_goal.py": {
+      "sha256": "9de651a7a2d2b39dd9e03758af7e149a0a9af4b0494065809d8c6ee9599a2dfa",
+      "size": 3913
+    },
+    "car_base/api_client.py": {
+      "sha256": "5411440d1504af19d4dc89223b2c0dd235cb2686227f59a9fc5be648a82ddd49",
+      "size": 4085
+    },
+    "car_base/operator.py": {
+      "sha256": "2712f6f8d87d59f2e856cd7a3c7bd42c93b0100e0db3951d174fa81d77bd214e",
+      "size": 7069
+    },
+    "car_base/h7_ros_adapter.py": {
+      "sha256": "927e3aaf6f23e7b77ad7359fb81de5fe1d5ff66e38fca7b79d5e57f449971d0f",
+      "size": 11225
+    },
+    "car_base/api_contract.py": {
+      "sha256": "68f0fc911d742748ebf6d0e1ef897a1222bc7557c7c708e3ea255ee4f383afdb",
+      "size": 26718
+    },
+    "car_base/ros_bridge.py": {
+      "sha256": "e1c49e8e049fbff55e7d85c3d1c99012ee4273271b164112bccb02b08591826c",
+      "size": 8867
+    },
+    "car_base/transport.py": {
+      "sha256": "358a426fa3789a4b3ac6fd374be33d5872a1e30b29627550ace43621ad1a6baa",
+      "size": 5282
+    },
+    "car_base/lidar_frames.py": {
+      "sha256": "3f06168528e91e718489570cabf604a2dc82f1c9ab9c0c26e932921f84a071ee",
+      "size": 4192
+    },
+    "car_base/point_goal.py": {
+      "sha256": "1b442ec58189bf5cde893207d0079c21f511afd19f66d8b426174653b422b765",
+      "size": 12194
+    },
+    "car_base/mapping_capture.py": {
+      "sha256": "724a3c42ecd8599ed0a60f57fdf41735b25fc075b7236009337450b3660687ec",
+      "size": 3288
+    },
+    "car_base/map_store.py": {
+      "sha256": "bc180d71041a1df8e273c99a3332773dd95789a4526b7dd4e7f9222fbd7a04b6",
+      "size": 30749
+    },
+    "car_base/task_steps.py": {
+      "sha256": "f0d13256b9216fb2a20ccad2303195049122846b9d3129ee3f233506669c1f22",
+      "size": 1219
+    },
+    "car_base/h7_gateway_client.py": {
+      "sha256": "b0c1295563029cf66552de298f346159e5af15d1261df7a91f839b42e75c158c",
+      "size": 1789
+    },
+    "car_base/__init__.py": {
+      "sha256": "a78432708a58c3b5a30187c340a55b022865c5b87ee42ab10e209515dbc691a5",
+      "size": 84
+    },
+    "car_base/ros_map_import.py": {
+      "sha256": "8d3cba817751f7a7c314e18e5236dc7e9ff96441d78b4eef79d03ec689769352",
+      "size": 6180
+    },
+    "car_base/hardware.py": {
+      "sha256": "cffd7880694a0db8da661eaec9bc375850016377564f3435022107ebd17df270",
+      "size": 6154
+    },
+    "car_base/wifi.py": {
+      "sha256": "58a71ce55186fb81148c7f5b8b7ff96ecc5bcd21d51cd1ef6c042800fac9f68a",
+      "size": 3644
+    },
+    "car_base/launcher.py": {
+      "sha256": "735bc10c8e612e4aec4d4c10e86ec183d21ab5a2c188a0fc66adc91c3b39c03f",
+      "size": 4159
+    },
+    "car_base/navigation_data.py": {
+      "sha256": "088a9bdb2047e2d67a63e0e0d167d388a78d0630526e4a5f0d91899418beb76c",
+      "size": 13369
+    },
+    "web/map_manager.js": {
+      "sha256": "43b3c7de6e41dfda7d3ac75471f5f0641bbc8cca8463df294cc96b1401623005",
+      "size": 46956
+    },
+    "web/telemetry.js": {
+      "sha256": "318600bbee3d5bbe262e4e3fd7624b9c929bd2b19936eec5d02c27d1bb5931ff",
+      "size": 3635
+    },
+    "web/style.css": {
+      "sha256": "4b0d01095c3729eaa6be9c474a894536fac7cbb583a9ca8682c60f5cf109e4b4",
+      "size": 83017
+    },
+    "web/index.html": {
+      "sha256": "5351b08a6e2d13e4b647c78509b90f9c8f5b3bfc1dd08156d7bc18a2d46b675b",
+      "size": 42555
+    },
+    "web/navigation.js": {
+      "sha256": "5f604bfce30386c5d62f2fe907f41a0f03dceba495fea512b654512b45be6afe",
+      "size": 28023
+    },
+    "web/h7_gateway_ui.js": {
+      "sha256": "a70c68a56532e35d8c56fced61e26d81c0e8954fb0978c00a1abc34d273585d8",
+      "size": 22590
+    },
+    "web/console.js": {
+      "sha256": "1bafd670277518e38a1ab3f9af4895384a4fa294aba9af73d8578d95fa92f4e9",
+      "size": 9049
+    },
+    "web/app.js": {
+      "sha256": "cc7a92348b414e00eb17740baac2725f02fa39ebd29a5607c70152f734b0f176",
+      "size": 66403
+    },
+    "web/task_log.js": {
+      "sha256": "d6256ee8b79bfd3d8b39093c2c29db9b3ba17d34599d585e23cedc17808db41f",
+      "size": 7625
+    },
+    "config/ros2_bridge.yaml": {
+      "sha256": "37c2085b5597549222b054e48e8bd55f8c854fe0818c00d4c88f134adb60ef34",
+      "size": 100
+    },
+    "config/base_controller.json": {
+      "sha256": "b0c87d7ddded1cae7a81e95d5919f342c2a293449644d5615a5dce802d7e856b",
+      "size": 1523
+    },
+    "config/navigation_view.json": {
+      "sha256": "082dbf508ebf2c2b27fb3749d55bbea3bf880eecda66db2d830fcc2dc2632e4d",
+      "size": 493
+    },
+    "config/wheel_mapping.json": {
+      "sha256": "34e8c9b514c8d080d6d08e56626f6b396ba70d4540d80e8ec6e2bcc37499641d",
+      "size": 1378
+    },
+    "config/lidar_fastdds.xml": {
+      "sha256": "0086d2b250ccb2887ef0a8dbdcea215de9cf98efde0b5b0f69ace0f26cb136f6",
+      "size": 1166
+    },
+    "config/lidar_frames_v3.json": {
+      "sha256": "061bf2f2ce86280b3159b6cc041aceab4b801434740be30d3b9b35c9bb0c1155",
+      "size": 242
+    },
+    "config/chassis_outline.json": {
+      "sha256": "337d32f646ac64cbe382fb09fa56d2a6ec34fa703c500fb859693ea3cefe8c0a",
+      "size": 450
+    },
+    "config/web_maps.json": {
+      "sha256": "68484c97d419f6926d30728175c55cacb5f833e328ffff10730bd135f240e484",
+      "size": 60
+    },
+    "config/web_network.json": {
+      "sha256": "64a5d6dcc9a99deb97886748b4588069a0e4d9091b56dd5b45c5776ffb3452e4",
+      "size": 437
+    },
+    "config/navigation_position_only.xml": {
+      "sha256": "b0f78cc728e7403f7a4b9d928b37d3547ed65bf5299783341a6a96c8fe0eb9a3",
+      "size": 425
+    },
+    "config/web_motion.json": {
+      "sha256": "6221b6a116d71cb6a94153aa630d9f3da19e96eede5035c724e26d296a3f8551",
+      "size": 532
+    },
+    "scripts/h7_gateway_process.sh": {
+      "sha256": "f30cf6e5b08b8afd496cd13fbd1a5adbc1ddbff9d2fe304c1844cd527f082a2e",
+      "size": 1513
+    },
+    "scripts/setup_car_web_auth.py": {
+      "sha256": "038a6bd839a05d5ddefce0f34b9f6eee6e3a94b047c37e09de8a152e78be6b64",
+      "size": 1884
+    },
+    "scripts/start_robot_description.sh": {
+      "sha256": "237c68a21818763a1f4f2b0b82409a36c7f0438c4b80c5565aaf822cd7404c61",
+      "size": 888
+    },
+    "scripts/car_base_controller.py": {
+      "sha256": "accc5ab38256d14df58b998136db3b969d9d40c54598667f829856a6b4e6a295",
+      "size": 459
+    },
+    "scripts/navigation_view_bridge.py": {
+      "sha256": "210e93b108bf2883398e7e901d134ff9a5c9b94bf4c8545a19029d09780b6c9d",
+      "size": 16462
+    },
+    "scripts/chassis_outline.py": {
+      "sha256": "78e19f79174c49a61a8e2a56452a26eecd6d74f99f2ec2b3e930d1a08c857af8",
+      "size": 2218
+    },
+    "scripts/car_base_ros2.py": {
+      "sha256": "621959b99f73781a3f0332464831c42eb982093bbe3219b7f9851cbd1fc89b21",
+      "size": 375
+    },
+    "scripts/ensure_base_service.py": {
+      "sha256": "3f9ddc97f0de13e51a4e1702d95cc09c78e70e9d62ad591fbc871dbf33dbacb7",
+      "size": 4661
+    },
+    "scripts/zlac_wheel_control.py": {
+      "sha256": "67e770d0ff38ba8dc930c5a26d2055e5bded6f711ffe17b65dc8c8ebfe2b3cae",
+      "size": 11728
+    },
+    "scripts/car_base_web.py": {
+      "sha256": "9f853b8064ba781068f85b01cccefc04a7105082ec742fc3e86df2b08f7ebf24",
+      "size": 196
+    },
+    "scripts/prepare_lidar_views.py": {
+      "sha256": "ae5d939d86acb2232a989ca099359cdc295dce2cb28ab4ce8c2d34b9c3f4e80f",
+      "size": 5167
+    },
+    "scripts/navigation_preflight.py": {
+      "sha256": "831fd7f3f2b86f086e909ad9feea8e4dbb75af75a6d76f2a0c707a5f82a40187",
+      "size": 9250
+    },
+    "scripts/start_lidar_view.sh": {
+      "sha256": "b7fac927d2668c467a4c2f611b693b1fb31ac34a541b5cba0d2d8f2c90d9fd44",
+      "size": 164
+    },
+    "scripts/start_navigation_view.sh": {
+      "sha256": "e84e17c044f17fa4644f578cb0cd72f7eaf0b816679c6ec4196d3c6aedd39157",
+      "size": 359
+    },
+    "scripts/start_operator.sh": {
+      "sha256": "28bc4d50fea052a81d36529238744fb268c075bea3410f30a41d10cb9b6797c4",
+      "size": 179
+    },
+    "scripts/sync_web_maps.py": {
+      "sha256": "a8c1313a26d8cb09e6737cde395f8c8633bbd316dffadf832f837d688326e583",
+      "size": 854
+    },
+    "scripts/prepare_navigation_urdf.py": {
+      "sha256": "b75e4fcc40307e6cb01b47ce7b6c78c30f34849da5c3bb32ce984a5699f42120",
+      "size": 1569
+    },
+    "scripts/zlac_readonly_probe.py": {
+      "sha256": "fab90d9cdce1dd585c13e6753fe47a6a01d40261732c318a6ce2a1ac6b9a080d",
+      "size": 9048
+    },
+    "scripts/lidar_frame_bridge.py": {
+      "sha256": "ede535a5cc224c7093b351c0a1578f07b733569e1a1872dd2a7d16a06a99d6bf",
+      "size": 248
+    },
+    "scripts/h7_web_gateway.py": {
+      "sha256": "2e9bc2f81fe93b5dbf2c7db951abdec86e1fe93ae8a3b345da5cd149213146e3",
+      "size": 3525
+    },
+    "scripts/observe_ros2_runtime.py": {
+      "sha256": "8162bcd9c6b955f6098ebaa53e84f574051837d80de745d463dbc3724b3c600b",
+      "size": 5381
+    },
+    "scripts/start_operator.py": {
+      "sha256": "686c72f66d2ef7a766c7e7a65e077c826dea0fee89c6e733d84b42843f3e641b",
+      "size": 405
+    },
+    "scripts/start_lidar_view.py": {
+      "sha256": "8d24b36c3bc1cc0f37abeb21ce739a0fe7504871cbe77f4404471ee0355562b1",
+      "size": 6903
+    },
+    "scripts/start_h7_web_gateway.sh": {
+      "sha256": "8c28b367408cb9f4b959a3a66bb356603ecefaf547bf7a419c4f4bb0e97214ba",
+      "size": 235
+    },
+    "scripts/start_base_ros2.sh": {
+      "sha256": "536685da66d0e3c8743ddadc522e32363b745b0cdbfbc4a791426eb40243dc8e",
+      "size": 440
+    },
+    "deployment/car-web-controller.service": {
+      "sha256": "884a45a224bdb3eddd374af0a1cb9117b18516d67c8598d018d0a280a3d2b57a",
+      "size": 501
+    },
+    "deployment/install_ros_runtime.py": {
+      "sha256": "ac79a6fc4c6d2c8aa0323f818e684aed0d91495a1e4007701876f00227566e2b",
+      "size": 6541
+    },
+    "deployment/car-navigation-view.service": {
+      "sha256": "6031f649562e1b88aa6fbc5160f06e8d47d315afe3362803da1875cbfaf11dfc",
+      "size": 535
+    },
+    "deployment/car-robot-description.service": {
+      "sha256": "38559e31aa163153dcda8bf271796ece9e522734bfb5c50a3970544a65803753",
+      "size": 612
+    },
+    "deployment/car-base-ros2.service": {
+      "sha256": "e9a270b447685ddb6dc1f2852f843f3e1850acfa6d8be4fd4badbb35d9117985",
+      "size": 584
+    },
+    "deployment/network/car_hotspot_network.py": {
+      "sha256": "3a230ae64ab7e370c85846bdc3eacd79fea9a05d47a54fa485052a16fa915f1f",
+      "size": 3840
+    },
+    "deployment/network/norco-car-hotspot.service": {
+      "sha256": "d845776c91758f53d0a299c527f248c2c56d960b1888612e17aef441e6ca40a2",
+      "size": 400
+    },
+    "deployment/h7_nav_gateway/h7-web-gateway.service": {
+      "sha256": "049fd85acbcf3b4673b2348991f58f1ca6a22e382d04ea215cb821b78f60c7e5",
+      "size": 606
+    }
+  },
+  "remote": {
+    "car": {
+      "car_base/h7_system_services.py": {
+        "sha256": "3aba68de4549f04349dd112c8258219c5a7e7a3aa15bd8553086e9f5027f01b5",
+        "size": 1259
+      },
+      "car_base/h7_process_manager.py": {
+        "sha256": "7a8ed45dd1a1c019875ea28f6f935168cd399df4eacb96a1d2870132bea9bea7",
+        "size": 2797
+      },
+      "car_base/controller.py": {
+        "sha256": "59e9d82378ebe814683cdc82f68329aeb46f0fa41d5819a7bf9a9072d2fc1ede",
+        "size": 19192
+      },
+      "car_base/api_contract.py": {
+        "sha256": "33cc7e4eea8eb43340dc6b3083cd966d283d6c548fb8647706b407ed520c4791",
+        "size": 26293
+      },
+      "car_base/ros_map_import.py": {
+        "sha256": "8d3cba817751f7a7c314e18e5236dc7e9ff96441d78b4eef79d03ec689769352",
+        "size": 6180
+      },
+      "car_base/h7_gateway_core.py": {
+        "sha256": "5b89c5c61f20a1eda613663e83a45b06be05515757392ea1f49f0fb7e21595cc",
+        "size": 13809
+      },
+      "car_base/h7_motion_interlock.py": {
+        "sha256": "ec40e271e5f97e5819e2a108e5011e583b25ca7f083d7f21c6fa1e106393678f",
+        "size": 5614
+      },
+      "car_base/model.py": {
+        "sha256": "ee386f652606125bab734882a7f82fb089d075623c2b5476cc728379fe795993",
+        "size": 6068
+      },
+      "car_base/cli.py": {
+        "sha256": "e5147b15979af449ce63374898e4cbfcc8ca2c58e629294ae87f2b50606f9392",
+        "size": 20686
+      },
+      "car_base/task_steps.py": {
+        "sha256": "f0d13256b9216fb2a20ccad2303195049122846b9d3129ee3f233506669c1f22",
+        "size": 1219
+      },
+      "car_base/wifi.py": {
+        "sha256": "58a71ce55186fb81148c7f5b8b7ff96ecc5bcd21d51cd1ef6c042800fac9f68a",
+        "size": 3644
+      },
+      "car_base/launcher.py": {
+        "sha256": "735bc10c8e612e4aec4d4c10e86ec183d21ab5a2c188a0fc66adc91c3b39c03f",
+        "size": 4159
+      },
+      "car_base/transport.py": {
+        "sha256": "358a426fa3789a4b3ac6fd374be33d5872a1e30b29627550ace43621ad1a6baa",
+        "size": 5282
+      },
+      "car_base/h7_gateway_client.py": {
+        "sha256": "b0c1295563029cf66552de298f346159e5af15d1261df7a91f839b42e75c158c",
+        "size": 1789
+      },
+      "car_base/point_goal.py": {
+        "sha256": "1b442ec58189bf5cde893207d0079c21f511afd19f66d8b426174653b422b765",
+        "size": 12194
+      },
+      "car_base/mapping_capture.py": {
+        "sha256": "724a3c42ecd8599ed0a60f57fdf41735b25fc075b7236009337450b3660687ec",
+        "size": 3288
+      },
+      "car_base/web_server.py": {
+        "sha256": "ad60ef5549f6ae75b48a1ca9ac72fe1104873845c517624d69a7a63d28ded188",
+        "size": 62014
+      },
+      "car_base/h7_gateway_runtime.py": {
+        "sha256": "80890197d0098cbe65f4cc2fbe32dc118ed403d70dfb0992d5551a95b38850be",
+        "size": 30257
+      },
+      "car_base/lidar_frames.py": {
+        "sha256": "3f06168528e91e718489570cabf604a2dc82f1c9ab9c0c26e932921f84a071ee",
+        "size": 4192
+      },
+      "car_base/ipc.py": {
+        "sha256": "deea818534c402c00388fa65725537afebff6c8e20266a42d5cd05a3f2a87f30",
+        "size": 11730
+      },
+      "car_base/h7_ros_adapter.py": {
+        "sha256": "bac4232dca5db9c40ace523d8c4a9aa4710c8943011d7a377c96c685ae2a160f",
+        "size": 11224
+      },
+      "car_base/h7_gateway_socket.py": {
+        "sha256": "9ab495671b233ad2a0c6a06d083e81a612f2bdfc0896a2f59ab01d0167170f42",
+        "size": 3062
+      },
+      "car_base/feedback_timestamp.py": {
+        "sha256": "a7c0f2c33a5d71bce67ed953d22faa38517e9964cf187f7321727351743c7c30",
+        "size": 845
+      },
+      "car_base/__init__.py": {
+        "sha256": "a78432708a58c3b5a30187c340a55b022865c5b87ee42ab10e209515dbc691a5",
+        "size": 84
+      },
+      "car_base/route_goal.py": {
+        "sha256": "9de651a7a2d2b39dd9e03758af7e149a0a9af4b0494065809d8c6ee9599a2dfa",
+        "size": 3913
+      },
+      "car_base/network_status.py": {
+        "sha256": "b7f4b1e87661d8a9652cee013f9da6f7d053cabdaaf6bb5e8645ba226aca940f",
+        "size": 10297
+      },
+      "car_base/operator.py": {
+        "sha256": "2712f6f8d87d59f2e856cd7a3c7bd42c93b0100e0db3951d174fa81d77bd214e",
+        "size": 7069
+      },
+      "car_base/ros_bridge.py": {
+        "sha256": "acf57d2f935ed4149cbb53d4b9d2f98cfdc5f952f9e6288c2f2e0b3b2ace4485",
+        "size": 9315
+      },
+      "car_base/navigation_data.py": {
+        "sha256": "ae4ff2472ecbcac5e6fa653437ef7205c3744a08572e9bfeba41ab0c0a4d51f8",
+        "size": 14216
+      },
+      "car_base/api_client.py": {
+        "sha256": "5411440d1504af19d4dc89223b2c0dd235cb2686227f59a9fc5be648a82ddd49",
+        "size": 4085
+      },
+      "car_base/map_store.py": {
+        "sha256": "bc180d71041a1df8e273c99a3332773dd95789a4526b7dd4e7f9222fbd7a04b6",
+        "size": 30749
+      },
+      "car_base/hardware.py": {
+        "sha256": "cffd7880694a0db8da661eaec9bc375850016377564f3435022107ebd17df270",
+        "size": 6154
+      },
+      "web/map_manager.js": {
+        "sha256": "43b3c7de6e41dfda7d3ac75471f5f0641bbc8cca8463df294cc96b1401623005",
+        "size": 46956
+      },
+      "web/telemetry.js": {
+        "sha256": "f9eb604dd4b7f579e58cb63d7245aa10678cd1bed5c93cc7ae0c1531149fc113",
+        "size": 3597
+      },
+      "web/index.html": {
+        "sha256": "5b82a71960bd65ab14ec65f5d4af913b77b6f8ea9c3274033e755379c1695f1e",
+        "size": 42582
+      },
+      "web/app.js": {
+        "sha256": "e487f0d0b1552630b7f10611177b072ae27613a809b2c0c44fdeba9f82d4c0ca",
+        "size": 66384
+      },
+      "web/navigation.js": {
+        "sha256": "5f604bfce30386c5d62f2fe907f41a0f03dceba495fea512b654512b45be6afe",
+        "size": 28023
+      },
+      "web/style.css": {
+        "sha256": "4b0d01095c3729eaa6be9c474a894536fac7cbb583a9ca8682c60f5cf109e4b4",
+        "size": 83017
+      },
+      "web/task_log.js": {
+        "sha256": "d6256ee8b79bfd3d8b39093c2c29db9b3ba17d34599d585e23cedc17808db41f",
+        "size": 7625
+      },
+      "web/console.js": {
+        "sha256": "1bafd670277518e38a1ab3f9af4895384a4fa294aba9af73d8578d95fa92f4e9",
+        "size": 9049
+      },
+      "web/h7_gateway_ui.js": {
+        "sha256": "a70c68a56532e35d8c56fced61e26d81c0e8954fb0978c00a1abc34d273585d8",
+        "size": 22590
+      },
+      "config/wheel_mapping.json": {
+        "sha256": "34e8c9b514c8d080d6d08e56626f6b396ba70d4540d80e8ec6e2bcc37499641d",
+        "size": 1378
+      },
+      "config/lidar_frames_v3.json": {
+        "sha256": "061bf2f2ce86280b3159b6cc041aceab4b801434740be30d3b9b35c9bb0c1155",
+        "size": 242
+      },
+      "config/base_controller.json": {
+        "sha256": "b0c87d7ddded1cae7a81e95d5919f342c2a293449644d5615a5dce802d7e856b",
+        "size": 1523
+      },
+      "config/lidar_fastdds.xml": {
+        "sha256": "0086d2b250ccb2887ef0a8dbdcea215de9cf98efde0b5b0f69ace0f26cb136f6",
+        "size": 1166
+      },
+      "config/web_maps.json": {
+        "sha256": "68484c97d419f6926d30728175c55cacb5f833e328ffff10730bd135f240e484",
+        "size": 60
+      },
+      "config/navigation_position_only.xml": {
+        "sha256": "b0f78cc728e7403f7a4b9d928b37d3547ed65bf5299783341a6a96c8fe0eb9a3",
+        "size": 425
+      },
+      "config/web_motion.json": {
+        "sha256": "6221b6a116d71cb6a94153aa630d9f3da19e96eede5035c724e26d296a3f8551",
+        "size": 532
+      },
+      "config/chassis_outline.json": {
+        "sha256": "337d32f646ac64cbe382fb09fa56d2a6ec34fa703c500fb859693ea3cefe8c0a",
+        "size": 450
+      },
+      "config/navigation_view.json": {
+        "sha256": "082dbf508ebf2c2b27fb3749d55bbea3bf880eecda66db2d830fcc2dc2632e4d",
+        "size": 493
+      },
+      "config/ros2_bridge.yaml": {
+        "sha256": "37c2085b5597549222b054e48e8bd55f8c854fe0818c00d4c88f134adb60ef34",
+        "size": 100
+      },
+      "config/web_network.json": {
+        "sha256": "5a79cbfcb2f2213d3eb053d0cb14933497500a8e934a24a71f87d9c7f0cee16e",
+        "size": 434
+      },
+      "scripts/sync_web_maps.py": {
+        "sha256": "a8c1313a26d8cb09e6737cde395f8c8633bbd316dffadf832f837d688326e583",
+        "size": 854
+      },
+      "scripts/start_operator.sh": {
+        "sha256": "28bc4d50fea052a81d36529238744fb268c075bea3410f30a41d10cb9b6797c4",
+        "size": 179
+      },
+      "scripts/prepare_navigation_urdf.py": {
+        "sha256": "7584bd88eb2c49da36ac3500d83ecdf64a2433e0639aeaf684a64ee2d1e6c93b",
+        "size": 2569
+      },
+      "scripts/h7_web_gateway.py": {
+        "sha256": "2e9bc2f81fe93b5dbf2c7db951abdec86e1fe93ae8a3b345da5cd149213146e3",
+        "size": 3525
+      },
+      "scripts/zlac_wheel_control.py": {
+        "sha256": "67e770d0ff38ba8dc930c5a26d2055e5bded6f711ffe17b65dc8c8ebfe2b3cae",
+        "size": 11728
+      },
+      "scripts/prepare_lidar_views.py": {
+        "sha256": "ae5d939d86acb2232a989ca099359cdc295dce2cb28ab4ce8c2d34b9c3f4e80f",
+        "size": 5167
+      },
+      "scripts/start_lidar_view.sh": {
+        "sha256": "b7fac927d2668c467a4c2f611b693b1fb31ac34a541b5cba0d2d8f2c90d9fd44",
+        "size": 164
+      },
+      "scripts/chassis_outline.py": {
+        "sha256": "78e19f79174c49a61a8e2a56452a26eecd6d74f99f2ec2b3e930d1a08c857af8",
+        "size": 2218
+      },
+      "scripts/setup_car_web_auth.py": {
+        "sha256": "038a6bd839a05d5ddefce0f34b9f6eee6e3a94b047c37e09de8a152e78be6b64",
+        "size": 1884
+      },
+      "scripts/start_h7_web_gateway.sh": {
+        "sha256": "8c28b367408cb9f4b959a3a66bb356603ecefaf547bf7a419c4f4bb0e97214ba",
+        "size": 235
+      },
+      "scripts/start_vnc_desktop.sh": {
+        "sha256": "01b7c500c6e855af3632aed26258301a4391b786647a149cbbd636310dbb7a58",
+        "size": 708
+      },
+      "scripts/car_base_controller.py": {
+        "sha256": "accc5ab38256d14df58b998136db3b969d9d40c54598667f829856a6b4e6a295",
+        "size": 459
+      },
+      "scripts/car_base_ros2.py": {
+        "sha256": "621959b99f73781a3f0332464831c42eb982093bbe3219b7f9851cbd1fc89b21",
+        "size": 375
+      },
+      "scripts/start_robot_description.sh": {
+        "sha256": "237c68a21818763a1f4f2b0b82409a36c7f0438c4b80c5565aaf822cd7404c61",
+        "size": 888
+      },
+      "scripts/start_navigation_view.sh": {
+        "sha256": "e84e17c044f17fa4644f578cb0cd72f7eaf0b816679c6ec4196d3c6aedd39157",
+        "size": 359
+      },
+      "scripts/navigation_view_bridge.py": {
+        "sha256": "210e93b108bf2883398e7e901d134ff9a5c9b94bf4c8545a19029d09780b6c9d",
+        "size": 16462
+      },
+      "scripts/observe_ros2_runtime.py": {
+        "sha256": "8162bcd9c6b955f6098ebaa53e84f574051837d80de745d463dbc3724b3c600b",
+        "size": 5381
+      },
+      "scripts/start_base_ros2.sh": {
+        "sha256": "536685da66d0e3c8743ddadc522e32363b745b0cdbfbc4a791426eb40243dc8e",
+        "size": 440
+      },
+      "scripts/ensure_base_service.py": {
+        "sha256": "3f9ddc97f0de13e51a4e1702d95cc09c78e70e9d62ad591fbc871dbf33dbacb7",
+        "size": 4661
+      },
+      "scripts/car_base_web.py": {
+        "sha256": "9f853b8064ba781068f85b01cccefc04a7105082ec742fc3e86df2b08f7ebf24",
+        "size": 196
+      },
+      "scripts/vnc_clipboard_bridge.py": {
+        "sha256": "5e2e2a41c1fe3fe628445c8fdb4765e54390eaa694a6672bf0f98b9a9b59fb4d",
+        "size": 1808
+      },
+      "scripts/start_operator.py": {
+        "sha256": "686c72f66d2ef7a766c7e7a65e077c826dea0fee89c6e733d84b42843f3e641b",
+        "size": 405
+      },
+      "scripts/h7_gateway_process.sh": {
+        "sha256": "f30cf6e5b08b8afd496cd13fbd1a5adbc1ddbff9d2fe304c1844cd527f082a2e",
+        "size": 1513
+      },
+      "scripts/zlac_readonly_probe.py": {
+        "sha256": "fab90d9cdce1dd585c13e6753fe47a6a01d40261732c318a6ce2a1ac6b9a080d",
+        "size": 9048
+      },
+      "scripts/navigation_preflight.py": {
+        "sha256": "831fd7f3f2b86f086e909ad9feea8e4dbb75af75a6d76f2a0c707a5f82a40187",
+        "size": 9250
+      },
+      "scripts/start_lidar_view.py": {
+        "sha256": "8d24b36c3bc1cc0f37abeb21ce739a0fe7504871cbe77f4404471ee0355562b1",
+        "size": 6903
+      },
+      "scripts/lidar_frame_bridge.py": {
+        "sha256": "ede535a5cc224c7093b351c0a1578f07b733569e1a1872dd2a7d16a06a99d6bf",
+        "size": 248
+      },
+      "deployment/install_ros_runtime.py": {
+        "sha256": "ac79a6fc4c6d2c8aa0323f818e684aed0d91495a1e4007701876f00227566e2b",
+        "size": 6541
+      },
+      "deployment/car-base-ros2.service": {
+        "sha256": "e9a270b447685ddb6dc1f2852f843f3e1850acfa6d8be4fd4badbb35d9117985",
+        "size": 584
+      },
+      "deployment/car-web-controller.service": {
+        "sha256": "884a45a224bdb3eddd374af0a1cb9117b18516d67c8598d018d0a280a3d2b57a",
+        "size": 501
+      },
+      "deployment/car-robot-description.service": {
+        "sha256": "38559e31aa163153dcda8bf271796ece9e522734bfb5c50a3970544a65803753",
+        "size": 612
+      },
+      "deployment/network/norco-car-hotspot.service": {
+        "sha256": "d845776c91758f53d0a299c527f248c2c56d960b1888612e17aef441e6ca40a2",
+        "size": 400
+      },
+      "deployment/network/car_hotspot_network.py": {
+        "sha256": "3a230ae64ab7e370c85846bdc3eacd79fea9a05d47a54fa485052a16fa915f1f",
+        "size": 3840
+      }
+    },
+    "algorithm": {
+      "h7_system_services.py": {
+        "sha256": "debb642a3f4b292bae1853ef0f202e3a2d16ef8b218fc6c01fefb26b0703997f",
+        "size": 1232
+      },
+      "h7_process_manager.py": {
+        "sha256": "edbd296e3b967dbe290a76dfed298bb7d07daca5a3733aa9eb94e29c3957471d",
+        "size": 3074
+      },
+      "main.py": {
+        "sha256": "11b7df44dc1b86fbc7d48bc21ee5b6ba795ddd67d1890dd3d39205b2be1c8fb4",
+        "size": 3662
+      },
+      "h7_gateway_core.py": {
+        "sha256": "0228445356c3039c683add2590d753e58256ff03db362d944b4f25967dab8206",
+        "size": 17857
+      },
+      "h7_component_services.py": {
+        "sha256": "bfdaab4955751c7a73a58800f34d1f7f3f6fdd8d1dc3c345f7558726a5a5f53f",
+        "size": 3205
+      },
+      "h7_gateway_client.py": {
+        "sha256": "b0c1295563029cf66552de298f346159e5af15d1261df7a91f839b42e75c158c",
+        "size": 1789
+      },
+      "h7_gateway_runtime.py": {
+        "sha256": "de1db22268d6084352fbcd6674b48000ae01e9f64f62582cf817e017b0bebb98",
+        "size": 47299
+      },
+      "h7_ros_adapter.py": {
+        "sha256": "cb364f70b6513372d77e7e852188d16d1372711bd7fadf8801612b5323c80757",
+        "size": 11582
+      },
+      "h7_gateway_socket.py": {
+        "sha256": "9ab495671b233ad2a0c6a06d083e81a612f2bdfc0896a2f59ab01d0167170f42",
+        "size": 3062
+      },
+      "__init__.py": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "size": 0
+      }
+    }
+  },
+  "local_vs_car_changed": [
+    "car_base/api_contract.py",
+    "car_base/h7_gateway_core.py",
+    "car_base/h7_gateway_runtime.py",
+    "car_base/h7_ros_adapter.py",
+    "car_base/navigation_data.py",
+    "car_base/ros_bridge.py",
+    "car_base/web_server.py",
+    "config/web_network.json",
+    "scripts/prepare_navigation_urdf.py",
+    "web/app.js",
+    "web/index.html",
+    "web/telemetry.js"
+  ]
+}

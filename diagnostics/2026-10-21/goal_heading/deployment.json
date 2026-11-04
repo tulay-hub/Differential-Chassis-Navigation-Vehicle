@@ -1,0 +1,16 @@
+{
+  "backup": "/home/norco/car_controller/logs/source_backups/goal_heading_20261021T105808",
+  "base_pid_before": 2348,
+  "base_pid_after": 2348,
+  "state": "DISABLED",
+  "enabled": false,
+  "odometry_preserved": true,
+  "ros_before": {
+    "car-base-ros2.service": "996",
+    "car-robot-description.service": "1004"
+  },
+  "ros_after": {
+    "car-base-ros2.service": "996",
+    "car-robot-description.service": "1004"
+  }
+}

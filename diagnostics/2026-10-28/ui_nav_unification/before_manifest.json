@@ -1,0 +1,14 @@
+{
+  "web/index.html": "8cbb79ea81f054a9afd6db39982d393d73e060e705fde0319173a218148ab779",
+  "web/style.css": "8ffa05167ee2ee9b515eaffc960ad5c040db389717965081a0348642b9b626fe",
+  "web/app.js": "7ac61823afa4c5f3f68696e37be74c3e9088593600cfadf129fc5728482f9e44",
+  "web/navigation.js": "4f26c1c24205ce5ef40cd36a43f8d40332c9ffc5797edb14bc35de211d2d16ed",
+  "web/map_manager.js": "d81494f09a958974fb996b18310222d4e97281b5d589b97f6d6ca8f1f7fd9c3e",
+  "web/h7_gateway_ui.js": "7e6b6cb5656265a7b65013278e582a6f7ee36d0928a14df4c8ea4f17d8823676",
+  "web/console.js": "512a86e169d7b9331d63bb4e16ef44573ddc2529f80533361759bd6e3b660578",
+  "car_base/h7_gateway_runtime.py": "a733572b2722124cf4cb5dc772208a5c8155f2b5214cb52b599ca6386dc93843",
+  "car_base/web_server.py": "2fa11b6109fe94abd3496f8ea8ca30a996b6e0ba5e0bb2457b1bf8f30a0a2396",
+  "car_base/api_contract.py": "48d82e7a5130afa286fe0bb75f86630da3a16fea327a9d233079115cdc2b5a22",
+  "tests/test_web_input_control.cjs": "3a713e9770d14bdd52f93daf1a60e5f401369ab9d2147513b28df772ac164880",
+  "tests/test_web_navigation.cjs": "6992915a250144a61a3f108e61c2f7ce7aa14601c1370d65dde0268d89539253"
+}

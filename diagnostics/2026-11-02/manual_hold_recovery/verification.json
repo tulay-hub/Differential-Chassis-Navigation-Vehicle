@@ -1,0 +1,20 @@
+{
+  "status": "deployed_verified_no_physical_motion_test",
+  "python_tests": 266,
+  "python_success": true,
+  "frontend_checks": 92,
+  "frontend_success": true,
+  "simulation_only": true,
+  "physical_motion_commands_sent": false,
+  "watchdogs_preserved": {
+    "web_lease_ms": 250,
+    "base_command_ms": 300
+  },
+  "deployment_files": 5,
+  "parked_odometry_handoff": true,
+  "ros_odometry_fresh": true,
+  "base_internal_odometry_preserved": true,
+  "network_unchanged": true,
+  "protected_services_unchanged": true,
+  "backup": "/home/norco/car_controller/logs/source_backups/manual_hold_recovery_20261102T145228"
+}

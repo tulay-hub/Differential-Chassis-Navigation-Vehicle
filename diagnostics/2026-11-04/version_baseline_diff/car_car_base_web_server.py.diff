@@ -1,0 +1,72 @@
+--- local/car_base/web_server.py
++++ car/car_base/web_server.py
+@@ -277,9 +277,7 @@
+                         self._release(str(error))
+             self.stopped.wait(0.1)
+ 
+-    def status(self, identity, since=0, trail_limit=None):
+-        if trail_limit is not None and (type(trail_limit) is not int or not 1<=trail_limit<=256):
+-            raise ValueError('轨迹批次大小需为1～256')
++    def status(self, identity, since=0):
+         with self.control_lock:
+             with self.data_lock:
+                 result = copy.deepcopy(self.latest)
+@@ -287,15 +285,10 @@
+                 reset = bool(since > self.sequence or (self.trail and since and since < self.trail[0][0]-1))
+                 points = [list(point) for point in self.trail if reset or point[0] > since]
+                 sequence = self.sequence
+-                more = trail_limit is not None and len(points)>trail_limit
+-                if more:
+-                    points=points[:trail_limit]
+-                    # Acknowledge only transmitted points, so the next page cannot skip history.
+-                    sequence=points[-1][0]
+             mine = self.lease is not None and self.lease["session"] == identity
+             point = self.point_view(self.lease) if mine and self.lease["target"] is not None else self.last_point(identity)
+         return {"status": result, "trail": points, "trail_reset": reset,
+-                "mine": mine, "metadata": self.metadata(), "point": point, "sequence": sequence,"trail_more":more,
++                "mine": mine, "metadata": self.metadata(), "point": point, "sequence": sequence,
+                 "server_time_ms":time.time()*1000}
+ 
+     def point_view(self, lease):
+@@ -654,7 +647,7 @@
+             return False
+         return True
+ 
+-    def stream_status(self, identity, since, trail_limit=None):
++    def stream_status(self, identity, since):
+         # One stream per session and four across all listeners, leaving request
+         # slots available for commands even when several clients are watching.
+         with self.app.stream_lock:
+@@ -675,7 +668,7 @@
+             while not self.app.stopped.is_set() and self.app.session(identity):
+                 manager=self.app.listener_manager
+                 if manager and hasattr(manager,'is_listening') and not manager.is_listening(self.server.server_address[0]):break
+-                value=self.app.status(identity,since,trail_limit)
++                value=self.app.status(identity,since)
+                 since=value['sequence']
+                 value.pop('metadata',None)
+                 value['sent_at_ms']=time.time()*1000
+@@ -768,11 +761,7 @@
+             if workspace:return self.send(*workspace)
+             if route == '/api/v1/events':
+                 since=max(0,int(parse_qs(path.query).get('since',['0'])[0]))
+-                limit=parse_qs(path.query).get('trail_limit',[None])[0]
+-                if limit is not None:
+-                    limit=int(limit)
+-                    if not 1<=limit<=256:raise ValueError('轨迹批次大小需为1～256')
+-                return self.stream_status(identity,since,limit)
++                return self.stream_status(identity,since)
+             if route == "/api/network":
+                 if parse_qs(path.query).get("refresh") == ["1"]:
+                     self.app.network.wake.set()
+@@ -787,9 +776,7 @@
+                 return self.send(200, value)
+             if route == "/api/status":
+                 since = int(parse_qs(path.query).get("since", ["0"])[0])
+-                limit=parse_qs(path.query).get('trail_limit',[None])[0]
+-                if limit is not None:limit=int(limit)
+-                return self.send(200, self.app.status(identity, max(0, since),limit))
++                return self.send(200, self.app.status(identity, max(0, since)))
+             return self.send(404, {"error": "地址不存在"})
+         except (ValueError, KeyError, TypeError):
+             self.send(400, {"error": "请求格式错误"})

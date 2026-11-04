@@ -1,0 +1,92 @@
+{
+  "result": {
+    "status": "deployed_verified_no_motion_test",
+    "backup": "/home/norco/car_controller/logs/source_backups/task_arrival_workflow_20261103T163558",
+    "http": [
+      "http://192.168.66.1:8080",
+      "http://192.168.30.66:8080",
+      "http://10.10.24.172:8080"
+    ],
+    "inputs_restored": true,
+    "other_services_preserved": true,
+    "network_preserved": true,
+    "map_exports_preserved": true,
+    "odometry_preserved": true,
+    "motion_requests_sent": false,
+    "gateway_mode": "INPUTS_READY",
+    "database_backups": "/home/norco/car_controller/logs/source_backups/task_arrival_workflow_20261103T163558/databases",
+    "existing_map_and_terminal_job_data_preserved": true,
+    "new_read_apis_verified": true,
+    "ended_localization_navigation": false
+  },
+  "before_modes": {
+    "driver": true,
+    "fusion": true,
+    "scan": true,
+    "mapping": false,
+    "localization": false,
+    "navigation": false
+  },
+  "units": {
+    "car-web-controller.service": "active",
+    "h7-platform.service": "active",
+    "car-base-controller.service": "active"
+  },
+  "gateway": {
+    "mode": "INPUTS_READY",
+    "managed_processes": {
+      "driver": true,
+      "fusion": true,
+      "scan": true,
+      "mapping": false,
+      "localization": false,
+      "navigation": false
+    },
+    "active_job": null,
+    "operation_job": null,
+    "readiness": {
+      "inputs_ready": true,
+      "map_loaded": false,
+      "localization_initialized": false,
+      "localization_converged": false,
+      "navigation_nodes_active": false,
+      "motion_owner_available": true,
+      "can_send_goal": false,
+      "reasons": [
+        "加载地图与当前版本不一致或定位节点未激活",
+        "AMCL 尚未初始化",
+        "请先完成本地图首次定位与实车位姿确认",
+        "受管理 Nav2 节点、动作服务或速度发布者未就绪"
+      ],
+      "velocity_bridge_ready": true
+    }
+  },
+  "history_api": {
+    "keys": [
+      "runs",
+      "next_cursor"
+    ],
+    "runs_returned": 2
+  },
+  "log_api": {
+    "available": true,
+    "keys": [
+      "available",
+      "source",
+      "text",
+      "truncated",
+      "updated_at_s"
+    ]
+  },
+  "database_counts": {
+    "workspace": {
+      "waypoints": 21,
+      "tasks": 8,
+      "task_step_options": 0
+    },
+    "jobs": {
+      "jobs": 199,
+      "job_events": 3
+    }
+  }
+}

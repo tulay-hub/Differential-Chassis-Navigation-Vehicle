@@ -1,0 +1,56 @@
+{
+  "status": "reviewed_candidate_awaiting_deployment_confirmation",
+  "project_files": {
+    "web/index.html": "be6c830a6bbb8e5e7e0d7f80b4a4ba1a2d7ac5e4b9c25653082b184ded8423d9",
+    "web/style.css": "2269f49b61ce9671cac1644c893ce7743e46bff4352b3368fd8b48cf47ba9172",
+    "web/app.js": "902e684787a12fbe4fcde0e619f9bd2f14149dd51708d17b09e2fafa1130359e",
+    "web/navigation.js": "b4f691f120a108148b5c76e6397f6d4370fed6b9ef0916b35fc6cf2f8412a6ed",
+    "web/map_manager.js": "3809108d035afa3039f570601427ac00781b2797308a80d855112e6bbeb8469c",
+    "web/h7_gateway_ui.js": "4ed0640f1c7b704863599abbb14a6c960442e56a193991366812cd0d7b67044e",
+    "web/console.js": "31786b0139cee4084d46d26bc78c4cd2ffa2d497cb2e1cf57d8c973f509b8853",
+    "car_base/h7_gateway_runtime.py": "947f45713556128bb399614ca2aa9249f55fca634a1ce56d74ca1b3c761f2b02",
+    "car_base/h7_motion_interlock.py": "ec40e271e5f97e5819e2a108e5011e583b25ca7f083d7f21c6fa1e106393678f",
+    "car_base/api_contract.py": "18cbdc094f33f9df5fafa422fe39c3d83620f1831383f4f24ce48156e27f9ee7",
+    "docs/api_v1.md": "2f08cd4daffad296ececf04e5982d524a7adec329dcc4e13be7cf6bbdbc710f5",
+    "docs/openapi_v1.json": "8725279f18e7b597957dba9e0130681318748a310ee8abf432a28402fc3d955f",
+    "docs/ui_navigation_workspace_20261029.md": "dd88b7ee8ce9caeb118f47ba6ad46223a20e10e175d58946a317d38956f4b9bc"
+  },
+  "baseline": {
+    "web/index.html": "8cbb79ea81f054a9afd6db39982d393d73e060e705fde0319173a218148ab779",
+    "web/style.css": "8ffa05167ee2ee9b515eaffc960ad5c040db389717965081a0348642b9b626fe",
+    "web/app.js": "7ac61823afa4c5f3f68696e37be74c3e9088593600cfadf129fc5728482f9e44",
+    "web/navigation.js": "4f26c1c24205ce5ef40cd36a43f8d40332c9ffc5797edb14bc35de211d2d16ed",
+    "web/map_manager.js": "d81494f09a958974fb996b18310222d4e97281b5d589b97f6d6ca8f1f7fd9c3e",
+    "web/h7_gateway_ui.js": "7e6b6cb5656265a7b65013278e582a6f7ee36d0928a14df4c8ea4f17d8823676",
+    "web/console.js": "512a86e169d7b9331d63bb4e16ef44573ddc2529f80533361759bd6e3b660578",
+    "car_base/h7_gateway_runtime.py": "a733572b2722124cf4cb5dc772208a5c8155f2b5214cb52b599ca6386dc93843",
+    "car_base/h7_motion_interlock.py": "7676a6b4b4be1f51b319a69103af6cb3590818e32259eaa0f82c0ebba4d226e9",
+    "car_base/api_contract.py": "48d82e7a5130afa286fe0bb75f86630da3a16fea327a9d233079115cdc2b5a22",
+    "docs/api_v1.md": "38b1feca75a4f7ae6784fc9c118ba5e68cb6ba8b95c704c544d7c16ac6f400d2",
+    "docs/openapi_v1.json": "ae59b5aff67cd86813abc306515fa432b08cf9bbaf5cba7d655469f0ae8d8967",
+    "docs/ui_navigation_workspace_20261029.md": null
+  },
+  "navigation": {
+    "source_path": "/home/norco/h7_mapping_ws/src/h7_navigation_bringup/config/navigation.yaml",
+    "install_symlink_resolves_to": "/home/norco/h7_mapping_ws/src/h7_navigation_bringup/config/navigation.yaml",
+    "source_sha256": "3df80adef9eacf0c6dcc5f91d24d82e9b0442a8ef02bc4fc53c1b0a56c4e5425",
+    "candidate_sha256": "e225daacbd989acf13624cdaf8c49cf9b3ce2cbcce5ec456ec99a4b860f5d14f",
+    "xy_goal_tolerance": 0.02,
+    "yaw_goal_tolerance": 0.03
+  },
+  "restart_services": [
+    "h7-web-gateway.service",
+    "car-web-controller.service"
+  ],
+  "preserve_services": [
+    "car-base-controller.service",
+    "car-base-ros2.service",
+    "car-navigation-view.service",
+    "car-raw-encoder-odom.service",
+    "car-robot-description.service",
+    "car-lidar-frames.service"
+  ],
+  "raw_encoder_odom_preserved": true,
+  "enable_imu_fusion": false,
+  "motion_commands_sent": false
+}

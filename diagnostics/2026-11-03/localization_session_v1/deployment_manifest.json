@@ -1,0 +1,47 @@
+{
+  "status": "deployed_verified_no_motion_test",
+  "version": "v1.0.0",
+  "files": {
+    "/home/norco/algorithm_ws/build/h7_web_gateway/h7_web_gateway/h7_gateway_core.py": {
+      "baseline_sha256": "cc88644f0f4db685ff0395d52d67fd8ab5ba91d351100a5702974a161a62748a",
+      "candidate_sha256": "d6458596e54cc74735a9b6ef79b7763fb94c0ff1da809d8324c133a81a975e61"
+    },
+    "/home/norco/algorithm_ws/build/h7_web_gateway/h7_web_gateway/h7_gateway_runtime.py": {
+      "baseline_sha256": "8bea58e40cf55bcdab0d5eb4be8f07a93b69670ddc616eb5ccf932265a324fb6",
+      "candidate_sha256": "57f3a9a19c9d7da20b4ae286ec6d9dcf4402496c71af9e0c91ecee9bd7ba5b7c"
+    },
+    "/home/norco/algorithm_ws/src/web/h7_web_gateway/h7_web_gateway/h7_gateway_core.py": {
+      "baseline_sha256": "cc88644f0f4db685ff0395d52d67fd8ab5ba91d351100a5702974a161a62748a",
+      "candidate_sha256": "d6458596e54cc74735a9b6ef79b7763fb94c0ff1da809d8324c133a81a975e61"
+    },
+    "/home/norco/algorithm_ws/src/web/h7_web_gateway/h7_web_gateway/h7_gateway_runtime.py": {
+      "baseline_sha256": "8bea58e40cf55bcdab0d5eb4be8f07a93b69670ddc616eb5ccf932265a324fb6",
+      "candidate_sha256": "57f3a9a19c9d7da20b4ae286ec6d9dcf4402496c71af9e0c91ecee9bd7ba5b7c"
+    },
+    "/home/norco/car_controller/web/h7_gateway_ui.js": {
+      "baseline_sha256": "1eca23838cd2498fc9da9fe8c98c6658309a9c1132f93ea176c685a501c44d36",
+      "candidate_sha256": "023593ab2787b34a79b5af5a4ddfef90f1ad82dd32e6be28d6800cd7694e6206"
+    },
+    "/home/norco/car_controller/web/index.html": {
+      "baseline_sha256": "416b2fe5d449d21fb8a570d7b2e4972d8407a0970fe3c65b26cf80c5717ef2f6",
+      "candidate_sha256": "a712308a2445f25bfa984d413358df0f01f24b59012368bec37aaf50dabba462"
+    },
+    "/home/norco/car_controller/web/style.css": {
+      "baseline_sha256": "e6975c71ecb8faf8d71e9469bba7c4549d1142167014587411bcc19d7eb211de",
+      "candidate_sha256": "035dc214113c6deabde08137f2f4f9724d873ff847f6746a3b91734bc61f9059"
+    }
+  },
+  "validation": {
+    "python": 310,
+    "frontend": 110,
+    "localization_session_cases": 26
+  },
+  "restart_services": [
+    "h7-platform.service",
+    "car-web-controller.service"
+  ],
+  "restore_existing_inputs": true,
+  "motion_requests_sent": false,
+  "backup": "/home/norco/car_controller/logs/source_backups/localization_session_v1_20261103T111223",
+  "actual_file_count": 5
+}

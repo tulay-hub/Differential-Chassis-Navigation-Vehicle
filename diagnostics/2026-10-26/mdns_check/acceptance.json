@@ -1,0 +1,21 @@
+{
+  "status": "deployed_and_verified",
+  "host_name": "norco.local",
+  "verified_network": "Tenda_E3D560",
+  "resolved_address": "10.10.24.203",
+  "web_url": "http://norco.local:8080/",
+  "http_successes": 8,
+  "http_samples": 8,
+  "ssh_verified": true,
+  "changed_file": "/etc/avahi/avahi-daemon.conf",
+  "allowed_interfaces": [
+    "p2p0",
+    "wlan0"
+  ],
+  "backup": "/var/backups/norco-mdns/20261026T111811",
+  "timer_active": false,
+  "control_services_unchanged_during_application": true,
+  "addresses_unchanged_during_application": true,
+  "uplink_method": "auto",
+  "whole_vehicle_reboot_tested": false
+}

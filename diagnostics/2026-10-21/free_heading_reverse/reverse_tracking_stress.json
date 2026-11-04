@@ -1,0 +1,30 @@
+{
+  "simulation_only": true,
+  "assumptions": "Chosen wheel delays/gain stress, not identified hardware parameters",
+  "cases": [
+    {
+      "name": "reverse_medium_lag",
+      "completed": true,
+      "error": null,
+      "duration_s": 12.8,
+      "max_cross_track_m": 0.0016687282016315762,
+      "crossings_outside_2mm": 0
+    },
+    {
+      "name": "reverse_high_lag",
+      "completed": true,
+      "error": null,
+      "duration_s": 10.0,
+      "max_cross_track_m": 0.002099800169367743,
+      "crossings_outside_2mm": 0
+    },
+    {
+      "name": "reverse_medium_gain",
+      "completed": true,
+      "error": null,
+      "duration_s": 13.100000000000001,
+      "max_cross_track_m": 0.002419411970696287,
+      "crossings_outside_2mm": 0
+    }
+  ]
+}

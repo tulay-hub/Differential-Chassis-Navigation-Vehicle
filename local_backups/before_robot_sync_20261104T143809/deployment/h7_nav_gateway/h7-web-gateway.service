@@ -1,0 +1,23 @@
+[Unit]
+Description=H7 managed mapping, localization and Nav2 web gateway
+After=network-online.target car-base-controller.service car-base-ros2.service car-navigation-view.service
+
+[Service]
+Type=simple
+User=norco
+Group=norco
+WorkingDirectory=/home/norco/car_controller
+RuntimeDirectory=h7-web-gateway
+RuntimeDirectoryMode=0750
+RuntimeDirectoryPreserve=yes
+UMask=0077
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/bin/bash /home/norco/car_controller/scripts/start_h7_web_gateway.sh
+Restart=on-failure
+RestartSec=3
+KillMode=control-group
+KillSignal=SIGINT
+TimeoutStopSec=35
+
+[Install]
+WantedBy=multi-user.target

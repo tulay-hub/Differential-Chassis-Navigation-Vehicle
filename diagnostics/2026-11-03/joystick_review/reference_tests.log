@@ -1,0 +1,46 @@
+.........................E...........E.................
+======================================================================
+ERROR: test_yaml_profile_loads_three_speed_modes (test_joystick_controller_demo.ConfigTests.test_yaml_profile_loads_three_speed_modes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/tulay/桌面/car/Joystick_Controller/joystick_controller_demo.py", line 693, in load_config_data
+    import yaml  # type: ignore
+    ^^^^^^^^^^^
+ModuleNotFoundError: No module named 'yaml'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/tulay/桌面/car/Joystick_Controller/tests/test_joystick_controller_demo.py", line 287, in test_yaml_profile_loads_three_speed_modes
+    config = load_config(os.path.join(ROOT, "configs", "beitong_20pro.yaml"))
+  File "/home/tulay/桌面/car/Joystick_Controller/joystick_controller_demo.py", line 674, in load_config
+    data = load_config_data(config_path)
+  File "/home/tulay/桌面/car/Joystick_Controller/joystick_controller_demo.py", line 695, in load_config_data
+    raise RuntimeError("YAML config requires PyYAML. Run: python -m pip install PyYAML") from exc
+RuntimeError: YAML config requires PyYAML. Run: python -m pip install PyYAML
+
+======================================================================
+ERROR: test_planner_applies_elliptical_vector_limit (test_joystick_controller_demo.PlannerTests.test_planner_applies_elliptical_vector_limit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/tulay/桌面/car/Joystick_Controller/joystick_controller_demo.py", line 693, in load_config_data
+    import yaml  # type: ignore
+    ^^^^^^^^^^^
+ModuleNotFoundError: No module named 'yaml'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/tulay/桌面/car/Joystick_Controller/tests/test_joystick_controller_demo.py", line 205, in test_planner_applies_elliptical_vector_limit
+    config = load_config(os.path.join(ROOT, "configs", "beitong_20pro.yaml"))
+  File "/home/tulay/桌面/car/Joystick_Controller/joystick_controller_demo.py", line 674, in load_config
+    data = load_config_data(config_path)
+  File "/home/tulay/桌面/car/Joystick_Controller/joystick_controller_demo.py", line 695, in load_config_data
+    raise RuntimeError("YAML config requires PyYAML. Run: python -m pip install PyYAML") from exc
+RuntimeError: YAML config requires PyYAML. Run: python -m pip install PyYAML
+
+----------------------------------------------------------------------
+Ran 55 tests in 0.004s
+
+FAILED (errors=2)
+ISOLATED_REVIEW: network/hardware/subprocess blocked; no GUI mainloop or physical controller started

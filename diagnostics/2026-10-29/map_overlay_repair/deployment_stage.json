@@ -1,0 +1,7 @@
+{
+  "remote_stage": "/tmp/h7_map_overlay_candidate_05da302240fd",
+  "bundle_sha256": "05da302240fdafddf1901e07d461e3181f215efe7b72ea2c8dcd4e8e805e05e5",
+  "precheck_exit_code": 0,
+  "applied": true,
+  "backup": "/home/norco/car_controller/logs/source_backups/map_overlay_tasks_20261030T103517"
+}

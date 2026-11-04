@@ -1,0 +1,127 @@
+[Unit]
+Description=Livox raw pointcloud frame labels for v3 mounts
+After=car-robot-description.service
+Wants=car-robot-description.service
+
+[Service]
+Type=simple
+User=norco
+WorkingDirectory=/home/norco/car_controller
+Environment=ROS_DOMAIN_ID=0
+Environment=ROS_LOCALHOST_ONLY=0
+ExecStart=/bin/bash -c 'source /opt/ros/humble/setup.bash; exec /usr/bin/python3 -B /home/norco/car_controller/scripts/lidar_frame_bridge.py'
+Restart=on-failure
+RestartSec=3
+KillSignal=SIGINT
+
+[Install]
+WantedBy=multi-user.target
+"""Label PointCloud2 frames without converting the large point-data array."""
+import json
+from pathlib import Path
+import struct
+
+
+def pointcloud_frame_id(serialized, frame):
+    """Replace a Header string in CDR1 PointCloud2; preserve its entire body.
+
+    PointCloud2 has no fields requiring alignment greater than four bytes.
+    Realigning the header string to four bytes therefore preserves alignment
+    of the original tail, including its opaque point-data bytes.
+    """
+    if not isinstance(frame, str) or not frame or "\0" in frame:
+        raise ValueError("Invalid pointcloud frame name")
+    if len(serialized) < 20:
+        raise ValueError("Truncated PointCloud2 header")
+    representation = int.from_bytes(serialized[:2], "big")
+    if representation not in (0, 1):
+        raise ValueError("Unsupported CDR representation")
+    endian = "<" if representation == 1 else ">"
+    size = struct.unpack_from(endian+"I", serialized, 12)[0]
+    end = (16+size+3) & ~3
+    if size < 1 or end > len(serialized) or serialized[16+size-1] != 0:
+        raise ValueError("Invalid PointCloud2 frame string")
+    encoded = frame.encode("utf-8")+b"\0"
+    if serialized[16:16+size] == encoded:
+        return serialized
+    padding = bytes(-(16+len(encoded)) % 4)
+    return (serialized[:12]+struct.pack(endian+"I", len(encoded))+
+            encoded+padding+serialized[end:])
+
+
+def main():
+    import rclpy
+    from rclpy.executors import ExternalShutdownException
+    from rclpy.node import Node
+    from rclpy.qos import qos_profile_sensor_data
+    from sensor_msgs.msg import PointCloud2
+
+    class LidarFrameBridge(Node):
+        def __init__(self):
+            super().__init__("lidar_frame_bridge_v3")
+            root = Path(__file__).resolve().parents[1]
+            driver = Path.home()/"ros2_ws/src/livox_ros_driver2/config/MID360s_config.json"
+            for lidar in json.loads(driver.read_text())["lidar_configs"]:
+                if any(float(v) != 0 for v in lidar["extrinsic_parameter"].values()):
+                    raise RuntimeError("Frame bridge requires zero driver extrinsics")
+            self.inputs = []
+            for spec in json.loads((root/"config/lidar_frames_v3.json").read_text())["devices"]:
+                pub = self.create_publisher(PointCloud2, spec["output"], qos_profile_sensor_data)
+
+                def callback(data, pub=pub, frame=spec["frame"]):
+                    try:
+                        pub.publish(pointcloud_frame_id(data, frame))
+                    except ValueError as error:
+                        self.get_logger().error(str(error), throttle_duration_sec=5.0)
+
+                self.inputs.append(self.create_subscription(
+                    PointCloud2, spec["input"], callback, qos_profile_sensor_data, raw=True))
+                self.get_logger().info("Serialized frame relay: "+str(spec))
+
+    rclpy.init()
+    node = LidarFrameBridge()
+    try:
+        rclpy.spin(node)
+    except (KeyboardInterrupt, ExternalShutdownException):
+        pass
+    finally:
+        node.destroy_node()
+        if rclpy.ok():
+            rclpy.shutdown()
+  
+  lds_->imu_semaphore_.Wait();
+  for (uint32_t i = 0; i < lds_->lidar_count_; i++) {
+    uint32_t lidar_id = i;
+    LidarDevice *lidar = &lds_->lidars_[lidar_id];
+    LidarImuDataQueue *p_queue = &lidar->imu_data;
+    if ((kConnectStateSampling != lidar->connect_state) || (p_queue == nullptr)) {
+      continue;
+    }
+    PollingLidarImuData(lidar_id, lidar);
+  }
+}
+
+void Lddc::PollingLidarPointCloudData(uint8_t index, LidarDevice *lidar) {
+  LidarDataQueue *p_queue = &lidar->data;
+  if (p_queue == nullptr || p_queue->storage_packet == nullptr) {
+    return;
+  }
+--
+    }
+  }
+}
+
+void Lddc::PollingLidarImuData(uint8_t index, LidarDevice *lidar) {
+  LidarImuDataQueue& p_queue = lidar->imu_data;
+  while (!lds_->IsRequestExit() && !p_queue.Empty()) {
+    PublishImuData(p_queue, index);
+  }
+}
+
+void Lddc::PrepareExit(void) {
+#ifdef BUILDING_ROS1
+  if (bag_) {
+    DRIVER_INFO(*cur_node_, "Waiting to save the bag file!");
+    bag_->close();
+    DRIVER_INFO(*cur_node_, "Save the bag file successfully!");
+    bag_ = nullptr;

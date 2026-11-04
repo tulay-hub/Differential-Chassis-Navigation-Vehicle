@@ -1,0 +1,312 @@
+{
+  "addresses": [
+    {
+      "ifindex": 1,
+      "ifname": "lo",
+      "flags": [
+        "LOOPBACK",
+        "UP",
+        "LOWER_UP"
+      ],
+      "mtu": 65536,
+      "qdisc": "noqueue",
+      "operstate": "UNKNOWN",
+      "group": "default",
+      "txqlen": 1000,
+      "addr_info": [
+        {
+          "family": "inet",
+          "local": "127.0.0.1",
+          "prefixlen": 8,
+          "scope": "host",
+          "label": "lo",
+          "valid_life_time": 4294967295,
+          "preferred_life_time": 4294967295
+        }
+      ]
+    },
+    {
+      "ifindex": 5,
+      "ifname": "eth2",
+      "flags": [
+        "BROADCAST",
+        "MULTICAST",
+        "UP",
+        "LOWER_UP"
+      ],
+      "mtu": 1500,
+      "qdisc": "pfifo_fast",
+      "operstate": "UP",
+      "group": "default",
+      "txqlen": 1000,
+      "altnames": [
+        "enP4p65s0"
+      ],
+      "addr_info": [
+        {
+          "family": "inet",
+          "local": "192.168.1.50",
+          "prefixlen": 24,
+          "broadcast": "192.168.1.255",
+          "scope": "global",
+          "noprefixroute": true,
+          "label": "eth2",
+          "valid_life_time": 4294967295,
+          "preferred_life_time": 4294967295
+        }
+      ]
+    },
+    {
+      "ifindex": 6,
+      "ifname": "wlan0",
+      "flags": [
+        "BROADCAST",
+        "MULTICAST",
+        "UP",
+        "LOWER_UP"
+      ],
+      "mtu": 1500,
+      "qdisc": "mq",
+      "operstate": "UP",
+      "group": "default",
+      "txqlen": 1000,
+      "addr_info": [
+        {
+          "family": "inet",
+          "local": "192.168.66.1",
+          "prefixlen": 24,
+          "broadcast": "192.168.66.255",
+          "scope": "global",
+          "noprefixroute": true,
+          "label": "wlan0",
+          "valid_life_time": 4294967295,
+          "preferred_life_time": 4294967295
+        }
+      ]
+    },
+    {
+      "ifindex": 7,
+      "ifname": "p2p0",
+      "flags": [
+        "BROADCAST",
+        "MULTICAST",
+        "UP",
+        "LOWER_UP"
+      ],
+      "mtu": 1500,
+      "qdisc": "mq",
+      "operstate": "UP",
+      "group": "default",
+      "txqlen": 1000,
+      "addr_info": [
+        {
+          "family": "inet",
+          "local": "10.10.24.172",
+          "prefixlen": 24,
+          "broadcast": "10.10.24.255",
+          "scope": "global",
+          "dynamic": true,
+          "noprefixroute": true,
+          "label": "p2p0",
+          "valid_life_time": 2266,
+          "preferred_life_time": 2266
+        }
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "dst": "default",
+      "gateway": "10.10.24.1",
+      "dev": "p2p0",
+      "protocol": "dhcp",
+      "metric": 600,
+      "flags": []
+    },
+    {
+      "dst": "10.10.24.0/24",
+      "dev": "p2p0",
+      "protocol": "kernel",
+      "scope": "link",
+      "prefsrc": "10.10.24.172",
+      "metric": 600,
+      "flags": []
+    },
+    {
+      "dst": "169.254.0.0/16",
+      "dev": "eth2",
+      "scope": "link",
+      "metric": 1000,
+      "flags": []
+    },
+    {
+      "dst": "192.168.1.0/24",
+      "dev": "eth2",
+      "protocol": "kernel",
+      "scope": "link",
+      "prefsrc": "192.168.1.50",
+      "metric": 100,
+      "flags": []
+    },
+    {
+      "dst": "192.168.66.0/24",
+      "dev": "wlan0",
+      "protocol": "kernel",
+      "scope": "link",
+      "prefsrc": "192.168.66.1",
+      "metric": 601,
+      "flags": []
+    }
+  ],
+  "links": [
+    {
+      "ifindex": 1,
+      "ifname": "lo",
+      "flags": [
+        "LOOPBACK",
+        "UP",
+        "LOWER_UP"
+      ],
+      "mtu": 65536,
+      "qdisc": "noqueue",
+      "operstate": "UNKNOWN",
+      "linkmode": "DEFAULT",
+      "group": "default",
+      "txqlen": 1000,
+      "link_type": "loopback",
+      "address": "00:00:00:00:00:00",
+      "broadcast": "00:00:00:00:00:00"
+    },
+    {
+      "ifindex": 2,
+      "ifname": "dummy0",
+      "flags": [
+        "BROADCAST",
+        "NOARP"
+      ],
+      "mtu": 1500,
+      "qdisc": "noop",
+      "operstate": "DOWN",
+      "linkmode": "DEFAULT",
+      "group": "default",
+      "txqlen": 1000,
+      "link_type": "ether",
+      "address": "d2:29:18:f3:7a:1b",
+      "broadcast": "ff:ff:ff:ff:ff:ff"
+    },
+    {
+      "ifindex": 3,
+      "ifname": "can0",
+      "flags": [
+        "NOARP",
+        "ECHO"
+      ],
+      "mtu": 16,
+      "qdisc": "noop",
+      "operstate": "DOWN",
+      "linkmode": "DEFAULT",
+      "group": "default",
+      "txqlen": 10,
+      "link_type": "can"
+    },
+    {
+      "ifindex": 4,
+      "ifname": "eth0",
+      "flags": [
+        "NO-CARRIER",
+        "BROADCAST",
+        "MULTICAST",
+        "UP"
+      ],
+      "mtu": 1500,
+      "qdisc": "mq",
+      "operstate": "DOWN",
+      "linkmode": "DEFAULT",
+      "group": "default",
+      "txqlen": 1000,
+      "link_type": "ether",
+      "address": "10:0c:29:01:b1:34",
+      "broadcast": "ff:ff:ff:ff:ff:ff"
+    },
+    {
+      "ifindex": 5,
+      "ifname": "eth2",
+      "flags": [
+        "BROADCAST",
+        "MULTICAST",
+        "UP",
+        "LOWER_UP"
+      ],
+      "mtu": 1500,
+      "qdisc": "pfifo_fast",
+      "operstate": "UP",
+      "linkmode": "DEFAULT",
+      "group": "default",
+      "txqlen": 1000,
+      "link_type": "ether",
+      "address": "10:0c:29:01:b1:35",
+      "broadcast": "ff:ff:ff:ff:ff:ff",
+      "altnames": [
+        "enP4p65s0"
+      ]
+    },
+    {
+      "ifindex": 6,
+      "ifname": "wlan0",
+      "flags": [
+        "BROADCAST",
+        "MULTICAST",
+        "UP",
+        "LOWER_UP"
+      ],
+      "mtu": 1500,
+      "qdisc": "mq",
+      "operstate": "UP",
+      "linkmode": "DORMANT",
+      "group": "default",
+      "txqlen": 1000,
+      "link_type": "ether",
+      "address": "38:7a:cc:25:ab:8d",
+      "broadcast": "ff:ff:ff:ff:ff:ff"
+    },
+    {
+      "ifindex": 7,
+      "ifname": "p2p0",
+      "flags": [
+        "BROADCAST",
+        "MULTICAST",
+        "UP",
+        "LOWER_UP"
+      ],
+      "mtu": 1500,
+      "qdisc": "mq",
+      "operstate": "UP",
+      "linkmode": "DORMANT",
+      "group": "default",
+      "txqlen": 1000,
+      "link_type": "ether",
+      "address": "3a:7a:cc:25:ab:8d",
+      "broadcast": "ff:ff:ff:ff:ff:ff"
+    }
+  ],
+  "active_profiles": [
+    "norco-car-hotspot:2147c4b6-8c73-42e5-b7a5-e786127c28c0:802-11-wireless:wlan0",
+    "norco-car-uplink-24g:d7636546-f6d2-46d3-b7f2-1046cf29abac:802-11-wireless:p2p0",
+    "Wired connection 3:a412d18d-4592-3655-b6e3-c0baeef308b6:802-3-ethernet:eth2"
+  ],
+  "avahi": {
+    "path": "/etc/avahi/avahi-daemon.conf",
+    "sha256": "61c6bbfe13ba86f17f0a62fdb5eb43617b6786e50a6af28872ae9eb33ac5b988",
+    "text": "# This file is part of avahi.\n#\n# avahi is free software; you can redistribute it and/or modify it\n# under the terms of the GNU Lesser General Public License as\n# published by the Free Software Foundation; either version 2 of the\n# License, or (at your option) any later version.\n#\n# avahi is distributed in the hope that it will be useful, but WITHOUT\n# ANY WARRANTY; without even the implied warranty of MERCHANTABILITY\n# or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public\n# License for more details.\n#\n# You should have received a copy of the GNU Lesser General Public\n# License along with avahi; if not, write to the Free Software\n# Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111-1307\n# USA.\n\n# See avahi-daemon.conf(5) for more information on this configuration\n# file!\n\n[server]\n# Limit car name discovery to the Wi-Fi uplink and car hotspot.\nallow-interfaces=p2p0,wlan0\n#host-name=foo\n#domain-name=local\n#browse-domains=0pointer.de, zeroconf.org\nuse-ipv4=yes\nuse-ipv6=yes\n#allow-interfaces=eth0\n#deny-interfaces=eth1\n#check-response-ttl=no\n#use-iff-running=no\n#enable-dbus=yes\n#disallow-other-stacks=no\n#allow-point-to-point=no\n#cache-entries-max=4096\n#clients-max=4096\n#objects-per-client-max=1024\n#entries-per-entry-group-max=32\nratelimit-interval-usec=1000000\nratelimit-burst=1000\n\n[wide-area]\nenable-wide-area=yes\n\n[publish]\n#disable-publishing=no\n#disable-user-service-publishing=no\n#add-service-cookie=no\n#publish-addresses=yes\npublish-hinfo=no\npublish-workstation=no\n#publish-domain=yes\n#publish-dns-servers=192.168.50.1, 192.168.50.2\n#publish-resolv-conf-dns-servers=yes\n#publish-aaaa-on-ipv4=yes\n#publish-a-on-ipv6=no\n\n[reflector]\n#enable-reflector=no\n#reflect-ipv=no\n#reflect-filters=_airplay._tcp.local,_raop._tcp.local\n\n[rlimits]\n#rlimit-as=\n#rlimit-core=0\n#rlimit-data=8388608\n#rlimit-fsize=0\n#rlimit-nofile=768\n#rlimit-stack=8388608\n#rlimit-nproc=3\n"
+  },
+  "web_network": {
+    "path": "/home/norco/car_controller/config/web_network.json",
+    "sha256": "64a5d6dcc9a99deb97886748b4588069a0e4d9091b56dd5b45c5776ffb3452e4",
+    "text": "{\n  \"router_name\": \"外接路由器\",\n  \"router_admin_ip\": \"10.10.24.55\",\n  \"router_ssid_24g\": \"Tenda_E3D560\",\n  \"router_ssid_5g\": \"Tenda_E3D560_5G\",\n  \"router_mode\": \"repeater\",\n  \"router_macs\": [\n    \"d8:32:14:e3:d5:60\",\n    \"d8:32:14:e3:d5:6b\"\n  ],\n  \"hotspot_interface\": \"wlan0\",\n  \"hotspot_address\": \"192.168.66.1\",\n  \"wired_address\": \"192.168.30.66\",\n  \"web_port\": 8080,\n  \"enabled_interface_macs\": [\n    \"3a:7a:cc:25:ab:8d\"\n  ]\n}\n"
+  },
+  "ethernet_profiles": {
+    "Wired connection 1": "connection.id:                          Wired connection 1\nconnection.uuid:                        b13a4c5f-e605-31b0-a142-d10f482c7e51\nconnection.interface-name:              eth0\n802-3-ethernet.mac-address:             --\nipv4.method:                            manual\nipv4.addresses:                         192.168.30.66/24\nipv4.gateway:                           --\nipv4.never-default:                     no\nipv4.route-metric:                      -1\n",
+    "Wired connection 2": "connection.id:                          Wired connection 2\nconnection.uuid:                        74a517eb-20fe-3893-81fb-3359e0d887bd\nconnection.interface-name:              eth1\n802-3-ethernet.mac-address:             00:E0:4C:68:08:77\nipv4.method:                            manual\nipv4.addresses:                         192.168.20.55/24\nipv4.gateway:                           --\nipv4.never-default:                     no\nipv4.route-metric:                      -1\n",
+    "Wired connection 3": "connection.id:                          Wired connection 3\nconnection.uuid:                        a412d18d-4592-3655-b6e3-c0baeef308b6\nconnection.interface-name:              eth2\n802-3-ethernet.mac-address:             10:0C:29:01:B1:35\nipv4.method:                            manual\nipv4.addresses:                         192.168.1.50/24\nipv4.gateway:                           --\nipv4.never-default:                     no\nipv4.route-metric:                      -1\n"
+  }
+}

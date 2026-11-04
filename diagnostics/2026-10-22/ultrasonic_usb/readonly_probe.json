@@ -1,0 +1,75 @@
+{
+  "port": "/dev/serial/by-id/usb-FTDI_FT232R_USB_UART_BH00C1OG-if00-port0",
+  "device": "/dev/ttyUSB0",
+  "address": 1,
+  "function_code": 3,
+  "configuration_writes": false,
+  "attempts": [
+    {
+      "baud": 9600,
+      "parameters": [
+        {
+          "register": "0x200",
+          "request_hex": "01030200000185b2",
+          "response_hex": "",
+          "value": null,
+          "error": null,
+          "elapsed_s": 0.4634
+        },
+        {
+          "register": "0x201",
+          "request_hex": "010302010001d472",
+          "response_hex": "",
+          "value": null,
+          "error": null,
+          "elapsed_s": 0.4632
+        },
+        {
+          "register": "0x202",
+          "request_hex": "0103020200012472",
+          "response_hex": "",
+          "value": null,
+          "error": null,
+          "elapsed_s": 0.4633
+        }
+      ],
+      "channels": [],
+      "passive_hex": "",
+      "e09_parameters_match": false
+    },
+    {
+      "baud": 115200,
+      "parameters": [
+        {
+          "register": "0x200",
+          "request_hex": "01030200000185b2",
+          "response_hex": "",
+          "value": null,
+          "error": null,
+          "elapsed_s": 0.4634
+        },
+        {
+          "register": "0x201",
+          "request_hex": "010302010001d472",
+          "response_hex": "",
+          "value": null,
+          "error": null,
+          "elapsed_s": 0.4633
+        },
+        {
+          "register": "0x202",
+          "request_hex": "0103020200012472",
+          "response_hex": "",
+          "value": null,
+          "error": null,
+          "elapsed_s": 0.4632
+        }
+      ],
+      "channels": [],
+      "passive_hex": "",
+      "e09_parameters_match": false
+    }
+  ],
+  "measurement_unit_confirmed": false,
+  "checked_utc": "2026-10-22T02:16:46Z"
+}

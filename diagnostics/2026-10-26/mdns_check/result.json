@@ -1,0 +1,15 @@
+{
+  "status": "verified_unstable",
+  "network": "Tenda_E3D560",
+  "host_name": "norco.local",
+  "observed_addresses": [
+    "10.10.24.203",
+    "192.168.30.66"
+  ],
+  "http_samples": 8,
+  "http_successes": 6,
+  "ssh_by_name": "timed_out",
+  "numeric_ip_http": 200,
+  "live_configuration_changed": false,
+  "proposal": "allow-interfaces=p2p0,wlan0; restart only avahi-daemon with backup and rollback if client verification fails"
+}

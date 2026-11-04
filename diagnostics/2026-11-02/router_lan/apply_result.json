@@ -1,0 +1,6 @@
+{
+  "status": "failed",
+  "error": "Command failed: ssh; ssh: connect to host 192.168.30.66 port 22: No route to host\n",
+  "rollback_errors": [],
+  "motion_commands_sent": false
+}

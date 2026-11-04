@@ -1,0 +1,82 @@
+{
+  "ok": true,
+  "warmup": [
+    {
+      "addresses": [
+        "10.10.24.203"
+      ],
+      "http": 200,
+      "elapsed_ms": 135.0,
+      "ok": true
+    }
+  ],
+  "samples": [
+    {
+      "addresses": [
+        "10.10.24.203"
+      ],
+      "http": 200,
+      "elapsed_ms": 599.8,
+      "ok": true
+    },
+    {
+      "addresses": [
+        "10.10.24.203"
+      ],
+      "http": 200,
+      "elapsed_ms": 37.1,
+      "ok": true
+    },
+    {
+      "addresses": [
+        "10.10.24.203"
+      ],
+      "http": 200,
+      "elapsed_ms": 27.3,
+      "ok": true
+    },
+    {
+      "addresses": [
+        "10.10.24.203"
+      ],
+      "http": 200,
+      "elapsed_ms": 64.6,
+      "ok": true
+    },
+    {
+      "addresses": [
+        "10.10.24.203"
+      ],
+      "http": 200,
+      "elapsed_ms": 70.1,
+      "ok": true
+    },
+    {
+      "addresses": [
+        "10.10.24.203"
+      ],
+      "http": 200,
+      "elapsed_ms": 25.2,
+      "ok": true
+    },
+    {
+      "addresses": [
+        "10.10.24.203"
+      ],
+      "http": 200,
+      "elapsed_ms": 30.3,
+      "ok": true
+    },
+    {
+      "addresses": [
+        "10.10.24.203"
+      ],
+      "http": 200,
+      "elapsed_ms": 211.8,
+      "ok": true
+    }
+  ],
+  "ssh_returncode": 0,
+  "ssh_hostname": "norco",
+  "ssh_error": ""
+}

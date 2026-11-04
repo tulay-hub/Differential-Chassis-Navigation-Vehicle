@@ -1,0 +1,42 @@
+enabled
+enabled
+MainPID=357404
+NRestarts=0
+ActiveState=active
+SubState=running
+
+MainPID=357405
+NRestarts=0
+ActiveState=active
+SubState=running
+Oct 20 16:16:31 norco systemd[1]: Started Tulay chassis ROS 2 odometry and velocity bridge.
+Oct 20 16:16:31 norco systemd[1]: Started Tulay robot description and wheel TF publisher.
+Oct 20 16:16:31 norco bash[357405]: [INFO] [1792484191.761908813] [robot_state_publisher]: got segment B-L-1
+Oct 20 16:16:31 norco bash[357405]: [INFO] [1792484191.762146221] [robot_state_publisher]: got segment B-L-2
+Oct 20 16:16:31 norco bash[357405]: [INFO] [1792484191.762164012] [robot_state_publisher]: got segment B-L-3
+Oct 20 16:16:31 norco bash[357405]: [INFO] [1792484191.762174803] [robot_state_publisher]: got segment B-L-4
+Oct 20 16:16:31 norco bash[357405]: [INFO] [1792484191.762186469] [robot_state_publisher]: got segment B-L-5
+Oct 20 16:16:31 norco bash[357405]: [INFO] [1792484191.762196969] [robot_state_publisher]: got segment B-L-6
+Oct 20 16:16:31 norco bash[357405]: [INFO] [1792484191.762207177] [robot_state_publisher]: got segment B-L-7
+Oct 20 16:16:31 norco bash[357405]: [INFO] [1792484191.762217676] [robot_state_publisher]: got segment B-R-1
+Oct 20 16:16:31 norco bash[357405]: [INFO] [1792484191.762228759] [robot_state_publisher]: got segment B-R-2
+Oct 20 16:16:31 norco bash[357405]: [INFO] [1792484191.762239259] [robot_state_publisher]: got segment B-R-3
+Oct 20 16:16:31 norco bash[357405]: [INFO] [1792484191.762249758] [robot_state_publisher]: got segment B-R-4
+Oct 20 16:16:31 norco bash[357405]: [INFO] [1792484191.762259091] [robot_state_publisher]: got segment B-R-5
+Oct 20 16:16:31 norco bash[357405]: [INFO] [1792484191.762269299] [robot_state_publisher]: got segment B-R-6
+Oct 20 16:16:31 norco bash[357405]: [INFO] [1792484191.762279215] [robot_state_publisher]: got segment B-R-7
+Oct 20 16:16:31 norco bash[357405]: [INFO] [1792484191.762289715] [robot_state_publisher]: got segment L-name-DLL
+Oct 20 16:16:31 norco bash[357405]: [INFO] [1792484191.762299631] [robot_state_publisher]: got segment LB-NAME-LUN
+Oct 20 16:16:31 norco bash[357405]: [INFO] [1792484191.762310131] [robot_state_publisher]: got segment LB-XINGZOU
+Oct 20 16:16:31 norco bash[357405]: [INFO] [1792484191.762320047] [robot_state_publisher]: got segment LF-NAME-LUN
+Oct 20 16:16:31 norco bash[357405]: [INFO] [1792484191.762330547] [robot_state_publisher]: got segment LF-XINGZOU
+Oct 20 16:16:31 norco bash[357405]: [INFO] [1792484191.762343088] [robot_state_publisher]: got segment R-name-DLL
+Oct 20 16:16:31 norco bash[357405]: [INFO] [1792484191.762353296] [robot_state_publisher]: got segment RB-NAME-LUN
+Oct 20 16:16:31 norco bash[357405]: [INFO] [1792484191.762364087] [robot_state_publisher]: got segment RB-XINGZOU
+Oct 20 16:16:31 norco bash[357405]: [INFO] [1792484191.762374295] [robot_state_publisher]: got segment RF-NAME-LUN
+Oct 20 16:16:31 norco bash[357405]: [INFO] [1792484191.762385086] [robot_state_publisher]: got segment RF-XINGZOU
+Oct 20 16:16:31 norco bash[357405]: [INFO] [1792484191.762396169] [robot_state_publisher]: got segment TUI-1ZHOU
+Oct 20 16:16:31 norco bash[357405]: [INFO] [1792484191.762406669] [robot_state_publisher]: got segment TUI-2ZHOU
+Oct 20 16:16:31 norco bash[357405]: [INFO] [1792484191.762418627] [robot_state_publisher]: got segment TUI-3ZHOU
+Oct 20 16:16:31 norco bash[357405]: [INFO] [1792484191.762429126] [robot_state_publisher]: got segment base_footprint
+Oct 20 16:16:31 norco bash[357405]: [INFO] [1792484191.762439626] [robot_state_publisher]: got segment base_link

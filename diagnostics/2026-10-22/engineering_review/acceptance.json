@@ -1,0 +1,40 @@
+{
+  "status": "deployed_20261026",
+  "python_unit_tests": 153,
+  "frontend_control_tests": 22,
+  "frontend_odometry_tests": 8,
+  "frontend_network_tests": 7,
+  "frontend_telemetry_tests": 7,
+  "http_control_scenarios": 26,
+  "remote_api_network_tests": 19,
+  "remote_readonly_preflight": true,
+  "physical_movement_tested": false,
+  "simulation_stream_benchmark": {
+    "simulation_only": true,
+    "samples": 30,
+    "sse_hz": 9.98,
+    "http_snapshot_payload_bytes": 86900,
+    "sse_event_payload_bytes": 37399,
+    "payload_reduction_percent": 57.0,
+    "requests_for_30_samples": {
+      "polling": 30,
+      "sse": 1
+    },
+    "sse_does_not_renew_motion": true
+  },
+  "fusion_status": {
+    "wheel": 15825,
+    "imu": 120157,
+    "candidate": 47342,
+    "output": 10116,
+    "imu_rejected": 0,
+    "healthy": false,
+    "restart_required": true,
+    "wheel_age_s": 0.03569414599769516,
+    "imu_age_s": 0.007909574000223074,
+    "output_topic": "/odom",
+    "publish_tf": true
+  },
+  "candidate": "/home/norco/car_controller/logs/engineering_candidate_20261022T182619",
+  "deployment_receipt": "/home/tulay/桌面/car/diagnostics/2026-10-26/engineering_deploy/acceptance.json"
+}

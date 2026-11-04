@@ -1,0 +1,42 @@
+{
+  "authenticated": true,
+  "base_url": "http://10.10.24.178:8080",
+  "max_point_distance_m": 5.0,
+  "manual_sequence_supported": true,
+  "point_timeout_s": 3600.0,
+  "command_timeout_s": 0.3,
+  "presets": {
+    "l": {
+      "name": "低速",
+      "linear_mps": 0.03,
+      "angular_radps": 0.12
+    },
+    "m": {
+      "name": "中速",
+      "linear_mps": 0.13,
+      "angular_radps": 0.4
+    },
+    "h": {
+      "name": "高速",
+      "linear_mps": 0.25,
+      "angular_radps": 0.7
+    }
+  },
+  "scan": {
+    "available": true,
+    "sources": [
+      "/scan_merged"
+    ],
+    "age_s": 0.28305993100005045
+  },
+  "base": {
+    "state": "DISABLED",
+    "owner": null,
+    "physical_target_rpm": [
+      0.0,
+      -0.0
+    ],
+    "process_id": 4061
+  },
+  "motion_commands_sent": false
+}

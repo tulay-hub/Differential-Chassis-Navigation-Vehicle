@@ -1,0 +1,7 @@
+{
+  "wheel_topic": "/wheel/odom",
+  "output_topic": "/odom",
+  "publish_tf": true,
+  "wheel_vx_variance": 0.0004,
+  "imu_rate_hz": 100.0
+}

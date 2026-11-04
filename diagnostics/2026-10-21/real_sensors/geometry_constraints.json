@@ -1,0 +1,89 @@
+{
+  "measurement_reference": "User confirmed sensor-center to sensor-center, centimetres converted to metres",
+  "positions_in_cad_base_link": {
+    "lidar_front_left_link": [
+      -0.2246621732,
+      0.1743826517,
+      0.119080562
+    ],
+    "lidar_rear_right_link": [
+      -0.7099778807,
+      -0.2271439783,
+      0.0856178324
+    ],
+    "ultrasonic_left_front_link": [
+      -0.2768941465,
+      0.225,
+      0.135
+    ],
+    "ultrasonic_left_rear_link": [
+      -0.6568941465,
+      0.225,
+      0.135
+    ],
+    "ultrasonic_right_front_link": [
+      -0.2768941465,
+      -0.275,
+      0.135
+    ],
+    "ultrasonic_right_rear_link": [
+      -0.6568941465,
+      -0.275,
+      0.135
+    ],
+    "ultrasonic_front_center_link": [
+      -0.1618941465,
+      -0.025,
+      0.135
+    ],
+    "ultrasonic_rear_center_link": [
+      -0.7718941465,
+      -0.025,
+      0.135
+    ]
+  },
+  "constraints": [
+    {
+      "name": "lidar_diagonal",
+      "frames": [
+        "lidar_front_left_link",
+        "lidar_rear_right_link"
+      ],
+      "measured_m": 0.63,
+      "model_m": 0.6307731167525017,
+      "difference_model_minus_measured_m": 0.0007731167525016902
+    },
+    {
+      "name": "ultrasonic_left_pair",
+      "frames": [
+        "ultrasonic_left_front_link",
+        "ultrasonic_left_rear_link"
+      ],
+      "measured_m": 0.55,
+      "model_m": 0.38,
+      "difference_model_minus_measured_m": -0.17000000000000004
+    },
+    {
+      "name": "ultrasonic_right_pair",
+      "frames": [
+        "ultrasonic_right_front_link",
+        "ultrasonic_right_rear_link"
+      ],
+      "measured_m": 0.55,
+      "model_m": 0.38,
+      "difference_model_minus_measured_m": -0.17000000000000004
+    },
+    {
+      "name": "ultrasonic_front_rear",
+      "frames": [
+        "ultrasonic_front_center_link",
+        "ultrasonic_rear_center_link"
+      ],
+      "measured_m": 0.77,
+      "model_m": 0.61,
+      "difference_model_minus_measured_m": -0.16000000000000003
+    }
+  ],
+  "tf_changed": false,
+  "full_extrinsic_calibration_complete": false
+}

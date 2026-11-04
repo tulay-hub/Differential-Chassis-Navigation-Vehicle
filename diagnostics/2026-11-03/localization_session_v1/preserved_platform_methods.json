@@ -1,0 +1,41 @@
+{
+  "changed_methods": [
+    "__init__",
+    "_refresh_localization",
+    "_mode_localization",
+    "_confirm_localization",
+    "_settle_localization_after_motion",
+    "dispatch"
+  ],
+  "unchanged_methods": [
+    "_new_localization",
+    "_base",
+    "status",
+    "_identity",
+    "_same_map",
+    "_parked",
+    "_ensure_inputs",
+    "_no_foreign_nodes",
+    "_wait",
+    "_stop_owned",
+    "_prepare_inputs",
+    "_stop_modes",
+    "_stop_inputs",
+    "_clear_modes",
+    "_mode_mapping",
+    "_mode_stop_mapping",
+    "_mode_navigation",
+    "_worker",
+    "_submit",
+    "_initial_pose",
+    "_global_localization",
+    "_target",
+    "_preview",
+    "_start_motion",
+    "_control_issue",
+    "_navigation_failure_reason",
+    "_motion_worker",
+    "close"
+  ],
+  "all_unrelated_methods_preserved": true
+}

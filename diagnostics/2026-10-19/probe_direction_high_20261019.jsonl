@@ -1,0 +1,3 @@
+{"time_utc": "2026-10-19T08:42:37.480506+00:00", "port": "/dev/ttyS4", "error": "[Errno 25] Inappropriate ioctl for device"}
+{"time_utc": "2026-10-19T08:42:37.480814+00:00", "port": "/dev/ttyS7", "error": "[Errno 25] Inappropriate ioctl for device"}
+{"time_utc": "2026-10-19T08:42:37.480851+00:00", "summary": "no valid Modbus reply", "found": false}

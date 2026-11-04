@@ -1,0 +1,333 @@
+{
+  "observed_at": 1792663700.3550277,
+  "duration_s": 6.0,
+  "read_only": true,
+  "ready_for_navigation": false,
+  "checks": [
+    {
+      "id": "odometry",
+      "label": "底盘里程计数据",
+      "ok": true
+    },
+    {
+      "id": "odom_tf",
+      "label": "odom → 底盘 TF 新鲜且父节点唯一",
+      "ok": true
+    },
+    {
+      "id": "tf_authority",
+      "label": "每条 TF 的发布者独占性",
+      "ok": null,
+      "note": "当前 Humble 回调没有逐消息来源信息，需结合运行配置核验"
+    },
+    {
+      "id": "both_lidars",
+      "label": "两台雷达有效点云",
+      "ok": true
+    },
+    {
+      "id": "sensor_tf",
+      "label": "点云可连接到底盘 TF",
+      "ok": true
+    },
+    {
+      "id": "geometry_calibration",
+      "label": "轮径和轮距落地标定",
+      "ok": false
+    },
+    {
+      "id": "scan",
+      "label": "供 2D 建图使用的有效 LaserScan",
+      "ok": false
+    },
+    {
+      "id": "localization",
+      "label": "map → odom 定位变换",
+      "ok": false
+    },
+    {
+      "id": "nav2",
+      "label": "Nav2 规划与控制节点",
+      "ok": false
+    },
+    {
+      "id": "collision_monitor",
+      "label": "障碍停车监视节点",
+      "ok": false
+    }
+  ],
+  "packages": {
+    "nav2_bringup": null,
+    "nav2_collision_monitor": null,
+    "slam_toolbox": "/opt/ros/humble",
+    "robot_localization": "/opt/ros/humble",
+    "pointcloud_to_laserscan": "/opt/ros/humble"
+  },
+  "nodes": [
+    "_ros2cli_daemon_0_da89c0855fba40489a788e072cb12172",
+    "dual_lidar_fusion",
+    "encoder_imu_ekf",
+    "encoder_imu_io",
+    "h7_mapping_rviz",
+    "lidar_frame_bridge_v3",
+    "livox_lidar_publisher",
+    "norco_car_base_bridge",
+    "robot_state_publisher",
+    "transform_listener_impl_5580ea1c70",
+    "transform_listener_impl_55c8529820",
+    "tulay_chassis_outline"
+  ],
+  "topics": {
+    "/tf": {
+      "count": 283,
+      "hz": 40.0,
+      "publishers": [
+        "encoder_imu_io",
+        "encoder_imu_ekf",
+        "robot_state_publisher"
+      ]
+    },
+    "/tf_static": {
+      "count": 1,
+      "hz": 0,
+      "publishers": [
+        "robot_state_publisher"
+      ]
+    },
+    "/fusion/odom_candidate": {
+      "count": 181,
+      "frame_id": "odom",
+      "child_frame_id": "base_footprint",
+      "hz": 30.06,
+      "age_s": 0.017,
+      "publishers": [
+        "encoder_imu_ekf"
+      ]
+    },
+    "/odom": {
+      "count": 181,
+      "frame_id": "odom",
+      "child_frame_id": "base_footprint",
+      "hz": 30.06,
+      "age_s": 0.017,
+      "publishers": [
+        "encoder_imu_io"
+      ]
+    },
+    "/livox/imu_192_168_1_116": {
+      "count": 1164,
+      "frame_id": "livox_frame",
+      "hz": 193.88,
+      "age_s": 0.001,
+      "publishers": [
+        "livox_lidar_publisher"
+      ]
+    },
+    "/wheel/odom": {
+      "count": 60,
+      "frame_id": "odom",
+      "child_frame_id": "base_footprint",
+      "hz": 9.99,
+      "age_s": 0.121,
+      "publishers": [
+        "norco_car_base_bridge"
+      ]
+    },
+    "/fusion/wheel_measurement": {
+      "count": 60,
+      "frame_id": "odom",
+      "child_frame_id": "base_footprint",
+      "hz": 9.99,
+      "age_s": 0.121,
+      "publishers": [
+        "encoder_imu_io"
+      ]
+    },
+    "/points_merged": {
+      "count": 21,
+      "frame_id": "base_footprint",
+      "points": 32217,
+      "xyz_fields": true,
+      "hz": 3.48,
+      "age_s": 0.344,
+      "publishers": [
+        "dual_lidar_fusion"
+      ]
+    },
+    "/livox/points_116": {
+      "count": 35,
+      "frame_id": "lidar_front_left_scan",
+      "points": 19968,
+      "xyz_fields": true,
+      "hz": 5.97,
+      "age_s": 0.15,
+      "publishers": [
+        "lidar_frame_bridge_v3"
+      ]
+    },
+    "/points_obstacles": {
+      "count": 21,
+      "frame_id": "base_footprint",
+      "points": 14024,
+      "xyz_fields": true,
+      "hz": 3.5,
+      "age_s": 0.344,
+      "publishers": [
+        "dual_lidar_fusion"
+      ]
+    },
+    "/livox/points_197": {
+      "count": 39,
+      "frame_id": "lidar_rear_right_scan",
+      "points": 19968,
+      "xyz_fields": true,
+      "hz": 6.92,
+      "age_s": 0.149,
+      "publishers": [
+        "lidar_frame_bridge_v3"
+      ]
+    }
+  },
+  "odometry_topics": [
+    "/fusion/odom_candidate",
+    "/fusion/wheel_measurement",
+    "/odom",
+    "/wheel/odom"
+  ],
+  "scan_topics": [],
+  "tf_edges": [
+    {
+      "parent": "base_footprint",
+      "child": "base_link",
+      "topic": "/tf_static"
+    },
+    {
+      "parent": "base_link",
+      "child": "L-name-DLL",
+      "topic": "/tf"
+    },
+    {
+      "parent": "base_link",
+      "child": "R-name-DLL",
+      "topic": "/tf"
+    },
+    {
+      "parent": "base_link",
+      "child": "lidar_front_left_link",
+      "topic": "/tf_static"
+    },
+    {
+      "parent": "base_link",
+      "child": "lidar_rear_right_link",
+      "topic": "/tf_static"
+    },
+    {
+      "parent": "base_link",
+      "child": "ultrasonic_front_center_link",
+      "topic": "/tf_static"
+    },
+    {
+      "parent": "base_link",
+      "child": "ultrasonic_left_front_link",
+      "topic": "/tf_static"
+    },
+    {
+      "parent": "base_link",
+      "child": "ultrasonic_left_rear_link",
+      "topic": "/tf_static"
+    },
+    {
+      "parent": "base_link",
+      "child": "ultrasonic_rear_center_link",
+      "topic": "/tf_static"
+    },
+    {
+      "parent": "base_link",
+      "child": "ultrasonic_right_front_link",
+      "topic": "/tf_static"
+    },
+    {
+      "parent": "base_link",
+      "child": "ultrasonic_right_rear_link",
+      "topic": "/tf_static"
+    },
+    {
+      "parent": "lidar_front_left_link",
+      "child": "lidar_front_left_scan",
+      "topic": "/tf_static"
+    },
+    {
+      "parent": "lidar_rear_right_link",
+      "child": "lidar_rear_right_scan",
+      "topic": "/tf_static"
+    },
+    {
+      "parent": "odom",
+      "child": "base_footprint",
+      "topic": "/tf"
+    },
+    {
+      "parent": "ultrasonic_front_center_link",
+      "child": "ultrasonic_front_center_range",
+      "topic": "/tf_static"
+    },
+    {
+      "parent": "ultrasonic_left_front_link",
+      "child": "ultrasonic_left_front_range",
+      "topic": "/tf_static"
+    },
+    {
+      "parent": "ultrasonic_left_rear_link",
+      "child": "ultrasonic_left_rear_range",
+      "topic": "/tf_static"
+    },
+    {
+      "parent": "ultrasonic_rear_center_link",
+      "child": "ultrasonic_rear_center_range",
+      "topic": "/tf_static"
+    },
+    {
+      "parent": "ultrasonic_right_front_link",
+      "child": "ultrasonic_right_front_range",
+      "topic": "/tf_static"
+    },
+    {
+      "parent": "ultrasonic_right_rear_link",
+      "child": "ultrasonic_right_rear_range",
+      "topic": "/tf_static"
+    }
+  ],
+  "tf_topic_publishers": {
+    "/tf": [
+      "encoder_imu_io",
+      "encoder_imu_ekf",
+      "robot_state_publisher"
+    ],
+    "/tf_static": [
+      "robot_state_publisher"
+    ]
+  },
+  "cmd_vel_publishers": [],
+  "limitations": [
+    "本检查不验证传感器实际安装外参精度、急停回路、制动距离或避障效果",
+    "节点存在不代表生命周期已激活或运动安全验收通过"
+  ],
+  "base_before": {
+    "process_id": 4096,
+    "state": "DISABLED",
+    "owner": null,
+    "physical_target_rpm": [
+      0.0,
+      -0.0
+    ]
+  },
+  "base_after": {
+    "process_id": 4096,
+    "state": "DISABLED",
+    "owner": null,
+    "physical_target_rpm": [
+      0.0,
+      -0.0
+    ]
+  }
+}

@@ -1,0 +1,176 @@
+{
+  "services": {
+    "car-base-ros2.service": {
+      "MainPID": "295449",
+      "ActiveState": "active",
+      "UnitFileState": "enabled"
+    },
+    "car-navigation-view.service": {
+      "MainPID": "295469",
+      "ActiveState": "active",
+      "UnitFileState": "enabled"
+    },
+    "car-web-controller.service": {
+      "MainPID": "295533",
+      "ActiveState": "active",
+      "UnitFileState": "enabled"
+    },
+    "car-base-controller.service": {
+      "MainPID": "3997",
+      "ActiveState": "active",
+      "UnitFileState": "transient"
+    },
+    "car-robot-description.service": {
+      "MainPID": "1038",
+      "ActiveState": "active",
+      "UnitFileState": "enabled"
+    },
+    "car-lidar-frames.service": {
+      "MainPID": "1041",
+      "ActiveState": "active",
+      "UnitFileState": "enabled"
+    },
+    "h7-web-gateway.service": {
+      "MainPID": "295512",
+      "ActiveState": "active",
+      "UnitFileState": "enabled"
+    }
+  },
+  "base": {
+    "state": "DISABLED",
+    "owner": null,
+    "feedback_age_s": 0.09756465800091974,
+    "physical_target_rpm": [
+      0.0,
+      0.0
+    ],
+    "physical_feedback_rpm": [
+      0.0,
+      -0.0
+    ],
+    "process_id": 3997
+  },
+  "gateway": {
+    "mode": "IDLE",
+    "active_map": null,
+    "localization": {
+      "initialized": false,
+      "covariance_ok": false,
+      "stable": false,
+      "scan_alignment": {
+        "passes": false,
+        "samples": 0,
+        "ratio": 0
+      },
+      "operator_confirmed": false,
+      "method": null
+    },
+    "readiness": {
+      "inputs_ready": true,
+      "map_loaded": false,
+      "localization_initialized": false,
+      "localization_converged": false,
+      "navigation_nodes_active": false,
+      "motion_owner_available": true,
+      "can_send_goal": false,
+      "reasons": [
+        "加载地图与当前版本不一致或定位节点未激活",
+        "AMCL 尚未初始化",
+        "定位尚未完成稳定、扫描贴合及人工核对",
+        "受管理 Nav2 节点、动作服务或速度发布者未就绪"
+      ],
+      "velocity_bridge_ready": true
+    },
+    "active_job": null,
+    "operation_job": null,
+    "control_epoch": 0,
+    "base_control": {
+      "state": "DISABLED",
+      "reason": "等待指令",
+      "owner": null,
+      "feedback_age_s": 0.09376865499871201,
+      "allow_motion": true
+    },
+    "bridge": {
+      "source_id": "a014bdad9f8b",
+      "age_s": 0.09493399399980262
+    },
+    "managed_processes": {
+      "mapping": false,
+      "localization": false,
+      "navigation": false
+    },
+    "warning": "当前 Nav2 配置未接入实时障碍物层；软件停止不能替代硬件急停。"
+  },
+  "http": [
+    {
+      "address": "http://192.168.66.1:8080/",
+      "http": 200,
+      "authenticated_api_requires_login": true
+    },
+    {
+      "address": "http://192.168.30.66:8080/",
+      "http": 200,
+      "authenticated_api_requires_login": true
+    },
+    {
+      "address": "http://10.10.24.188:8080/",
+      "http": 200,
+      "authenticated_api_requires_login": true
+    }
+  ],
+  "nodes": [
+    "/amcl",
+    "/dual_lidar_fusion",
+    "/h7_localization_rviz",
+    "/h7_web_gateway",
+    "/lidar_frame_bridge_v3",
+    "/lifecycle_manager_localization",
+    "/livox_lidar_publisher",
+    "/map_server",
+    "/norco_car_base_bridge",
+    "/pointcloud_to_laserscan",
+    "/raw_encoder_odom",
+    "/robot_state_publisher",
+    "/transform_listener_impl_5573bee3d0",
+    "/transform_listener_impl_558b695040",
+    "/transform_listener_impl_5596102000",
+    "/transform_listener_impl_55aabd1210"
+  ],
+  "external_processes_preserved": {
+    "264605": {
+      "executable": "livox_ros_driver2_node",
+      "start_ticks": "1446085"
+    },
+    "265139": {
+      "executable": "dual_fusion_cpp",
+      "start_ticks": "1447250"
+    },
+    "265155": {
+      "executable": "pointcloud_to_laserscan_node",
+      "start_ticks": "1447531"
+    },
+    "266850": {
+      "executable": "map_server",
+      "start_ticks": "1456640"
+    },
+    "266852": {
+      "executable": "amcl",
+      "start_ticks": "1456640"
+    },
+    "267547": {
+      "executable": "rviz2",
+      "start_ticks": "1459692"
+    }
+  },
+  "raw_odom_service": {
+    "MainPID": "264553",
+    "ActiveState": "active",
+    "UnitFileState": "static"
+  },
+  "maps_and_existing_database_unchanged": true,
+  "motion_commands_sent": false,
+  "backup": "/home/norco/car_controller/logs/source_backups/h7_web_navigation_20261028T144436",
+  "bundle_sha256": "8d20496f93ff96635812c72b4588750244c4ee990b75773071ab1cdf6eb74f4d",
+  "project_files": 27
+}

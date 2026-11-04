@@ -1,0 +1,57 @@
+{
+  "backup": "/home/norco/car_controller/logs/source_backups/web_addresses_20261022T173841",
+  "before": {
+    "process_id": 4096,
+    "state": "DISABLED",
+    "owner": null,
+    "physical_target_rpm": [
+      0.0,
+      -0.0
+    ]
+  },
+  "files": {
+    "car_base/network_status.py": "b7f4b1e87661d8a9652cee013f9da6f7d053cabdaaf6bb5e8645ba226aca940f",
+    "car_base/web_server.py": "9f5748b0842decd6a34a2d38c8b8f28e5628b2b8f76030b237cba10ff3f4067d",
+    "web/index.html": "185ccf23407ac923aec31d12e4a0b59cf36f8c550c1f206263df4ad577cae181",
+    "web/app.js": "787a5dc4ae7b1899c3ea0d3717099019cb4c72c0c3d42fa66c618476d762f859",
+    "web/style.css": "2101875829f4da3af7e772ee4673cd5e91866ae66350edf6c7b86371758c2d2b",
+    "config/web_network.json": "64a5d6dcc9a99deb97886748b4588069a0e4d9091b56dd5b45c5776ffb3452e4",
+    "tests/test_network_status.py": "fbf162e8e891ebc47f0964ebb2bf48ec321c66343c75b0d6bd5bdc3358b9b1e8"
+  },
+  "after": {
+    "process_id": 4096,
+    "state": "DISABLED",
+    "owner": null,
+    "physical_target_rpm": [
+      0.0,
+      -0.0
+    ]
+  },
+  "http": {
+    "192.168.66.1": {
+      "homepage": 200,
+      "anonymous_network_api": 401,
+      "updated_assets": true,
+      "health_before_tasks": true
+    },
+    "192.168.30.66": {
+      "homepage": 200,
+      "anonymous_network_api": 401,
+      "updated_assets": true,
+      "health_before_tasks": true
+    },
+    "10.10.24.168": {
+      "homepage": 200,
+      "anonymous_network_api": 401,
+      "updated_assets": true,
+      "health_before_tasks": true
+    }
+  },
+  "service": "active",
+  "client_verification": {
+    "address": "http://10.10.24.168:8080/",
+    "http": 200,
+    "new_form": true,
+    "health_before_tasks": true
+  }
+}

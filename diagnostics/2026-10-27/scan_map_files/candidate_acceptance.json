@@ -1,0 +1,24 @@
+{
+  "scan_duration_s": 25,
+  "scan_samples": 44,
+  "last_scan": {
+    "points": 579,
+    "age_s": 0.3597551370000135,
+    "beams": 720
+  },
+  "sensor_subscriptions": {
+    "/scan_merged": [
+      "sensor_msgs/msg/LaserScan"
+    ]
+  },
+  "backfilled_versions": 2,
+  "map_file_formats_verified": [
+    "yaml",
+    "pgm",
+    "png"
+  ],
+  "map_export_directory": "/home/norco/car_controller/logs/scan_map_files_candidate_20261027T145244/map_files",
+  "map_save_http_verified": true,
+  "production_modified": false,
+  "motion_commands_sent": false
+}

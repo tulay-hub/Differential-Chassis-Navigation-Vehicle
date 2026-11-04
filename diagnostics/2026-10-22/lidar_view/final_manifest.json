@@ -1,0 +1,26 @@
+{
+  "hashes": {
+    "scripts/prepare_lidar_views.py": "24cbd00728cb725f9824d873c429ef32c751d2c587127a96eb93ee2aaf880a88",
+    "scripts/start_lidar_view.py": "d290d13bf78c4f4c130846ea5db72aa2ad1534e222f1f78153663b5ed91483e5",
+    "scripts/start_lidar_view.sh": "b7fac927d2668c467a4c2f611b693b1fb31ac34a541b5cba0d2d8f2c90d9fd44",
+    "scripts/native/rviz_no_randr.c": "9f361f528fae1a9c32a2178b12a53d36f4b986fd02070a116396b133e61910b3",
+    "config/rviz/lidar_height.rviz": "8a27e9624ac8e3bdb7b5e6102391dc3546fbe0e428ea15a6f099ad5ff94663dc",
+    "config/rviz/lidar_overview.rviz": "daf3cfe755a18af139024d4d86a94ab9c77fddfe91abe0a0ff5ed4bbcd6ee5f0",
+    "config/rviz/lidar_odom.rviz": "81f20fbe700bfec2fef60acab4cd108266283d96c6cdf5e7e7b172b1d1a1f3df",
+    "config/rviz/lidar_alignment.rviz": "645212e8412f7e359ed87979ce811064cfc2baa396ba9bea6914e92644f9a8ec"
+  },
+  "all_match": true,
+  "current_view": {
+    "pid": 382338,
+    "mode": "overview",
+    "config": "/home/norco/car_controller/config/rviz/lidar_overview.rviz",
+    "log": "/home/norco/.cache/norco_car/lidar_view_overview.log",
+    "headless_compatibility": true
+  },
+  "services": [
+    "active",
+    "active",
+    "active",
+    "active"
+  ]
+}

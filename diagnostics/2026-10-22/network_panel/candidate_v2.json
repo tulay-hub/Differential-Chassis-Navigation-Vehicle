@@ -1,0 +1,110 @@
+{
+  "stage": "/home/norco/car_controller/logs/network_panel_candidate_20261022T154025",
+  "pid": 473100,
+  "port": 35457,
+  "network": {
+    "available": true,
+    "observed_at": 1792655927.9948528,
+    "interfaces": [
+      {
+        "name": "eth0",
+        "role": "wired",
+        "connected": true,
+        "mac": "10:0c:29:01:b1:34",
+        "addresses": [
+          "192.168.30.66"
+        ],
+        "ssid": null,
+        "signal_pct": null
+      },
+      {
+        "name": "eth2",
+        "role": "sensor",
+        "connected": true,
+        "mac": "10:0c:29:01:b1:35",
+        "addresses": [
+          "192.168.1.50"
+        ],
+        "ssid": null,
+        "signal_pct": null
+      },
+      {
+        "name": "wlan0",
+        "role": "hotspot",
+        "connected": true,
+        "mac": "38:7a:cc:25:ab:8d",
+        "addresses": [
+          "192.168.66.1"
+        ],
+        "ssid": "NORCO-CAR",
+        "signal_pct": null
+      },
+      {
+        "name": "p2p0",
+        "role": "uplink",
+        "connected": true,
+        "mac": "3a:7a:cc:25:ab:8d",
+        "addresses": [
+          "10.10.24.168"
+        ],
+        "ssid": "灵心巧手",
+        "signal_pct": 77
+      }
+    ],
+    "upstream": {
+      "name": "p2p0",
+      "role": "uplink",
+      "connected": true,
+      "mac": "3a:7a:cc:25:ab:8d",
+      "addresses": [
+        "10.10.24.168"
+      ],
+      "ssid": "灵心巧手",
+      "signal_pct": 77,
+      "gateway": "10.10.24.1"
+    },
+    "hotspot": {
+      "name": "wlan0",
+      "role": "hotspot",
+      "connected": true,
+      "mac": "38:7a:cc:25:ab:8d",
+      "addresses": [
+        "192.168.66.1"
+      ],
+      "ssid": "NORCO-CAR",
+      "signal_pct": null
+    },
+    "primary_url": "http://192.168.66.1:8080/",
+    "wired_url": "http://192.168.30.66:8080/",
+    "router": {
+      "router_name": "腾达路由器",
+      "router_admin_ip": "10.10.24.55",
+      "router_ssid_24g": "Tenda_5_E3D560",
+      "router_ssid_5g": "Tenda_5_E3D560_5G",
+      "router_mode": "repeater",
+      "lease": null,
+      "known_macs": [
+        "d8:32:14:e3:d5:60",
+        "d8:32:14:e3:d5:6b"
+      ],
+      "upstream_target": "NORCO-CAR",
+      "admin_url": "http://10.10.24.55/"
+    },
+    "warnings": [],
+    "request_via_router": false,
+    "access": {
+      "configurable": false,
+      "required_addresses": [
+        "127.0.0.1"
+      ],
+      "listening_addresses": [
+        "127.0.0.1"
+      ],
+      "waiting_addresses": [],
+      "port": 35457,
+      "enabled_interface_macs": [],
+      "current_address": "127.0.0.1"
+    }
+  },
+  "real_hardware_control": false
+}

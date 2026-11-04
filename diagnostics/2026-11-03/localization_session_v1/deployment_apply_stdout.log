@@ -1,0 +1,2 @@
+{"event": "precheck_passed", "apply": true, "logical_paths": 7, "actual_files": 5}
+{"status": "deployed_verified_no_motion_test", "backup": "/home/norco/car_controller/logs/source_backups/localization_session_v1_20261103T111223", "http": ["http://192.168.66.1:8080", "http://192.168.30.66:8080", "http://10.10.24.172:8080"], "inputs_restored": true, "other_services_preserved": true, "network_preserved": true, "map_exports_preserved": true, "odometry_preserved": true, "motion_requests_sent": false, "gateway_mode": "INPUTS_READY"}

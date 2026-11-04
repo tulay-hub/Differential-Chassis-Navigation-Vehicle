@@ -1,0 +1,2 @@
+{"fix_applied": true, "backup": "/home/norco/car_controller/logs/source_backups/h7_web_navigation_20261028T144436/diagnostic_byte_fix_before", "files": {"car_base/navigation_data.py": "27f1254a3c859c868acc92c06a8a0b7ace8e03339355ebd78af3eb7ede970583", "scripts/navigation_view_bridge.py": "e0c84f5b946dbd429741d1ecd3613cd3f2fe955cbb62be12682ce0c75bdabe83"}}
+

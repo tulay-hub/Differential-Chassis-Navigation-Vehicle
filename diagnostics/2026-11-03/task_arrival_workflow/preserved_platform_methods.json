@@ -1,0 +1,15 @@
+{
+  "changed_existing_methods": [
+    "__init__",
+    "_start_motion",
+    "_motion_worker",
+    "dispatch"
+  ],
+  "new_methods": [
+    "_arrival_guard",
+    "_continue_task",
+    "_navigation_log",
+    "_wait_after_arrival"
+  ],
+  "unrelated_methods_preserved": true
+}

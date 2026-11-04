@@ -1,0 +1,136 @@
+{
+  "views": [
+    {
+      "mode": "alignment",
+      "passed": true,
+      "state": {
+        "pid": 382211,
+        "mode": "alignment",
+        "config": "/home/norco/car_controller/config/rviz/lidar_alignment.rviz",
+        "log": "/home/norco/.cache/norco_car/lidar_view_alignment.log",
+        "headless_compatibility": true
+      },
+      "subscriptions": {
+        "/livox/points_116": [
+          "sensor_msgs/msg/PointCloud2"
+        ],
+        "/livox/points_197": [
+          "sensor_msgs/msg/PointCloud2"
+        ],
+        "/parameter_events": [
+          "rcl_interfaces/msg/ParameterEvent"
+        ],
+        "/robot_description": [
+          "std_msgs/msg/String"
+        ]
+      },
+      "publishers": {
+        "/parameter_events": [
+          "rcl_interfaces/msg/ParameterEvent"
+        ],
+        "/rosout": [
+          "rcl_interfaces/msg/Log"
+        ]
+      },
+      "current_startup_log": "qt.qpa.xcb: QXcbConnection: XCB error: 148 (Unknown), sequence: 192, resource id: 0, major code: 140 (Unknown), minor code: 20\n[INFO] [1792651315.632189638] [rviz2]: Stereo is NOT SUPPORTED\n[INFO] [1792651315.632391185] [rviz2]: OpenGl version: 4.5 (GLSL 4.5)\n[INFO] [1792651316.501633820] [rviz2]: Stereo is NOT SUPPORTED\n",
+      "render_error": false
+    },
+    {
+      "mode": "height",
+      "passed": true,
+      "state": {
+        "pid": 382254,
+        "mode": "height",
+        "config": "/home/norco/car_controller/config/rviz/lidar_height.rviz",
+        "log": "/home/norco/.cache/norco_car/lidar_view_height.log",
+        "headless_compatibility": true
+      },
+      "subscriptions": {
+        "/livox/points_116": [
+          "sensor_msgs/msg/PointCloud2"
+        ],
+        "/livox/points_197": [
+          "sensor_msgs/msg/PointCloud2"
+        ],
+        "/parameter_events": [
+          "rcl_interfaces/msg/ParameterEvent"
+        ],
+        "/robot_description": [
+          "std_msgs/msg/String"
+        ]
+      },
+      "publishers": {
+        "/parameter_events": [
+          "rcl_interfaces/msg/ParameterEvent"
+        ]
+      },
+      "current_startup_log": "qt.qpa.xcb: QXcbConnection: XCB error: 148 (Unknown), sequence: 192, resource id: 0, major code: 140 (Unknown), minor code: 20\n[INFO] [1792651323.784825309] [rviz2]: Stereo is NOT SUPPORTED\n[INFO] [1792651323.785044066] [rviz2]: OpenGl version: 4.5 (GLSL 4.5)\n[INFO] [1792651324.639705130] [rviz2]: Stereo is NOT SUPPORTED\n",
+      "render_error": false
+    },
+    {
+      "mode": "odom",
+      "passed": true,
+      "state": {
+        "pid": 382297,
+        "mode": "odom",
+        "config": "/home/norco/car_controller/config/rviz/lidar_odom.rviz",
+        "log": "/home/norco/.cache/norco_car/lidar_view_odom.log",
+        "headless_compatibility": true
+      },
+      "subscriptions": {
+        "/livox/points_116": [
+          "sensor_msgs/msg/PointCloud2"
+        ],
+        "/livox/points_197": [
+          "sensor_msgs/msg/PointCloud2"
+        ],
+        "/parameter_events": [
+          "rcl_interfaces/msg/ParameterEvent"
+        ],
+        "/robot_description": [
+          "std_msgs/msg/String"
+        ]
+      },
+      "publishers": {
+        "/parameter_events": [
+          "rcl_interfaces/msg/ParameterEvent"
+        ]
+      },
+      "current_startup_log": "qt.qpa.xcb: QXcbConnection: XCB error: 148 (Unknown), sequence: 192, resource id: 0, major code: 140 (Unknown), minor code: 20\n[INFO] [1792651332.875018273] [rviz2]: Stereo is NOT SUPPORTED\n[INFO] [1792651332.875244906] [rviz2]: OpenGl version: 4.5 (GLSL 4.5)\n[INFO] [1792651333.797731380] [rviz2]: Stereo is NOT SUPPORTED\n",
+      "render_error": false
+    },
+    {
+      "mode": "overview",
+      "passed": true,
+      "state": {
+        "pid": 382338,
+        "mode": "overview",
+        "config": "/home/norco/car_controller/config/rviz/lidar_overview.rviz",
+        "log": "/home/norco/.cache/norco_car/lidar_view_overview.log",
+        "headless_compatibility": true
+      },
+      "subscriptions": {
+        "/livox/points_116": [
+          "sensor_msgs/msg/PointCloud2"
+        ],
+        "/livox/points_197": [
+          "sensor_msgs/msg/PointCloud2"
+        ],
+        "/parameter_events": [
+          "rcl_interfaces/msg/ParameterEvent"
+        ],
+        "/robot_description": [
+          "std_msgs/msg/String"
+        ]
+      },
+      "publishers": {
+        "/parameter_events": [
+          "rcl_interfaces/msg/ParameterEvent"
+        ]
+      },
+      "current_startup_log": "qt.qpa.xcb: QXcbConnection: XCB error: 148 (Unknown), sequence: 192, resource id: 0, major code: 140 (Unknown), minor code: 20\n[INFO] [1792651341.999243095] [rviz2]: Stereo is NOT SUPPORTED\n[INFO] [1792651341.999463604] [rviz2]: OpenGl version: 4.5 (GLSL 4.5)\n[INFO] [1792651342.842375311] [rviz2]: Stereo is NOT SUPPORTED\n",
+      "render_error": false
+    }
+  ],
+  "passed": true
+}

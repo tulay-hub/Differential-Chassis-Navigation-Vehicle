@@ -1,0 +1,82 @@
+{
+  "files": {
+    "web/index.html": "8cbb79ea81f054a9afd6db39982d393d73e060e705fde0319173a218148ab779",
+    "web/style.css": "8ffa05167ee2ee9b515eaffc960ad5c040db389717965081a0348642b9b626fe",
+    "web/app.js": "7ac61823afa4c5f3f68696e37be74c3e9088593600cfadf129fc5728482f9e44",
+    "web/navigation.js": "4f26c1c24205ce5ef40cd36a43f8d40332c9ffc5797edb14bc35de211d2d16ed",
+    "web/map_manager.js": "d81494f09a958974fb996b18310222d4e97281b5d589b97f6d6ca8f1f7fd9c3e",
+    "web/h7_gateway_ui.js": "7e6b6cb5656265a7b65013278e582a6f7ee36d0928a14df4c8ea4f17d8823676",
+    "web/console.js": "512a86e169d7b9331d63bb4e16ef44573ddc2529f80533361759bd6e3b660578",
+    "car_base/h7_gateway_runtime.py": "a733572b2722124cf4cb5dc772208a5c8155f2b5214cb52b599ca6386dc93843",
+    "car_base/h7_motion_interlock.py": "7676a6b4b4be1f51b319a69103af6cb3590818e32259eaa0f82c0ebba4d226e9",
+    "car_base/api_contract.py": "48d82e7a5130afa286fe0bb75f86630da3a16fea327a9d233079115cdc2b5a22",
+    "docs/api_v1.md": "38b1feca75a4f7ae6784fc9c118ba5e68cb6ba8b95c704c544d7c16ac6f400d2",
+    "docs/openapi_v1.json": "ae59b5aff67cd86813abc306515fa432b08cf9bbaf5cba7d655469f0ae8d8967",
+    "docs/ui_navigation_workspace_20261029.md": null,
+    "/home/norco/h7_mapping_ws/src/h7_navigation_bringup/config/navigation.yaml": "3df80adef9eacf0c6dcc5f91d24d82e9b0442a8ef02bc4fc53c1b0a56c4e5425"
+  },
+  "services": {
+    "car-web-controller.service": {
+      "MainPID": "4034",
+      "ActiveState": "active",
+      "UnitFileState": "enabled"
+    },
+    "h7-web-gateway.service": {
+      "MainPID": "1005",
+      "ActiveState": "active",
+      "UnitFileState": "enabled"
+    },
+    "car-base-controller.service": {
+      "MainPID": "4066",
+      "ActiveState": "active",
+      "UnitFileState": "transient"
+    },
+    "car-base-ros2.service": {
+      "MainPID": "982",
+      "ActiveState": "active",
+      "UnitFileState": "enabled"
+    },
+    "car-navigation-view.service": {
+      "MainPID": "987",
+      "ActiveState": "active",
+      "UnitFileState": "enabled"
+    },
+    "car-raw-encoder-odom.service": {
+      "MainPID": "16071",
+      "ActiveState": "active",
+      "UnitFileState": "static"
+    },
+    "car-encoder-imu-fusion.service": {
+      "MainPID": "0",
+      "ActiveState": "inactive",
+      "UnitFileState": "disabled"
+    }
+  },
+  "base": {
+    "state": "DISABLED",
+    "owner": null,
+    "feedback_age_s": 0.013690249000319454,
+    "physical_target_rpm": [
+      0.0,
+      -0.0
+    ],
+    "physical_feedback_rpm": [
+      0.0,
+      -0.0
+    ],
+    "process_id": 4066
+  },
+  "gateway": {
+    "mode": "INPUTS_READY",
+    "active_job": null,
+    "operation_job": null,
+    "managed_processes": {
+      "mapping": false,
+      "localization": false,
+      "navigation": false
+    },
+    "active_map": null
+  },
+  "odom_publishers": "Type: nav_msgs/msg/Odometry\n\nPublisher count: 1\n\nNode name: raw_encoder_odom\nNode namespace: /\nTopic type: nav_msgs/msg/Odometry\nEndpoint type: PUBLISHER\nGID: 01.0f.54.26.c7.3e.8e.93.00.00.00.00.00.00.11.03.00.00.00.00.00.00.00.00\nQoS profile:\n  Reliability: RELIABLE\n  History (Depth): UNKNOWN\n  Durability: VOLATILE\n  Lifespan: Infinite\n  Deadline: Infinite\n  Liveliness: AUTOMATIC\n  Liveliness lease duration: Infinite\n\nSubscription count: 2\n\nNode name: h7_cartographer\nNode namespace: /cartographer\nTopic type: nav_msgs/msg/Odometry\nEndpoint type: SUBSCRIPTION\nGID: 01.0f.54.26.be.1c.73.24.00.00.00.00.00.00.2d.04.00.00.00.00.00.00.00.00\nQoS profile:\n  Reliability: BEST_EFFORT\n  History (Depth): UNKNOWN\n  Durability: VOLATILE\n  Lifespan: Infinite\n  Deadline: Infinite\n  Liveliness: AUTOMATIC\n  Liveliness lease duration: Infinite\n\nNode name: tulay_navigation_view\nNode namespace: /\nTopic type: nav_msgs/msg/Odometry\nEndpoint type: SUBSCRIPTION\nGID: 01.0f.7f.01.db.03.4b.34.00.00.00.00.00.00.15.04.00.00.00.00.00.00.00.00\nQoS profile:\n  Reliability: BEST_EFFORT\n  History (Depth): UNKNOWN\n  Durability: VOLATILE\n  Lifespan: Infinite\n  Deadline: Infinite\n  Liveliness: AUTOMATIC\n  Liveliness lease duration: Infinite\n\n",
+  "odom_query_code": 0
+}

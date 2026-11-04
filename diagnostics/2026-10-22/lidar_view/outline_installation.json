@@ -1,0 +1,37 @@
+{
+  "backup": "/home/norco/car_controller/logs/source_backups/lidar_outline_20261022T145402",
+  "files": {
+    "scripts/chassis_outline.py": {
+      "previously_existed": false,
+      "sha256": "78e19f79174c49a61a8e2a56452a26eecd6d74f99f2ec2b3e930d1a08c857af8"
+    },
+    "scripts/prepare_lidar_views.py": {
+      "previously_existed": true,
+      "sha256": "ae5d939d86acb2232a989ca099359cdc295dce2cb28ab4ce8c2d34b9c3f4e80f"
+    },
+    "scripts/start_lidar_view.py": {
+      "previously_existed": true,
+      "sha256": "8d24b36c3bc1cc0f37abeb21ce739a0fe7504871cbe77f4404471ee0355562b1"
+    },
+    "config/chassis_outline.json": {
+      "previously_existed": false,
+      "sha256": "337d32f646ac64cbe382fb09fa56d2a6ec34fa703c500fb859693ea3cefe8c0a"
+    },
+    "config/rviz/lidar_height.rviz": {
+      "previously_existed": true,
+      "sha256": "96c0afd0545591ab2a58d3956d6cccd838dffe95873c2da202e08f099d4113ee"
+    },
+    "config/rviz/lidar_overview.rviz": {
+      "previously_existed": true,
+      "sha256": "ea19019ebce3f68ada89af25812aa692dcfeb232b9fb385dee36d77f783ec72a"
+    },
+    "config/rviz/lidar_odom.rviz": {
+      "previously_existed": true,
+      "sha256": "9a220be21e8a60421881436ade05c4785d528010adc0a5b8c3300d42e3494903"
+    },
+    "config/rviz/lidar_alignment.rviz": {
+      "previously_existed": true,
+      "sha256": "336d46b11f9b7bb1a1403a114e5a734d22457ed21aba4edde9503d9a9c1cfae8"
+    }
+  }
+}

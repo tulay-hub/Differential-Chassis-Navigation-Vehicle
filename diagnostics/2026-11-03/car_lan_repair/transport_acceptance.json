@@ -1,0 +1,19 @@
+{
+  "requests": 30,
+  "errors": 0,
+  "p50_ms": 27.65,
+  "p95_ms": 109.4,
+  "first_snapshot": {
+    "ms": 209.4,
+    "bytes": 177158,
+    "trail_points": 2692,
+    "state": "DISABLED"
+  },
+  "sse": {
+    "result": "completed",
+    "messages": 194,
+    "max_interval_ms": 222.0,
+    "max_estimated_age_ms": 120.6,
+    "late_messages_over_500ms": 0
+  }
+}

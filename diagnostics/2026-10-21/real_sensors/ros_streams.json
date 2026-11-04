@@ -1,0 +1,502 @@
+{
+  "sample_seconds": 10.001199048001581,
+  "sample_utc": "2026-10-21T07:11:23Z",
+  "nodes": [
+    "_ros2cli_daemon_0_0396d0de8ebf470ebc99561c753f8440",
+    "livox_lidar_publisher",
+    "rviz",
+    "transform_listener_impl_556dfe39f0",
+    "robot_state_publisher",
+    "readonly_real_sensor_probe",
+    "norco_car_base_bridge",
+    "lidar_frame_bridge_v3"
+  ],
+  "topic_graph": [
+    [
+      "/base_controller/status",
+      [
+        "std_msgs/msg/String"
+      ]
+    ],
+    [
+      "/clicked_point",
+      [
+        "geometry_msgs/msg/PointStamped"
+      ]
+    ],
+    [
+      "/cmd_vel",
+      [
+        "geometry_msgs/msg/Twist"
+      ]
+    ],
+    [
+      "/initialpose",
+      [
+        "geometry_msgs/msg/PoseWithCovarianceStamped"
+      ]
+    ],
+    [
+      "/joint_states",
+      [
+        "sensor_msgs/msg/JointState"
+      ]
+    ],
+    [
+      "/livox/imu_192_168_1_116",
+      [
+        "sensor_msgs/msg/Imu"
+      ]
+    ],
+    [
+      "/livox/imu_192_168_1_197",
+      [
+        "sensor_msgs/msg/Imu"
+      ]
+    ],
+    [
+      "/livox/lidar_192_168_1_116",
+      [
+        "sensor_msgs/msg/PointCloud2"
+      ]
+    ],
+    [
+      "/livox/lidar_192_168_1_197",
+      [
+        "sensor_msgs/msg/PointCloud2"
+      ]
+    ],
+    [
+      "/livox/points_116",
+      [
+        "sensor_msgs/msg/PointCloud2"
+      ]
+    ],
+    [
+      "/livox/points_197",
+      [
+        "sensor_msgs/msg/PointCloud2"
+      ]
+    ],
+    [
+      "/move_base_simple/goal",
+      [
+        "geometry_msgs/msg/PoseStamped"
+      ]
+    ],
+    [
+      "/odom",
+      [
+        "nav_msgs/msg/Odometry"
+      ]
+    ],
+    [
+      "/parameter_events",
+      [
+        "rcl_interfaces/msg/ParameterEvent"
+      ]
+    ],
+    [
+      "/robot_description",
+      [
+        "std_msgs/msg/String"
+      ]
+    ],
+    [
+      "/rosout",
+      [
+        "rcl_interfaces/msg/Log"
+      ]
+    ],
+    [
+      "/tf",
+      [
+        "tf2_msgs/msg/TFMessage"
+      ]
+    ],
+    [
+      "/tf_static",
+      [
+        "tf2_msgs/msg/TFMessage"
+      ]
+    ]
+  ],
+  "streams": {
+    "/livox/lidar_192_168_1_116": {
+      "count": 83,
+      "frame": "livox_frame",
+      "header_stamp": 1792566682.7264564,
+      "points": 19776,
+      "width": 19776,
+      "height": 1,
+      "fields": [
+        {
+          "name": "x",
+          "offset": 0,
+          "type": 7
+        },
+        {
+          "name": "y",
+          "offset": 4,
+          "type": 7
+        },
+        {
+          "name": "z",
+          "offset": 8,
+          "type": 7
+        },
+        {
+          "name": "intensity",
+          "offset": 12,
+          "type": 7
+        },
+        {
+          "name": "tag",
+          "offset": 16,
+          "type": 2
+        },
+        {
+          "name": "line",
+          "offset": 17,
+          "type": 2
+        },
+        {
+          "name": "timestamp",
+          "offset": 18,
+          "type": 8
+        }
+      ],
+      "point_step": 26,
+      "bytes": 514176,
+      "is_dense": true,
+      "sampled_valid_points": 238,
+      "sampled_range_m": [
+        1.229702806510714,
+        13.999105572083133
+      ],
+      "sample_xyz": [
+        [
+          7.086999893188477,
+          4.48199987411499,
+          0.26600000262260437
+        ],
+        [
+          0.7570000290870667,
+          1.2569999694824219,
+          0.01899999938905239
+        ],
+        [
+          0.12300000339746475,
+          2.0490000247955322,
+          0.026000000536441803
+        ]
+      ],
+      "rate_hz": 8.251109653803429,
+      "last_receive_age_s": 0.060587718999158824,
+      "header_age_s": {
+        "min": 0.09556150436401367,
+        "max": 0.17759943008422852,
+        "last": 0.11563515663146973
+      },
+      "type": "PointCloud2",
+      "publishers": [
+        "livox_lidar_publisher"
+      ]
+    },
+    "/livox/lidar_192_168_1_197": {
+      "count": 90,
+      "frame": "livox_frame",
+      "header_stamp": 1792566682.7267852,
+      "points": 20064,
+      "width": 20064,
+      "height": 1,
+      "fields": [
+        {
+          "name": "x",
+          "offset": 0,
+          "type": 7
+        },
+        {
+          "name": "y",
+          "offset": 4,
+          "type": 7
+        },
+        {
+          "name": "z",
+          "offset": 8,
+          "type": 7
+        },
+        {
+          "name": "intensity",
+          "offset": 12,
+          "type": 7
+        },
+        {
+          "name": "tag",
+          "offset": 16,
+          "type": 2
+        },
+        {
+          "name": "line",
+          "offset": 17,
+          "type": 2
+        },
+        {
+          "name": "timestamp",
+          "offset": 18,
+          "type": 8
+        }
+      ],
+      "point_step": 26,
+      "bytes": 521664,
+      "is_dense": true,
+      "sampled_valid_points": 238,
+      "sampled_range_m": [
+        0.7415423216262703,
+        13.981761787843118
+      ],
+      "sample_xyz": [
+        [
+          -1.4589999914169312,
+          4.394000053405762,
+          1.7680000066757202
+        ],
+        [
+          -5.265999794006348,
+          5.078999996185303,
+          3.0880000591278076
+        ],
+        [
+          -1.5820000171661377,
+          0.5090000033378601,
+          0.5820000171661377
+        ]
+      ],
+      "rate_hz": 8.953761741364032,
+      "last_receive_age_s": 0.056190025999967474,
+      "header_age_s": {
+        "min": 0.09347057342529297,
+        "max": 0.18007159233093262,
+        "last": 0.11974596977233887
+      },
+      "type": "PointCloud2",
+      "publishers": [
+        "livox_lidar_publisher"
+      ]
+    },
+    "/livox/points_116": {
+      "count": 60,
+      "frame": "lidar_front_left_scan",
+      "header_stamp": 1792566682.42573,
+      "points": 19104,
+      "width": 19104,
+      "height": 1,
+      "fields": [
+        {
+          "name": "x",
+          "offset": 0,
+          "type": 7
+        },
+        {
+          "name": "y",
+          "offset": 4,
+          "type": 7
+        },
+        {
+          "name": "z",
+          "offset": 8,
+          "type": 7
+        },
+        {
+          "name": "intensity",
+          "offset": 12,
+          "type": 7
+        },
+        {
+          "name": "tag",
+          "offset": 16,
+          "type": 2
+        },
+        {
+          "name": "line",
+          "offset": 17,
+          "type": 2
+        },
+        {
+          "name": "timestamp",
+          "offset": 18,
+          "type": 8
+        }
+      ],
+      "point_step": 26,
+      "bytes": 496704,
+      "is_dense": true,
+      "sampled_valid_points": 243,
+      "sampled_range_m": [
+        1.1904200934232372,
+        14.044323102997955
+      ],
+      "sample_xyz": [
+        [
+          -4.360000133514404,
+          -0.20499999821186066,
+          0.11999999731779099
+        ],
+        [
+          -1.1549999713897705,
+          -0.593999981880188,
+          0.11800000071525574
+        ],
+        [
+          -0.8429999947547913,
+          -1.1449999809265137,
+          0.05400000140070915
+        ]
+      ],
+      "rate_hz": 6.855285034929373,
+      "last_receive_age_s": 0.05438463300015428,
+      "header_age_s": {
+        "min": 0.10232114791870117,
+        "max": 0.1334695816040039,
+        "last": 0.12222003936767578
+      },
+      "type": "PointCloud2",
+      "publishers": [
+        "lidar_frame_bridge_v3"
+      ]
+    },
+    "/livox/points_197": {
+      "count": 50,
+      "frame": "lidar_rear_right_scan",
+      "header_stamp": 1792566682.4269,
+      "points": 19104,
+      "width": 19104,
+      "height": 1,
+      "fields": [
+        {
+          "name": "x",
+          "offset": 0,
+          "type": 7
+        },
+        {
+          "name": "y",
+          "offset": 4,
+          "type": 7
+        },
+        {
+          "name": "z",
+          "offset": 8,
+          "type": 7
+        },
+        {
+          "name": "intensity",
+          "offset": 12,
+          "type": 7
+        },
+        {
+          "name": "tag",
+          "offset": 16,
+          "type": 2
+        },
+        {
+          "name": "line",
+          "offset": 17,
+          "type": 2
+        },
+        {
+          "name": "timestamp",
+          "offset": 18,
+          "type": 8
+        }
+      ],
+      "point_step": 26,
+      "bytes": 496704,
+      "is_dense": true,
+      "sampled_valid_points": 243,
+      "sampled_range_m": [
+        0.7462988911643365,
+        14.164114423906396
+      ],
+      "sample_xyz": [
+        [
+          4.889999866485596,
+          1.3320000171661377,
+          1.593000054359436
+        ],
+        [
+          1.4539999961853027,
+          1.3580000400543213,
+          0.5580000281333923
+        ],
+        [
+          0.9879999756813049,
+          1.9390000104904175,
+          0.6000000238418579
+        ]
+      ],
+      "rate_hz": 6.036451356920886,
+      "last_receive_age_s": 0.05159225200259243,
+      "header_age_s": {
+        "min": 0.10748052597045898,
+        "max": 0.13967204093933105,
+        "last": 0.12447762489318848
+      },
+      "type": "PointCloud2",
+      "publishers": [
+        "lidar_frame_bridge_v3"
+      ]
+    },
+    "/livox/imu_192_168_1_116": {
+      "count": 1987,
+      "frame": "livox_frame",
+      "header_stamp": 1792566682.372239,
+      "angular_velocity": [
+        0.002176813781261444,
+        -0.003498239442706108,
+        0.013045676052570343
+      ],
+      "linear_acceleration": [
+        0.030280116945505142,
+        0.009855907410383224,
+        0.9901012778282166
+      ],
+      "rate_hz": 198.71922712465238,
+      "last_receive_age_s": 0.0005757429971708916,
+      "header_age_s": {
+        "min": 0.0002067089080810547,
+        "max": 0.02522730827331543,
+        "last": 0.0003533363342285156
+      },
+      "type": "Imu",
+      "publishers": [
+        "livox_lidar_publisher"
+      ]
+    },
+    "/livox/imu_192_168_1_197": {
+      "count": 1981,
+      "frame": "livox_frame",
+      "header_stamp": 1792566682.3717015,
+      "angular_velocity": [
+        -0.014797406271100044,
+        0.01162085309624672,
+        -0.008089020848274231
+      ],
+      "linear_acceleration": [
+        -0.047573745250701904,
+        0.009860540740191936,
+        0.997334897518158
+      ],
+      "rate_hz": 198.142187923799,
+      "last_receive_age_s": 0.0011351520006428473,
+      "header_age_s": {
+        "min": 0.0002033710479736328,
+        "max": 0.02559494972229004,
+        "last": 0.0003757476806640625
+      },
+      "type": "Imu",
+      "publishers": [
+        "livox_lidar_publisher"
+      ]
+    }
+  }
+}

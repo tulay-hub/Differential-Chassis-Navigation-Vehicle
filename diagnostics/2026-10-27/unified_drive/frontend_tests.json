@@ -1,0 +1,7 @@
+{
+  "test_web_input_control.cjs": 29,
+  "test_web_navigation.cjs": 17,
+  "test_web_network.cjs": 7,
+  "test_web_odometry_display.cjs": 8,
+  "test_web_telemetry.cjs": 7
+}

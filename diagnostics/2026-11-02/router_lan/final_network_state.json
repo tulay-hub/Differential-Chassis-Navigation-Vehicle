@@ -1,0 +1,35 @@
+{
+  "status": "rolled_back_pending_physical_wiring",
+  "router_mode": "client+ap",
+  "router_admin_ip": "10.10.24.127",
+  "router_mac": "d8:32:14:e3:d5:60",
+  "router_lineup_raw": "0|0|0",
+  "router_restore_verified": true,
+  "host_config_changed": false,
+  "company_wifi_preserved": true,
+  "company_ip": "10.10.24.172",
+  "company_default_gateway": "10.10.24.1",
+  "operator_wifi": "Tenda_E3D560",
+  "operator_ip": "10.10.24.198",
+  "observed_radar_interfaces": {
+    "eth0": [
+      {
+        "ip": "192.168.1.116",
+        "mac": "ec:72:f7:87:88:59"
+      },
+      {
+        "ip": "192.168.1.197",
+        "mac": "9c:5a:8a:f3:de:04"
+      }
+    ]
+  },
+  "configured_wired_addresses": {
+    "eth0": "192.168.30.66/24",
+    "eth2": "192.168.1.50/24"
+  },
+  "router_wire_interface_confirmed": false,
+  "failure": "SSH 192.168.30.66: No route to host after successful WISP/DHCP switch",
+  "recovery_worker_running": false,
+  "motion_commands_sent": false,
+  "next_step": "Verify the physical Tenda LAN cable reaches the chassis eth0; radar currently observed on eth0 while its subnet is configured on eth2."
+}

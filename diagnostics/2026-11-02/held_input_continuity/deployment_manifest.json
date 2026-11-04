@@ -1,0 +1,25 @@
+{
+  "status": "candidate_not_deployed",
+  "files": {
+    "web/app.js": {
+      "baseline_sha256": "c1b11bddb685179ed49176a1b4746ef90daebefe6248d48f3e809b31ff0bf758",
+      "candidate_sha256": "be72d3624f9c6da43f7f30dd8ed10db307e0a40ff96cafe038cae58a2179e40c"
+    },
+    "web/navigation.js": {
+      "baseline_sha256": "7c71c085b7939bff2f24c3e8478d4e247fa3b6c30558682651a79f187473d117",
+      "candidate_sha256": "66113ee8f9c1ab39dc4aee27bff4a492948362f35795d2a1fbc8b63f204ee08f"
+    },
+    "car_base/web_server.py": {
+      "baseline_sha256": "7fce6aab5e4672be7d516da024cbedd1b55eb0df0270b30e7c019c2bb552e650",
+      "candidate_sha256": "37f03d39165e2d7f34b237db301631b730f1baf02a2760e8e003a4398c0c89fa"
+    },
+    "car_base/api_contract.py": {
+      "baseline_sha256": "c3d3bc7ef912edab58946553b64d031ede22bb093ec2152dbde36011bf91e635",
+      "candidate_sha256": "12a95cd6f3eb339678743e909b4143e1f547e8637c0b1579658d98e0fda42700"
+    }
+  },
+  "restart": [
+    "car-web-controller.service"
+  ],
+  "physical_motion_tests_performed": false
+}

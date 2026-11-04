@@ -1,0 +1,48 @@
+{
+  "result": {
+    "status": "deployed_verified_no_motion_test",
+    "backup": "/home/norco/car_controller/logs/source_backups/navigation_bridge_policy_20261103T181605",
+    "http": [
+      "http://192.168.66.1:8080",
+      "http://192.168.30.66:8080",
+      "http://10.10.24.172:8080"
+    ],
+    "inputs_restored": true,
+    "other_services_preserved": true,
+    "network_preserved": true,
+    "map_exports_preserved": true,
+    "odometry_preserved": true,
+    "motion_requests_sent": false,
+    "gateway_mode": "INPUTS_READY",
+    "database_backups": "/home/norco/car_controller/logs/source_backups/navigation_bridge_policy_20261103T181605/databases",
+    "existing_map_and_terminal_job_data_preserved": true,
+    "new_read_apis_verified": true,
+    "ended_localization_navigation": true
+  },
+  "installed_sha256": "7114cfc6c84ffa3c788b7de6a26f55838a681c675f66705f81ad54cc8ceb2289",
+  "gateway": {
+    "mode": "EXECUTING",
+    "active_job": "job-c88da64d6eab455789733ca464015a7a",
+    "operation_job": null,
+    "managed_processes": {
+      "driver": true,
+      "fusion": true,
+      "scan": true,
+      "mapping": false,
+      "localization": true,
+      "navigation": true
+    },
+    "base_control": {
+      "state": "DISABLED",
+      "reason": "停止请求",
+      "owner": null,
+      "feedback_age_s": 0.05431355000109761,
+      "allow_motion": true,
+      "communication_error": null
+    },
+    "bridge": {
+      "source_id": "2963c5fb03bc",
+      "age_s": 0.026400042002933333
+    }
+  }
+}

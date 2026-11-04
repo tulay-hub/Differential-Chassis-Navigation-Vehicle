@@ -1,0 +1,34 @@
+{
+  "hashes": {
+    "web/index.html": "69c1dcdf751379e5fd7d62bc13c47a3dc4e46cfb795f6ac14c2358c06e6a9a82",
+    "web/style.css": "1be518321da5866d66e3cf37b11af442eb33fbcb54788d74416bf49e0fdf265e",
+    "web/app.js": "6084f96b8527a4aa9f775c7b7e586556a8d96fc599fc1ad30ec87f632115f0dc",
+    "web/navigation.js": "aa1468576121897c89c3e74c717fcc840388b2554c737cf3d7ab3dddbe1af249",
+    "web/map_manager.js": "e8f7ab66286070cc4b3d9924abbe3c45906ce3ec94d596025b40feec1e413485",
+    "web/h7_gateway_ui.js": "5287c6e6b436e4f5c027be87d4973e192d82870ec5d7e8f2dd458b60b726c857",
+    "car_base/map_store.py": "48cd25e3995979381cebff58e47848e43a3ebf58acef99a41a9a908e4db28e76",
+    "car_base/mapping_capture.py": null,
+    "car_base/web_server.py": "37f03d39165e2d7f34b237db301631b730f1baf02a2760e8e003a4398c0c89fa",
+    "car_base/api_contract.py": "12a95cd6f3eb339678743e909b4143e1f547e8637c0b1579658d98e0fda42700"
+  },
+  "base": {
+    "state": "DISABLED",
+    "owner": null,
+    "feedback_age_s": 0.008833626000523509,
+    "physical_feedback_rpm": [
+      0.0,
+      -0.0
+    ],
+    "physical_target_rpm": [
+      0.0,
+      -0.0
+    ],
+    "process_id": 4310
+  },
+  "gateway": {
+    "mode": "INPUTS_READY",
+    "active_job": null,
+    "operation_job": null,
+    "active_map": null
+  }
+}

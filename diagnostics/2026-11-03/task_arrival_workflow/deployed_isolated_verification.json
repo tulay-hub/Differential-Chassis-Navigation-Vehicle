@@ -1,0 +1,15 @@
+{
+  "status": "passed",
+  "checks": [
+    "persisted_point_and_edit_token",
+    "explicit_duplicate_rejected",
+    "stale_edit_rejected",
+    "atomic_unique_auto_names",
+    "per_point_wait_continue_persisted",
+    "runtime_openapi_updated",
+    "existing_navigation_run_detail_readable"
+  ],
+  "installed_code": true,
+  "production_database_test_writes": 0,
+  "motion_requests_sent": false
+}

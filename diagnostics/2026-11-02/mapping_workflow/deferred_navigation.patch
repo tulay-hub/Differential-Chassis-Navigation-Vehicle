@@ -1,0 +1,137 @@
+--- current/car_base/h7_gateway_runtime.py
++++ deferred/car_base/h7_gateway_runtime.py
+@@ -58,14 +58,9 @@
+         stationary = (base.get('state') == 'DISABLED' and base.get('owner') is None and
+                       base.get('feedback_age_s') is not None and base['feedback_age_s'] <= .3)
+         now = time.monotonic()
+-        if self.localization.get('operator_confirmed') and not self.active_job:
+-            confirmed=self.confirmed_pose
+-            if not pose or not snapshot.get('data_ready') or not confirmed:
+-                self.localization['operator_confirmed']=False;self.confirmed_pose=None
+-            else:
+-                delta=pose['yaw_rad']-confirmed['yaw_rad']
+-                if math.hypot(pose['x_m']-confirmed['x_m'],pose['y_m']-confirmed['y_m'])>.15 or abs(math.atan2(math.sin(delta),math.cos(delta)))>.2:
+-                    self.localization['operator_confirmed']=False;self.confirmed_pose=None
++        # Operator confirmation belongs to this map/localization session.
++        # Transient missing data or normal motion must not revoke that decision.
++        # Freshness, covariance and scan match remain live readiness conditions.
+         if stationary and pose and snapshot.get('data_ready') and not self.active_job:
+             self.poses.append((now, dict(pose)))
+             while self.poses and now-self.poses[0][0] > 4:
+@@ -77,8 +72,6 @@
+         elif not self.active_job:
+             self.poses.clear()
+             self.localization['stable'] = False
+-        if not self.localization['initialized'] or not self.localization['covariance_ok']:
+-            self.localization['operator_confirmed'] = False
+ 
+     def status(self):
+         with self.lock:
+@@ -415,7 +408,7 @@
+             self.jobs.update(job_id,terminal,reason=reason)
+             with self.lock:
+                 self.active_leg=None
+-                self.localization['operator_confirmed']=False;self.localization['stable']=False;self.confirmed_pose=None;self.poses.clear()
++                self.localization['stable']=False;self.poses.clear()
+                 if self.active_job==job_id:self.active_job=None
+                 self.mode='NAVIGATION_READY' if self.processes.running('navigation') else 'IDLE'
+ 
+@@ -427,7 +420,7 @@
+             with self.lock:
+                 if self.active_job or self.operation_job or self.ros.unresolved():
+                     raise ValueError('导航任务或模式切换尚未结束')
+-                self.localization['operator_confirmed']=False;self.localization['stable']=False;self.confirmed_pose=None;self.poses.clear()
++                self.localization['stable']=False;self.poses.clear()
+                 return {'accepted':True}
+         if op=='job':return self.jobs.get(value.get('job_id'))
+         if op in ('inputs_start','mapping_start','mapping_stop','localization_start','navigation_start','initial_pose','global_localization','preview'):return self._submit(op,value)
+--- current/car_base/h7_gateway_core.py
++++ deferred/car_base/h7_gateway_core.py
+@@ -154,7 +154,7 @@
+     data=bool(snapshot.get('data_ready')) and inputs and map_loaded
+     initialized=bool(localization.get('initialized')) and map_loaded
+     converged=(initialized and data and bool(localization.get('covariance_ok')) and
+-               bool(localization.get('stable')) and bool(localization.get('scan_alignment',{}).get('passes')) and
++               bool(localization.get('scan_alignment',{}).get('passes')) and
+                bool(localization.get('operator_confirmed')))
+     command_publishers=snapshot.get('publishers',{}).get('/cmd_vel',[])
+     nav_nodes=(navigation_owned and len(command_publishers)==1 and command_publishers[0].get('node')=='velocity_smoother' and all(active(n) for n in
+@@ -168,7 +168,7 @@
+            'motion_owner_available':motion_available}
+     flags['can_send_goal']=all(flags.values())
+     labels={'inputs_ready':'扫描、里程计或 TF 不新鲜','map_loaded':'加载地图与当前版本不一致或定位节点未激活',
+-            'localization_initialized':'AMCL 尚未初始化','localization_converged':'定位尚未完成稳定、扫描贴合及人工核对',
++            'localization_initialized':'AMCL 尚未初始化','localization_converged':('定位数据未就绪' if not data else '定位协方差异常' if not localization.get('covariance_ok') else '扫描与地图尚未贴合' if not localization.get('scan_alignment',{}).get('passes') else '请在定位菜单核对实车并确认定位'),
+             'navigation_nodes_active':'受管理 Nav2 节点、动作服务或速度发布者未就绪','motion_owner_available':'底盘反馈、停车或控制权未就绪'}
+     return {**flags,'reasons':[label for key,label in labels.items() if not flags[key]]}
+ 
+--- current/car_base/h7_ros_adapter.py
++++ deferred/car_base/h7_ros_adapter.py
+@@ -14,6 +14,17 @@
+ from rclpy.qos import qos_profile_sensor_data
+ from std_srvs.srv import Empty
+ from std_msgs.msg import String
++
++
++def position_only_tree(package_share=None):
++    if package_share is None:
++        from ament_index_python.packages import get_package_share_directory, PackageNotFoundError
++        try:package_share=get_package_share_directory('h7_platform_bringup')
++        except PackageNotFoundError:package_share=None
++    tree=(Path(package_share)/'behavior_trees/navigation_position_only.xml' if package_share else
++          Path(__file__).resolve().parents[1]/'config/navigation_position_only.xml')
++    if not tree.is_file():raise RuntimeError('不指定朝向的导航行为树缺失：'+str(tree))
++    return tree
+ 
+ 
+ class H7RosAdapter(Node):
+@@ -164,8 +175,7 @@
+         if not self.navigator.server_is_ready():raise RuntimeError('导航动作服务器未就绪')
+         goal=NavigateToPose.Goal();goal.pose=self._pose(pose)
+         if pose.get('yaw_rad') is None:
+-            tree=Path(__file__).resolve().parents[1]/'config/navigation_position_only.xml'
+-            if not tree.is_file():raise RuntimeError('不指定朝向的导航配置尚未安装')
++            tree=position_only_tree()
+             goal.behavior_tree=str(tree)
+         accepted_event=threading.Event()
+         def on_feedback(msg):
+--- current/tests/test_h7_gateway_runtime.py
++++ deferred/tests/test_h7_gateway_runtime.py
+@@ -187,11 +187,24 @@
+                     method(value)
+             clear.assert_not_called();start.assert_not_called();stop.assert_not_called()
+ 
+-    def test_confirmed_pose_is_invalidated_by_unexpected_move(self):
++    def test_confirmed_session_survives_motion_and_temporary_data_gap(self):
+         self.runtime.localization['operator_confirmed']=True
+         self.runtime.confirmed_pose={'x_m':0.,'y_m':0.,'yaw_rad':0.}
+         snapshot={'data_ready':True,'pose':{'x_m':.3,'y_m':0.,'yaw_rad':0.},'scan':{'points':[]}}
+         self.runtime._refresh_localization(snapshot,{'state':'DISABLED','owner':None,'feedback_age_s':.01})
++        self.assertTrue(self.runtime.localization['operator_confirmed'])
++        self.runtime._refresh_localization({'data_ready':False,'pose':None},{'state':'DISABLED','owner':None,'feedback_age_s':.01})
++        self.assertTrue(self.runtime.localization['operator_confirmed'])
++        self.assertFalse(self.runtime.localization['stable'])
++
++    def test_explicit_initial_pose_and_global_search_reset_confirmation(self):
++        self.runtime.localization['operator_confirmed']=True
++        self.ros.initial_pose=lambda pose,std:None
++        self.runtime._initial_pose({**self.identity,'pose':{'x_m':.25,'y_m':.25,'yaw_rad':0.}})
++        self.assertFalse(self.runtime.localization['operator_confirmed'])
++        self.runtime.localization['operator_confirmed']=True
++        self.ros.global_localization=lambda:None
++        self.runtime._global_localization(self.identity)
+         self.assertFalse(self.runtime.localization['operator_confirmed'])
+ 
+     def test_failed_mode_start_cleans_only_new_processes(self):
+--- current/tests/test_h7_gateway_core.py
++++ deferred/tests/test_h7_gateway_core.py
+@@ -78,6 +78,9 @@
+         base={'state':'DISABLED','owner':None,'allow_motion':True,'feedback_age_s':.1}
+         def check(s=snap,l=loc,b=base,owned=True,job=None,localization_owned=True):return readiness(s,resolved,l,localization_owned,owned,b,{'mode':'stopped'},job)
+         self.assertTrue(check()['can_send_goal'])
++        self.assertTrue(check(l={**loc,'stable':False})['can_send_goal'])
++        self.assertFalse(check(l={**loc,'covariance_ok':False})['can_send_goal'])
++        self.assertFalse(check(s={**snap,'data_ready':False})['can_send_goal'])
+         self.assertFalse(check(l={**loc,'operator_confirmed':False})['can_send_goal'])
+         self.assertFalse(check(s={**snap,'nodes':[{'name':'slam_toolbox'}]})['map_loaded'])
+         self.assertFalse(check(s={**snap,'publishers':{'/map':[{'node':'wrong'}]}})['can_send_goal'])

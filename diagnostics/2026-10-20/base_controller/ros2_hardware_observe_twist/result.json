@@ -1,0 +1,66 @@
+{
+  "time_utc": "2026-10-20T02:14:43.560904+00:00",
+  "hardware_observe": true,
+  "simulated_wheels": false,
+  "message_type": "twist",
+  "launch_wrappers": true,
+  "pass": true,
+  "messages": {
+    "odom": 27,
+    "joints": 26,
+    "odom_tf": 26,
+    "wheel_tf": 26,
+    "base_static_tf": 1
+  },
+  "final_status": {
+    "process_id": 28951,
+    "state": "DISABLED",
+    "reason": "等待指令",
+    "enabled": false,
+    "allow_motion": false,
+    "owner": null,
+    "feedback_age_s": 0.012359668000044621,
+    "physical_target_rpm": [
+      0.0,
+      0.0
+    ],
+    "channel_target_rpm": [
+      0.0,
+      -0.0
+    ],
+    "feedback": {
+      "firmware_raw": 26057,
+      "bus_voltage_V": 52.99,
+      "status_hex": "0x0000",
+      "hall_left": 1,
+      "hall_right": 2,
+      "temperature_left_C": 21,
+      "temperature_right_C": 21,
+      "fault_left_hex": "0x0000",
+      "fault_right_hex": "0x0000",
+      "encoder_left_counts": 0,
+      "encoder_right_counts": 0,
+      "speed_left_rpm": 0.0,
+      "speed_right_rpm": 0.0,
+      "current_left_A": 0.0,
+      "current_right_A": 0.0,
+      "host_connection_raw": 0,
+      "driver_temperature_C": 24.9
+    },
+    "odometry": {
+      "x_m": 0.0,
+      "y_m": 0.0,
+      "yaw_rad": 0.0,
+      "unwrapped_yaw_rad": 0.0,
+      "linear_mps": 0.0,
+      "angular_radps": 0.0,
+      "wheel_positions_rad": [
+        0.0,
+        0.0
+      ]
+    },
+    "goal": null,
+    "goal_result": null,
+    "stop_errors": []
+  }
+}

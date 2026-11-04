@@ -1,0 +1,10 @@
+{
+  "ros2 topic list -t": {
+    "returncode": 0,
+    "text": "/cartographer/map [nav_msgs/msg/OccupancyGrid]\n/cartographer/submap_list [cartographer_ros_msgs/msg/SubmapList]\n/global_costmap/costmap [nav_msgs/msg/OccupancyGrid]\n/global_costmap/costmap_raw [nav2_msgs/msg/Costmap]\n/global_costmap/costmap_updates [map_msgs/msg/OccupancyGridUpdate]\n/global_costmap/footprint [geometry_msgs/msg/Polygon]\n/global_costmap/global_costmap/transition_event [lifecycle_msgs/msg/TransitionEvent]\n/global_costmap/published_footprint [geometry_msgs/msg/PolygonStamped]\n/h7_mapping/diagnostics [diagnostic_msgs/msg/DiagnosticArray]\n/livox/imu_192_168_1_116 [sensor_msgs/msg/Imu]\n/livox/imu_192_168_1_197 [sensor_msgs/msg/Imu]\n/map [nav_msgs/msg/OccupancyGrid]\n/map_server/transition_event [lifecycle_msgs/msg/TransitionEvent]\n/odom [nav_msgs/msg/Odometry]\n/wheel/odom [nav_msgs/msg/Odometry]"
+  },
+  "ros2 node info /cartographer/h7_cartographer_grid": {
+    "returncode": 0,
+    "text": "/cartographer/h7_cartographer_grid\n  Subscribers:\n    /cartographer/submap_list: cartographer_ros_msgs/msg/SubmapList\n    /parameter_events: rcl_interfaces/msg/ParameterEvent\n  Publishers:\n    /cartographer/map: nav_msgs/msg/OccupancyGrid\n    /parameter_events: rcl_interfaces/msg/ParameterEvent\n    /rosout: rcl_interfaces/msg/Log\n  Service Servers:\n    /cartographer/h7_cartographer_grid/describe_parameters: rcl_interfaces/srv/DescribeParameters\n    /cartographer/h7_cartographer_grid/get_parameter_types: rcl_interfaces/srv/GetParameterTypes\n    /cartographer/h7_cartographer_grid/get_parameters: rcl_interfaces/srv/GetParameters\n    /cartographer/h7_cartographer_grid/list_parameters: rcl_interfaces/srv/ListParameters\n    /cartographer/h7_cartographer_grid/set_parameters: rcl_interfaces/srv/SetParameters\n    /cartographer/h7_cartographer_grid/set_parameters_atomically: rcl_interfaces/srv/SetParametersAtomically\n  Service Clients:\n    /cartographer/submap_query: cartographer_ros_msgs/srv/SubmapQuery\n  Action Servers:\n\n  Action Clients:\n\n"
+  }
+}

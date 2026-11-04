@@ -1,0 +1,1 @@
+{"wheel": 15825, "imu": 120157, "candidate": 47342, "output": 10116, "imu_rejected": 0, "healthy": false, "restart_required": true, "wheel_age_s": 0.03569414599769516, "imu_age_s": 0.007909574000223074, "output_topic": "/odom", "publish_tf": true}

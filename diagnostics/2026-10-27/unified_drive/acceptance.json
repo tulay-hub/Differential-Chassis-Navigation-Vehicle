@@ -1,0 +1,46 @@
+{
+  "source_hashes_verified": 6,
+  "frontend_tests": {
+    "test_web_input_control.cjs": 29,
+    "test_web_navigation.cjs": 17,
+    "test_web_network.cjs": 7,
+    "test_web_odometry_display.cjs": 8,
+    "test_web_telemetry.cjs": 7
+  },
+  "browser": {
+    "one_driving_canvas": true,
+    "offline_goals_disabled": true,
+    "live_goals_restored": true,
+    "viewport_widths": [
+      1280,
+      390
+    ],
+    "horizontal_overflow": false,
+    "script_errors": []
+  },
+  "preview": "offline replay with isolated simulated chassis",
+  "production_deployment_executed": true,
+  "service_restarts_planned": [],
+  "backup": "/home/norco/car_controller/logs/source_backups/unified_drive_20261027T115055",
+  "http": {
+    "192.168.66.1": {
+      "verified_assets": 6,
+      "status": 200
+    },
+    "192.168.30.66": {
+      "verified_assets": 6,
+      "status": 200
+    },
+    "10.10.24.178": {
+      "verified_assets": 6,
+      "status": 200
+    }
+  },
+  "service_restarts": [],
+  "authenticated_api_verified": true,
+  "upstream_state": {
+    "mapping_running": true,
+    "cloud_available": true,
+    "map_received": true
+  }
+}

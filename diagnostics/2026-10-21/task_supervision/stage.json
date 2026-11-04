@@ -1,0 +1,14 @@
+{
+  "remote_stage": "/home/norco/car_controller/logs/source_backups/task_supervision_20261021T181450",
+  "files": [
+    "config/web_motion.json",
+    "car_base/point_goal.py",
+    "car_base/web_server.py",
+    "web/app.js",
+    "web/index.html",
+    "web/style.css",
+    "tests/test_web_input_control.cjs",
+    "tests/integration_web_control.py",
+    "tests/test_web_supervision.py"
+  ]
+}

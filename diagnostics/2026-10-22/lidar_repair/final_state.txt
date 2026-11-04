@@ -1,0 +1,13 @@
+3f06168528e91e718489570cabf604a2dc82f1c9ab9c0c26e932921f84a071ee  /home/norco/car_controller/car_base/lidar_frames.py
+0086d2b250ccb2887ef0a8dbdcea215de9cf98efde0b5b0f69ace0f26cb136f6  /home/norco/car_controller/config/lidar_fastdds.xml
+5842b9b94b453fba32d99d78b80d7d9aef0b60ff1257db1bd976f612f6bfc14e  /etc/sysctl.d/60-car-lidar-dds.conf
+{"state": "DISABLED", "enabled": false, "owner": null, "physical_target_rpm": [0.0, -0.0]}
+Tcp: RtoAlgorithm RtoMin RtoMax MaxConn ActiveOpens PassiveOpens AttemptFails EstabResets CurrEstab InSegs OutSegs RetransSegs InErrs OutRsts InCsumErrors
+Tcp: 1 200 120000 -1 274 23635 5 3 1 182991 170861 3764 2 93 0
+Udp: InDatagrams NoPorts InErrors OutDatagrams RcvbufErrors SndbufErrors InCsumErrors IgnoredMulti
+Udp: 4046400 17763851 19254 201417 19254 2 0 10774
+UdpLite: InDatagrams NoPorts InErrors OutDatagrams RcvbufErrors SndbufErrors InCsumErrors IgnoredMulti
+UdpLite: 0 0 0 0 0 0 0 0
+               total        used        free      shared  buff/cache   available
+Mem:            7918         731        6514          39         672        7066
+Swap:           1023           0        1023

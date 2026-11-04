@@ -1,0 +1,68 @@
+{
+  "status": "deployed_verified_no_physical_motion_test",
+  "python_tests": 278,
+  "frontend_checks": 103,
+  "python_success": true,
+  "frontend_success": true,
+  "runtime_files": 2,
+  "physical_motion_commands_sent": false,
+  "simulation_only": true,
+  "comparison": {
+    "before": {
+      "medium_left": {
+        "linear_mps": 0.13,
+        "requested_turn_radps": 0.4,
+        "initial_turn_radps": 0.3988519705364001,
+        "wheel_targets_equal_after_s": 1.0,
+        "residual_yaw_deg": 12.565825431577633
+      },
+      "medium_right": {
+        "linear_mps": 0.13,
+        "requested_turn_radps": -0.4,
+        "initial_turn_radps": -0.3988519705364001,
+        "wheel_targets_equal_after_s": 1.0,
+        "residual_yaw_deg": -12.565825431577633
+      },
+      "high_left": {
+        "linear_mps": 0.25,
+        "requested_turn_radps": 0.7,
+        "initial_turn_radps": 0.5982779558046001,
+        "wheel_targets_equal_after_s": 1.5,
+        "residual_yaw_deg": 27.763653592579924
+      },
+      "simulated_only": true
+    },
+    "after": {
+      "medium_left": {
+        "linear_mps": 0.13,
+        "requested_turn_radps": 0.4,
+        "initial_turn_radps": 0.3988519705364001,
+        "wheel_targets_equal_after_s": 0.4,
+        "residual_yaw_deg": 5.711738832535292
+      },
+      "medium_right": {
+        "linear_mps": 0.13,
+        "requested_turn_radps": -0.4,
+        "initial_turn_radps": -0.3988519705364001,
+        "wheel_targets_equal_after_s": 0.4,
+        "residual_yaw_deg": -5.711738832535292
+      },
+      "high_left": {
+        "linear_mps": 0.25,
+        "requested_turn_radps": 0.7,
+        "initial_turn_radps": 0.5982779558046001,
+        "wheel_targets_equal_after_s": 0.6,
+        "residual_yaw_deg": 11.996743760350643
+      },
+      "simulated_only": true
+    }
+  },
+  "wheel_acceleration_limits_unchanged": true,
+  "turn_acceleration_on_entry_unchanged": true,
+  "backup": "/home/norco/car_controller/logs/source_backups/turn_release_20261102T160259",
+  "installed_simulation_matches": true,
+  "odometry_preserved": true,
+  "network_unchanged": true,
+  "protected_services_unchanged": true,
+  "map_exports_unchanged": true
+}

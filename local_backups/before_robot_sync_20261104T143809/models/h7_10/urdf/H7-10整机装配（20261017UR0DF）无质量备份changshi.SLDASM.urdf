@@ -1,0 +1,1563 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- This URDF was automatically created by SolidWorks to URDF Exporter! Originally created by Stephen Brawner (brawner@gmail.com) 
+     Commit Version: 1.6.0-4-g7f85cfe  Build Version: 1.6.7995.38578
+     For more information, please see http://wiki.ros.org/sw_urdf_exporter -->
+<robot
+  name="H7-10整机装配（20261017UR0DF）无质量备份changshi.SLDASM">
+  <link
+    name="base_link">
+    <inertial>
+      <origin
+        xyz="-0.466592785636049 -0.039021027869628 0.101560168434646"
+        rpy="0 0 0" />
+      <mass
+        value="52.8282097141402" />
+      <inertia
+        ixx="0.565666601022778"
+        ixy="-0.00319156694342397"
+        ixz="-0.00201085669294088"
+        iyy="0.986638571871328"
+        iyz="-3.85843333211368E-05"
+        izz="1.48172182857748" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://H7-10整机装配（20261017UR0DF）无质量备份changshi.SLDASM/meshes/base_link.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.898039215686275 0.917647058823529 0.929411764705882 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://H7-10整机装配（20261017UR0DF）无质量备份changshi.SLDASM/meshes/base_link.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <link
+    name="L-name-DLL">
+    <inertial>
+      <origin
+        xyz="5.8651E-07 -0.0019875 8.43E-05"
+        rpy="0 0 0" />
+      <mass
+        value="5" />
+      <inertia
+        ixx="0.0020492"
+        ixy="9.9835E-09"
+        ixz="-7.9254E-10"
+        iyy="0.0036572"
+        iyz="2.3723E-08"
+        izz="0.0020491" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://H7-10整机装配（20261017UR0DF）无质量备份changshi.SLDASM/meshes/L-name-DLL.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://H7-10整机装配（20261017UR0DF）无质量备份changshi.SLDASM/meshes/L-name-DLL.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="L-DLL"
+    type="continuous">
+    <origin
+      xyz="-0.466894146462788 0.192 0.0325"
+      rpy="0 0 0" />
+    <parent
+      link="base_link" />
+    <child
+      link="L-name-DLL" />
+    <axis
+      xyz="0 -1 0" />
+  </joint>
+  <link
+    name="R-name-DLL">
+    <inertial>
+      <origin
+        xyz="-5.8651E-07 0.0019875 8.43E-05"
+        rpy="0 0 0" />
+      <mass
+        value="5" />
+      <inertia
+        ixx="0.0020492"
+        ixy="9.9835E-09"
+        ixz="7.9254E-10"
+        iyy="0.0036572"
+        iyz="-2.3723E-08"
+        izz="0.0020491" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://H7-10整机装配（20261017UR0DF）无质量备份changshi.SLDASM/meshes/R-name-DLL.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.75294 0.75294 0.75294 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://H7-10整机装配（20261017UR0DF）无质量备份changshi.SLDASM/meshes/R-name-DLL.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="R-DLL"
+    type="continuous">
+    <origin
+      xyz="-0.466894146462788 -0.242 0.0325"
+      rpy="0 0 0" />
+    <parent
+      link="base_link" />
+    <child
+      link="R-name-DLL" />
+    <axis
+      xyz="0 1 0" />
+  </joint>
+  <link
+    name="LF-NAME-LUN">
+    <inertial>
+      <origin
+        xyz="-0.0105071481416302 -0.009943413332546 -0.0348039424373665"
+        rpy="0 0 0" />
+      <mass
+        value="0.330846357589012" />
+      <inertia
+        ixx="0.000137056634516712"
+        ixy="-3.93951649008413E-08"
+        ixz="-1.81415932067142E-06"
+        iyy="0.000127373345510057"
+        iyz="-1.54329546896639E-08"
+        izz="0.000126127566319281" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://H7-10整机装配（20261017UR0DF）无质量备份changshi.SLDASM/meshes/LF-NAME-LUN.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.2 0.2 0.2 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://H7-10整机装配（20261017UR0DF）无质量备份changshi.SLDASM/meshes/LF-NAME-LUN.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="LF-zhuan-lun"
+    type="continuous">
+    <origin
+      xyz="-0.216894146462788 0.17 0.0109999999999875"
+      rpy="0 0 0" />
+    <parent
+      link="base_link" />
+    <child
+      link="LF-NAME-LUN" />
+    <axis
+      xyz="0 0 -1" />
+  </joint>
+  <link
+    name="LF-XINGZOU">
+    <inertial>
+      <origin
+        xyz="0.00802436210341867 -8.73509663363303E-05 0.0150969217909169"
+        rpy="0 0 0" />
+      <mass
+        value="0.14681580186519" />
+      <inertia
+        ixx="4.60142290222462E-05"
+        ixy="-3.69172435945534E-08"
+        ixz="-1.92321572416216E-06"
+        iyy="5.47393445181174E-05"
+        iyz="-1.17810543722533E-08"
+        izz="6.45340755802902E-05" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://H7-10整机装配（20261017UR0DF）无质量备份changshi.SLDASM/meshes/LF-XINGZOU.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.2 0.2 0.2 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://H7-10整机装配（20261017UR0DF）无质量备份changshi.SLDASM/meshes/LF-XINGZOU.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="LF-xingzou"
+    type="continuous">
+    <origin
+      xyz="-0.0209992771900984 0 -0.0359999720674999"
+      rpy="0 0 0" />
+    <parent
+      link="LF-NAME-LUN" />
+    <child
+      link="LF-XINGZOU" />
+    <axis
+      xyz="0 -1 0" />
+  </joint>
+  <link
+    name="LB-NAME-LUN">
+    <inertial>
+      <origin
+        xyz="-0.010507188699285 -0.00994343110189372 -0.034803960545438"
+        rpy="0 0 0" />
+      <mass
+        value="0.330847413466378" />
+      <inertia
+        ixx="0.000137057107337231"
+        ixy="-3.93725994769858E-08"
+        ixz="-1.81416544653443E-06"
+        iyy="0.000127373359977417"
+        iyz="-1.54034827810107E-08"
+        izz="0.000126128042421058" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://H7-10整机装配（20261017UR0DF）无质量备份changshi.SLDASM/meshes/LB-NAME-LUN.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.2 0.2 0.2 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://H7-10整机装配（20261017UR0DF）无质量备份changshi.SLDASM/meshes/LB-NAME-LUN.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="LB-zhuan-lun"
+    type="continuous">
+    <origin
+      xyz="-0.716851880926358 0.169999999999996 0.0109597876249448"
+      rpy="0 -0.00100584069634584 0" />
+    <parent
+      link="base_link" />
+    <child
+      link="LB-NAME-LUN" />
+    <axis
+      xyz="0 0 -1" />
+  </joint>
+  <link
+    name="LB-XINGZOU">
+    <inertial>
+      <origin
+        xyz="0.00802436289252584 -8.73509704950592E-05 0.0150969232062514"
+        rpy="0 0 0" />
+      <mass
+        value="0.146815806757497" />
+      <inertia
+        ixx="4.60142293801276E-05"
+        ixy="-3.69168890968845E-08"
+        ixz="-1.92321612710863E-06"
+        iyy="5.47393468421717E-05"
+        iyz="-1.17814897610843E-08"
+        izz="6.45340782914297E-05" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://H7-10整机装配（20261017UR0DF）无质量备份changshi.SLDASM/meshes/LB-XINGZOU.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.2 0.2 0.2 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://H7-10整机装配（20261017UR0DF）无质量备份changshi.SLDASM/meshes/LB-XINGZOU.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="LB-xingzou"
+    type="continuous">
+    <origin
+      xyz="-0.0209992771900984 0 -0.0359999720674997"
+      rpy="0 0 0" />
+    <parent
+      link="LB-NAME-LUN" />
+    <child
+      link="LB-XINGZOU" />
+    <axis
+      xyz="0 -1 0" />
+  </joint>
+  <link
+    name="RF-NAME-LUN">
+    <inertial>
+      <origin
+        xyz="-0.0105071060407693 -0.00994347299041658 -0.0348039765732411"
+        rpy="0 0 0" />
+      <mass
+        value="0.330848457370172" />
+      <inertia
+        ixx="0.000137057115261014"
+        ixy="-3.93952152976344E-08"
+        ixz="-1.81419323247325E-06"
+        iyy="0.000127373826407609"
+        iyz="-1.54094094568037E-08"
+        izz="0.000126128519697673" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://H7-10整机装配（20261017UR0DF）无质量备份changshi.SLDASM/meshes/RF-NAME-LUN.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.2 0.2 0.2 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://H7-10整机装配（20261017UR0DF）无质量备份changshi.SLDASM/meshes/RF-NAME-LUN.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="RF-zhuan-lun"
+    type="continuous">
+    <origin
+      xyz="-0.216894146462788 -0.22 0.0109999999999897"
+      rpy="0 0 0" />
+    <parent
+      link="base_link" />
+    <child
+      link="RF-NAME-LUN" />
+    <axis
+      xyz="0 0 -1" />
+  </joint>
+  <link
+    name="RF-XINGZOU">
+    <inertial>
+      <origin
+        xyz="0.00802436206398224 -8.73509921423682E-05 0.0150969218211376"
+        rpy="0 0 0" />
+      <mass
+        value="0.146815801979751" />
+      <inertia
+        ixx="4.60142289578857E-05"
+        ixy="-3.69171960283115E-08"
+        ixz="-1.92321573499179E-06"
+        iyy="5.47393446423491E-05"
+        iyz="-1.17810613768327E-08"
+        izz="6.45340756384903E-05" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://H7-10整机装配（20261017UR0DF）无质量备份changshi.SLDASM/meshes/RF-XINGZOU.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.2 0.2 0.2 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://H7-10整机装配（20261017UR0DF）无质量备份changshi.SLDASM/meshes/RF-XINGZOU.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="RF-xingzou"
+    type="continuous">
+    <origin
+      xyz="-0.0209992771900984 0 -0.0359999720674999"
+      rpy="0 0 0" />
+    <parent
+      link="RF-NAME-LUN" />
+    <child
+      link="RF-XINGZOU" />
+    <axis
+      xyz="0 -1 0" />
+  </joint>
+  <link
+    name="RB-NAME-LUN">
+    <inertial>
+      <origin
+        xyz="-0.010507148401504 -0.00994341386530258 -0.0348039429360263"
+        rpy="0 0 0" />
+      <mass
+        value="0.330846354082537" />
+      <inertia
+        ixx="0.000137056633506187"
+        ixy="-3.9394766403245E-08"
+        ixz="-1.81416003522566E-06"
+        iyy="0.00012737334584237"
+        iyz="-1.54333579945027E-08"
+        izz="0.000126127564331885" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://H7-10整机装配（20261017UR0DF）无质量备份changshi.SLDASM/meshes/RB-NAME-LUN.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.2 0.2 0.2 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://H7-10整机装配（20261017UR0DF）无质量备份changshi.SLDASM/meshes/RB-NAME-LUN.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="RB-zhuan-lun"
+    type="continuous">
+    <origin
+      xyz="-0.716851880926356 -0.220000000000001 0.0109597876249439"
+      rpy="0 -0.00100584069634584 0" />
+    <parent
+      link="base_link" />
+    <child
+      link="RB-NAME-LUN" />
+    <axis
+      xyz="0 0 -1" />
+  </joint>
+  <link
+    name="RB-XINGZOU">
+    <inertial>
+      <origin
+        xyz="0.0080244143665783 -8.72412375495374E-05 0.0150970215457109"
+        rpy="0 0 0" />
+      <mass
+        value="0.146814757355181" />
+      <inertia
+        ixx="4.60137600624137E-05"
+        ixy="-3.69398130354971E-08"
+        ixz="-1.92321099071437E-06"
+        iyy="5.47393359087329E-05"
+        iyz="-1.18102733697473E-08"
+        izz="6.45336021473138E-05" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://H7-10整机装配（20261017UR0DF）无质量备份changshi.SLDASM/meshes/RB-XINGZOU.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.2 0.2 0.2 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://H7-10整机装配（20261017UR0DF）无质量备份changshi.SLDASM/meshes/RB-XINGZOU.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="RB-xingzou"
+    type="continuous">
+    <origin
+      xyz="-0.0209992771900984 0 -0.0359999720674997"
+      rpy="0 0 0" />
+    <parent
+      link="RB-NAME-LUN" />
+    <child
+      link="RB-XINGZOU" />
+    <axis
+      xyz="0 -1 0" />
+  </joint>
+  <link
+    name="TUI-1ZHOU">
+    <inertial>
+      <origin
+        xyz="0.170892477802008 0.00510441757783411 -0.000203500432042869"
+        rpy="0 0 0" />
+      <mass
+        value="15" />
+      <inertia
+        ixx="0.0276852659006691"
+        ixy="-3.87251346255065E-06"
+        ixz="-0.000184921936587811"
+        iyy="0.14722333718984"
+        iyz="-4.13486721531602E-06"
+        izz="0.127193050902688" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://H7-10整机装配（20261017UR0DF）无质量备份changshi.SLDASM/meshes/TUI-1ZHOU.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://H7-10整机装配（20261017UR0DF）无质量备份changshi.SLDASM/meshes/TUI-1ZHOU.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="tui-1zhou"
+    type="revolute">
+    <origin
+      xyz="-0.551894146462788 -0.024999998664864 0.3075"
+      rpy="0 0 0" />
+    <parent
+      link="base_link" />
+    <child
+      link="TUI-1ZHOU" />
+    <axis
+      xyz="0 -1 0" />
+    <limit
+      lower="-3.14"
+      upper="3.14"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="TUI-2ZHOU">
+    <inertial>
+      <origin
+        xyz="-0.110816147079957 0.0509099213895153 0.0639495085639852"
+        rpy="0 0 0" />
+      <mass
+        value="15" />
+      <inertia
+        ixx="0.0440099166315158"
+        ixy="-4.05032832437581E-06"
+        ixz="0.0431310442620539"
+        iyy="0.130166135090634"
+        iyz="-7.01646195746849E-06"
+        izz="0.0937185897687104" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://H7-10整机装配（20261017UR0DF）无质量备份changshi.SLDASM/meshes/TUI-2ZHOU.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://H7-10整机装配（20261017UR0DF）无质量备份changshi.SLDASM/meshes/TUI-2ZHOU.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="tui-2zhou"
+    type="revolute">
+    <origin
+      xyz="0.35 -0.0572499986648699 0"
+      rpy="0 0 0" />
+    <parent
+      link="TUI-1ZHOU" />
+    <child
+      link="TUI-2ZHOU" />
+    <axis
+      xyz="0 -1 0" />
+    <limit
+      lower="-3.14"
+      upper="3.14"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="TUI-3ZHOU">
+    <inertial>
+      <origin
+        xyz="-0.00264146045214941 0.0573218806534506 0.207516351276612"
+        rpy="0 0 0" />
+      <mass
+        value="25" />
+      <inertia
+        ixx="0.0686597523135542"
+        ixy="2.6448218864845E-06"
+        ixz="0.000203775242799673"
+        iyy="0.0785307193372213"
+        iyz="0.000255216429778205"
+        izz="0.0230699281116062" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://H7-10整机装配（20261017UR0DF）无质量备份changshi.SLDASM/meshes/TUI-3ZHOU.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://H7-10整机装配（20261017UR0DF）无质量备份changshi.SLDASM/meshes/TUI-3ZHOU.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="tui-3zhou"
+    type="revolute">
+    <origin
+      xyz="-0.303108891324562 0 0.17499999999998"
+      rpy="0 0.160183754901051 0" />
+    <parent
+      link="TUI-2ZHOU" />
+    <child
+      link="TUI-3ZHOU" />
+    <axis
+      xyz="0 -1 0" />
+    <limit
+      lower="-3.14"
+      upper="3.14"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="B-R-1">
+    <inertial>
+      <origin
+        xyz="0.00684490994967332 -0.0642457009783462 -0.000114587686979473"
+        rpy="0 0 0" />
+      <mass
+        value="3.5" />
+      <inertia
+        ixx="0.00496317076118737"
+        ixy="1.19471913960265E-05"
+        ixz="4.7172657857553E-06"
+        iyy="0.00289506237072384"
+        iyz="5.47901201261196E-06"
+        izz="0.00323396650982728" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://H7-10整机装配（20261017UR0DF）无质量备份changshi.SLDASM/meshes/B-R-1.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://H7-10整机装配（20261017UR0DF）无质量备份changshi.SLDASM/meshes/B-R-1.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="B-R-1-ZHOU"
+    type="revolute">
+    <origin
+      xyz="0 -0.134749999999999 0.543000008354571"
+      rpy="0 -0.160183754898493 0" />
+    <parent
+      link="TUI-3ZHOU" />
+    <child
+      link="B-R-1" />
+    <axis
+      xyz="0 -1 0" />
+    <limit
+      lower="-3.14"
+      upper="3.14"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="B-R-2">
+    <inertial>
+      <origin
+        xyz="0.0324704171369351 -7.73004340458572E-05 -0.0283437213914279"
+        rpy="0 0 0" />
+      <mass
+        value="3.5" />
+      <inertia
+        ixx="0.00192335451764879"
+        ixy="6.63392941294743E-08"
+        ixz="1.37945320378833E-05"
+        iyy="0.00196628895688565"
+        iyz="-4.47290862615197E-06"
+        izz="0.00101437729638377" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://H7-10整机装配（20261017UR0DF）无质量备份changshi.SLDASM/meshes/B-R-2.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://H7-10整机装配（20261017UR0DF）无质量备份changshi.SLDASM/meshes/B-R-2.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="B-R-2-ZHOU"
+    type="revolute">
+    <origin
+      xyz="-0.0504499998653499 -0.0849419373485678 0.000113080251874287"
+      rpy="0 0 0" />
+    <parent
+      link="B-R-1" />
+    <child
+      link="B-R-2" />
+    <axis
+      xyz="-1 0 0" />
+    <limit
+      lower="-3.14"
+      upper="3.14"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="B-R-3">
+    <inertial>
+      <origin
+        xyz="6.39159944916534E-06 0.00446499472971484 -0.188051752848262"
+        rpy="0 0 0" />
+      <mass
+        value="3.5" />
+      <inertia
+        ixx="0.00594603794679889"
+        ixy="5.35059263099585E-06"
+        ixz="-1.85109424134709E-05"
+        iyy="0.00729866251092194"
+        iyz="-5.59581864253592E-06"
+        izz="0.00419964741617461" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://H7-10整机装配（20261017UR0DF）无质量备份changshi.SLDASM/meshes/B-R-3.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://H7-10整机装配（20261017UR0DF）无质量备份changshi.SLDASM/meshes/B-R-3.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="B-R-3-ZHOU"
+    type="revolute">
+    <origin
+      xyz="0.0502377646467561 -0.000181687724283147 -0.0831130797221706"
+      rpy="0 0 0" />
+    <parent
+      link="B-R-2" />
+    <child
+      link="B-R-3" />
+    <axis
+      xyz="0 0 1" />
+    <limit
+      lower="-3.14"
+      upper="3.14"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="B-R-4">
+    <inertial>
+      <origin
+        xyz="-0.000177731877659952 0.0236741459373078 -0.0226772478395865"
+        rpy="0 0 0" />
+      <mass
+        value="3" />
+      <inertia
+        ixx="0.00125453626611087"
+        ixy="-1.62458120809911E-07"
+        ixz="-2.66562005836182E-06"
+        iyy="0.00116516728230433"
+        iyz="2.73404756867953E-05"
+        izz="0.000619333885339237" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://H7-10整机装配（20261017UR0DF）无质量备份changshi.SLDASM/meshes/B-R-4.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://H7-10整机装配（20261017UR0DF）无质量备份changshi.SLDASM/meshes/B-R-4.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="B-R-4-ZHOU"
+    type="revolute">
+    <origin
+      xyz="0.000449235484470123 -0.0408763749272277 -0.26693551790084"
+      rpy="0 0 0" />
+    <parent
+      link="B-R-3" />
+    <child
+      link="B-R-4" />
+    <axis
+      xyz="0 -1 0" />
+    <limit
+      lower="-3.14"
+      upper="3.14"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="B-R-5">
+    <inertial>
+      <origin
+        xyz="-0.000111840774836607 0.00555372252770048 -0.1569107956346"
+        rpy="0 0 0" />
+      <mass
+        value="2.5" />
+      <inertia
+        ixx="0.0026313552437679"
+        ixy="2.64276228477472E-06"
+        ixz="6.05164124633104E-06"
+        iyy="0.00300344846220643"
+        iyz="-5.18871331528831E-06"
+        izz="0.0019926909113424" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://H7-10整机装配（20261017UR0DF）无质量备份changshi.SLDASM/meshes/B-R-5.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://H7-10整机装配（20261017UR0DF）无质量备份changshi.SLDASM/meshes/B-R-5.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="B-R-5-ZHOU"
+    type="revolute">
+    <origin
+      xyz="-0.000237726807422761 0.0408051251660706 -0.0720644820991621"
+      rpy="0 0 0" />
+    <parent
+      link="B-R-4" />
+    <child
+      link="B-R-5" />
+    <axis
+      xyz="0 0 1" />
+    <limit
+      lower="-3.14"
+      upper="3.14"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="B-R-6">
+    <inertial>
+      <origin
+        xyz="0.00782964839093303 0.0346291824410566 -0.0626597013144203"
+        rpy="0 0 0" />
+      <mass
+        value="2.5" />
+      <inertia
+        ixx="0.00125791422665023"
+        ixy="2.95587128208313E-06"
+        ixz="-3.67467517185034E-05"
+        iyy="0.00118261239562493"
+        iyz="8.23268097049754E-06"
+        izz="0.00079068510210721" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://H7-10整机装配（20261017UR0DF）无质量备份changshi.SLDASM/meshes/B-R-6.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://H7-10整机装配（20261017UR0DF）无质量备份changshi.SLDASM/meshes/B-R-6.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="B-R-6-ZHOU"
+    type="revolute">
+    <origin
+      xyz="0.000139037828555025 -0.04400512516607 -0.20936271652055"
+      rpy="0 0 0" />
+    <parent
+      link="B-R-5" />
+    <child
+      link="B-R-6" />
+    <axis
+      xyz="0 -1 0" />
+    <limit
+      lower="-3.14"
+      upper="3.14"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="B-R-7">
+    <inertial>
+      <origin
+        xyz="0.0345584358528084 0.0001394685620624 -0.0468434198633201"
+        rpy="0 0 0" />
+      <mass
+        value="2.5" />
+      <inertia
+        ixx="0.00134427462123717"
+        ixy="7.80173358266484E-07"
+        ixz="4.18778352571763E-06"
+        iyy="0.00092051457247315"
+        iyz="-1.89793501354414E-06"
+        izz="0.000745644193102068" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://H7-10整机装配（20261017UR0DF）无质量备份changshi.SLDASM/meshes/B-R-7.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://H7-10整机装配（20261017UR0DF）无质量备份changshi.SLDASM/meshes/B-R-7.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="B-R-7-ZHOU"
+    type="revolute">
+    <origin
+      xyz="-0.0416383111536164 0.0440616888463428 -0.0950000000000135"
+      rpy="0 0 0" />
+    <parent
+      link="B-R-6" />
+    <child
+      link="B-R-7" />
+    <axis
+      xyz="-1 0 0" />
+    <limit
+      lower="-3.14"
+      upper="3.14"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="B-L-1">
+    <inertial>
+      <origin
+        xyz="0.00682603250031527 0.0622457195854402 -0.000456633396477724"
+        rpy="0 0 0" />
+      <mass
+        value="3.5" />
+      <inertia
+        ixx="0.00495526696481162"
+        ixy="-1.15663839329144E-05"
+        ixz="-0.00011671851716414"
+        iyy="0.00289506217907541"
+        iyz="6.24155753408846E-06"
+        izz="0.0032418659677885" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://H7-10整机装配（20261017UR0DF）无质量备份changshi.SLDASM/meshes/B-L-1.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://H7-10整机装配（20261017UR0DF）无质量备份changshi.SLDASM/meshes/B-L-1.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="B-L-1-ZHOU"
+    type="revolute">
+    <origin
+      xyz="0 0.251250000000009 0.543126844880204"
+      rpy="0 -0.160183754901165 0" />
+    <parent
+      link="TUI-3ZHOU" />
+    <child
+      link="B-L-1" />
+    <axis
+      xyz="0 1 0" />
+    <limit
+      lower="-3.14"
+      upper="3.14"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="B-L-2">
+    <inertial>
+      <origin
+        xyz="0.0305405471256279 3.86427834475622E-05 -0.0301762012217717"
+        rpy="0 0 0" />
+      <mass
+        value="3.5" />
+      <inertia
+        ixx="0.00192132932379644"
+        ixy="-2.28977776076726E-07"
+        ixz="-4.52263868078523E-05"
+        iyy="0.00196630391202114"
+        iyz="-4.47302002713607E-06"
+        izz="0.00101642455009382" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://H7-10整机装配（20261017UR0DF）无质量备份changshi.SLDASM/meshes/B-L-2.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://H7-10整机装配（20261017UR0DF）无质量备份changshi.SLDASM/meshes/B-L-2.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="B-L-2-ZHOU"
+    type="revolute">
+    <origin
+      xyz="-0.0503627986071362 0.0829419373485665 0.00303634274020181"
+      rpy="0 0 0" />
+    <parent
+      link="B-L-1" />
+    <child
+      link="B-L-2" />
+    <axis
+      xyz="-0.997889794216862 0 0.0649304135042219" />
+    <limit
+      lower="-3.14"
+      upper="3.14"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="B-L-3">
+    <inertial>
+      <origin
+        xyz="-0.0122039007796545 0.00446499888721369 -0.187655347554175"
+        rpy="0 0 0" />
+      <mass
+        value="3.5" />
+      <inertia
+        ixx="0.0059362721192442"
+        ixy="4.9775996544486E-06"
+        ixz="-0.000131503584312277"
+        iyy="0.00729866149946001"
+        iyz="-5.93125775255507E-06"
+        izz="0.00420941262426528" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://H7-10整机装配（20261017UR0DF）无质量备份changshi.SLDASM/meshes/B-L-3.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://H7-10整机装配（20261017UR0DF）无质量备份changshi.SLDASM/meshes/B-L-3.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="B-L-3-ZHOU"
+    type="revolute">
+    <origin
+      xyz="0.0447498706177507 -6.5562421260601E-05 -0.0859739706515028"
+      rpy="0 0 0" />
+    <parent
+      link="B-L-2" />
+    <child
+      link="B-L-3" />
+    <axis
+      xyz="0.0649304135015525 0 0.997889794217035" />
+    <limit
+      lower="-3.14"
+      upper="3.14"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="B-L-4">
+    <inertial>
+      <origin
+        xyz="-0.000181416797259677 0.0236741458553732 -0.0226617201968162"
+        rpy="0 0 0" />
+      <mass
+        value="3" />
+      <inertia
+        ixx="0.00125453613398057"
+        ixy="-1.62472672723028E-07"
+        ixz="-2.66562595682277E-06"
+        iyy="0.00116516717837674"
+        iyz="2.73405068672874E-05"
+        izz="0.000619333846635703" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://H7-10整机装配（20261017UR0DF）无质量备份changshi.SLDASM/meshes/B-L-4.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://H7-10整机装配（20261017UR0DF）无质量备份changshi.SLDASM/meshes/B-L-4.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="B-L-4-ZHOU"
+    type="revolute">
+    <origin
+      xyz="-0.0168839460496881 -0.0408763749272277 -0.266401398073099"
+      rpy="0 0 0" />
+    <parent
+      link="B-L-3" />
+    <child
+      link="B-L-4" />
+    <axis
+      xyz="0 -1 0" />
+    <limit
+      lower="-3.14"
+      upper="3.14"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="B-L-5">
+    <inertial>
+      <origin
+        xyz="-0.000111840726584711 0.00555372264113413 -0.156910795527067"
+        rpy="0 0 0" />
+      <mass
+        value="2.5" />
+      <inertia
+        ixx="0.00263135523116192"
+        ixy="2.64276291930978E-06"
+        ixz="6.05164615382352E-06"
+        iyy="0.00300344844759903"
+        iyz="-5.18871168606171E-06"
+        izz="0.00199269090890368" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://H7-10整机装配（20261017UR0DF）无质量备份changshi.SLDASM/meshes/B-L-5.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://H7-10整机装配（20261017UR0DF）无质量备份changshi.SLDASM/meshes/B-L-5.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="B-L-5-ZHOU"
+    type="revolute">
+    <origin
+      xyz="-0.000241413537737966 0.0408051251660706 -0.0720489575120862"
+      rpy="0 0 0" />
+    <parent
+      link="B-L-4" />
+    <child
+      link="B-L-5" />
+    <axis
+      xyz="0 0 1" />
+    <limit
+      lower="-3.14"
+      upper="3.14"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="B-L-6">
+    <inertial>
+      <origin
+        xyz="0.00782964837727309 0.034629182377897 -0.0626597011302708"
+        rpy="0 0 0" />
+      <mass
+        value="2.5" />
+      <inertia
+        ixx="0.00125791422844773"
+        ixy="2.95587147480973E-06"
+        ixz="-3.67467519083933E-05"
+        iyy="0.00118261239535056"
+        iyz="8.2326809772298E-06"
+        izz="0.000790685104412879" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://H7-10整机装配（20261017UR0DF）无质量备份changshi.SLDASM/meshes/B-L-6.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://H7-10整机装配（20261017UR0DF）无质量备份changshi.SLDASM/meshes/B-L-6.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="B-L-6-ZHOU"
+    type="revolute">
+    <origin
+      xyz="0.000139037829114556 -0.0440051251660706 -0.209362716520549"
+      rpy="0 0 0" />
+    <parent
+      link="B-L-5" />
+    <child
+      link="B-L-6" />
+    <axis
+      xyz="0 -1 0" />
+    <limit
+      lower="-3.14"
+      upper="3.14"
+      effort="0"
+      velocity="0" />
+  </joint>
+  <link
+    name="B-L-7">
+    <inertial>
+      <origin
+        xyz="0.034587356525229 0.000139461996522927 -0.0468174059211774"
+        rpy="0 0 0" />
+      <mass
+        value="2.5" />
+      <inertia
+        ixx="0.00134427682743324"
+        ixy="7.80139541863092E-07"
+        ixz="4.18771135956611E-06"
+        iyy="0.00092051771157151"
+        iyz="-1.89812768939442E-06"
+        izz="0.000745647044094706" />
+    </inertial>
+    <visual>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://H7-10整机装配（20261017UR0DF）无质量备份changshi.SLDASM/meshes/B-L-7.STL" />
+      </geometry>
+      <material
+        name="">
+        <color
+          rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin
+        xyz="0 0 0"
+        rpy="0 0 0" />
+      <geometry>
+        <mesh
+          filename="package://H7-10整机装配（20261017UR0DF）无质量备份changshi.SLDASM/meshes/B-L-7.STL" />
+      </geometry>
+    </collision>
+  </link>
+  <joint
+    name="B-L-7-ZHOU"
+    type="revolute">
+    <origin
+      xyz="-0.0416383111536164 0.0440616888463425 -0.0950000000000144"
+      rpy="0 0 0" />
+    <parent
+      link="B-L-6" />
+    <child
+      link="B-L-7" />
+    <axis
+      xyz="-1 0 0" />
+    <limit
+      lower="-3.14"
+      upper="3.14"
+      effort="0"
+      velocity="0" />
+  </joint>
+</robot>

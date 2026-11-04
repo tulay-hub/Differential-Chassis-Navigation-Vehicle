@@ -1,0 +1,17 @@
+.........................................................................Company uplink unavailable; local hotspot remains available: p2p0尚未就绪
+............................................................................{"event": "listener_ready", "host": "127.0.0.1"}
+{"event": "listener_ready", "host": "127.0.0.2"}
+{"event": "listener_ready", "host": "127.0.0.3"}
+.{"event": "listener_ready", "host": "127.0.0.1"}
+{"event": "listener_ready", "host": "127.0.0.2"}
+{"event": "listener_ready", "host": "127.0.0.2"}
+................................................................................................{"event": "point_started", "distance_m": 0.4, "timeout_s": 50.0, "supervision_timeout_s": 3.0}
+..已连接小车 Wi-Fi NORCO-CAR。
+.正在自动连接小车 Wi-Fi NORCO-CAR……
+....正在自动连接小车 Wi-Fi NORCO-CAR……
+小车 Wi-Fi 已连接，正在连接主控板 192.168.66.1。
+.............
+----------------------------------------------------------------------
+Ran 266 tests in 19.612s
+
+OK

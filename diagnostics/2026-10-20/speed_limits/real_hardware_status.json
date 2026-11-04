@@ -1,0 +1,128 @@
+{
+  "restarted_while_stationary": true,
+  "before": {
+    "process_id": 32991,
+    "state": "DISABLED",
+    "reason": "停止请求",
+    "enabled": false,
+    "allow_motion": true,
+    "owner": null,
+    "feedback_age_s": 0.09516367499963962,
+    "physical_target_rpm": [
+      0.0,
+      -0.0
+    ],
+    "physical_feedback_rpm": [
+      0.0,
+      -0.0
+    ],
+    "command_remaining_s": 0,
+    "channel_target_rpm": [
+      0.0,
+      0.0
+    ],
+    "feedback": {
+      "firmware_raw": 26057,
+      "bus_voltage_V": 52.79,
+      "status_hex": "0x0000",
+      "hall_left": 5,
+      "hall_right": 4,
+      "temperature_left_C": 23,
+      "temperature_right_C": 23,
+      "fault_left_hex": "0x0000",
+      "fault_right_hex": "0x0000",
+      "encoder_left_counts": 23019,
+      "encoder_right_counts": -777,
+      "speed_left_rpm": 0.0,
+      "speed_right_rpm": 0.0,
+      "current_left_A": 0.0,
+      "current_right_A": 0.0,
+      "host_connection_raw": 0,
+      "driver_temperature_C": 26.1
+    },
+    "odometry": {
+      "x_m": 0.3963176429141566,
+      "y_m": -0.04264033162619455,
+      "yaw_rad": -1.6243772330329482,
+      "distance_total_m": 1.7484397197516337,
+      "unwrapped_yaw_rad": -1.6243772330329482,
+      "linear_mps": 0.0,
+      "angular_radps": 0.0,
+      "wheel_positions_rad": [
+        8.8276759390849,
+        0.29797576804678305
+      ]
+    },
+    "goal": null,
+    "goal_result": null,
+    "stop_errors": []
+  },
+  "after": {
+    "process_id": 197823,
+    "state": "DISABLED",
+    "reason": "等待指令",
+    "enabled": false,
+    "allow_motion": true,
+    "owner": null,
+    "configured_limits": {
+      "wheel_rpm": 40.0,
+      "linear_mps": 0.3,
+      "angular_radps": 0.8,
+      "wheel_accel_rpmps": 20.0,
+      "wheel_decel_rpmps": 30.0,
+      "encoder_plausible_rpm": 400.0,
+      "distance_m": 1.0,
+      "angle_rad": 3.141592653589793
+    },
+    "hardware_max_wheel_rpm": 1000,
+    "feedback_age_s": 0.04952558500008308,
+    "physical_target_rpm": [
+      0.0,
+      0.0
+    ],
+    "physical_feedback_rpm": [
+      0.0,
+      -0.0
+    ],
+    "command_remaining_s": 0,
+    "channel_target_rpm": [
+      0.0,
+      -0.0
+    ],
+    "feedback": {
+      "firmware_raw": 26057,
+      "bus_voltage_V": 52.78,
+      "status_hex": "0x0000",
+      "hall_left": 5,
+      "hall_right": 4,
+      "temperature_left_C": 23,
+      "temperature_right_C": 23,
+      "fault_left_hex": "0x0000",
+      "fault_right_hex": "0x0000",
+      "encoder_left_counts": 23019,
+      "encoder_right_counts": -777,
+      "speed_left_rpm": 0.0,
+      "speed_right_rpm": 0.0,
+      "current_left_A": 0.0,
+      "current_right_A": 0.0,
+      "host_connection_raw": 0,
+      "driver_temperature_C": 26.1
+    },
+    "odometry": {
+      "x_m": 0.0,
+      "y_m": 0.0,
+      "yaw_rad": 0.0,
+      "distance_total_m": 0.0,
+      "unwrapped_yaw_rad": 0.0,
+      "linear_mps": 0.0,
+      "angular_radps": 0.0,
+      "wheel_positions_rad": [
+        0.0,
+        0.0
+      ]
+    },
+    "goal": null,
+    "goal_result": null,
+    "stop_errors": []
+  }
+}

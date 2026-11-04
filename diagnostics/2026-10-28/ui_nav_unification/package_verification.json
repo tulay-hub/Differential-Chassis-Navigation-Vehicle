@@ -1,0 +1,14 @@
+{
+  "project_files": 13,
+  "external_files": 1,
+  "bundle_sha256": "71ba21344384575223d1a9baf2b4044218c49686c95cc4ea2fd27918432315cd",
+  "bundle_size_bytes": 93380,
+  "deployment_script_sha256": "544fa7a34014bf9691921106a6f3e13c29b69409a5ce1a16c5c0f547b25506b5",
+  "baseline_matches_current_remote": true,
+  "html_ids_unique": true,
+  "openapi_matches_runtime": true,
+  "python_310_syntax_valid": true,
+  "load_bundle_validation_passed": true,
+  "deployed": false,
+  "http_startup_retry_test_passed": true
+}

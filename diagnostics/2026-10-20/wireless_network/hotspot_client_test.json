@@ -1,0 +1,12 @@
+{
+  "client_ip": "192.168.66.111",
+  "ssid": "NORCO-CAR",
+  "gateway": "192.168.66.1",
+  "hotspot_bound_ssh": "PASS",
+  "shared_https": "PASS",
+  "http_first_line": "HTTP/2 200 ",
+  "scan": [
+    "*:NORCO-CAR:6:2437 MHz:65:65 Mbit/s"
+  ],
+  "remote_output": "lo               UNKNOWN        127.0.0.1/8 \neth0             UP             192.168.30.66/24 \neth1             UP             192.168.20.55/24 \neth2             UP             192.168.1.50/24 \nwlan0            UP             192.168.66.1/24 \np2p0             UP             10.10.24.97/24 \n1.1.1.1 via 10.10.24.1 dev p2p0 src 10.10.24.97 uid 1000 \n    cache \n{\n  \"process_id\": 197823,\n  \"state\": \"DISABLED\",\n  \"reason\": \"停止请求\",\n  \"enabled\": false,\n  \"allow_motion\": true,\n  \"owner\": null,\n  \"configured_limits\": {\n    \"wheel_rpm\": 40.0,\n    \"linear_mps\": 0.3,\n    \"angular_radps\": 0.8,\n    \"wheel_accel_rpmps\": 20.0,\n    \"wheel_decel_rpmps\": 30.0,\n    \"encoder_plausible_rpm\": 400.0,\n    \"distance_m\": 1.0,\n    \"angle_rad\": 3.141592653589793\n  },\n  \"hardware_max_wheel_rpm\": 1000,\n  \"feedback_age_s\": 0.05921558199952415,\n  \"physical_target_rpm\": [\n    0.0,\n    -0.0\n  ],\n  \"physical_feedback_rpm\": [\n    0.0,\n    -0.0\n  ],\n  \"command_remaining_s\": 0,\n  \"channel_target_rpm\": [\n    0.0,\n    0.0\n  ],\n  \"feedback\": {\n    \"firmware_raw\": 26057,\n    \"bus_voltage_V\": 52.78,\n    \"status_hex\": \"0x0000\",\n    \"hall_left\": 3,\n    \"hall_right\": 2,\n    \"temperature_left_C\": 23,\n    \"temperature_right_C\": 23,\n    \"fault_left_hex\": \"0x0000\",\n    \"fault_right_hex\": \"0x0000\",\n    \"encoder_left_counts\": 234587,\n    \"encoder_right_counts\": -211180,\n    \"speed_left_rpm\": 0.0,\n    \"speed_right_rpm\": 0.0,\n    \"current_left_A\": 0.0,\n    \"current_right_A\": 0.0,\n    \"host_connection_raw\": 0,\n    \"driver_temperature_C\": 26.1\n  },\n  \"odometry\": {\n    \"x_m\": 6.6698178583026655,\n    \"y_m\": -0.4653791295863917,\n    \"yaw_rad\": -0.08508225323637238,\n    \"distance_total_m\": 7.8241750354452915,\n    \"unwrapped_yaw_rad\": -0.08508225323637238,\n    \"linear_mps\": 0.0,\n    \"angular_radps\": 0.0,\n    \"wheel_positions_rad\": [\n      81.13531183284734,\n      80.68853992837563\n    ]\n  },\n  \"goal\": null,\n  \"goal_result\": null,\n  \"stop_errors\": []\n}\n"
+}

@@ -1,0 +1,178 @@
+{
+  "live_changes": [],
+  "candidate_changes": [],
+  "chassis": {
+    "process_id": 4116,
+    "state": "DISABLED",
+    "owner": null,
+    "physical_target_rpm": [
+      0.0,
+      0.0
+    ],
+    "feedback_age_s": 0.02179968300015389
+  },
+  "interfaces": [
+    {
+      "ifindex": 1,
+      "ifname": "lo",
+      "flags": [
+        "LOOPBACK",
+        "UP",
+        "LOWER_UP"
+      ],
+      "mtu": 65536,
+      "qdisc": "noqueue",
+      "operstate": "UNKNOWN",
+      "group": "default",
+      "txqlen": 1000,
+      "addr_info": [
+        {
+          "family": "inet",
+          "local": "127.0.0.1",
+          "prefixlen": 8,
+          "scope": "host",
+          "label": "lo",
+          "valid_life_time": 4294967295,
+          "preferred_life_time": 4294967295
+        }
+      ]
+    },
+    {
+      "ifindex": 4,
+      "ifname": "eth0",
+      "flags": [
+        "BROADCAST",
+        "MULTICAST",
+        "UP",
+        "LOWER_UP"
+      ],
+      "mtu": 1500,
+      "qdisc": "mq",
+      "operstate": "UP",
+      "group": "default",
+      "txqlen": 1000,
+      "addr_info": [
+        {
+          "family": "inet",
+          "local": "192.168.30.66",
+          "prefixlen": 24,
+          "broadcast": "192.168.30.255",
+          "scope": "global",
+          "noprefixroute": true,
+          "label": "eth0",
+          "valid_life_time": 4294967295,
+          "preferred_life_time": 4294967295
+        }
+      ]
+    },
+    {
+      "ifindex": 6,
+      "ifname": "eth2",
+      "flags": [
+        "BROADCAST",
+        "MULTICAST",
+        "UP",
+        "LOWER_UP"
+      ],
+      "mtu": 1500,
+      "qdisc": "pfifo_fast",
+      "operstate": "UP",
+      "group": "default",
+      "txqlen": 1000,
+      "altnames": [
+        "enP4p65s0"
+      ],
+      "addr_info": [
+        {
+          "family": "inet",
+          "local": "192.168.1.50",
+          "prefixlen": 24,
+          "broadcast": "192.168.1.255",
+          "scope": "global",
+          "noprefixroute": true,
+          "label": "eth2",
+          "valid_life_time": 4294967295,
+          "preferred_life_time": 4294967295
+        }
+      ]
+    },
+    {
+      "ifindex": 7,
+      "ifname": "wlan0",
+      "flags": [
+        "BROADCAST",
+        "MULTICAST",
+        "UP",
+        "LOWER_UP"
+      ],
+      "mtu": 1500,
+      "qdisc": "mq",
+      "operstate": "UP",
+      "group": "default",
+      "txqlen": 1000,
+      "addr_info": [
+        {
+          "family": "inet",
+          "local": "192.168.66.1",
+          "prefixlen": 24,
+          "broadcast": "192.168.66.255",
+          "scope": "global",
+          "noprefixroute": true,
+          "label": "wlan0",
+          "valid_life_time": 4294967295,
+          "preferred_life_time": 4294967295
+        }
+      ]
+    },
+    {
+      "ifindex": 8,
+      "ifname": "p2p0",
+      "flags": [
+        "BROADCAST",
+        "MULTICAST",
+        "UP",
+        "LOWER_UP"
+      ],
+      "mtu": 1500,
+      "qdisc": "mq",
+      "operstate": "UP",
+      "group": "default",
+      "txqlen": 1000,
+      "addr_info": [
+        {
+          "family": "inet",
+          "local": "10.10.24.203",
+          "prefixlen": 24,
+          "broadcast": "10.10.24.255",
+          "scope": "global",
+          "dynamic": true,
+          "noprefixroute": true,
+          "label": "p2p0",
+          "valid_life_time": 2997,
+          "preferred_life_time": 2997
+        }
+      ]
+    }
+  ],
+  "network_config": {
+    "router_name": "外接路由器",
+    "router_admin_ip": "10.10.24.55",
+    "router_ssid_24g": "Tenda_E3D560",
+    "router_ssid_5g": "Tenda_E3D560_5G",
+    "router_mode": "repeater",
+    "router_macs": [
+      "d8:32:14:e3:d5:60",
+      "d8:32:14:e3:d5:6b"
+    ],
+    "hotspot_interface": "wlan0",
+    "hotspot_address": "192.168.66.1",
+    "wired_address": "192.168.30.66",
+    "web_port": 8080,
+    "enabled_interface_macs": [
+      "3a:7a:cc:25:ab:8d"
+    ]
+  },
+  "uplink_profile": "norco-car-uplink-24g",
+  "uplink_ipv4_method": "auto",
+  "services": "MainPID=4116\nId=car-base-controller.service\nActiveState=active\n\nMainPID=4089\nId=car-web-controller.service\nActiveState=active\n\nMainPID=1111\nId=car-base-ros2.service\nActiveState=active\n\nMainPID=36907\nId=car-encoder-imu-fusion.service\nActiveState=active\n\nMainPID=1116\nId=car-lidar-frames.service\nActiveState=active\n\nMainPID=0\nId=car-livox-runtime.service\nActiveState=inactive\n\nMainPID=1115\nId=car-robot-description.service\nActiveState=active\n"
+}

@@ -1,0 +1,1 @@
+ 395267 85936  0.0 /opt/ros/humble/lib/rviz2/rviz2 -d /home/norco/car_controller/config/rviz/lidar_alignment.rviz --ros-args -r __node:=tulay_lidar_view

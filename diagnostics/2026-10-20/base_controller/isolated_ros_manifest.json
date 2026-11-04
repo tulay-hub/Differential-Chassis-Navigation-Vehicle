@@ -1,0 +1,554 @@
+{
+  "ros-humble-rcl-lifecycle": {
+    "version": "5.3.13-1jammy.20260907.214502",
+    "sha256": "d9c3e512ebd56a7f330bd459995560bfb9707a7b7c4349c0fda8e0f94fd0d029"
+  },
+  "ros-humble-ament-cmake-libraries": {
+    "version": "1.3.14-1jammy.20260224.221620",
+    "sha256": "1159c87f50f309d43ab59e5a81f92267e37c3e7b2e5de43983ef4cfd832b2de1"
+  },
+  "ros-humble-rmw-dds-common": {
+    "version": "1.6.0-2jammy.20260907.211149",
+    "sha256": "bdfb081aa8452579a46edd1f003533f6b55b9c141de527121ab8c1a28be95d22"
+  },
+  "ros-humble-rmw": {
+    "version": "6.1.4-1jammy.20260907.200006",
+    "sha256": "797dee5c0a678a25d74c26aaecfcc79df4c52f7c1f9171d4ce34e3b32b12ee04"
+  },
+  "ros-humble-rosidl-typesupport-interface": {
+    "version": "3.1.9-1jammy.20260605.104334",
+    "sha256": "bcbf9aa8d4067cf07678d66aafaac5465a3d26b92510c2edfde0dadc381fb16e"
+  },
+  "ros-humble-ros2run": {
+    "version": "0.18.20-1jammy.20260908.002914",
+    "sha256": "21ba60fed610312b05a7ba456e3290afe4ef4151fc8b498e790d1009a126f09b"
+  },
+  "ros-humble-robot-state-publisher": {
+    "version": "3.0.3-2jammy.20260916.052211",
+    "sha256": "eb127b204a62482e689f9799057b54e9ea824dde6d2cfaa65f9ccc76810f8717"
+  },
+  "ros-humble-lifecycle-msgs": {
+    "version": "1.2.3-1jammy.20260907.205338",
+    "sha256": "564105e3a2afef2c0f0e1f41860e933a205d71f8b272493a8b1017407f738bd6"
+  },
+  "ros-humble-rosidl-generator-py": {
+    "version": "0.14.6-1jammy.20260907.202357",
+    "sha256": "8e8dfb07a99bcbe73c4384461ed8c0c125f926825a05bcc348ad5cd9af3f0027"
+  },
+  "python3-pluggy": {
+    "version": "0.13.0-7.1",
+    "sha256": "7304ff8362972c312f159d7a6522c246287971037bc409c4473982c901a7d8e5"
+  },
+  "ros-humble-ament-cmake-export-targets": {
+    "version": "1.3.14-1jammy.20260306.205710",
+    "sha256": "33b55b05c5b449bfca7d7beb3c45c940473c27e504b838f1ad41b443f1b3e611"
+  },
+  "ros-humble-fastrtps": {
+    "version": "2.6.12-1jammy.20260725.060440",
+    "sha256": "ba7700cd56075202d2e47de68cfe008cbc89b13e9fba56cdf3e12990e742ef89"
+  },
+  "ros-humble-urdf-parser-plugin": {
+    "version": "2.6.1-1jammy.20260907.192238",
+    "sha256": "f2be03379cd51e49afa57723934fa85868c8ce1532e9a1b934823c9699518b29"
+  },
+  "ros-humble-ament-cmake-export-interfaces": {
+    "version": "1.3.14-1jammy.20260306.211302",
+    "sha256": "b5ea91496820e33889b3ddf56abdbfd613248810f2b4e797b87ccdd4325fdf4f"
+  },
+  "ros-humble-ament-cmake-export-dependencies": {
+    "version": "1.3.14-1jammy.20260306.211159",
+    "sha256": "cc4c2cab56cd9ce4d8b60e1ca84f1fe7b74ac2957044010991026e8a804cb0d3"
+  },
+  "ros-humble-ament-cmake-python": {
+    "version": "1.3.14-1jammy.20260306.210226",
+    "sha256": "35b9dab0a1d80150f9c9c19fb05d5f9718976313fc8ee178fc9295d9e36d9ac8"
+  },
+  "ros-humble-rosidl-runtime-py": {
+    "version": "0.9.3-1jammy.20260907.231312",
+    "sha256": "34060d8afbf467e5197aea592f3c38c69ca1c3009559fe5ed60dfa7b22d487c8"
+  },
+  "ros-humble-rmw-implementation": {
+    "version": "2.8.5-1jammy.20260907.212850",
+    "sha256": "1561d66134fb7d1aa923d76e24166ed1f878e92ab1fcc1901885d3abf7b62415"
+  },
+  "ros-humble-rclcpp": {
+    "version": "16.0.21-1jammy.20260908.001534",
+    "sha256": "01aa4a546747206505ab5d1e710df03f24650af18d88f7262fc10d32ab7e3c51"
+  },
+  "ros-humble-ros2pkg": {
+    "version": "0.18.20-1jammy.20260908.001958",
+    "sha256": "a8b98ab2e7aa0320be3056187fbff54d504688bef6c70cafb3c5bc4fc9e06d2f"
+  },
+  "ros-humble-ament-cmake-gmock": {
+    "version": "1.3.14-1jammy.20260307.000601",
+    "sha256": "e5e62e01f6c49923fad06335e04f71f24f195700f3523f970eca2de4c7da0217"
+  },
+  "googletest": {
+    "version": "1.11.0-3",
+    "sha256": "7f665f45da5c1748ba85b7f7f1ff16e76ab9e6f61f2f09d8c4eb898d529c1b57"
+  },
+  "ros-humble-ament-package": {
+    "version": "0.14.2-1jammy.20260213.215330",
+    "sha256": "6dfe0d4c70fce8cb9f8f1af94abf3f18fb6eecdd7d2b6b65fe53c824bdcee68d"
+  },
+  "python3-docutils": {
+    "version": "0.17.1+dfsg-2",
+    "sha256": "b4d063e2b4eb1c8a399552a4372c677aa45a0d5a254b39ac3c7d53cbd94b7a4d"
+  },
+  "ros-humble-rclcpp-action": {
+    "version": "16.0.21-1jammy.20260908.023833",
+    "sha256": "507d1ae47d9d4da37cd2662f5626220b0fc1d2846b3e39da71b1c6848e8c5c8d"
+  },
+  "ros-humble-pluginlib": {
+    "version": "5.1.5-1jammy.20260907.195407",
+    "sha256": "d348303b37d60a797ed755b322cf46e17bc886fe5cd9010ecc88c5f0b09483f5"
+  },
+  "ros-humble-nav-msgs": {
+    "version": "4.9.2-1jammy.20260907.221402",
+    "sha256": "8be6bcd7d724ec42f18ca240b5536649b642ff0d817adbe3d0308b17c079245f"
+  },
+  "python3-iniconfig": {
+    "version": "1.1.1-2",
+    "sha256": "6494eb5cbbe535ba1637d2e364b15b00e79c40cbad9dc422f8cf5d21ec4e7186"
+  },
+  "ros-humble-ament-copyright": {
+    "version": "0.12.15-1jammy.20260307.124146",
+    "sha256": "7bcf331cea365213e5aafdbf94e8a41e74fa8157b0ffcfcf5aa6b07d7bacd9a3"
+  },
+  "ros-humble-ament-lint": {
+    "version": "0.12.15-1jammy.20260306.210720",
+    "sha256": "7f1ed7569b397368999feb751b52c11d1896937ce2fa257c0a19741573cdb80d"
+  },
+  "ros-humble-rmw-implementation-cmake": {
+    "version": "6.1.4-1jammy.20260907.190736",
+    "sha256": "574e1a9fe974f7197bbff5ec188c5cd04733c1f552a4482eb219a3dca9c9ee18"
+  },
+  "ros-humble-ros2node": {
+    "version": "0.18.20-1jammy.20260908.001929",
+    "sha256": "bfb1ec572eddd977c8422b94b7dd2db2c9fef95a6dd6d05c1c6c94f2ee01296d"
+  },
+  "ros-humble-ros2topic": {
+    "version": "0.18.20-1jammy.20260908.002113",
+    "sha256": "b90fcc47388ea69da017c0ccfd97daf03cd3ebac96ec961c65a82d288ffc6db6"
+  },
+  "docutils-common": {
+    "version": "0.17.1+dfsg-2",
+    "sha256": "43d490a014c8bf63c6657ff226c145f6f77117f0cdde45436ac21daab580cb03"
+  },
+  "ros-humble-ament-cmake-pytest": {
+    "version": "1.3.14-1jammy.20260307.123308",
+    "sha256": "d0dfdda003fa2ceb65c0569d8ab3988fbeec568bfe72a7c73b62185606e02d8f"
+  },
+  "ros-humble-ament-cmake-core": {
+    "version": "1.3.14-1jammy.20260224.185835",
+    "sha256": "43b89ce36bf2c93f0eb1276ef262f1fc9a38e326816f167e58a512ad6a41268e"
+  },
+  "ros-humble-fastrtps-cmake-module": {
+    "version": "2.2.4-1jammy.20260307.162120",
+    "sha256": "2925b1fbfaa8d1a345cec8c6b24f376895d194a6c663f7d8d74e9af1fa672bea"
+  },
+  "ros-humble-rosidl-runtime-cpp": {
+    "version": "3.1.9-1jammy.20260907.200106",
+    "sha256": "30b446868e02c5c57e76dd6ff7182df092999861d75d84d24563d60318b45fe7"
+  },
+  "ros-humble-sensor-msgs": {
+    "version": "4.9.2-1jammy.20260907.222238",
+    "sha256": "f4bf8543d6a9caf4ed4066c0d895498790eb9be2b84a0e74798c024a145ca406"
+  },
+  "liborocos-kdl1.5": {
+    "version": "1.5.1-2build1",
+    "sha256": "36391dfb415e4b2884d89798f497b2d98fdae08f1a262e0eeb22dcf837466aef"
+  },
+  "libconsole-bridge1.0": {
+    "version": "1.0.1+dfsg2-3",
+    "sha256": "c6d11dbb9772de4806845794a6968da21bb427344cf2adc7ba752c7455d0d486"
+  },
+  "ros-humble-tf2-py": {
+    "version": "0.25.24-1jammy.20260916.044058",
+    "sha256": "edafc4e184759f92fd71ad4184928880817768acaa9f7a6bcb4cb56c582786f6"
+  },
+  "ros-humble-urdf": {
+    "version": "2.6.1-1jammy.20260907.200305",
+    "sha256": "9911fc766b116d64fc4e142e144a2d66226baed6cf21c1db8f534ca704e71098"
+  },
+  "ros-humble-rosidl-generator-cpp": {
+    "version": "3.1.9-1jammy.20260907.200839",
+    "sha256": "7076e005df0b1f60bb8c744ba65882ef33a7cee062377a5da2e7c25dbf87bc1f"
+  },
+  "ros-humble-class-loader": {
+    "version": "2.2.0-3jammy.20260907.194825",
+    "sha256": "f6bd598fee1c8ac50edd9c90f567b399eeb1e0a991f8e9c67851e2dbb1060e48"
+  },
+  "ros-humble-tf2-ros-py": {
+    "version": "0.25.24-1jammy.20260916.044332",
+    "sha256": "de4b35abd4b039961efef04a1aca2491047008d112e8128122952fd3263e0edd"
+  },
+  "ros-humble-action-msgs": {
+    "version": "1.2.3-1jammy.20260907.205921",
+    "sha256": "cf95a87a525fc1b5605ca32f3ad4045815dfb70190ceabe7a097d9aa81ba2d88"
+  },
+  "ros-humble-ament-cmake-test": {
+    "version": "1.3.14-1jammy.20260306.234114",
+    "sha256": "de2e0e343d72c9d37e1db6f6744a37d4630974f204942dda55b037a4860805ac"
+  },
+  "ros-humble-builtin-interfaces": {
+    "version": "1.2.3-1jammy.20260907.203343",
+    "sha256": "c9129ec0a70e5b2851719e6e83e61d0a0a72b1438600e6af1b0a9ba4a1a5fef0"
+  },
+  "ros-humble-rosidl-typesupport-introspection-c": {
+    "version": "3.1.9-1jammy.20260907.195600",
+    "sha256": "a42496c341d3e494d04fcf895e12109563957e5e71e1ae6873da6c358ec7db2e"
+  },
+  "ros-humble-message-filters": {
+    "version": "4.3.20-1jammy.20260908.041824",
+    "sha256": "2828aabc189c30606c8e5158f0309f0f4b6faeba2f0d2c8cf0ab6dfc7d39dd6d"
+  },
+  "ros-humble-rosidl-typesupport-introspection-cpp": {
+    "version": "3.1.9-1jammy.20260907.200409",
+    "sha256": "647bdd5ce79bd40723e4f3650c8b421c51bc712d5d4b8e4855f486ab7ad046b7"
+  },
+  "ros-humble-libyaml-vendor": {
+    "version": "1.2.2-2jammy.20260907.195600",
+    "sha256": "78051ad1c7135908383185cdf3ec04165ffc50a279d6ee6fa316874513d14987"
+  },
+  "ros-humble-rcl-yaml-param-parser": {
+    "version": "5.3.13-1jammy.20260907.200535",
+    "sha256": "bd1869347c7252a6dd760886b42a061389e92f12c0614e087b1fd8a7f62a0dea"
+  },
+  "python3-toml": {
+    "version": "0.10.2-1",
+    "sha256": "5b4169b54141f2383f263b086d1d8216cf9b8f6f5138547ee0f1820ce0e3a305"
+  },
+  "ros-humble-rcl-logging-interface": {
+    "version": "2.3.2-1jammy.20260907.195351",
+    "sha256": "f88fdf17056cbb65837957c780595929cebeb52154c36716de11ec7b6881247a"
+  },
+  "ros-humble-tinyxml-vendor": {
+    "version": "0.8.3-2jammy.20260307.151743",
+    "sha256": "a50d97f4f781af4e9e47adac5d6cab6eac7d8fb8576b82992bd2685ccab35ebc"
+  },
+  "ros-humble-rmw-fastrtps-shared-cpp": {
+    "version": "6.2.10-1jammy.20260907.211742",
+    "sha256": "a9787a62cec9355f6bdf227ef5ef64a78a4242571f807b5b2d6c2355ad8c9129"
+  },
+  "ros-humble-gtest-vendor": {
+    "version": "1.10.9006-1jammy.20260306.225141",
+    "sha256": "3b5323d021e8773984e4319b37bd7028ffd4581caa3511980cdc833080d2d801"
+  },
+  "ros-humble-rosidl-cli": {
+    "version": "3.1.9-1jammy.20260605.104119",
+    "sha256": "beeaef9e6c61d273652eee7f835d3b68596dc70db396c88e827cbe046926121d"
+  },
+  "libspdlog1": {
+    "version": "1:1.9.2+ds-0.2",
+    "sha256": "cb507d053423f729f92c972fe80e0eb9b14d947bc4f71aef1870262ca0bd6017"
+  },
+  "ros-humble-rosidl-cmake": {
+    "version": "3.1.9-1jammy.20260605.104936",
+    "sha256": "cb1704842f171ba35ddd757f540faa613bc9be4465d0f633100b1a1e9e98fe07"
+  },
+  "ros-humble-geometry-msgs": {
+    "version": "4.9.2-1jammy.20260907.215346",
+    "sha256": "890febb4ccc05aa5631076c6a22ecdd0c47dc95eda486c1d74cc74f5f93aad44"
+  },
+  "ros-humble-urdfdom": {
+    "version": "3.0.2-2jammy.20260307.162630",
+    "sha256": "3cafe40c25b6e855f48ab8f81b7a746ebf3e3f5b66d6cabe145b85d8a34f441a"
+  },
+  "ros-humble-rosgraph-msgs": {
+    "version": "1.2.3-1jammy.20260907.204343",
+    "sha256": "d24e6dd8fe02de6cb403184a0e4ef47edff55f39a3b3784ffa690963d60fea0a"
+  },
+  "ros-humble-tinyxml2-vendor": {
+    "version": "0.7.7-1jammy.20260307.151730",
+    "sha256": "3200587df4062643d765d31b42ca59a60a341bfa5e8a0e3d943e21f44bf633cc"
+  },
+  "ros-humble-rosidl-generator-c": {
+    "version": "3.1.9-1jammy.20260907.195600",
+    "sha256": "aaaa54eefc7cbe82e7d459e64b2169fc548db24fdd3a2fc4e9715173c0df811a"
+  },
+  "ros-humble-rosidl-default-runtime": {
+    "version": "1.2.1-1jammy.20260907.203300",
+    "sha256": "b78eabd74599de39da30190227c5c75337fa2698c3c6cbf8664dd70a4ff44d0b"
+  },
+  "ros-humble-rosidl-parser": {
+    "version": "3.1.9-1jammy.20260605.104533",
+    "sha256": "29a65c464681fe5253fe7de9e2dbf321c9c1717e0618c90dbb503f24d0f05b72"
+  },
+  "ros-humble-domain-coordinator": {
+    "version": "0.10.1-1jammy.20260907.190631",
+    "sha256": "ec3fb3dc199ceb0445bc836ac8a3ce692b6ab0e0072f92b4f8a82b72b9a27d7d"
+  },
+  "ros-humble-eigen3-cmake-module": {
+    "version": "0.1.1-4jammy.20260307.143609",
+    "sha256": "0364e600acc810036e06743cec8026de9a2f3711f2ae70bbb79142793216ac1c"
+  },
+  "python3-argcomplete": {
+    "version": "1.8.1-1.5",
+    "sha256": "48000c0bf8885d320772e7a3d239497f6aacc0ebf4118f4f4a20d9a1376ea77e"
+  },
+  "python3-packaging": {
+    "version": "21.3-1",
+    "sha256": "95982dc1ffb5b7eb03f385d685887aadd98d086e0795755795df3904cf8e3ecf"
+  },
+  "python3-empy": {
+    "version": "3.3.4-2",
+    "sha256": "079a3ff2a5e792d84c22b8c618088b1467bd8e67d96e5a38166bb205c3906658"
+  },
+  "python3-setuptools": {
+    "version": "59.6.0-1.2ubuntu0.22.04.3",
+    "sha256": "553fd6b076e22c35123f29b4b5ff08e762164b39c72569f05af7265571a85c13"
+  },
+  "ros-humble-ament-index-cpp": {
+    "version": "1.4.1-1jammy.20260307.154947",
+    "sha256": "aea39a9303d681c76fa8c8f7259ce21d36ddabf15c6ad19d895b99fa7913ffa6"
+  },
+  "ros-humble-rcutils": {
+    "version": "5.1.10-1jammy.20260907.192845",
+    "sha256": "c343472c3d1e48ac8e4f5b781d5e4fe8b04e470ce7760fe03455e337f825d9a6"
+  },
+  "ros-humble-urdfdom-headers": {
+    "version": "1.0.6-2jammy.20260306.233617",
+    "sha256": "85b522fe7c7fb2b8ebfae12abdcf4ad9137718e90b97526e4f50687b7b8171c3"
+  },
+  "python3": {
+    "version": "3.10.6-1~22.04.1",
+    "sha256": "f507db8cc0bec943aecce435f8ad5d2d400067324992ea763aee2e5e4a67e276"
+  },
+  "ros-humble-rosidl-runtime-c": {
+    "version": "3.1.9-1jammy.20260907.194315",
+    "sha256": "4c804fa6da063c5a27a46124d1c1ca04c8cc52232feee8bf52c5f77e5af51181"
+  },
+  "python3-catkin-pkg-modules": {
+    "version": "1.1.1-1",
+    "sha256": "0bffe122ad0a894254468b1fba88a175c961f755dc9895a3a6f33c1683d0e020"
+  },
+  "ros-humble-ament-cmake-target-dependencies": {
+    "version": "1.3.14-1jammy.20260306.211355",
+    "sha256": "061f8757998d4fc0215522504d6456e81770df1d60fb67d91e8acbfc5476b148"
+  },
+  "ros-humble-ament-cmake-include-directories": {
+    "version": "1.3.14-1jammy.20260224.221440",
+    "sha256": "a8fd556297738fa4cbb04055e840e1773fb71f567a31ac81593f086771ff25b2"
+  },
+  "ros-humble-ament-cmake": {
+    "version": "1.3.14-1jammy.20260307.124427",
+    "sha256": "06aa64b33a5c6b1f52a4b532b481aa576bfb57f58b397cff2f377c1d8c16efac"
+  },
+  "ros-humble-tf2-ros": {
+    "version": "0.25.24-1jammy.20260916.044048",
+    "sha256": "9e64a1206b120176cc5166d1801d64d00feb56fb0657adfdcc144a7d02fac66b"
+  },
+  "ros-humble-fastcdr": {
+    "version": "1.0.29-1jammy.20260306.224949",
+    "sha256": "2c723591b7babe5c2f59bdd1b570b58dd76bc5bbdb9af939fdc7462ce646df33"
+  },
+  "ros-humble-console-bridge-vendor": {
+    "version": "1.4.1-1jammy.20260307.162113",
+    "sha256": "81bfb918af507347cb995da17271c4159898351abb76fb73fedbab421467aac4"
+  },
+  "ros-humble-ament-cmake-version": {
+    "version": "1.3.14-1jammy.20260224.203742",
+    "sha256": "c7defa7f0786570de3f931285cb4e94e8c009008c03ebb0056dbfae6782e3112"
+  },
+  "ros-humble-unique-identifier-msgs": {
+    "version": "2.2.1-3jammy.20260907.205758",
+    "sha256": "1738067c4122fe967bcd88b1ae468e9ddaec2c337fadbae3e7666e255755cd8a"
+  },
+  "ros-humble-tracetools": {
+    "version": "4.1.2-1jammy.20260907.192157",
+    "sha256": "d79d7ea83f0d1067ad2855ad07b55d0db38f1ff0bda062256a13b28ef8cd24d6"
+  },
+  "ros-humble-ament-cmake-gtest": {
+    "version": "1.3.14-1jammy.20260306.235050",
+    "sha256": "b236b0a489360193838cc52dcb18446882da53b2ac002637ebb5d29b2d3f0aa6"
+  },
+  "python3-py": {
+    "version": "1.10.0-1",
+    "sha256": "a27c5b6bf8aeb08a8b467b6dcc22991576344d4f2789180c74b31d0dd2ba4a5e"
+  },
+  "python3-pkg-resources": {
+    "version": "59.6.0-1.2ubuntu0.22.04.3",
+    "sha256": "e838b1d16912f11c8c955d99ba5b7f378025ebb29b3ea72096cc7e9ec4d5e8f8"
+  },
+  "ros-humble-rosidl-typesupport-fastrtps-c": {
+    "version": "2.2.4-1jammy.20260907.201913",
+    "sha256": "3cce455aea2ed2f0992315b1e76c7641c7577b662623f5e4ae3937084ce22219"
+  },
+  "ros-humble-rosidl-typesupport-fastrtps-cpp": {
+    "version": "2.2.4-1jammy.20260907.201533",
+    "sha256": "566bcbd9111231af1d7cf1791ac246a12c1df51848cabb1c5ec009de20656bdc"
+  },
+  "libfmt8": {
+    "version": "8.1.1+ds1-2",
+    "sha256": "3dcbb19a1181e19019f8fafa40c5386ccbeb5885ccb1b34ca482b91f26a3434c"
+  },
+  "python3-attr": {
+    "version": "21.2.0-1ubuntu1",
+    "sha256": "f37fec4e0a401904aa996b68af7820637dc0fc4609b146b5a64f0a6c347d5c9a"
+  },
+  "python3-roman": {
+    "version": "3.3-1",
+    "sha256": "0a86c357c6d18846ae30d8020aa94db15c7a1df0ffa02a45bb40cd08af614871"
+  },
+  "ros-humble-ament-cmake-export-link-flags": {
+    "version": "1.3.14-1jammy.20260306.233759",
+    "sha256": "0dece25e7681f000ef8e220b7d1f6579473c863460e17fced31ed880cd1b2e7f"
+  },
+  "ros-humble-foonathan-memory-vendor": {
+    "version": "1.2.0-3jammy.20260307.140928",
+    "sha256": "c605eebbc3d31439fedbbc32005ba3192b85df4a9d0638e6ef78d7afdbe76361"
+  },
+  "ros-humble-kdl-parser": {
+    "version": "2.6.4-1jammy.20260907.200530",
+    "sha256": "8acea1e330d46f9403b7b885db17a2a25033e237656d240d1ef34ae5d0e41a0d"
+  },
+  "ros-humble-rmw-fastrtps-cpp": {
+    "version": "6.2.10-1jammy.20260907.212405",
+    "sha256": "3f024d5c3e082a6d2a90757402fb56a7f66b89aa9acbfe1c4f100c63e59c768d"
+  },
+  "ros-humble-ament-cmake-export-definitions": {
+    "version": "1.3.14-1jammy.20260224.215805",
+    "sha256": "fafb79115811c2ef9ade6a525e943a244bf1fdb7f5241c62d87298100189f8ae"
+  },
+  "ros-humble-rcl-interfaces": {
+    "version": "1.2.3-1jammy.20260907.203910",
+    "sha256": "97a98393281e19777ff07d603fe80ae52eae379ad882ba5733464d282f27ec4f"
+  },
+  "ros-humble-rclpy": {
+    "version": "3.3.22-1jammy.20260907.232408",
+    "sha256": "467094d3b33901893064464e043aaa2b1ddd0165eac0d8b8635d6198f79d2da9"
+  },
+  "ros-humble-ros-workspace": {
+    "version": "1.0.2-2jammy.20260224.190418",
+    "sha256": "d49663f71200a4676c5ed24cff285d88a17f91d5a8b6e8ba63ac3dc463e59731"
+  },
+  "ros-humble-ament-index-python": {
+    "version": "1.4.1-1jammy.20260307.132352",
+    "sha256": "e38d6509de88de87ed8168ec45fcac7fd67fe203bf99d5da1490a61d0e6c0143"
+  },
+  "ros-humble-ament-cmake-export-include-directories": {
+    "version": "1.3.14-1jammy.20260224.215759",
+    "sha256": "db4284ed7997855bed5278aba98132397d707cb1f645ff6d44829a16fe2eaa99"
+  },
+  "python3-pytest": {
+    "version": "6.2.5-1ubuntu2",
+    "sha256": "2bb0804bc19648715bd71458f55f07de9c7cd60c16d54ba29ff4e835f91cc707"
+  },
+  "libtinyxml2-9": {
+    "version": "9.0.0+dfsg-3",
+    "sha256": "0c915575d956fce5e0e817a5643363f68cff53d3023fe496c368ce80ea4e3d60"
+  },
+  "ros-humble-rcl": {
+    "version": "5.3.13-1jammy.20260907.213200",
+    "sha256": "cd13645dcd62694a66e00176c1dd249e5836f555d34c3582bc1b6a59aba6a172"
+  },
+  "python3-numpy": {
+    "version": "1:1.21.5-1ubuntu22.04.1",
+    "sha256": "3831857118008310e46168ad809ea2b8fdb9a4d0f3c23f5c0eba676b4de86bb8"
+  },
+  "ros-humble-libstatistics-collector": {
+    "version": "1.3.4-1jammy.20260907.214500",
+    "sha256": "6e182a86b5bd964b825c310a6c881a0dfe67605a3ab342c4b65da9c58f36d54c"
+  },
+  "ros-humble-tf2-msgs": {
+    "version": "0.25.24-1jammy.20260916.043636",
+    "sha256": "81392c1ca91c1623608e122261b3589e70b6f39066ca6078183bd72e47c1a4b9"
+  },
+  "ros-humble-rcl-action": {
+    "version": "5.3.13-1jammy.20260907.231814",
+    "sha256": "b37a5fcc3ccd55a100372e0284dc171c76562257439a12b1aa8207e4bd6d9ed2"
+  },
+  "ros-humble-composition-interfaces": {
+    "version": "1.2.3-1jammy.20260907.211259",
+    "sha256": "3a840e104760cad5fb8b1b742037f193a7407d5a14efb8363f6bd6d8ffd95cb0"
+  },
+  "ros-humble-statistics-msgs": {
+    "version": "1.2.3-1jammy.20260907.204615",
+    "sha256": "f39a3feb89cf9fa94e93df849b1cb7bb35946a76c6ef1892c6d83e70dac9f795"
+  },
+  "python3-lark": {
+    "version": "1.1.1-1",
+    "sha256": "41d3745264cdb3ed47317667fa5b9dea8c776d8fc390e1fb35857bdce2d8eed5"
+  },
+  "ros-humble-rosidl-adapter": {
+    "version": "3.1.9-1jammy.20260605.104312",
+    "sha256": "05d5053a30a77720fc5bbdb23d5415a4801c674d02ea662f1ca47a2510a11115"
+  },
+  "ros-humble-tf2": {
+    "version": "0.25.24-1jammy.20260916.043544",
+    "sha256": "8b3fd24cc56554a98f738781cc804895250521ff76157de041e3eb11a82803ca"
+  },
+  "ros-humble-rclcpp-components": {
+    "version": "16.0.21-1jammy.20260908.023834",
+    "sha256": "3854dd91ff143518940be5bc8bb995b9be2f0fcb755c19155521ad14d8f66b14"
+  },
+  "ros-humble-ament-cmake-ros": {
+    "version": "0.10.1-1jammy.20260907.190820",
+    "sha256": "655f06cb0a11e1526768ea0cd72087b30b1a56a5e8afd93ec8cb2458a37ecc19"
+  },
+  "ros-humble-ament-cmake-gen-version-h": {
+    "version": "1.3.14-1jammy.20260307.123838",
+    "sha256": "0c3c35824133486a8af3e7a4088d614bd7a7f3ed79a043f3abb1884c8a66fef1"
+  },
+  "ros-humble-rcpputils": {
+    "version": "2.4.7-1jammy.20260907.194331",
+    "sha256": "cf579b74c53b049fc642dfd0b56e145c1e72e67263e31d5448b4ba1d6a87fad6"
+  },
+  "ros-humble-ament-cmake-export-libraries": {
+    "version": "1.3.14-1jammy.20260224.220931",
+    "sha256": "7010725f92054e7898f2846a8dee82df81789edcf91b6dfdbbbff958424dbe8f"
+  },
+  "python3-distutils": {
+    "version": "3.10.8-1~22.04",
+    "sha256": "b2bada10bef81fa7dc4bde61a1a462f37ca5027805e7c96e58685e9034c6094f"
+  },
+  "ros-humble-ros2cli": {
+    "version": "0.18.20-1jammy.20260908.001633",
+    "sha256": "e4f49b787957baf02bfdc1484f4a4ca1535879d5a609655b329376e9e1cf28e1"
+  },
+  "google-mock": {
+    "version": "1.11.0-3",
+    "sha256": "536d4d6ff2992c7fcd93bb9055c143cf7e2f260b07067cafbfcd3b005cd1f4f2"
+  },
+  "ros-humble-gmock-vendor": {
+    "version": "1.10.9006-1jammy.20260306.234246",
+    "sha256": "8b30efeb312abf7a65520c201fe576203cc3c2030eb25ee127dc600460823ac5"
+  },
+  "ros-humble-rpyutils": {
+    "version": "0.2.2-1jammy.20260307.133516",
+    "sha256": "ffb6c107226bb8792185f15c1c2aa1083d47c500b57aed2d01e88741facd2345"
+  },
+  "ros-humble-python-cmake-module": {
+    "version": "0.10.0-2jammy.20260307.163146",
+    "sha256": "55ffa50137db8adb0e63419ffdaa77db1d938b7cd2a2323b2b4415ca12b6bc50"
+  },
+  "ros-humble-rcl-logging-spdlog": {
+    "version": "2.3.2-1jammy.20260907.195805",
+    "sha256": "25ce4995771f4a4712cdd074db4082dcae90318504ad530b5f99746d1db25243"
+  },
+  "ros-humble-rosidl-typesupport-c": {
+    "version": "2.0.2-1jammy.20260907.195942",
+    "sha256": "58ec0a172565ba62bb4b662fb0b6f24ff9badb5c8dd479707ef98ccee0049de9"
+  },
+  "ros-humble-rosidl-typesupport-cpp": {
+    "version": "2.0.2-1jammy.20260907.200629",
+    "sha256": "b7a4017e8d22a5b4a58cd73390d0b66c8b0b45868b92a6d180bc5bfd55fd2f3e"
+  },
+  "libtinyxml2.6.2v5": {
+    "version": "2.6.2-6ubuntu0.22.04.1",
+    "sha256": "cbeeca15fc5bddd16aa9b99f7647f5cec1fb70a16c7fe397487b0925c3c70a54"
+  },
+  "ros-humble-orocos-kdl-vendor": {
+    "version": "0.2.5-1jammy.20260307.162634",
+    "sha256": "72b73ee610b9b9f179b5b9eb1a533e2d9908a558d59a4318c65b047fdd2593fb"
+  },
+  "ros-humble-spdlog-vendor": {
+    "version": "1.3.1-1jammy.20260307.164213",
+    "sha256": "fecf32066d4919d6e0d256d5391247b07b4e73c6dd779c6703870d8f91ff6ae6"
+  },
+  "ros-humble-std-msgs": {
+    "version": "4.9.2-1jammy.20260907.211527",
+    "sha256": "58a250df6a6ddb731b15768d26a26895450f45134c652f2684f6c925708b6f20"
+  }
+}

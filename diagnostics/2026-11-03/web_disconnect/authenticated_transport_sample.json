@@ -1,0 +1,105 @@
+{
+  "origin": "http://norco.local:8080",
+  "http": [
+    {
+      "elapsed_ms": 574.1,
+      "status": "DISABLED",
+      "sequence": 1068
+    },
+    {
+      "elapsed_ms": 896.6,
+      "status": "DISABLED",
+      "sequence": 1068
+    },
+    {
+      "elapsed_ms": 718.0,
+      "status": "DISABLED",
+      "sequence": 1068
+    },
+    {
+      "elapsed_ms": 1088.8,
+      "status": "DISABLED",
+      "sequence": 1068
+    },
+    {
+      "elapsed_ms": 1629.6,
+      "status": "DISABLED",
+      "sequence": 1069
+    },
+    {
+      "elapsed_ms": 688.4,
+      "status": "STOPPING",
+      "sequence": 1070
+    },
+    {
+      "elapsed_ms": 2012.8,
+      "status": "RUNNING",
+      "sequence": 1071
+    },
+    {
+      "elapsed_ms": 1133.5,
+      "status": "RUNNING",
+      "sequence": 1077
+    },
+    {
+      "elapsed_ms": 800.5,
+      "status": "DISABLED",
+      "sequence": 1078
+    },
+    {
+      "elapsed_ms": 779.5,
+      "status": "STOPPING",
+      "sequence": 1080
+    },
+    {
+      "elapsed_ms": 2990.2,
+      "error": "TimeoutError: timed out"
+    },
+    {
+      "elapsed_ms": 1201.0,
+      "error": "URLError: <urlopen error timed out>"
+    },
+    {
+      "elapsed_ms": 1201.0,
+      "error": "URLError: <urlopen error timed out>"
+    },
+    {
+      "elapsed_ms": 1201.0,
+      "error": "URLError: <urlopen error timed out>"
+    },
+    {
+      "elapsed_ms": 1201.9,
+      "error": "URLError: <urlopen error timed out>"
+    },
+    {
+      "elapsed_ms": 1201.1,
+      "error": "URLError: <urlopen error timed out>"
+    },
+    {
+      "elapsed_ms": 1200.9,
+      "error": "URLError: <urlopen error timed out>"
+    },
+    {
+      "elapsed_ms": 1201.1,
+      "error": "URLError: <urlopen error timed out>"
+    },
+    {
+      "elapsed_ms": 1200.9,
+      "error": "URLError: <urlopen error timed out>"
+    },
+    {
+      "elapsed_ms": 1201.0,
+      "error": "URLError: <urlopen error timed out>"
+    }
+  ],
+  "sse": {
+    "error": "URLError: <urlopen error timed out>",
+    "messages": 0,
+    "max_interval_ms": null,
+    "max_estimated_age_ms": null,
+    "late_messages_over_500ms": 0,
+    "intervals_ms": [],
+    "estimated_ages_ms": []
+  },
+  "motion_requests_sent": false
+}

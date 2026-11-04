@@ -1,0 +1,5 @@
+   1447   17524 /usr/lib/xorg/Xorg vt2 -displayfd 3 -auth /run/user/1000/gdm/Xauthority -nolisten tcp -background none -noreset -keeptty -novtswitch -verbose 3
+ 108226   12983 /usr/bin/python3 -B /home/norco/car_controller/scripts/lidar_frame_bridge.py
+ 108853   12938 /home/norco/ros2_ws/install/livox_ros_driver2/lib/livox_ros_driver2/livox_ros_driver2_node --ros-args -r __node:=livox_lidar_publisher -p xfer_format:=0 -p multi_topic:=1 -p data_src:=0 -p publish_freq:=10.0 -p output_data_type:=0 -p frame_id:=livox_frame -p user_config_path:=/home/norco/ros2_ws/src/livox_ros_driver2/config/MID360s_config.json
+ 382338     154 /opt/ros/humble/lib/rviz2/rviz2 -d /home/norco/car_controller/config/rviz/lidar_overview.rviz --ros-args -r __node:=tulay_lidar_view
+{"state": "DISABLED", "enabled": false, "owner": null, "physical_target_rpm": [0.0, -0.0]}

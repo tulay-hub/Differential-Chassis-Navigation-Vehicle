@@ -1,0 +1,14 @@
+{
+  "baseline": {
+    "tests": 11,
+    "passed": true,
+    "failures": [],
+    "errors": []
+  },
+  "candidate": {
+    "tests": 11,
+    "passed": true,
+    "failures": [],
+    "errors": []
+  }
+}

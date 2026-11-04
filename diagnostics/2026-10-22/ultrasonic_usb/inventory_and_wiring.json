@@ -1,0 +1,12 @@
+{
+  "device": "/dev/ttyUSB0",
+  "stable_path": "/dev/serial/by-id/usb-FTDI_FT232R_USB_UART_BH00C1OG-if00-port0",
+  "usb_vid_pid": "0403:6001",
+  "driver": "ftdi_sio",
+  "e09_power_led_user_confirmed": true,
+  "original_communication_still_connected": true,
+  "original_connection_shares_power_connector": true,
+  "configuration_writes": false,
+  "ros_distance_publisher_started": false,
+  "next_step": "Await polarity comparison at USB converter end; keep V/G and old power connector unchanged"
+}

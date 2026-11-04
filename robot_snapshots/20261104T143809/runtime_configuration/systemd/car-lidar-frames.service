@@ -1,0 +1,18 @@
+[Unit]
+Description=Livox raw pointcloud frame labels for v3 mounts
+After=car-robot-description.service
+Wants=car-robot-description.service
+
+[Service]
+Type=simple
+User=norco
+WorkingDirectory=/home/norco/car_controller
+Environment=ROS_DOMAIN_ID=0
+Environment=ROS_LOCALHOST_ONLY=0
+ExecStart=/bin/bash -c 'source /opt/ros/humble/setup.bash; exec /usr/bin/python3 -B /home/norco/car_controller/scripts/lidar_frame_bridge.py'
+Restart=on-failure
+RestartSec=3
+KillSignal=SIGINT
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,75 @@
+{
+  "event": "guard_patch_verified",
+  "backup": "/home/norco/car_controller/logs/source_backups/cartographer_mode_guard_20261029T113836",
+  "files": {
+    "car_base/h7_gateway_runtime.py": {
+      "before": "947f45713556128bb399614ca2aa9249f55fca634a1ce56d74ca1b3c761f2b02",
+      "after": "e54013904b52723990d8e03a82ad29d2e525a2ea3a4554b836b09dfb228a3d24"
+    },
+    "docs/ui_navigation_workspace_20261029.md": {
+      "before": "dd88b7ee8ce9caeb118f47ba6ad46223a20e10e175d58946a317d38956f4b9bc",
+      "after": "a4a888c26aa5b60f16a72d3519f4541cccc0d9aa95ba7d5403db8e9aa5b1366a"
+    }
+  },
+  "services": {
+    "car-base-controller.service": {
+      "MainPID": "4066",
+      "ActiveState": "active",
+      "UnitFileState": "transient"
+    },
+    "car-base-ros2.service": {
+      "MainPID": "982",
+      "ActiveState": "active",
+      "UnitFileState": "enabled"
+    },
+    "car-navigation-view.service": {
+      "MainPID": "987",
+      "ActiveState": "active",
+      "UnitFileState": "enabled"
+    },
+    "car-raw-encoder-odom.service": {
+      "MainPID": "16071",
+      "ActiveState": "active",
+      "UnitFileState": "static"
+    },
+    "car-robot-description.service": {
+      "MainPID": "126151",
+      "ActiveState": "active",
+      "UnitFileState": "enabled"
+    },
+    "car-lidar-frames.service": {
+      "MainPID": "997",
+      "ActiveState": "active",
+      "UnitFileState": "enabled"
+    },
+    "h7-web-gateway.service": {
+      "MainPID": "132540",
+      "ActiveState": "active",
+      "UnitFileState": "enabled"
+    },
+    "car-web-controller.service": {
+      "MainPID": "115233",
+      "ActiveState": "active",
+      "UnitFileState": "enabled"
+    }
+  },
+  "base": {
+    "state": "DISABLED",
+    "owner": null,
+    "feedback_age_s": 0.05114562300059333,
+    "physical_feedback_rpm": [
+      0.0,
+      -0.0
+    ],
+    "physical_target_rpm": [
+      0.0,
+      -0.0
+    ],
+    "process_id": 4066
+  },
+  "live_node_interlock_rejection": "检测到其他窗口运行的节点：h7_cartographer, h7_cartographer_grid；请先由其负责人结束",
+  "existing_processes_preserved": true,
+  "web_service_restarted": false,
+  "maps_unchanged": true,
+  "motion_commands_sent": false
+}

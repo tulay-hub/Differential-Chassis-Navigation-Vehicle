@@ -1,0 +1,22 @@
+[
+  {
+    "origin": "http://10.10.24.172:8080",
+    "ok": true,
+    "checks": {
+      "h7_gateway_ui.js": "sha256_match",
+      "index.html": "sha256_match",
+      "style.css": "sha256_match",
+      "unauthenticated_readiness": 401
+    }
+  },
+  {
+    "origin": "http://norco.local:8080",
+    "ok": true,
+    "checks": {
+      "h7_gateway_ui.js": "sha256_match",
+      "index.html": "sha256_match",
+      "style.css": "sha256_match",
+      "unauthenticated_readiness": 401
+    }
+  }
+]

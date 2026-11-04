@@ -1,0 +1,17 @@
+{
+  "index.html": {
+    "http_status": 200,
+    "matches_local": true,
+    "sha256": "bbeffa478cc7e79ebf01fe67b3300416e3ccd01009fb4b32926e9dcfbac3560e"
+  },
+  "style.css": {
+    "http_status": 200,
+    "matches_local": true,
+    "sha256": "4c30613f77de6c971b210c62bc355f470d01b6f332f23013b52674a9a49ede2b"
+  },
+  "app.js": {
+    "http_status": 200,
+    "matches_local": true,
+    "sha256": "783ba8c7e96e649cade0c6d30e04dbbe40a52410865fe63924c72735c81f304e"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "status": "configuration_applied_verified",
+  "old_ack_timeout_ms": 200,
+  "new_ack_timeout_ms": 500,
+  "backup": "/home/norco/car_controller/logs/source_backups/nav2_ack_500ms_20261104T095551",
+  "target": "/home/norco/algorithm_ws/src/bringup/h7_platform_bringup/config/navigation/navigation.yaml",
+  "source_and_install_match": true,
+  "bt_pids": [],
+  "amcl_pids": [],
+  "gateway_mode": "ERROR",
+  "motion_commands_sent": false,
+  "services_restarted": []
+}

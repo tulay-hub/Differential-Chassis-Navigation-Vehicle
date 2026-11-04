@@ -1,0 +1,252 @@
+--- diagnostics/2026-11-03/localization_session_v1/baseline/home/norco/algorithm_ws/src/web/h7_web_gateway/h7_web_gateway/h7_gateway_runtime.py
++++ diagnostics/2026-11-03/localization_session_v1/candidate/home/norco/algorithm_ws/src/web/h7_web_gateway/h7_web_gateway/h7_gateway_runtime.py
+@@ -29,6 +29,7 @@
+         # several web clients or a diagnostic reader query status frequently.
+         self.poses = deque()
+         self.confirmed_pose = None
++        self.confirmed_localization_process = None
+         self.active_job = None
+         self.active_leg = None
+         self.operation_job = None
+@@ -62,14 +63,13 @@
+         stationary = (base.get('state') == 'DISABLED' and base.get('owner') is None and
+                       base.get('feedback_age_s') is not None and base['feedback_age_s'] <= .3)
+         now = time.monotonic()
+-        if self.localization.get('operator_confirmed') and not self.active_job:
+-            confirmed=self.confirmed_pose
+-            if not pose or not snapshot.get('data_ready') or not confirmed:
+-                self.localization['operator_confirmed']=False;self.confirmed_pose=None
+-            else:
+-                delta=pose['yaw_rad']-confirmed['yaw_rad']
+-                if math.hypot(pose['x_m']-confirmed['x_m'],pose['y_m']-confirmed['y_m'])>.15 or abs(math.atan2(math.sin(delta),math.cos(delta)))>.2:
+-                    self.localization['operator_confirmed']=False;self.confirmed_pose=None
++        if self.localization.get('operator_confirmed'):
++            process = self.processes.identity('localization')
++            if process is None or process != self.confirmed_localization_process:
++                self.localization['operator_confirmed'] = False
++                self.confirmed_pose = None
++                self.confirmed_localization_process = None
++                self.poses.clear()
+         if stationary and pose and snapshot.get('data_ready') and not self.active_job:
+             self.poses.append((now, dict(pose)))
+             while self.poses and now-self.poses[0][0] > 4:
+@@ -81,8 +81,6 @@
+         elif not self.active_job:
+             self.poses.clear()
+             self.localization['stable'] = False
+-        if not self.localization['initialized'] or not self.localization['covariance_ok']:
+-            self.localization['operator_confirmed'] = False
+ 
+     def status(self):
+         with self.lock:
+@@ -256,6 +254,10 @@
+ 
+     def _mode_localization(self, value):
+         identity=self._identity(value)
++        if (self.resolved and all(self.resolved[k] == v for k,v in identity.items())
++                and self.processes.running('localization')):
++            return {'mode':self.mode,'active_map':identity,'already_loaded':True,
++                    'localization_confirmation_retained':bool(self.localization.get('operator_confirmed'))}
+         resolved=resolve_map(self.store,identity['map_id'],identity['map_revision'])
+         self._parked();snap=self._ensure_inputs()
+         if not self.processes.running('mapping'):
+@@ -349,6 +351,9 @@
+                 and status['readiness']['map_loaded'] and self.cache.snapshot().get('data_ready')):
+             raise ValueError('需先完成定位初始化、稳定与扫描贴合检查')
+         if value.get('observed') is not True:raise ValueError('请先核对实车与地图的位置和朝向')
++        process = self.processes.identity('localization')
++        if process is None:raise ValueError('定位进程未运行，请重新加载地图')
++        self.confirmed_localization_process = process
+         self.confirmed_pose=dict(self.cache.snapshot()['pose'])
+         self.localization['operator_confirmed']=True;self.mode='LOCALIZATION_READY';return {'confirmed':True}
+ 
+@@ -437,25 +442,16 @@
+         return 'Nav2 返回任务失败，请检查导航日志'
+ 
+     def _settle_localization_after_motion(self):
+-        """Preserve an existing verified localization session after trusted motion.
+-
+-        Readiness still requires a new parked stability window. Localization
+-        loss, manual motion and reinitialization keep invalidating confirmation.
++        """Keep approval for this map/localization process across completed motion.
++
++        A missing observation can block readiness, but it does not require the
++        operator to repeat initialization when that observation recovers.
+         """
+-        retained=False
+         try:
+-            state=self.status();snap=self.cache.snapshot();loc=state['localization'];r=state['readiness']
+-            pose=snap.get('pose')
+-            retained=bool(loc.get('operator_confirmed') and loc.get('initialized') and loc.get('covariance_ok')
+-                          and r.get('inputs_ready') and r.get('map_loaded') and snap.get('data_ready')
+-                          and pose and pose.get('frame_id')=='map' and self._control_issue(state) is None)
+-        except Exception:
+-            # A failed status read cannot silently carry operator approval on.
+-            retained=False
+-        self.localization['operator_confirmed']=retained
+-        self.confirmed_pose=dict(pose) if retained else None
+-        self.localization['stable']=False;self.poses.clear()
+-        return retained
++            self._refresh_localization(self.cache.snapshot(), self._base())
++        except (OSError, RuntimeError, ValueError, KeyError):
++            pass
++        return bool(self.localization.get('operator_confirmed'))
+ 
+     def _motion_worker(self,job_id,epoch,targets,goal_timeout,no_progress_timeout,loops=1):
+         terminal='ABORTED';reason='导航未完成';stop_context={}
+@@ -526,8 +522,7 @@
+             with self.lock:
+                 if self.active_job or self.operation_job or self.ros.unresolved():
+                     raise ValueError('导航任务或模式切换尚未结束')
+-                self.localization['operator_confirmed']=False;self.localization['stable']=False;self.confirmed_pose=None;self.poses.clear()
+-                return {'accepted':True}
++                return {'accepted':True,'localization_confirmation_retained':bool(self.localization.get('operator_confirmed'))}
+         if op=='job':return self.jobs.get(value.get('job_id'))
+         if op in ('inputs_start','inputs_stop','modes_stop','mapping_start','mapping_stop','localization_start','navigation_start','initial_pose','global_localization','preview'):return self._submit(op,value)
+         if op=='cancel':
+--- diagnostics/2026-11-03/localization_session_v1/baseline/home/norco/algorithm_ws/src/web/h7_web_gateway/h7_web_gateway/h7_gateway_core.py
++++ diagnostics/2026-11-03/localization_session_v1/candidate/home/norco/algorithm_ws/src/web/h7_web_gateway/h7_web_gateway/h7_gateway_core.py
+@@ -157,7 +157,7 @@
+     data=bool(snapshot.get('data_ready')) and inputs and map_loaded
+     initialized=bool(localization.get('initialized')) and map_loaded
+     converged=(initialized and data and bool(localization.get('covariance_ok')) and
+-               bool(localization.get('stable')) and bool(localization.get('scan_alignment',{}).get('passes')) and
++               bool(localization.get('scan_alignment',{}).get('passes')) and
+                bool(localization.get('operator_confirmed')))
+     command_publishers=snapshot.get('publishers',{}).get('/cmd_vel',[])
+     nav_nodes=(navigation_owned and len(command_publishers)==1 and command_publishers[0].get('node')=='velocity_smoother' and all(active(n) for n in
+@@ -171,7 +171,7 @@
+            'motion_owner_available':motion_available}
+     flags['can_send_goal']=all(flags.values())
+     labels={'inputs_ready':'扫描、里程计或 TF 不新鲜','map_loaded':'加载地图与当前版本不一致或定位节点未激活',
+-            'localization_initialized':'AMCL 尚未初始化','localization_converged':'定位尚未完成稳定、扫描贴合及人工核对',
++            'localization_initialized':'AMCL 尚未初始化','localization_converged':('定位确认已保留，等待当前定位数据与扫描贴合恢复' if localization.get('operator_confirmed') else '请先完成本地图首次定位与实车位姿确认'),
+             'navigation_nodes_active':'受管理 Nav2 节点、动作服务或速度发布者未就绪','motion_owner_available':'底盘反馈、停车或控制权未就绪'}
+     return {**flags,'reasons':[label for key,label in labels.items() if not flags[key]]}
+ 
+--- diagnostics/2026-11-03/localization_session_v1/baseline/home/norco/algorithm_ws/build/h7_web_gateway/h7_web_gateway/h7_gateway_runtime.py
++++ diagnostics/2026-11-03/localization_session_v1/candidate/home/norco/algorithm_ws/build/h7_web_gateway/h7_web_gateway/h7_gateway_runtime.py
+@@ -29,6 +29,7 @@
+         # several web clients or a diagnostic reader query status frequently.
+         self.poses = deque()
+         self.confirmed_pose = None
++        self.confirmed_localization_process = None
+         self.active_job = None
+         self.active_leg = None
+         self.operation_job = None
+@@ -62,14 +63,13 @@
+         stationary = (base.get('state') == 'DISABLED' and base.get('owner') is None and
+                       base.get('feedback_age_s') is not None and base['feedback_age_s'] <= .3)
+         now = time.monotonic()
+-        if self.localization.get('operator_confirmed') and not self.active_job:
+-            confirmed=self.confirmed_pose
+-            if not pose or not snapshot.get('data_ready') or not confirmed:
+-                self.localization['operator_confirmed']=False;self.confirmed_pose=None
+-            else:
+-                delta=pose['yaw_rad']-confirmed['yaw_rad']
+-                if math.hypot(pose['x_m']-confirmed['x_m'],pose['y_m']-confirmed['y_m'])>.15 or abs(math.atan2(math.sin(delta),math.cos(delta)))>.2:
+-                    self.localization['operator_confirmed']=False;self.confirmed_pose=None
++        if self.localization.get('operator_confirmed'):
++            process = self.processes.identity('localization')
++            if process is None or process != self.confirmed_localization_process:
++                self.localization['operator_confirmed'] = False
++                self.confirmed_pose = None
++                self.confirmed_localization_process = None
++                self.poses.clear()
+         if stationary and pose and snapshot.get('data_ready') and not self.active_job:
+             self.poses.append((now, dict(pose)))
+             while self.poses and now-self.poses[0][0] > 4:
+@@ -81,8 +81,6 @@
+         elif not self.active_job:
+             self.poses.clear()
+             self.localization['stable'] = False
+-        if not self.localization['initialized'] or not self.localization['covariance_ok']:
+-            self.localization['operator_confirmed'] = False
+ 
+     def status(self):
+         with self.lock:
+@@ -256,6 +254,10 @@
+ 
+     def _mode_localization(self, value):
+         identity=self._identity(value)
++        if (self.resolved and all(self.resolved[k] == v for k,v in identity.items())
++                and self.processes.running('localization')):
++            return {'mode':self.mode,'active_map':identity,'already_loaded':True,
++                    'localization_confirmation_retained':bool(self.localization.get('operator_confirmed'))}
+         resolved=resolve_map(self.store,identity['map_id'],identity['map_revision'])
+         self._parked();snap=self._ensure_inputs()
+         if not self.processes.running('mapping'):
+@@ -349,6 +351,9 @@
+                 and status['readiness']['map_loaded'] and self.cache.snapshot().get('data_ready')):
+             raise ValueError('需先完成定位初始化、稳定与扫描贴合检查')
+         if value.get('observed') is not True:raise ValueError('请先核对实车与地图的位置和朝向')
++        process = self.processes.identity('localization')
++        if process is None:raise ValueError('定位进程未运行，请重新加载地图')
++        self.confirmed_localization_process = process
+         self.confirmed_pose=dict(self.cache.snapshot()['pose'])
+         self.localization['operator_confirmed']=True;self.mode='LOCALIZATION_READY';return {'confirmed':True}
+ 
+@@ -437,25 +442,16 @@
+         return 'Nav2 返回任务失败，请检查导航日志'
+ 
+     def _settle_localization_after_motion(self):
+-        """Preserve an existing verified localization session after trusted motion.
+-
+-        Readiness still requires a new parked stability window. Localization
+-        loss, manual motion and reinitialization keep invalidating confirmation.
++        """Keep approval for this map/localization process across completed motion.
++
++        A missing observation can block readiness, but it does not require the
++        operator to repeat initialization when that observation recovers.
+         """
+-        retained=False
+         try:
+-            state=self.status();snap=self.cache.snapshot();loc=state['localization'];r=state['readiness']
+-            pose=snap.get('pose')
+-            retained=bool(loc.get('operator_confirmed') and loc.get('initialized') and loc.get('covariance_ok')
+-                          and r.get('inputs_ready') and r.get('map_loaded') and snap.get('data_ready')
+-                          and pose and pose.get('frame_id')=='map' and self._control_issue(state) is None)
+-        except Exception:
+-            # A failed status read cannot silently carry operator approval on.
+-            retained=False
+-        self.localization['operator_confirmed']=retained
+-        self.confirmed_pose=dict(pose) if retained else None
+-        self.localization['stable']=False;self.poses.clear()
+-        return retained
++            self._refresh_localization(self.cache.snapshot(), self._base())
++        except (OSError, RuntimeError, ValueError, KeyError):
++            pass
++        return bool(self.localization.get('operator_confirmed'))
+ 
+     def _motion_worker(self,job_id,epoch,targets,goal_timeout,no_progress_timeout,loops=1):
+         terminal='ABORTED';reason='导航未完成';stop_context={}
+@@ -526,8 +522,7 @@
+             with self.lock:
+                 if self.active_job or self.operation_job or self.ros.unresolved():
+                     raise ValueError('导航任务或模式切换尚未结束')
+-                self.localization['operator_confirmed']=False;self.localization['stable']=False;self.confirmed_pose=None;self.poses.clear()
+-                return {'accepted':True}
++                return {'accepted':True,'localization_confirmation_retained':bool(self.localization.get('operator_confirmed'))}
+         if op=='job':return self.jobs.get(value.get('job_id'))
+         if op in ('inputs_start','inputs_stop','modes_stop','mapping_start','mapping_stop','localization_start','navigation_start','initial_pose','global_localization','preview'):return self._submit(op,value)
+         if op=='cancel':
+--- diagnostics/2026-11-03/localization_session_v1/baseline/home/norco/algorithm_ws/build/h7_web_gateway/h7_web_gateway/h7_gateway_core.py
++++ diagnostics/2026-11-03/localization_session_v1/candidate/home/norco/algorithm_ws/build/h7_web_gateway/h7_web_gateway/h7_gateway_core.py
+@@ -157,7 +157,7 @@
+     data=bool(snapshot.get('data_ready')) and inputs and map_loaded
+     initialized=bool(localization.get('initialized')) and map_loaded
+     converged=(initialized and data and bool(localization.get('covariance_ok')) and
+-               bool(localization.get('stable')) and bool(localization.get('scan_alignment',{}).get('passes')) and
++               bool(localization.get('scan_alignment',{}).get('passes')) and
+                bool(localization.get('operator_confirmed')))
+     command_publishers=snapshot.get('publishers',{}).get('/cmd_vel',[])
+     nav_nodes=(navigation_owned and len(command_publishers)==1 and command_publishers[0].get('node')=='velocity_smoother' and all(active(n) for n in
+@@ -171,7 +171,7 @@
+            'motion_owner_available':motion_available}
+     flags['can_send_goal']=all(flags.values())
+     labels={'inputs_ready':'扫描、里程计或 TF 不新鲜','map_loaded':'加载地图与当前版本不一致或定位节点未激活',
+-            'localization_initialized':'AMCL 尚未初始化','localization_converged':'定位尚未完成稳定、扫描贴合及人工核对',
++            'localization_initialized':'AMCL 尚未初始化','localization_converged':('定位确认已保留，等待当前定位数据与扫描贴合恢复' if localization.get('operator_confirmed') else '请先完成本地图首次定位与实车位姿确认'),
+             'navigation_nodes_active':'受管理 Nav2 节点、动作服务或速度发布者未就绪','motion_owner_available':'底盘反馈、停车或控制权未就绪'}
+     return {**flags,'reasons':[label for key,label in labels.items() if not flags[key]]}
+ 

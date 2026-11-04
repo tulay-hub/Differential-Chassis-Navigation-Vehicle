@@ -1,0 +1,24 @@
+{
+  "status": "deployed_verified_no_physical_motion_test",
+  "python_tests": 273,
+  "python_success": true,
+  "changed_runtime_files": [
+    "car_base/hardware.py",
+    "car_base/controller.py"
+  ],
+  "post_enable_stationary_check_removed": true,
+  "valid_held_manual_continuation_can_resume": true,
+  "driver_fault_and_enable_checks_preserved": true,
+  "expired_web_lease_rejected": true,
+  "explicit_stop_and_estop_preserved": true,
+  "physical_motion_commands_sent": false,
+  "backup": "/home/norco/car_controller/logs/source_backups/manual_hold_recovery_20261102T150619",
+  "odometry_preserved": true,
+  "network_unchanged": true,
+  "other_services_unchanged": true,
+  "installed_isolated_checks": {
+    "moving_enable_feedback_accepted": true,
+    "held_continuation_resumes_soft_stop": true,
+    "explicit_stop_still_blocks": true
+  }
+}

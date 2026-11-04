@@ -1,0 +1,190 @@
+--- /home/norco/car_controller/car_base/web_server.py (deployed)
++++ /home/norco/car_controller/car_base/web_server.py (candidate)
+@@ -277,7 +277,9 @@
+                         self._release(str(error))
+             self.stopped.wait(0.1)
+ 
+-    def status(self, identity, since=0):
++    def status(self, identity, since=0, trail_limit=None):
++        if trail_limit is not None and (type(trail_limit) is not int or not 1<=trail_limit<=256):
++            raise ValueError('轨迹批次大小需为1～256')
+         with self.control_lock:
+             with self.data_lock:
+                 result = copy.deepcopy(self.latest)
+@@ -285,10 +287,15 @@
+                 reset = bool(since > self.sequence or (self.trail and since and since < self.trail[0][0]-1))
+                 points = [list(point) for point in self.trail if reset or point[0] > since]
+                 sequence = self.sequence
++                more = trail_limit is not None and len(points)>trail_limit
++                if more:
++                    points=points[:trail_limit]
++                    # Acknowledge only transmitted points, so the next page cannot skip history.
++                    sequence=points[-1][0]
+             mine = self.lease is not None and self.lease["session"] == identity
+             point = self.point_view(self.lease) if mine and self.lease["target"] is not None else self.last_point(identity)
+         return {"status": result, "trail": points, "trail_reset": reset,
+-                "mine": mine, "metadata": self.metadata(), "point": point, "sequence": sequence,
++                "mine": mine, "metadata": self.metadata(), "point": point, "sequence": sequence,"trail_more":more,
+                 "server_time_ms":time.time()*1000}
+ 
+     def point_view(self, lease):
+@@ -647,7 +654,7 @@
+             return False
+         return True
+ 
+-    def stream_status(self, identity, since):
++    def stream_status(self, identity, since, trail_limit=None):
+         # One stream per session and four across all listeners, leaving request
+         # slots available for commands even when several clients are watching.
+         with self.app.stream_lock:
+@@ -668,7 +675,7 @@
+             while not self.app.stopped.is_set() and self.app.session(identity):
+                 manager=self.app.listener_manager
+                 if manager and hasattr(manager,'is_listening') and not manager.is_listening(self.server.server_address[0]):break
+-                value=self.app.status(identity,since)
++                value=self.app.status(identity,since,trail_limit)
+                 since=value['sequence']
+                 value.pop('metadata',None)
+                 value['sent_at_ms']=time.time()*1000
+@@ -761,7 +768,11 @@
+             if workspace:return self.send(*workspace)
+             if route == '/api/v1/events':
+                 since=max(0,int(parse_qs(path.query).get('since',['0'])[0]))
+-                return self.stream_status(identity,since)
++                limit=parse_qs(path.query).get('trail_limit',[None])[0]
++                if limit is not None:
++                    limit=int(limit)
++                    if not 1<=limit<=256:raise ValueError('轨迹批次大小需为1～256')
++                return self.stream_status(identity,since,limit)
+             if route == "/api/network":
+                 if parse_qs(path.query).get("refresh") == ["1"]:
+                     self.app.network.wake.set()
+@@ -776,7 +787,9 @@
+                 return self.send(200, value)
+             if route == "/api/status":
+                 since = int(parse_qs(path.query).get("since", ["0"])[0])
+-                return self.send(200, self.app.status(identity, max(0, since)))
++                limit=parse_qs(path.query).get('trail_limit',[None])[0]
++                if limit is not None:limit=int(limit)
++                return self.send(200, self.app.status(identity, max(0, since),limit))
+             return self.send(404, {"error": "地址不存在"})
+         except (ValueError, KeyError, TypeError):
+             self.send(400, {"error": "请求格式错误"})
+--- /home/norco/car_controller/car_base/api_contract.py (deployed)
++++ /home/norco/car_controller/car_base/api_contract.py (candidate)
+@@ -114,8 +114,10 @@
+     for path in ['/api/v1/maps/{map_id}','/api/v1/maps/{map_id}/image']:
+         paths[path]['get']['parameters'].append({'name':'revision','in':'query','schema':{'type':'integer','minimum':1},'description':'省略时读取最新版本'})
+     paths['/api/v1/status']['get']['parameters']=[{'name':'since','in':'query','schema':{'type':'integer','minimum':0,'default':0},'description':'最后收到的轨迹序号'}]
++    paths['/api/v1/status']['get']['parameters'].append({'name':'trail_limit','in':'query','schema':{'type':'integer','minimum':1,'maximum':256},'description':'可选的轨迹批次上限；网页用128。sequence只确认本批已发送点，trail_more为true时继续获取，不丢弃历史点。省略保持原有完整返回。'})
+     events=paths['/api/v1/events']['get'];events['responses']['200']['content']={'text/event-stream':{'schema':{'type':'string'}}}
+     events['responses']['429']=error
++    events['parameters']=[dict(p) for p in paths['/api/v1/status']['get']['parameters']]
+     events['description']='event: status；data 为 status 接口数据及 sent_at_ms。每会话最多1条流、全服务最多4条。断流只重连读状态，运动不得自动恢复。'
+     schemas={'Error':{'type':'object','properties':{'error':{'type':'string'}}},
+       'Login':{'type':'object','required':['username','password'],'properties':{'username':{'type':'string'},'password':{'type':'string','format':'password'}}},
+--- /home/norco/car_controller/web/app.js (deployed)
++++ /home/norco/car_controller/web/app.js (candidate)
+@@ -766,7 +766,7 @@
+ async function poll() {
+   if(authenticated && statusChannel) {statusChannel.tick();setTimeout(poll,100);return;}
+   if(authenticated) {
+-    try {const requestedAt=performance.now();render(await api('/api/status?since='+sequence,null,{timeoutMs:1200}),requestedAt);}
++    try {const requestedAt=performance.now();render(await api('/api/status?since='+sequence+'&trail_limit=128',null,{timeoutMs:1200}),requestedAt);}
+     catch(error) {
+       statusRefreshFailed();
+     }
+--- /home/norco/car_controller/web/telemetry.js (deployed)
++++ /home/norco/car_controller/web/telemetry.js (candidate)
+@@ -0,0 +1,71 @@
++'use strict';
++// Read-only telemetry transport. Control requests are never replayed here.
++window.TulayTelemetry=class {
++  constructor({request,snapshot,failure,metrics,since}) {
++    Object.assign(this,{request,snapshot,failure,metrics,since});
++    this.closed=false;this.busy=false;this.stream=null;this.epoch=0;
++    this.nextPoll=0;this.nextStream=0;this.errors=0;this.reconnects=0;
++    this.lastSnapshot=-Infinity;this.lastStream=-Infinity;this.lastPing=-Infinity;this.clock=null;this.rtt=null;
++  }
++  configure(value) {
++    this.enabled=value.metadata?.status_stream==='/api/v1/events' && typeof window.EventSource==='function';
++    const t=value._transport;
++    if(t)this.setClock(value,t.started,t.received);
++  }
++  setClock(value,started,received) {
++    this.rtt=Math.max(0,received-started);
++    this.lastPing=received;
++    if(Number.isFinite(value.server_time_ms) && this.rtt<=500)
++      this.clock={server:value.server_time_ms+this.rtt/2,local:received};
++  }
++  closeStream() {if(this.stream)this.stream.close();this.stream=null;}
++  close() {this.closed=true;this.epoch++;this.closeStream();}
++  failedStream(stream) {
++    if(this.stream!==stream)return;
++    this.closeStream();this.reconnects++;this.nextStream=performance.now()+5000;
++    if(performance.now()-this.lastSnapshot>700)this.failure();
++    this.report();
++  }
++  startStream() {
++    const stream=new window.EventSource('/api/v1/events?since='+this.since()+'&trail_limit=128');
++    this.stream=stream;this.opened=performance.now();
++    stream.addEventListener('status',event=>{
++      if(this.closed || this.stream!==stream)return;
++      try {
++        const value=JSON.parse(event.data),now=performance.now();
++        const age=this.clock.server+(now-this.clock.local)-value.sent_at_ms;
++        if(!Number.isFinite(age) || age>500 || age< -250) {this.failedStream(stream);return;}
++        this.lastStream=this.lastSnapshot=now;this.errors=0;
++        this.snapshot(value,now-Math.max(0,age));this.report();
++      } catch(_) {this.failedStream(stream);}
++    });
++    stream.onerror=()=>this.failedStream(stream);
++  }
++  report() {
++    this.metrics({mode:this.stream && performance.now()-this.lastStream<800?'SSE 持续推送':'HTTP 轮询',
++      rtt_ms:this.rtt,age_ms:Number.isFinite(this.lastSnapshot)?performance.now()-this.lastSnapshot:null,reconnects:this.reconnects});
++  }
++  async tick() {
++    if(this.closed)return;
++    const now=performance.now();
++    if(document.hidden)this.closeStream();
++    if(this.stream && now-this.opened>1500 && now-this.lastStream>800)this.failedStream(this.stream);
++    const healthy=this.stream && now-this.lastStream<800;
++    if(healthy && now-this.lastPing<15000){this.report();return;}
++    if(!document.hidden && this.enabled && !this.stream && this.clock && now>=this.nextStream)this.startStream();
++    if(this.busy || now<this.nextPoll){this.report();return;}
++    this.busy=true;const epoch=this.epoch,started=performance.now();
++    try {
++      const value=await this.request(healthy?'/api/v1/health':'/api/status?since='+this.since()+'&trail_limit=128');
++      if(this.closed || this.epoch!==epoch)return;
++      const received=performance.now();this.setClock(value,started,received);
++      if(!healthy){this.lastSnapshot=received;this.errors=0;this.snapshot(value,started);}
++      this.nextPoll=received+(document.hidden?1000:100);
++    } catch(error) {
++      if(this.closed || this.epoch!==epoch)return;
++      this.lastPing=performance.now();
++      if(!healthy){this.errors++;this.failure();}
++      this.nextPoll=performance.now()+Math.min(1500,100*2**Math.min(this.errors,4));
++    } finally {this.busy=false;this.report();}
++  }
++};
+--- /home/norco/car_controller/web/index.html (deployed)
++++ /home/norco/car_controller/web/index.html (candidate)
+@@ -2,7 +2,7 @@
+ <html lang="zh-CN" data-theme="light">
+ <head>
+   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+-  <title>灵心tulay · 小车控制台</title><link rel="stylesheet" href="./style.css?v=1.0.0-task-point-sync-body">
++  <title>灵心tulay · 小车控制台</title><link rel="stylesheet" href="./style.css?v=1.0.0-status-pages">
+ </head>
+ <body>
+ <section id="loginView" class="login-view">
+@@ -267,6 +267,6 @@
+   </dialog>
+   <div id="toast" class="toast hidden" role="alert"></div>
+ </div>
+-<script src="./telemetry.js"></script><script src="./console.js"></script><script src="./app.js?v=1.0.0-task-point-sync-body"></script><script src="./navigation.js?v=1.0.0-task-point-sync-body"></script><script src="./map_manager.js?v=1.0.0-task-point-sync-body"></script><script src="./h7_gateway_ui.js?v=1.0.0-task-point-sync-body"></script>
+-<script src="./task_log.js?v=1.0.0-task-point-sync-body"></script>
++<script src="./telemetry.js?v=1.0.0-status-pages"></script><script src="./console.js"></script><script src="./app.js?v=1.0.0-status-pages"></script><script src="./navigation.js?v=1.0.0-status-pages"></script><script src="./map_manager.js?v=1.0.0-status-pages"></script><script src="./h7_gateway_ui.js?v=1.0.0-status-pages"></script>
++<script src="./task_log.js?v=1.0.0-status-pages"></script>
+ </body></html>

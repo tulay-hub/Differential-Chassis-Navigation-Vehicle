@@ -1,0 +1,365 @@
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/aarch64-linux-gnu/libthread_db.so.1".
+[New Thread 0x7ff09be5c0 (LWP 368073)]
+[New Thread 0x7feb7de5c0 (LWP 368074)]
+[New Thread 0x7feafce5c0 (LWP 368075)]
+[New Thread 0x7fea7be5c0 (LWP 368076)]
+[New Thread 0x7fe9f275c0 (LWP 368077)]
+[New Thread 0x7fe97175c0 (LWP 368078)]
+[New Thread 0x7fe8f075c0 (LWP 368079)]
+[New Thread 0x7fe86f75c0 (LWP 368080)]
+[New Thread 0x7fe7ee75c0 (LWP 368081)]
+[New Thread 0x7fe76175c0 (LWP 368082)]
+[New Thread 0x7fe6dce5c0 (LWP 368083)]
+[New Thread 0x7fe647e5c0 (LWP 368084)]
+[New Thread 0x7fcfffe5c0 (LWP 368085)]
+[New Thread 0x7fcf7ee5c0 (LWP 368086)]
+[New Thread 0x7fcefde5c0 (LWP 368087)]
+[New Thread 0x7fce7ce5c0 (LWP 368088)]
+[New Thread 0x7fcdfbe5c0 (LWP 368089)]
+[New Thread 0x7fcd7ae5c0 (LWP 368090)]
+[New Thread 0x7fccf9e5c0 (LWP 368091)]
+[New Thread 0x7fc1dee5c0 (LWP 368092)]
+[New Thread 0x7fc15de5c0 (LWP 368093)]
+[New Thread 0x7fc0dce5c0 (LWP 368094)]
+[New Thread 0x7f93ffe5c0 (LWP 368095)]
+[New Thread 0x7f937ee5c0 (LWP 368096)]
+[New Thread 0x7f92fde5c0 (LWP 368097)]
+[New Thread 0x7f927ce5c0 (LWP 368098)]
+[New Thread 0x7f91fbe5c0 (LWP 368099)]
+[New Thread 0x7f917ae5c0 (LWP 368100)]
+qt.qpa.xcb: QXcbConnection: XCB error: 148 (Unknown), sequence: 192, resource id: 0, major code: 140 (Unknown), minor code: 20
+[New Thread 0x7f90f9e5c0 (LWP 368101)]
+
+Thread 1 "rviz2" received signal SIGSEGV, Segmentation fault.
+0x0000007ff74418f8 in std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >::_M_assign(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) () from /lib/aarch64-linux-gnu/libstdc++.so.6
+
+Thread 30 (Thread 0x7f90f9e5c0 (LWP 368101) "rviz2:disk$0"):
+#0  __futex_abstimed_wait_common64 (private=0, cancel=true, abstime=0x0, op=393, expected=0, futex_word=0x5555951a20) at ./nptl/futex-internal.c:57
+#1  __futex_abstimed_wait_common (cancel=true, private=0, abstime=0x0, clockid=0, expected=0, futex_word=0x5555951a20) at ./nptl/futex-internal.c:87
+#2  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x5555951a20, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#3  0x0000007ff719c8fc in __pthread_cond_wait_common (abstime=0x0, clockid=0, mutex=0x55559519c8, cond=0x55559519f8) at ./nptl/pthread_cond_wait.c:503
+#4  ___pthread_cond_wait (cond=0x55559519f8, mutex=0x55559519c8) at ./nptl/pthread_cond_wait.c:627
+#5  0x0000007fe45cc9f0 in ?? () from /usr/lib/aarch64-linux-gnu/dri/swrast_dri.so
+#6  0x0000007fe45f2c4c in ?? () from /usr/lib/aarch64-linux-gnu/dri/swrast_dri.so
+#7  0x0000007ff719d5c8 in start_thread (arg=0x0) at ./nptl/pthread_create.c:442
+#8  0x0000007ff7205d9c in thread_start () at ../sysdeps/unix/sysv/linux/aarch64/clone.S:79
+
+Thread 29 (Thread 0x7f917ae5c0 (LWP 368100) "rviz2"):
+#0  __futex_abstimed_wait_common64 (private=0, cancel=true, abstime=0x0, op=393, expected=0, futex_word=0x555597e348) at ./nptl/futex-internal.c:57
+#1  __futex_abstimed_wait_common (cancel=true, private=0, abstime=0x0, clockid=0, expected=0, futex_word=0x555597e348) at ./nptl/futex-internal.c:87
+#2  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x555597e348, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#3  0x0000007ff719c8fc in __pthread_cond_wait_common (abstime=0x0, clockid=0, mutex=0x555597e2f0, cond=0x555597e320) at ./nptl/pthread_cond_wait.c:503
+#4  ___pthread_cond_wait (cond=0x555597e320, mutex=0x555597e2f0) at ./nptl/pthread_cond_wait.c:627
+#5  0x0000007fe4afecf4 in ?? () from /usr/lib/aarch64-linux-gnu/dri/swrast_dri.so
+#6  0x0000007fe45f2c4c in ?? () from /usr/lib/aarch64-linux-gnu/dri/swrast_dri.so
+#7  0x0000007ff719d5c8 in start_thread (arg=0x0) at ./nptl/pthread_create.c:442
+#8  0x0000007ff7205d9c in thread_start () at ../sysdeps/unix/sysv/linux/aarch64/clone.S:79
+
+Thread 28 (Thread 0x7f91fbe5c0 (LWP 368099) "rviz2"):
+#0  __futex_abstimed_wait_common64 (private=0, cancel=true, abstime=0x0, op=393, expected=0, futex_word=0x555597e348) at ./nptl/futex-internal.c:57
+#1  __futex_abstimed_wait_common (cancel=true, private=0, abstime=0x0, clockid=0, expected=0, futex_word=0x555597e348) at ./nptl/futex-internal.c:87
+#2  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x555597e348, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#3  0x0000007ff719c8fc in __pthread_cond_wait_common (abstime=0x0, clockid=0, mutex=0x555597e2f0, cond=0x555597e320) at ./nptl/pthread_cond_wait.c:503
+#4  ___pthread_cond_wait (cond=0x555597e320, mutex=0x555597e2f0) at ./nptl/pthread_cond_wait.c:627
+#5  0x0000007fe4afecf4 in ?? () from /usr/lib/aarch64-linux-gnu/dri/swrast_dri.so
+#6  0x0000007fe45f2c4c in ?? () from /usr/lib/aarch64-linux-gnu/dri/swrast_dri.so
+#7  0x0000007ff719d5c8 in start_thread (arg=0x0) at ./nptl/pthread_create.c:442
+#8  0x0000007ff7205d9c in thread_start () at ../sysdeps/unix/sysv/linux/aarch64/clone.S:79
+
+Thread 27 (Thread 0x7f927ce5c0 (LWP 368098) "rviz2"):
+#0  __futex_abstimed_wait_common64 (private=0, cancel=true, abstime=0x0, op=393, expected=0, futex_word=0x555597e348) at ./nptl/futex-internal.c:57
+#1  __futex_abstimed_wait_common (cancel=true, private=0, abstime=0x0, clockid=0, expected=0, futex_word=0x555597e348) at ./nptl/futex-internal.c:87
+#2  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x555597e348, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#3  0x0000007ff719c8fc in __pthread_cond_wait_common (abstime=0x0, clockid=0, mutex=0x555597e2f0, cond=0x555597e320) at ./nptl/pthread_cond_wait.c:503
+#4  ___pthread_cond_wait (cond=0x555597e320, mutex=0x555597e2f0) at ./nptl/pthread_cond_wait.c:627
+#5  0x0000007fe4afecf4 in ?? () from /usr/lib/aarch64-linux-gnu/dri/swrast_dri.so
+#6  0x0000007fe45f2c4c in ?? () from /usr/lib/aarch64-linux-gnu/dri/swrast_dri.so
+#7  0x0000007ff719d5c8 in start_thread (arg=0x0) at ./nptl/pthread_create.c:442
+#8  0x0000007ff7205d9c in thread_start () at ../sysdeps/unix/sysv/linux/aarch64/clone.S:79
+
+Thread 26 (Thread 0x7f92fde5c0 (LWP 368097) "rviz2"):
+#0  __futex_abstimed_wait_common64 (private=0, cancel=true, abstime=0x0, op=393, expected=0, futex_word=0x555597e348) at ./nptl/futex-internal.c:57
+#1  __futex_abstimed_wait_common (cancel=true, private=0, abstime=0x0, clockid=0, expected=0, futex_word=0x555597e348) at ./nptl/futex-internal.c:87
+#2  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x555597e348, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#3  0x0000007ff719c8fc in __pthread_cond_wait_common (abstime=0x0, clockid=0, mutex=0x555597e2f0, cond=0x555597e320) at ./nptl/pthread_cond_wait.c:503
+#4  ___pthread_cond_wait (cond=0x555597e320, mutex=0x555597e2f0) at ./nptl/pthread_cond_wait.c:627
+#5  0x0000007fe4afecf4 in ?? () from /usr/lib/aarch64-linux-gnu/dri/swrast_dri.so
+#6  0x0000007fe45f2c4c in ?? () from /usr/lib/aarch64-linux-gnu/dri/swrast_dri.so
+#7  0x0000007ff719d5c8 in start_thread (arg=0x0) at ./nptl/pthread_create.c:442
+#8  0x0000007ff7205d9c in thread_start () at ../sysdeps/unix/sysv/linux/aarch64/clone.S:79
+
+Thread 25 (Thread 0x7f937ee5c0 (LWP 368096) "rviz2"):
+#0  __futex_abstimed_wait_common64 (private=0, cancel=true, abstime=0x0, op=393, expected=0, futex_word=0x555597e348) at ./nptl/futex-internal.c:57
+#1  __futex_abstimed_wait_common (cancel=true, private=0, abstime=0x0, clockid=0, expected=0, futex_word=0x555597e348) at ./nptl/futex-internal.c:87
+#2  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x555597e348, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#3  0x0000007ff719c8fc in __pthread_cond_wait_common (abstime=0x0, clockid=0, mutex=0x555597e2f0, cond=0x555597e320) at ./nptl/pthread_cond_wait.c:503
+#4  ___pthread_cond_wait (cond=0x555597e320, mutex=0x555597e2f0) at ./nptl/pthread_cond_wait.c:627
+#5  0x0000007fe4afecf4 in ?? () from /usr/lib/aarch64-linux-gnu/dri/swrast_dri.so
+#6  0x0000007fe45f2c4c in ?? () from /usr/lib/aarch64-linux-gnu/dri/swrast_dri.so
+#7  0x0000007ff719d5c8 in start_thread (arg=0x0) at ./nptl/pthread_create.c:442
+#8  0x0000007ff7205d9c in thread_start () at ../sysdeps/unix/sysv/linux/aarch64/clone.S:79
+
+Thread 24 (Thread 0x7f93ffe5c0 (LWP 368095) "rviz2"):
+#0  __futex_abstimed_wait_common64 (private=0, cancel=true, abstime=0x0, op=393, expected=0, futex_word=0x555597e348) at ./nptl/futex-internal.c:57
+#1  __futex_abstimed_wait_common (cancel=true, private=0, abstime=0x0, clockid=0, expected=0, futex_word=0x555597e348) at ./nptl/futex-internal.c:87
+#2  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x555597e348, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#3  0x0000007ff719c8fc in __pthread_cond_wait_common (abstime=0x0, clockid=0, mutex=0x555597e2f0, cond=0x555597e320) at ./nptl/pthread_cond_wait.c:503
+#4  ___pthread_cond_wait (cond=0x555597e320, mutex=0x555597e2f0) at ./nptl/pthread_cond_wait.c:627
+#5  0x0000007fe4afecf4 in ?? () from /usr/lib/aarch64-linux-gnu/dri/swrast_dri.so
+#6  0x0000007fe45f2c4c in ?? () from /usr/lib/aarch64-linux-gnu/dri/swrast_dri.so
+#7  0x0000007ff719d5c8 in start_thread (arg=0x0) at ./nptl/pthread_create.c:442
+#8  0x0000007ff7205d9c in thread_start () at ../sysdeps/unix/sysv/linux/aarch64/clone.S:79
+
+Thread 23 (Thread 0x7fc0dce5c0 (LWP 368094) "rviz2"):
+#0  __futex_abstimed_wait_common64 (private=0, cancel=true, abstime=0x0, op=393, expected=0, futex_word=0x555597e348) at ./nptl/futex-internal.c:57
+#1  __futex_abstimed_wait_common (cancel=true, private=0, abstime=0x0, clockid=0, expected=0, futex_word=0x555597e348) at ./nptl/futex-internal.c:87
+#2  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x555597e348, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#3  0x0000007ff719c8fc in __pthread_cond_wait_common (abstime=0x0, clockid=0, mutex=0x555597e2f0, cond=0x555597e320) at ./nptl/pthread_cond_wait.c:503
+#4  ___pthread_cond_wait (cond=0x555597e320, mutex=0x555597e2f0) at ./nptl/pthread_cond_wait.c:627
+#5  0x0000007fe4afecf4 in ?? () from /usr/lib/aarch64-linux-gnu/dri/swrast_dri.so
+#6  0x0000007fe45f2c4c in ?? () from /usr/lib/aarch64-linux-gnu/dri/swrast_dri.so
+#7  0x0000007ff719d5c8 in start_thread (arg=0x0) at ./nptl/pthread_create.c:442
+#8  0x0000007ff7205d9c in thread_start () at ../sysdeps/unix/sysv/linux/aarch64/clone.S:79
+
+Thread 22 (Thread 0x7fc15de5c0 (LWP 368093) "rviz2"):
+#0  __futex_abstimed_wait_common64 (private=0, cancel=true, abstime=0x0, op=393, expected=0, futex_word=0x555597e348) at ./nptl/futex-internal.c:57
+#1  __futex_abstimed_wait_common (cancel=true, private=0, abstime=0x0, clockid=0, expected=0, futex_word=0x555597e348) at ./nptl/futex-internal.c:87
+#2  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x555597e348, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#3  0x0000007ff719c8fc in __pthread_cond_wait_common (abstime=0x0, clockid=0, mutex=0x555597e2f0, cond=0x555597e320) at ./nptl/pthread_cond_wait.c:503
+#4  ___pthread_cond_wait (cond=0x555597e320, mutex=0x555597e2f0) at ./nptl/pthread_cond_wait.c:627
+#5  0x0000007fe4afecf4 in ?? () from /usr/lib/aarch64-linux-gnu/dri/swrast_dri.so
+#6  0x0000007fe45f2c4c in ?? () from /usr/lib/aarch64-linux-gnu/dri/swrast_dri.so
+#7  0x0000007ff719d5c8 in start_thread (arg=0x0) at ./nptl/pthread_create.c:442
+#8  0x0000007ff7205d9c in thread_start () at ../sysdeps/unix/sysv/linux/aarch64/clone.S:79
+
+Thread 21 (Thread 0x7fc1dee5c0 (LWP 368092) "llvmpipe-7"):
+#0  __futex_abstimed_wait_common64 (private=0, cancel=true, abstime=0x0, op=393, expected=0, futex_word=0x5555b69980) at ./nptl/futex-internal.c:57
+#1  __futex_abstimed_wait_common (cancel=true, private=0, abstime=0x0, clockid=0, expected=0, futex_word=0x5555b69980) at ./nptl/futex-internal.c:87
+#2  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x5555b69980, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#3  0x0000007ff719c8fc in __pthread_cond_wait_common (abstime=0x0, clockid=0, mutex=0x5555b69928, cond=0x5555b69958) at ./nptl/pthread_cond_wait.c:503
+#4  ___pthread_cond_wait (cond=0x5555b69958, mutex=0x5555b69928) at ./nptl/pthread_cond_wait.c:627
+#5  0x0000007fe4b0554c in ?? () from /usr/lib/aarch64-linux-gnu/dri/swrast_dri.so
+#6  0x0000007fe45f2c4c in ?? () from /usr/lib/aarch64-linux-gnu/dri/swrast_dri.so
+#7  0x0000007ff719d5c8 in start_thread (arg=0x0) at ./nptl/pthread_create.c:442
+#8  0x0000007ff7205d9c in thread_start () at ../sysdeps/unix/sysv/linux/aarch64/clone.S:79
+
+Thread 20 (Thread 0x7fccf9e5c0 (LWP 368091) "llvmpipe-6"):
+#0  __futex_abstimed_wait_common64 (private=0, cancel=true, abstime=0x0, op=393, expected=0, futex_word=0x5555b69810) at ./nptl/futex-internal.c:57
+#1  __futex_abstimed_wait_common (cancel=true, private=0, abstime=0x0, clockid=0, expected=0, futex_word=0x5555b69810) at ./nptl/futex-internal.c:87
+#2  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x5555b69810, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#3  0x0000007ff719c8fc in __pthread_cond_wait_common (abstime=0x0, clockid=0, mutex=0x5555b697b8, cond=0x5555b697e8) at ./nptl/pthread_cond_wait.c:503
+#4  ___pthread_cond_wait (cond=0x5555b697e8, mutex=0x5555b697b8) at ./nptl/pthread_cond_wait.c:627
+#5  0x0000007fe4b0554c in ?? () from /usr/lib/aarch64-linux-gnu/dri/swrast_dri.so
+#6  0x0000007fe45f2c4c in ?? () from /usr/lib/aarch64-linux-gnu/dri/swrast_dri.so
+#7  0x0000007ff719d5c8 in start_thread (arg=0x0) at ./nptl/pthread_create.c:442
+#8  0x0000007ff7205d9c in thread_start () at ../sysdeps/unix/sysv/linux/aarch64/clone.S:79
+
+Thread 19 (Thread 0x7fcd7ae5c0 (LWP 368090) "llvmpipe-5"):
+#0  __futex_abstimed_wait_common64 (private=0, cancel=true, abstime=0x0, op=393, expected=0, futex_word=0x5555b696a0) at ./nptl/futex-internal.c:57
+#1  __futex_abstimed_wait_common (cancel=true, private=0, abstime=0x0, clockid=0, expected=0, futex_word=0x5555b696a0) at ./nptl/futex-internal.c:87
+#2  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x5555b696a0, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#3  0x0000007ff719c8fc in __pthread_cond_wait_common (abstime=0x0, clockid=0, mutex=0x5555b69648, cond=0x5555b69678) at ./nptl/pthread_cond_wait.c:503
+#4  ___pthread_cond_wait (cond=0x5555b69678, mutex=0x5555b69648) at ./nptl/pthread_cond_wait.c:627
+#5  0x0000007fe4b0554c in ?? () from /usr/lib/aarch64-linux-gnu/dri/swrast_dri.so
+#6  0x0000007fe45f2c4c in ?? () from /usr/lib/aarch64-linux-gnu/dri/swrast_dri.so
+#7  0x0000007ff719d5c8 in start_thread (arg=0x0) at ./nptl/pthread_create.c:442
+#8  0x0000007ff7205d9c in thread_start () at ../sysdeps/unix/sysv/linux/aarch64/clone.S:79
+
+Thread 18 (Thread 0x7fcdfbe5c0 (LWP 368089) "llvmpipe-4"):
+#0  __futex_abstimed_wait_common64 (private=0, cancel=true, abstime=0x0, op=393, expected=0, futex_word=0x5555b69530) at ./nptl/futex-internal.c:57
+#1  __futex_abstimed_wait_common (cancel=true, private=0, abstime=0x0, clockid=0, expected=0, futex_word=0x5555b69530) at ./nptl/futex-internal.c:87
+#2  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x5555b69530, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#3  0x0000007ff719c8fc in __pthread_cond_wait_common (abstime=0x0, clockid=0, mutex=0x5555b694d8, cond=0x5555b69508) at ./nptl/pthread_cond_wait.c:503
+#4  ___pthread_cond_wait (cond=0x5555b69508, mutex=0x5555b694d8) at ./nptl/pthread_cond_wait.c:627
+#5  0x0000007fe4b0554c in ?? () from /usr/lib/aarch64-linux-gnu/dri/swrast_dri.so
+#6  0x0000007fe45f2c4c in ?? () from /usr/lib/aarch64-linux-gnu/dri/swrast_dri.so
+#7  0x0000007ff719d5c8 in start_thread (arg=0x0) at ./nptl/pthread_create.c:442
+#8  0x0000007ff7205d9c in thread_start () at ../sysdeps/unix/sysv/linux/aarch64/clone.S:79
+
+Thread 17 (Thread 0x7fce7ce5c0 (LWP 368088) "llvmpipe-3"):
+#0  __futex_abstimed_wait_common64 (private=0, cancel=true, abstime=0x0, op=393, expected=0, futex_word=0x5555b693c0) at ./nptl/futex-internal.c:57
+#1  __futex_abstimed_wait_common (cancel=true, private=0, abstime=0x0, clockid=0, expected=0, futex_word=0x5555b693c0) at ./nptl/futex-internal.c:87
+#2  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x5555b693c0, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#3  0x0000007ff719c8fc in __pthread_cond_wait_common (abstime=0x0, clockid=0, mutex=0x5555b69368, cond=0x5555b69398) at ./nptl/pthread_cond_wait.c:503
+#4  ___pthread_cond_wait (cond=0x5555b69398, mutex=0x5555b69368) at ./nptl/pthread_cond_wait.c:627
+#5  0x0000007fe4b0554c in ?? () from /usr/lib/aarch64-linux-gnu/dri/swrast_dri.so
+#6  0x0000007fe45f2c4c in ?? () from /usr/lib/aarch64-linux-gnu/dri/swrast_dri.so
+#7  0x0000007ff719d5c8 in start_thread (arg=0x0) at ./nptl/pthread_create.c:442
+#8  0x0000007ff7205d9c in thread_start () at ../sysdeps/unix/sysv/linux/aarch64/clone.S:79
+
+Thread 16 (Thread 0x7fcefde5c0 (LWP 368087) "llvmpipe-2"):
+#0  __futex_abstimed_wait_common64 (private=0, cancel=true, abstime=0x0, op=393, expected=0, futex_word=0x5555b69250) at ./nptl/futex-internal.c:57
+#1  __futex_abstimed_wait_common (cancel=true, private=0, abstime=0x0, clockid=0, expected=0, futex_word=0x5555b69250) at ./nptl/futex-internal.c:87
+#2  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x5555b69250, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#3  0x0000007ff719c8fc in __pthread_cond_wait_common (abstime=0x0, clockid=0, mutex=0x5555b691f8, cond=0x5555b69228) at ./nptl/pthread_cond_wait.c:503
+#4  ___pthread_cond_wait (cond=0x5555b69228, mutex=0x5555b691f8) at ./nptl/pthread_cond_wait.c:627
+#5  0x0000007fe4b0554c in ?? () from /usr/lib/aarch64-linux-gnu/dri/swrast_dri.so
+#6  0x0000007fe45f2c4c in ?? () from /usr/lib/aarch64-linux-gnu/dri/swrast_dri.so
+#7  0x0000007ff719d5c8 in start_thread (arg=0x0) at ./nptl/pthread_create.c:442
+#8  0x0000007ff7205d9c in thread_start () at ../sysdeps/unix/sysv/linux/aarch64/clone.S:79
+
+Thread 15 (Thread 0x7fcf7ee5c0 (LWP 368086) "llvmpipe-1"):
+#0  __futex_abstimed_wait_common64 (private=0, cancel=true, abstime=0x0, op=393, expected=0, futex_word=0x5555b690e0) at ./nptl/futex-internal.c:57
+#1  __futex_abstimed_wait_common (cancel=true, private=0, abstime=0x0, clockid=0, expected=0, futex_word=0x5555b690e0) at ./nptl/futex-internal.c:87
+#2  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x5555b690e0, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#3  0x0000007ff719c8fc in __pthread_cond_wait_common (abstime=0x0, clockid=0, mutex=0x5555b69088, cond=0x5555b690b8) at ./nptl/pthread_cond_wait.c:503
+#4  ___pthread_cond_wait (cond=0x5555b690b8, mutex=0x5555b69088) at ./nptl/pthread_cond_wait.c:627
+#5  0x0000007fe4b0554c in ?? () from /usr/lib/aarch64-linux-gnu/dri/swrast_dri.so
+#6  0x0000007fe45f2c4c in ?? () from /usr/lib/aarch64-linux-gnu/dri/swrast_dri.so
+#7  0x0000007ff719d5c8 in start_thread (arg=0x0) at ./nptl/pthread_create.c:442
+#8  0x0000007ff7205d9c in thread_start () at ../sysdeps/unix/sysv/linux/aarch64/clone.S:79
+
+Thread 14 (Thread 0x7fcfffe5c0 (LWP 368085) "llvmpipe-0"):
+#0  __futex_abstimed_wait_common64 (private=0, cancel=true, abstime=0x0, op=393, expected=0, futex_word=0x5555b68f70) at ./nptl/futex-internal.c:57
+#1  __futex_abstimed_wait_common (cancel=true, private=0, abstime=0x0, clockid=0, expected=0, futex_word=0x5555b68f70) at ./nptl/futex-internal.c:87
+#2  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x5555b68f70, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#3  0x0000007ff719c8fc in __pthread_cond_wait_common (abstime=0x0, clockid=0, mutex=0x5555b68f18, cond=0x5555b68f48) at ./nptl/pthread_cond_wait.c:503
+#4  ___pthread_cond_wait (cond=0x5555b68f48, mutex=0x5555b68f18) at ./nptl/pthread_cond_wait.c:627
+#5  0x0000007fe4b0554c in ?? () from /usr/lib/aarch64-linux-gnu/dri/swrast_dri.so
+#6  0x0000007fe45f2c4c in ?? () from /usr/lib/aarch64-linux-gnu/dri/swrast_dri.so
+#7  0x0000007ff719d5c8 in start_thread (arg=0x0) at ./nptl/pthread_create.c:442
+#8  0x0000007ff7205d9c in thread_start () at ../sysdeps/unix/sysv/linux/aarch64/clone.S:79
+
+Thread 13 (Thread 0x7fe647e5c0 (LWP 368084) "QDBusConnection"):
+#0  0x0000007ff71fbcf8 in __GI___poll (fds=0x7fc80029e0, nfds=3, timeout=<optimized out>) at ../sysdeps/unix/sysv/linux/poll.c:41
+#1  0x0000007ff4b6c04c in ?? () from /lib/aarch64-linux-gnu/libglib-2.0.so.0
+#2  0x0000007ff4b13434 in g_main_context_iteration () from /lib/aarch64-linux-gnu/libglib-2.0.so.0
+#3  0x0000007ff63fb524 in QEventDispatcherGlib::processEvents(QFlags<QEventLoop::ProcessEventsFlag>) () from /lib/aarch64-linux-gnu/libQt5Core.so.5
+#4  0x0000007ff639b06c in QEventLoop::exec(QFlags<QEventLoop::ProcessEventsFlag>) () from /lib/aarch64-linux-gnu/libQt5Core.so.5
+#5  0x0000007ff61b0e2c in QThread::exec() () from /lib/aarch64-linux-gnu/libQt5Core.so.5
+#6  0x0000007ff0f86a90 in ?? () from /lib/aarch64-linux-gnu/libQt5DBus.so.5
+#7  0x0000007ff61b22dc in ?? () from /lib/aarch64-linux-gnu/libQt5Core.so.5
+#8  0x0000007ff719d5c8 in start_thread (arg=0x0) at ./nptl/pthread_create.c:442
+#9  0x0000007ff7205d9c in thread_start () at ../sysdeps/unix/sysv/linux/aarch64/clone.S:79
+
+Thread 12 (Thread 0x7fe6dce5c0 (LWP 368083) "rviz2"):
+#0  __futex_abstimed_wait_common64 (private=0, cancel=true, abstime=0x0, op=393, expected=0, futex_word=0x7fd4000c08) at ./nptl/futex-internal.c:57
+#1  __futex_abstimed_wait_common (cancel=true, private=0, abstime=0x0, clockid=0, expected=0, futex_word=0x7fd4000c08) at ./nptl/futex-internal.c:87
+#2  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x7fd4000c08, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#3  0x0000007ff719c8fc in __pthread_cond_wait_common (abstime=0x0, clockid=0, mutex=0x7fd4000bb0, cond=0x7fd4000be0) at ./nptl/pthread_cond_wait.c:503
+#4  ___pthread_cond_wait (cond=0x7fd4000be0, mutex=0x7fd4000bb0) at ./nptl/pthread_cond_wait.c:627
+#5  0x0000007febbecd74 in eprosima::fastdds::dds::detail::WaitSetImpl::wait(std::vector<eprosima::fastdds::dds::Condition*, std::allocator<eprosima::fastdds::dds::Condition*> >&, eprosima::fastrtps::Time_t const&) () from /opt/ros/humble/lib/libfastrtps.so.2.6
+#6  0x0000007febbece28 in eprosima::fastdds::dds::WaitSet::wait(std::vector<eprosima::fastdds::dds::Condition*, std::allocator<eprosima::fastdds::dds::Condition*> >&, eprosima::fastrtps::Time_t) const () from /opt/ros/humble/lib/libfastrtps.so.2.6
+#7  0x0000007ff00e5bd4 in rmw_fastrtps_shared_cpp::__rmw_wait(char const*, rmw_subscriptions_s*, rmw_guard_conditions_s*, rmw_services_s*, rmw_clients_s*, rmw_events_s*, rmw_wait_set_s*, rmw_time_s const*) () from /opt/ros/humble/lib/librmw_fastrtps_shared_cpp.so
+#8  0x0000007ff00d2b74 in ?? () from /opt/ros/humble/lib/librmw_fastrtps_shared_cpp.so
+#9  0x0000007ff73d29cc in ?? () from /lib/aarch64-linux-gnu/libstdc++.so.6
+
+Thread 11 (Thread 0x7fe76175c0 (LWP 368082) "rviz2"):
+#0  __futex_abstimed_wait_common64 (private=0, cancel=true, abstime=0x0, op=393, expected=0, futex_word=0x55556cb884) at ./nptl/futex-internal.c:57
+#1  __futex_abstimed_wait_common (cancel=true, private=0, abstime=0x0, clockid=0, expected=0, futex_word=0x55556cb884) at ./nptl/futex-internal.c:87
+#2  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x55556cb884, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=private@entry=0) at ./nptl/futex-internal.c:139
+#3  0x0000007ff719c8fc in __pthread_cond_wait_common (abstime=0x0, clockid=0, mutex=0x55556cb8f0, cond=0x55556cb858) at ./nptl/pthread_cond_wait.c:503
+#4  ___pthread_cond_wait (cond=0x55556cb858, mutex=0x55556cb8f0) at ./nptl/pthread_cond_wait.c:627
+#5  0x0000007febc3d980 in eprosima::fastdds::rtps::FlowControllerImpl<eprosima::fastdds::rtps::FlowControllerSyncPublishMode, eprosima::fastdds::rtps::FlowControllerFifoSchedule>::run() () from /opt/ros/humble/lib/libfastrtps.so.2.6
+#6  0x0000007ff73d29cc in ?? () from /lib/aarch64-linux-gnu/libstdc++.so.6
+#7  0x0000007ff719d5c8 in start_thread (arg=0x0) at ./nptl/pthread_create.c:442
+#8  0x0000007ff7205d9c in thread_start () at ../sysdeps/unix/sysv/linux/aarch64/clone.S:79
+
+Thread 10 (Thread 0x7fe7ee75c0 (LWP 368081) "rviz2"):
+#0  0x0000007ff7207ce4 in __libc_recvfrom (fd=23, buf=0x55556bb160, len=65500, flags=0, addr=..., addrlen=0x7fe7ee6808) at ../sysdeps/unix/sysv/linux/recvfrom.c:27
+#1  0x0000007febb28960 in eprosima::fastdds::rtps::UDPChannelResource::Receive(unsigned char*, unsigned int, unsigned int&, eprosima::fastrtps::rtps::Locator_t&) () from /opt/ros/humble/lib/libfastrtps.so.2.6
+#2  0x0000007febb28e10 in eprosima::fastdds::rtps::UDPChannelResource::perform_listen_operation(eprosima::fastrtps::rtps::Locator_t) () from /opt/ros/humble/lib/libfastrtps.so.2.6
+#3  0x0000007febb23ec8 in ?? () from /opt/ros/humble/lib/libfastrtps.so.2.6
+#4  0x0000007ff73d29cc in ?? () from /lib/aarch64-linux-gnu/libstdc++.so.6
+#5  0x0000007ff719d5c8 in start_thread (arg=0x0) at ./nptl/pthread_create.c:442
+#6  0x0000007ff7205d9c in thread_start () at ../sysdeps/unix/sysv/linux/aarch64/clone.S:79
+
+Thread 9 (Thread 0x7fe86f75c0 (LWP 368080) "rviz2"):
+#0  __futex_abstimed_wait_common64 (private=<optimized out>, cancel=true, abstime=0x7fe86f64d8, op=265, expected=0, futex_word=0x7ff7e16120) at ./nptl/futex-internal.c:57
+#1  __futex_abstimed_wait_common (cancel=true, private=<optimized out>, abstime=0x7fe86f64d8, clockid=0, expected=0, futex_word=0x7ff7e16120) at ./nptl/futex-internal.c:87
+#2  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x7ff7e16120, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x7fe86f64d8, private=<optimized out>) at ./nptl/futex-internal.c:139
+#3  0x0000007ff71a56f4 in do_futex_wait (sem=sem@entry=0x7ff7e16120, abstime=abstime@entry=0x7fe86f64d8, clockid=0) at ./nptl/sem_waitcommon.c:111
+#4  0x0000007ff71a57bc in __new_sem_wait_slow64 (sem=0x7ff7e16120, abstime=0x7fe86f64d8, clockid=0) at ./nptl/sem_waitcommon.c:183
+#5  0x0000007feba78370 in ?? () from /opt/ros/humble/lib/libfastrtps.so.2.6
+#6  0x0000007febcc7bf8 in ?? () from /opt/ros/humble/lib/libfastrtps.so.2.6
+#7  0x0000007febcced20 in ?? () from /opt/ros/humble/lib/libfastrtps.so.2.6
+#8  0x0000007febcce550 in eprosima::fastdds::rtps::SharedMemChannelResource::perform_listen_operation(eprosima::fastrtps::rtps::Locator_t) () from /opt/ros/humble/lib/libfastrtps.so.2.6
+#9  0x0000007febcc9b5c in ?? () from /opt/ros/humble/lib/libfastrtps.so.2.6
+
+Thread 8 (Thread 0x7fe8f075c0 (LWP 368079) "rviz2"):
+#0  0x0000007ff7207ce4 in __libc_recvfrom (fd=21, buf=0x55556a27b0, len=65500, flags=0, addr=..., addrlen=0x7fe8f06808) at ../sysdeps/unix/sysv/linux/recvfrom.c:27
+#1  0x0000007febb28960 in eprosima::fastdds::rtps::UDPChannelResource::Receive(unsigned char*, unsigned int, unsigned int&, eprosima::fastrtps::rtps::Locator_t&) () from /opt/ros/humble/lib/libfastrtps.so.2.6
+#2  0x0000007febb28e10 in eprosima::fastdds::rtps::UDPChannelResource::perform_listen_operation(eprosima::fastrtps::rtps::Locator_t) () from /opt/ros/humble/lib/libfastrtps.so.2.6
+#3  0x0000007febb23ec8 in ?? () from /opt/ros/humble/lib/libfastrtps.so.2.6
+#4  0x0000007ff73d29cc in ?? () from /lib/aarch64-linux-gnu/libstdc++.so.6
+#5  0x0000007ff719d5c8 in start_thread (arg=0x0) at ./nptl/pthread_create.c:442
+#6  0x0000007ff7205d9c in thread_start () at ../sysdeps/unix/sysv/linux/aarch64/clone.S:79
+
+Thread 7 (Thread 0x7fe97175c0 (LWP 368078) "rviz2"):
+#0  0x0000007ff7207ce4 in __libc_recvfrom (fd=20, buf=0x5555692400, len=65500, flags=0, addr=..., addrlen=0x7fe9716808) at ../sysdeps/unix/sysv/linux/recvfrom.c:27
+#1  0x0000007febb28960 in eprosima::fastdds::rtps::UDPChannelResource::Receive(unsigned char*, unsigned int, unsigned int&, eprosima::fastrtps::rtps::Locator_t&) () from /opt/ros/humble/lib/libfastrtps.so.2.6
+#2  0x0000007febb28e10 in eprosima::fastdds::rtps::UDPChannelResource::perform_listen_operation(eprosima::fastrtps::rtps::Locator_t) () from /opt/ros/humble/lib/libfastrtps.so.2.6
+#3  0x0000007febb23ec8 in ?? () from /opt/ros/humble/lib/libfastrtps.so.2.6
+#4  0x0000007ff73d29cc in ?? () from /lib/aarch64-linux-gnu/libstdc++.so.6
+#5  0x0000007ff719d5c8 in start_thread (arg=0x0) at ./nptl/pthread_create.c:442
+#6  0x0000007ff7205d9c in thread_start () at ../sysdeps/unix/sysv/linux/aarch64/clone.S:79
+
+Thread 6 (Thread 0x7fe9f275c0 (LWP 368077) "rviz2"):
+#0  __futex_abstimed_wait_common64 (private=0, cancel=true, abstime=0x7fe9f26c48, op=137, expected=0, futex_word=0x555568a670) at ./nptl/futex-internal.c:57
+#1  __futex_abstimed_wait_common (cancel=true, private=0, abstime=0x7fe9f26c48, clockid=0, expected=0, futex_word=0x555568a670) at ./nptl/futex-internal.c:87
+#2  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x555568a670, expected=expected@entry=0, clockid=clockid@entry=1, abstime=abstime@entry=0x7fe9f26c48, private=private@entry=0) at ./nptl/futex-internal.c:139
+#3  0x0000007ff719cee8 in __pthread_cond_wait_common (abstime=0x7fe9f26c48, clockid=1, mutex=0x5555687bc0, cond=0x555568a648) at ./nptl/pthread_cond_wait.c:503
+#4  ___pthread_cond_clockwait64 (abstime=0x7fe9f26c48, clockid=1, mutex=0x5555687bc0, cond=0x555568a648) at ./nptl/pthread_cond_wait.c:691
+#5  ___pthread_cond_clockwait64 (cond=0x555568a648, mutex=0x5555687bc0, clockid=1, abstime=0x7fe9f26c48) at ./nptl/pthread_cond_wait.c:679
+#6  0x0000007feba4be00 in eprosima::fastrtps::rtps::ResourceEvent::event_service() () from /opt/ros/humble/lib/libfastrtps.so.2.6
+#7  0x0000007ff73d29cc in ?? () from /lib/aarch64-linux-gnu/libstdc++.so.6
+#8  0x0000007ff719d5c8 in start_thread (arg=0x0) at ./nptl/pthread_create.c:442
+#9  0x0000007ff7205d9c in thread_start () at ../sysdeps/unix/sysv/linux/aarch64/clone.S:79
+
+Thread 5 (Thread 0x7fea7be5c0 (LWP 368076) "rviz2"):
+#0  __futex_abstimed_wait_common64 (private=0, cancel=true, abstime=0x7fea7bdc48, op=137, expected=0, futex_word=0x5555688658) at ./nptl/futex-internal.c:57
+#1  __futex_abstimed_wait_common (cancel=true, private=0, abstime=0x7fea7bdc48, clockid=0, expected=0, futex_word=0x5555688658) at ./nptl/futex-internal.c:87
+#2  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x5555688658, expected=expected@entry=0, clockid=clockid@entry=1, abstime=abstime@entry=0x7fea7bdc48, private=private@entry=0) at ./nptl/futex-internal.c:139
+#3  0x0000007ff719cee8 in __pthread_cond_wait_common (abstime=0x7fea7bdc48, clockid=1, mutex=0x5555688660, cond=0x5555688630) at ./nptl/pthread_cond_wait.c:503
+#4  ___pthread_cond_clockwait64 (abstime=0x7fea7bdc48, clockid=1, mutex=0x5555688660, cond=0x5555688630) at ./nptl/pthread_cond_wait.c:691
+#5  ___pthread_cond_clockwait64 (cond=0x5555688630, mutex=0x5555688660, clockid=1, abstime=0x7fea7bdc48) at ./nptl/pthread_cond_wait.c:679
+#6  0x0000007febcb8fe8 in eprosima::fastdds::rtps::SharedMemWatchdog::run() () from /opt/ros/humble/lib/libfastrtps.so.2.6
+#7  0x0000007ff73d29cc in ?? () from /lib/aarch64-linux-gnu/libstdc++.so.6
+#8  0x0000007ff719d5c8 in start_thread (arg=0x0) at ./nptl/pthread_create.c:442
+#9  0x0000007ff7205d9c in thread_start () at ../sysdeps/unix/sysv/linux/aarch64/clone.S:79
+
+Thread 4 (Thread 0x7feafce5c0 (LWP 368075) "rviz2"):
+#0  __futex_abstimed_wait_common64 (private=<optimized out>, cancel=true, abstime=0x0, op=393, expected=0, futex_word=0x5555685970) at ./nptl/futex-internal.c:57
+#1  __futex_abstimed_wait_common (cancel=true, private=<optimized out>, abstime=0x0, clockid=0, expected=0, futex_word=0x5555685970) at ./nptl/futex-internal.c:87
+#2  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x5555685970, expected=expected@entry=0, clockid=clockid@entry=0, abstime=abstime@entry=0x0, private=<optimized out>) at ./nptl/futex-internal.c:139
+#3  0x0000007ff71a59a4 in do_futex_wait (sem=sem@entry=0x5555685970, abstime=0x0, clockid=0) at ./nptl/sem_waitcommon.c:111
+#4  0x0000007ff71a5a5c in __new_sem_wait_slow64 (sem=0x5555685970, abstime=0x0, clockid=0) at ./nptl/sem_waitcommon.c:183
+#5  0x0000007ff76a6f4c in rclcpp::SignalHandler::wait_for_signal() () from /opt/ros/humble/lib/librclcpp.so
+#6  0x0000007ff76a7f58 in rclcpp::SignalHandler::deferred_signal_handler() () from /opt/ros/humble/lib/librclcpp.so
+#7  0x0000007ff73d29cc in ?? () from /lib/aarch64-linux-gnu/libstdc++.so.6
+#8  0x0000007ff719d5c8 in start_thread (arg=0x0) at ./nptl/pthread_create.c:442
+#9  0x0000007ff7205d9c in thread_start () at ../sysdeps/unix/sysv/linux/aarch64/clone.S:79
+
+Thread 3 (Thread 0x7feb7de5c0 (LWP 368074) "rviz2"):
+#0  __futex_abstimed_wait_common64 (private=0, cancel=true, abstime=0x7feb7ddca8, op=137, expected=0, futex_word=0x55556186b8) at ./nptl/futex-internal.c:57
+#1  __futex_abstimed_wait_common (cancel=true, private=0, abstime=0x7feb7ddca8, clockid=0, expected=0, futex_word=0x55556186b8) at ./nptl/futex-internal.c:87
+#2  __GI___futex_abstimed_wait_cancelable64 (futex_word=futex_word@entry=0x55556186b8, expected=expected@entry=0, clockid=clockid@entry=1, abstime=abstime@entry=0x7feb7ddca8, private=private@entry=0) at ./nptl/futex-internal.c:139
+#3  0x0000007ff719cee8 in __pthread_cond_wait_common (abstime=0x7feb7ddca8, clockid=1, mutex=0x5555618660, cond=0x5555618690) at ./nptl/pthread_cond_wait.c:503
+#4  ___pthread_cond_clockwait64 (abstime=0x7feb7ddca8, clockid=1, mutex=0x5555618660, cond=0x5555618690) at ./nptl/pthread_cond_wait.c:691
+#5  ___pthread_cond_clockwait64 (cond=0x5555618690, mutex=0x5555618660, clockid=1, abstime=0x7feb7ddca8) at ./nptl/pthread_cond_wait.c:679
+#6  0x0000007ff1fd5b28 in ?? () from /lib/aarch64-linux-gnu/libspdlog.so.1
+#7  0x0000007ff73d29cc in ?? () from /lib/aarch64-linux-gnu/libstdc++.so.6
+#8  0x0000007ff719d5c8 in start_thread (arg=0x0) at ./nptl/pthread_create.c:442
+#9  0x0000007ff7205d9c in thread_start () at ../sysdeps/unix/sysv/linux/aarch64/clone.S:79
+
+Thread 2 (Thread 0x7ff09be5c0 (LWP 368073) "QXcbEventQueue"):
+#0  0x0000007ff71fbcf8 in __GI___poll (fds=0x7ff09bdb68, nfds=1, timeout=<optimized out>) at ../sysdeps/unix/sysv/linux/poll.c:41
+#1  0x0000007ff442c1f0 in ?? () from /lib/aarch64-linux-gnu/libxcb.so.1
+#2  0x0000007ff442dbb8 in xcb_wait_for_event () from /lib/aarch64-linux-gnu/libxcb.so.1
+#3  0x0000007ff10ee078 in ?? () from /lib/aarch64-linux-gnu/libQt5XcbQpa.so.5
+#4  0x0000007ff61b22dc in ?? () from /lib/aarch64-linux-gnu/libQt5Core.so.5
+#5  0x0000007ff719d5c8 in start_thread (arg=0x0) at ./nptl/pthread_create.c:442
+#6  0x0000007ff7205d9c in thread_start () at ../sysdeps/unix/sysv/linux/aarch64/clone.S:79
+
+Thread 1 (Thread 0x7ff72f5040 (LWP 368068) "rviz2"):
+#0  0x0000007ff74418f8 in std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >::_M_assign(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) () from /lib/aarch64-linux-gnu/libstdc++.so.6
+#1  0x0000007fcc6ff204 in ?? () from /opt/ros/humble/opt/rviz_ogre_vendor/lib/OGRE/RenderSystem_GL.so.1.12.1
+#2  0x0000007fcc6c0238 in Ogre::GLRenderSystem::GLRenderSystem() () from /opt/ros/humble/opt/rviz_ogre_vendor/lib/OGRE/RenderSystem_GL.so.1.12.1
+#3  0x0000007fcc6be5f0 in ?? () from /opt/ros/humble/opt/rviz_ogre_vendor/lib/OGRE/RenderSystem_GL.so.1.12.1
+#4  0x0000007ff6fa1e24 in Ogre::Root::installPlugin(Ogre::Plugin*) () from /opt/ros/humble/opt/rviz_ogre_vendor/lib/libOgreMain.so.1.12.1
+#5  0x0000007ff6d34ac4 in rviz_rendering::RenderSystem::loadOgrePlugins() () from /opt/ros/humble/lib/librviz_rendering.so
+#6  0x0000007ff6d37714 in rviz_rendering::RenderSystem::RenderSystem() () from /opt/ros/humble/lib/librviz_rendering.so
+#7  0x0000007ff6d378c0 in rviz_rendering::RenderSystem::get() () from /opt/ros/humble/lib/librviz_rendering.so
+#8  0x0000007ff6d37960 in rviz_rendering::RenderWindowImpl::RenderWindowImpl(QWindow*) () from /opt/ros/humble/lib/librviz_rendering.so
+#9  0x0000007ff6d379f4 in rviz_rendering::RenderWindow::RenderWindow(QWindow*) () from /opt/ros/humble/lib/librviz_rendering.so

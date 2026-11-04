@@ -1,0 +1,14 @@
+{
+  "index.html": {
+    "http": 200,
+    "matches_local": true
+  },
+  "app.js": {
+    "http": 200,
+    "matches_local": true
+  },
+  "style.css": {
+    "http": 200,
+    "matches_local": true
+  }
+}

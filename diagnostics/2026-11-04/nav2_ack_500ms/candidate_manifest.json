@@ -1,0 +1,22 @@
+{
+  "status": "configuration_applied_verified",
+  "old_ack_timeout_ms": 200,
+  "new_ack_timeout_ms": 500,
+  "actual_files": 1,
+  "files": {
+    "/home/norco/algorithm_ws/src/bringup/h7_platform_bringup/config/navigation/navigation.yaml": {
+      "realpath": "/home/norco/algorithm_ws/src/bringup/h7_platform_bringup/config/navigation/navigation.yaml",
+      "sha256": "282ec459947c3731f522949c57d5fe946e1d71cf653dc4f8bf40b9ed99fa5997"
+    },
+    "/home/norco/algorithm_ws/install/h7_platform_bringup/share/h7_platform_bringup/config/navigation/navigation.yaml": {
+      "realpath": "/home/norco/algorithm_ws/src/bringup/h7_platform_bringup/config/navigation/navigation.yaml",
+      "sha256": "282ec459947c3731f522949c57d5fe946e1d71cf653dc4f8bf40b9ed99fa5997"
+    }
+  },
+  "candidate_sha256": "adad27d09bca81af8a15159b57243a50fc3b433dc9a38c24861df864b3f7c789",
+  "yaml_validation": "only_default_server_timeout_changed",
+  "host": "10.10.24.172",
+  "user_authorized_apply": true,
+  "backup": "/home/norco/car_controller/logs/source_backups/nav2_ack_500ms_20261104T095551",
+  "runtime_nav2_running": false
+}

@@ -1,0 +1,17 @@
+{
+  "backup": "/home/norco/car_controller/logs/source_backups/operator_final_before_20261020T115125.tar.gz",
+  "hashes": {
+    "car_base/cli.py": "e5147b15979af449ce63374898e4cbfcc8ca2c58e629294ae87f2b50606f9392",
+    "car_base/controller.py": "7327085a52937c2c98878b2fb2978d976cb3efae95a2f5da50e3711cdc45536c",
+    "car_base/ipc.py": "cdc27061c1a31f36fdc2bfeef88e143ee15ead75bb160ddc884ea38db3275224",
+    "car_base/model.py": "9cda956e54f123e61c720a51e98cec7b6c34d7b4fc80753bb2d4b289bdbee250",
+    "car_base/operator.py": "8bdb730e234f6aeef495f3edbce088dadb539a253f27b88307f13220813c7d3e",
+    "car_base/transport.py": "358a426fa3789a4b3ac6fd374be33d5872a1e30b29627550ace43621ad1a6baa",
+    "tests/test_operator_control.py": "c8b054c27f551d4caf7257bc9588a6761659c8c650325705f2881fa55f618904",
+    "tests/integration_operator_control.py": "cc7492df1d58ee089d4ae5de71bb735473422b588e60f55571c1264290800584",
+    "tests/integration_base_ipc.py": "a7e2f882dba639815e0e1ac9965fe16f102543b2b9d4000bee88d4d27798f285",
+    "tests/integration_ssh_operator.py": "4413134235d5122950351f2182824b1ce84dabc5e08dec2e1be83d527be1b516",
+    "scripts/start_operator.sh": "25473f7722d0d4d7bd0cf2c4e500146abce0b38ea25639287d5ca4aef7c23e6e",
+    "README.md": "af78ec9f47b63d364f60a6f1a65a38467017b1f7aa7f1fe8d17c4ff8bc4f5cbd"
+  }
+}

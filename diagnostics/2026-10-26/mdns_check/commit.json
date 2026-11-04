@@ -1,0 +1,1 @@
+{"status": "committed", "backup": "/var/backups/norco-mdns/20261026T111811", "avahi": "active", "timer_active": false, "base": {"process_id": 4167, "state": "DISABLED", "owner": null, "physical_target_rpm": [0.0, 0.0]}, "uplink_method": "auto"}

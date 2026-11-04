@@ -1,0 +1,49 @@
+{
+  "backup": "/home/norco/car_controller/logs/source_backups/navigation_turn_start_20261104T113705",
+  "before": {
+    "h7-platform.service": "MainPID=129101\nActiveState=active",
+    "car-web-controller.service": "MainPID=129075\nActiveState=active",
+    "h7-platform-lidar.service": "MainPID=9859\nActiveState=active",
+    "h7-platform-fusion.service": "MainPID=9862\nActiveState=active",
+    "h7-platform-scan.service": "MainPID=9864\nActiveState=active",
+    "h7-platform-odometry.service": "MainPID=1032\nActiveState=active",
+    "h7-platform-telemetry.service": "MainPID=1040\nActiveState=active",
+    "car-base-controller.service": "MainPID=4290\nActiveState=active",
+    "car-base-ros2.service": "MainPID=1018\nActiveState=active"
+  },
+  "before_active_map": {
+    "map_id": "836e555e08ee47efaaa47f00751c2f58",
+    "map_revision": 1,
+    "name": "test1103v2"
+  },
+  "files": {
+    "navigation.yaml": {
+      "remote": "/home/norco/algorithm_ws/src/bringup/h7_platform_bringup/config/navigation/navigation.yaml",
+      "base_sha256": "adad27d09bca81af8a15159b57243a50fc3b433dc9a38c24861df864b3f7c789",
+      "candidate_sha256": "97db6f788f90c30017a1c03c567a0f5e066aa4bda22f7ab8134aff1049eb53d9"
+    },
+    "h7_gateway_core.py": {
+      "remote": "/home/norco/algorithm_ws/src/web/h7_web_gateway/h7_web_gateway/h7_gateway_core.py",
+      "base_sha256": "ef94efb03ae77572aceeaa36c2eb1d335566c7bb20ca239f853c6d912b16daf3",
+      "candidate_sha256": "0228445356c3039c683add2590d753e58256ff03db362d944b4f25967dab8206"
+    },
+    "h7_gateway_runtime.py": {
+      "remote": "/home/norco/algorithm_ws/src/web/h7_web_gateway/h7_web_gateway/h7_gateway_runtime.py",
+      "base_sha256": "aa2ff657bf53da6d70bcf653f585afe0547b16bb3516ac467fe21256ded69f46",
+      "candidate_sha256": "275aa9f367fb540055bea5a6d1761cd25bad35ceacc2bfb6b7257cb24ce67748"
+    }
+  },
+  "deployed": true,
+  "after": {
+    "h7-platform.service": "MainPID=139704\nActiveState=active",
+    "car-web-controller.service": "MainPID=129075\nActiveState=active",
+    "h7-platform-lidar.service": "MainPID=9859\nActiveState=active",
+    "h7-platform-fusion.service": "MainPID=9862\nActiveState=active",
+    "h7-platform-scan.service": "MainPID=9864\nActiveState=active",
+    "h7-platform-odometry.service": "MainPID=1032\nActiveState=active",
+    "h7-platform-telemetry.service": "MainPID=1040\nActiveState=active",
+    "car-base-controller.service": "MainPID=4290\nActiveState=active",
+    "car-base-ros2.service": "MainPID=1018\nActiveState=active"
+  },
+  "navigation_config_alias": "/home/norco/algorithm_ws/src/bringup/h7_platform_bringup/config/navigation/navigation.yaml"
+}

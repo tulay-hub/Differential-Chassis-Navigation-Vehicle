@@ -1,0 +1,54 @@
+[
+  {
+    "path": "/",
+    "median_ms": 15.39,
+    "max_ms": 3880.45,
+    "statuses": [
+      502,
+      502,
+      502,
+      502,
+      502
+    ],
+    "bytes": 0
+  },
+  {
+    "path": "/app.js",
+    "median_ms": 13.6,
+    "max_ms": 14.04,
+    "statuses": [
+      502,
+      502,
+      502,
+      502,
+      502
+    ],
+    "bytes": 0
+  },
+  {
+    "path": "/navigation.js",
+    "median_ms": 14.27,
+    "max_ms": 16.13,
+    "statuses": [
+      502,
+      502,
+      502,
+      502,
+      502
+    ],
+    "bytes": 0
+  },
+  {
+    "path": "/api/v1/navigation/status?scan_points=0",
+    "median_ms": 14.39,
+    "max_ms": 18.02,
+    "statuses": [
+      502,
+      502,
+      502,
+      502,
+      502
+    ],
+    "bytes": 0
+  }
+]

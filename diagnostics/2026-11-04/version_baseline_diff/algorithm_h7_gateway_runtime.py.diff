@@ -1,0 +1,416 @@
+--- local/car_base/h7_gateway_runtime.py
++++ algorithm/h7_gateway_runtime.py
+@@ -2,21 +2,19 @@
+ from collections import deque
+ from concurrent.futures import ThreadPoolExecutor
+ import copy
++import os
+ import math
++from pathlib import Path
+ import re
+-from pathlib import Path
+ import threading
+ import time
+ import uuid
+ from itertools import cycle,islice
+ from car_base.task_steps import normalize_steps
+ 
+-from .h7_gateway_core import (TERMINAL, ProgressWatchdog, map_identity, number, readiness, require_free,
++from .h7_gateway_core import (CARTOGRAPHER_NODES, MAPPING_NODES, TERMINAL, ProgressWatchdog, map_identity, number, readiness, require_free,
+                               resolve_map, scan_alignment, stable_pose, validate_pose)
+ from .h7_gateway_client import GatewayError
+-
+-CARTOGRAPHER_NODES={'h7_cartographer','h7_cartographer_grid','cartographer_node','cartographer_occupancy_grid_node'}
+-
+ 
+ class GatewayRuntime:
+     def __init__(self, store, cache, ros, processes, interlock, jobs, base_status, services=None):
+@@ -28,7 +26,10 @@
+         self.mode = 'IDLE'
+         self.resolved = None
+         self.localization = self._new_localization()
+-        self.poses = deque(maxlen=25)
++        # Retention is limited by elapsed time in _refresh_localization. A
++        # sample-count cap can discard the required two-second window when
++        # several web clients or a diagnostic reader query status frequently.
++        self.poses = deque()
+         self.confirmed_pose = None
+         self.confirmed_localization_process = None
+         self.active_job = None
+@@ -51,8 +52,9 @@
+     def _base(self):
+         try:
+             return self.base_status()
+-        except (OSError, RuntimeError, ValueError):
+-            return {'state': 'OFFLINE', 'owner': None, 'feedback_age_s': None, 'allow_motion': False}
++        except (OSError, RuntimeError, ValueError) as error:
++            return {'state': 'OFFLINE', 'owner': None, 'feedback_age_s': None,
++                    'allow_motion': False, 'communication_error': str(error)[:200]}
+ 
+     def _refresh_localization(self, snapshot, base):
+         if not self.resolved:
+@@ -84,9 +86,9 @@
+             self.poses.clear()
+             self.localization['stable'] = False
+ 
+-    def status(self):
++    def status(self, snapshot=None):
+         with self.lock:
+-            snap = self.cache.snapshot()
++            snap = self.cache.snapshot() if snapshot is None else snapshot
+             base = self._base()
+             self._refresh_localization(snap, base)
+             flags = readiness(snap, self.resolved, self.localization, self.processes.running('localization'),self.processes.running('navigation'),
+@@ -100,12 +102,12 @@
+                 flags['can_send_goal']=False;flags['motion_owner_available']=False
+                 flags['reasons'].append('上次导航取消未确认，需停止并重新启动受管理的导航进程')
+             identity = None if self.resolved is None else {k:self.resolved[k] for k in ('map_id','map_revision','name')}
+-            return {'mode': self.mode, 'active_map': identity, 'localization': copy.deepcopy(self.localization),
++            return {'platform': {'root': os.environ.get('H7_PLATFORM_ROOT'), 'release': os.environ.get('H7_PLATFORM_RELEASE'), 'algorithm_mode': 'source'}, 'mode': self.mode, 'active_map': identity, 'localization': copy.deepcopy(self.localization),
+                     'readiness': flags, 'active_job': self.active_job, 'operation_job': self.operation_job,
+                     'control_epoch': self.interlock.read().get('epoch'),
+-                    'base_control':{k:base.get(k) for k in ('state','reason','owner','feedback_age_s','allow_motion')},
++                    'base_control':{k:base.get(k) for k in ('state','reason','owner','feedback_age_s','allow_motion','communication_error')},
+                     'bridge':bridge,
+-                    'managed_processes': {n:self.processes.running(n) for n in ('mapping','localization','navigation')},
++                    'managed_processes': {n:self.processes.running(n) for n in ('driver','fusion','scan','mapping','localization','navigation')},
+                     'warning': '当前 Nav2 配置未接入实时障碍物层；软件停止不能替代硬件急停。'}
+ 
+     def _identity(self, value):
+@@ -159,7 +161,7 @@
+         if not isinstance(speeds,list) or len(speeds)!=2 or any(type(x) not in (int,float) or not math.isfinite(x) or abs(x)>.2 for x in speeds):
+             raise ValueError('轮速反馈未确认停稳，不能启动里程计')
+         self.mode='STARTING_INPUTS'
+-        for name in ('car-base-ros2.service','car-robot-description.service','car-lidar-frames.service'):
++        for name in ('car-base-ros2.service','car-robot-description.service'):
+             self.services.start(name)
+         odom=self.ros.publishers_for('/odom')
+         if len(odom)>1 or (odom and odom[0]['node']!='raw_encoder_odom'):
+@@ -167,30 +169,49 @@
+         if not odom:
+             if self.services.active('car-encoder-imu-fusion.service'):
+                 raise ValueError('编码器/IMU 融合服务仍运行，不会自动切换里程计')
+-            self.services.start('car-raw-encoder-odom.service')
++            self.services.start('h7-platform-odometry.service')
+             self._wait(lambda:len(self.ros.publishers_for('/odom'))==1,15)
+         if self.ros.publishers_for('/odom')[0]['node']!='raw_encoder_odom':raise ValueError('里程计来源不匹配')
+         topics=('/livox/lidar_192_168_1_116','/livox/lidar_192_168_1_197')
+         counts=[len(self.ros.publishers_for(t)) for t in topics]
+         if any(n>1 for n in counts):raise ValueError('雷达话题存在重复发布者')
+-        if not any(counts) and 'livox_lidar_publisher' not in self.ros.node_names():self.processes.start('driver')
++        if not self.processes.running('driver'):
++            if any(counts) or 'livox_lidar_publisher' in self.ros.node_names():
++                raise ValueError('雷达输入不属于统一平台服务，请停止旧驱动')
++            self.processes.start('driver')
+         self._wait(lambda:all(len(self.ros.publishers_for(t))==1 for t in topics),25)
+         cloud=self.ros.publishers_for('/points_merged')
+         if len(cloud)>1:raise ValueError('雷达融合输出存在重复发布者')
++        if cloud and not self.processes.running('fusion'):raise ValueError('检测到旧融合进程，请先停止')
+         if not cloud:
+             if 'dual_lidar_fusion' in self.ros.node_names():raise ValueError('已有雷达融合节点但尚无输出，请检查该节点')
+-            self.processes.start('preflight')
+-            if self.processes.wait('preflight',18)!=0:raise RuntimeError('双雷达融合前检查失败，请查看网关日志')
+             self.processes.start('fusion')
+             self._wait(lambda:len(self.ros.publishers_for('/points_merged'))==1,20,'fusion')
+         scan=self.ros.publishers_for('/scan_merged')
+         if len(scan)>1:raise ValueError('二维扫描存在重复发布者')
++        if scan and not self.processes.running('scan'):raise ValueError('检测到旧扫描进程，请先停止')
+         if not scan:
+             if 'pointcloud_to_laserscan' in self.ros.node_names():raise ValueError('已有扫描节点但尚无输出，请检查该节点')
+             self.processes.start('scan')
+         self._wait(lambda:all(self.cache.snapshot().get('inputs',{}).get(n,{}).get('ok')
+                               for n in ('odom','odom_tf','scan')),25)
+         self.mode='INPUTS_READY';return {'mode':self.mode,'scan_topic':'/scan_merged'}
++
++    def _stop_modes(self,value):
++        self._parked()
++        if self.processes.running('mapping'):
++            raise ValueError('请先保存并停止建图')
++        self._clear_modes()
++        return {'mode':self.mode}
++
++    def _stop_inputs(self,value):
++        self._parked()
++        if any(self.processes.running(n) for n in ('mapping','localization','navigation')):
++            raise ValueError('请先结束建图、定位和导航模式，再停止传感器输入')
++        for name in ('scan','fusion','driver'):
++            self.processes.stop(name)
++        self.mode='IDLE'
++        return {'mode':self.mode,'inputs_stopped':True}
+ 
+     def _clear_modes(self):
+         self.interlock.stop('模式切换')
+@@ -208,25 +229,37 @@
+         self.mode = 'IDLE'
+ 
+     def _mode_mapping(self, value):
+-        self._parked(); self._no_foreign_nodes(self._ensure_inputs(),CARTOGRAPHER_NODES)
++        self._parked();snap=self._ensure_inputs()
+         reset = value.get('reset',False)
+         if type(reset) is not bool: raise ValueError('reset 必须为布尔值')
+         if self.processes.running('mapping') and not reset:
+             self.mode='MAPPING';return {'mode':self.mode}
++        if not self.processes.running('mapping'):
++            self._no_foreign_nodes(snap,MAPPING_NODES)
+         self._clear_modes()
+         self._wait(lambda:not ({n.get('name') for n in self.cache.snapshot().get('nodes',[])} &
+                                ({'slam_toolbox','amcl','map_server','bt_navigator'}|CARTOGRAPHER_NODES)),8)
+         snap=self._ensure_inputs()
+         self._no_foreign_nodes(snap, {'slam_toolbox','amcl','map_server','bt_navigator'}|CARTOGRAPHER_NODES)
+         self.mode='STARTING_MAPPING';self.processes.start('mapping')
+-        self._wait(lambda:bool(self.cache.snapshot().get('mapping',{}).get('running')),25,'mapping')
++        def mapped():
++            snap=self.cache.snapshot();publishers=snap.get('publishers',{}).get('/map',[])
++            return (snap.get('mapping',{}).get('engine')=='cartographer' and
++                    snap.get('mapping',{}).get('running') and (snap.get('map') or {}).get('source_topic')=='/map' and
++                    len(publishers)==1 and publishers[0].get('node')=='h7_cartographer_grid')
++        self._wait(mapped,30,'mapping')
+         self.mode='MAPPING';return {'mode':self.mode}
+ 
+     def _mode_stop_mapping(self, value):
+         self._parked()
+         if not self.processes.running('mapping'):
+             raise ValueError('没有由网页网关管理的建图进程')
+-        self._stop_owned('mapping');self.mode='IDLE';return {'mode':self.mode}
++        self._stop_owned('mapping')
++        # A process exit precedes the telemetry graph refresh. Do not report
++        # stop complete while the next localization request would still see
++        # our departed mapper as a foreign TF publisher.
++        self._wait(lambda:not (MAPPING_NODES & {n.get('name') for n in self.cache.snapshot().get('nodes',[])}),8)
++        self.mode='IDLE';return {'mode':self.mode}
+ 
+     def _mode_localization(self, value):
+         identity=self._identity(value)
+@@ -235,7 +268,10 @@
+             return {'mode':self.mode,'active_map':identity,'already_loaded':True,
+                     'localization_confirmation_retained':bool(self.localization.get('operator_confirmed'))}
+         resolved=resolve_map(self.store,identity['map_id'],identity['map_revision'])
+-        self._parked();self._no_foreign_nodes(self._ensure_inputs(),CARTOGRAPHER_NODES);self._clear_modes()
++        self._parked();snap=self._ensure_inputs()
++        if not self.processes.running('mapping'):
++            self._no_foreign_nodes(snap,CARTOGRAPHER_NODES)
++        self._clear_modes()
+         self._wait(lambda:not ({n.get('name') for n in self.cache.snapshot().get('nodes',[])} &
+                                ({'slam_toolbox','amcl','map_server','bt_navigator'}|CARTOGRAPHER_NODES)),8)
+         self._no_foreign_nodes(self._ensure_inputs(), {'slam_toolbox','amcl','map_server','bt_navigator'}|CARTOGRAPHER_NODES)
+@@ -266,7 +302,7 @@
+         previous_mode=self.mode
+         try:
+             self.jobs.update(job_id,'RUNNING')
+-            result={'inputs_start':self._prepare_inputs,'mapping_start':self._mode_mapping,'mapping_stop':self._mode_stop_mapping,
++            result={'inputs_start':self._prepare_inputs,'inputs_stop':self._stop_inputs,'modes_stop':self._stop_modes,'mapping_start':self._mode_mapping,'mapping_stop':self._mode_stop_mapping,
+                     'localization_start':self._mode_localization,'navigation_start':self._mode_navigation,
+                     'initial_pose':self._initial_pose,'global_localization':self._global_localization,
+                     'preview':self._preview}[op](value)
+@@ -375,11 +411,54 @@
+                 return self.jobs.update(job['job_id'],'REJECTED',reason='无进展超时需为 10 至 600 秒')
+             try:self.interlock.reserve(epoch,job['job_id'])
+             except ValueError as error:return self.jobs.update(job['job_id'],'REJECTED',reason=str(error))
++            self.motion_source_id=status['bridge']['source_id']
+             self.active_job=job['job_id'];self.deadline=time.monotonic()+supervision
+             self.supervision=float(supervision);self.cancel_event=threading.Event();self.mode='GOAL_PENDING'
+-            job=self.jobs.update(job['job_id'],'GOAL_PENDING',map_id=value['map_id'],map_revision=value['map_revision'],point_count=len(targets),loops=loops,total_points=len(targets)*loops if loops else None)
++            job=self.jobs.update(job['job_id'],'GOAL_PENDING',map_id=value['map_id'],map_revision=value['map_revision'],point_count=len(targets),loops=loops,total_points=len(targets)*loops if loops else None,bridge_source_id=self.motion_source_id)
+             self.pool.submit(self._motion_worker,job['job_id'],epoch,targets,float(total),float(progress),loops,arrivals)
+             return job
++
++    @staticmethod
++    def _control_issue(status,expected_source=None):
++        base=status['base_control'];bridge=status['bridge'];age=base.get('feedback_age_s')
++        if base.get('state') in ('FAULT','ESTOP','OFFLINE'):
++            return 'BASE_'+base['state'], '底盘故障、急停或状态连接中断：'+str(base.get('communication_error') or base.get('reason') or base['state'])
++        if base.get('allow_motion') is not True:
++            return 'MOTION_DISABLED','底盘当前禁止运动'
++        if type(age) not in (int,float) or not 0<=age<=.3:
++            return 'BASE_FEEDBACK_STALE','底盘反馈超过 0.3 秒或无有效反馈，导航已停止'
++        # Start-up validates the ROS bridge; an accepted run uses the pinned IPC owner.
++        if expected_source is None:
++            if not status['readiness']['velocity_bridge_ready']:
++                return 'VELOCITY_BRIDGE_STALE','底盘 ROS 控制桥状态过期或发布来源异常，导航已停止'
++            expected_source=bridge.get('source_id')
++        if base.get('owner') is not None and base['owner']!=expected_source:
++            return 'FOREIGN_OWNER','底盘控制权被其他来源占用，导航已停止'
++        return None
++
++    def _navigation_failure_reason(self, started_wall):
++        """Humble NavigateToPose has no error detail; use this managed leg's log."""
++        try:
++            path=Path(self.processes.log_directory)/'navigation.log'
++            with path.open('rb') as stream:
++                stream.seek(0,2);size=stream.tell();stream.seek(max(0,size-65536))
++                text=stream.read(65536).decode('utf-8',errors='replace')
++            messages=[]
++            for line in text.splitlines():
++                stamp=re.search(r'\[(\d{10}\.\d+)\]',line)
++                if stamp and float(stamp[1])>=started_wall and ('[WARN]' in line or '[ERROR]' in line):
++                    messages.append(line)
++            if any('detected collision ahead' in line for line in messages):
++                return '预计运动轨迹与地图障碍物碰撞，导航已停止'
++            if any('Failed to make progress' in line for line in messages):
++                return '小车在规定时间内未取得足够进展，导航已停止'
++            if any('Controller patience exceeded' in line for line in messages):
++                return '控制器持续无法生成有效速度，导航已停止'
++            if any('Failed to create' in line and 'path' in line.lower() for line in messages):
++                return '规划器无法生成有效路径，导航已停止'
++        except (OSError,AttributeError,TypeError,ValueError):
++            pass
++        return 'Nav2 返回任务失败，请检查导航日志'
+ 
+     def _settle_localization_after_motion(self):
+         """Keep approval for this map/localization process across completed motion.
+@@ -399,24 +478,41 @@
+         if time.monotonic()>self.deadline:return '等待期间网页监督超时'
+         authority=self.interlock.read()
+         if authority.get('mode')!='pending' or authority.get('epoch')!=epoch or authority.get('task_id')!=job_id:return '等待期间控制授权已撤销'
+-        state=self.status();r=state['readiness'];base=state['base_control'];age=base.get('feedback_age_s')
++        snap=self.cache.snapshot();state=self.status(snapshot=snap);r=state['readiness'];base=state['base_control'];age=base.get('feedback_age_s')
+         if base.get('state') in ('FAULT','ESTOP','OFFLINE') or base.get('allow_motion') is not True:return '等待期间底盘故障、急停或禁止运动'
+         if type(age) not in (float,int) or not 0<=age<=.3:return '等待期间底盘反馈过期'
+-        if base.get('owner') not in (None,state.get('bridge',{}).get('source_id')):return '等待期间控制权被其他来源占用'
+-        if not all(r.get(k) for k in ('inputs_ready','map_loaded','localization_converged','navigation_nodes_active','velocity_bridge_ready')) or not self.cache.snapshot().get('data_ready'):return '等待期间定位、传感器或导航数据失效'
++        expected_source=getattr(self,'motion_source_id',None) or state.get('bridge',{}).get('source_id')
++        if base.get('owner') not in (None,expected_source):return '等待期间控制权被其他来源占用'
++        if not all(r.get(k) for k in ('inputs_ready','map_loaded','localization_converged','navigation_nodes_active')) or not snap.get('data_ready'):return '等待期间定位、传感器或导航数据失效'
+         return None
+ 
+     def _wait_after_arrival(self,job_id,epoch,step,fields):
+         seconds=step['wait_s'];manual=step['require_continue']
+-        if not seconds and not manual:return None
++        # Every leg needs a stopped handoff, including zero-dwell waypoints.
++        # hold() has revoked velocity permission; let the bridge consume that
++        # transition before activating the next leg.
+         self.mode='WAITING_ARRIVAL'
+-        self.jobs.update(job_id,'SETTLING',**fields,reason='已到达，等待本车停止后开始停留',wait_s=seconds,wait_token=None)
++        self.jobs.update(job_id,'SETTLING',**fields,reason='已到达，等待底盘停稳并释放控制权',wait_s=seconds,wait_token=None)
+         settle_until=time.monotonic()+5
++        still_samples=0;last_stamp=None
+         while True:
+             issue=self._arrival_guard(job_id,epoch)
+             if issue:return issue
+             base=self._base()
+-            if base.get('state')=='DISABLED' and base.get('owner') is None:break
++            age=base.get('feedback_age_s');stamp=base.get('feedback_stamp_ns')
++            wheels=base.get('physical_feedback_rpm');targets=base.get('physical_target_rpm')
++            stopped=(base.get('state')=='DISABLED' and base.get('owner') is None and
++                     type(age) in (int,float) and 0<=age<=.3 and
++                     type(stamp) is int and stamp>0 and
++                     all(isinstance(v,(list,tuple)) and len(v)==2 and
++                         all(type(x) in (int,float) and math.isfinite(x) and abs(x)<=.2 for x in v)
++                         for v in (wheels,targets)))
++            if not stopped:still_samples=0;last_stamp=None
++            elif last_stamp is not None and stamp<last_stamp:
++                still_samples=1;last_stamp=stamp
++            elif stamp!=last_stamp:
++                still_samples+=1;last_stamp=stamp
++            if still_samples>=3:break
+             if time.monotonic()>settle_until:return '到点后5秒内未确认停止'
+             self.cancel_event.wait(.05)
+         if seconds:
+@@ -472,7 +568,8 @@
+         except (OSError,ValueError,AttributeError):return {'available':False,'source':'navigation.log','text':'尚无可读取的 Nav2 运行日志；任务事件与停止原因仍可查看。','truncated':False}
+ 
+     def _motion_worker(self,job_id,epoch,targets,goal_timeout,no_progress_timeout,loops=1,arrivals=None):
+-        terminal='ABORTED';reason='导航未完成'
++        terminal='ABORTED';reason='导航未完成';stop_context={}
++        expected_source=getattr(self,'motion_source_id',None)
+         try:
+             arrivals=arrivals or [{'wait_s':0.,'require_continue':False,'target_name':'地图目标'} for _ in targets]
+             route=cycle(targets)
+@@ -484,24 +581,47 @@
+                 self.active_leg=(job_id,index)
+                 self.jobs.update(job_id,'GOAL_PENDING',**fields,reason='提交导航目标',wait_token=None,wait_remaining_s=0)
+                 self.mode='GOAL_PENDING'
+-                watchdog=ProgressWatchdog(goal_timeout,no_progress_timeout);stop_reason=[]
++                watchdog=ProgressWatchdog(goal_timeout,no_progress_timeout);stop_reason=[];leg_started=time.time()
+                 saw_bridge_owner=[False]
+                 def supervise():
+                     if self.cancel_event.is_set():stop_reason[:]=['用户已请求取消'];return False
+                     if time.monotonic()>self.deadline:stop_reason[:]=['网页监督超时'];return False
++                    snap=self.cache.snapshot();status=self.status(snapshot=snap);r=status['readiness'];base=status['base_control'];bridge=status['bridge']
++                    age=base.get('feedback_age_s');owner=base.get('owner');bridge_id=expected_source or bridge.get('source_id')
++                    control_issue=self._control_issue(status,expected_source)
++                    if control_issue:
++                        if not stop_context:
++                            stop_context.update(code=control_issue[0],base=dict(base),bridge=dict(bridge),expected_control_source=expected_source,wall_time=time.time())
++                            stop_reason[:]=[control_issue[1]]
++                        return False
++                    if owner==bridge_id:saw_bridge_owner[0]=True
++                    elif saw_bridge_owner[0] and base.get('reason') not in ('零速指令',):
++                        stop_context.update(code='BASE_OWNER_LOST',wall_time=time.time(),base=dict(base),
++                            bridge=dict(bridge),expected_control_source=bridge_id,point_index=fields['point_index'])
++                        stop_reason[:]=['底盘控制权已中断'];return False
++                    if not (r['inputs_ready'] and r['map_loaded'] and r['navigation_nodes_active'] and snap.get('data_ready')):
++                        failed=[str(row.get('label') or row.get('id')) for row in snap.get('checks',[]) if not row.get('ok') and not row.get('optional') and row.get('id') in ('bridge','odom','odom_tf','localization','map','scan','fusion','valid_odom_source')]
++                        if not snap.get('available'):
++                            # Missing telemetry cannot establish that every ROS
++                            # node has failed. Preserve the exact cache error.
++                            failed=['ROS 状态快照不可用或过期']
++                        else:
++                            for key,label in (('inputs_ready','扫描、里程计或 TF'),('map_loaded','地图或定位节点'),('navigation_nodes_active','导航节点或动作服务')):
++                                if not r.get(key) and label not in failed and (key!='inputs_ready' or not failed):failed.append(label)
++                            if not snap.get('data_ready') and not failed:failed.append('地图位姿或扫描数据')
++                        stop_context.update(code='NAVIGATION_INPUT_UNREADY',wall_time=time.time(),
++                            readiness={k:r.get(k) for k in ('inputs_ready','map_loaded','navigation_nodes_active')},
++                            available=snap.get('available'),data_ready=snap.get('data_ready'),bridge_age_s=snap.get('bridge_age_s'),
++                            snapshot_error=copy.deepcopy(snap.get('snapshot_error')),error=snap.get('error'),
++                            checks=copy.deepcopy([row for row in snap.get('checks',[]) if row.get('id') not in ('execution','calibration')]),
++                            input_timing=copy.deepcopy(snap.get('input_timing',{})),snapshot_timing=copy.deepcopy(snap.get('snapshot_timing')),
++                            inputs=copy.deepcopy(snap.get('inputs',{})),pose=copy.deepcopy(snap.get('pose')),
++                            lifecycle=copy.deepcopy(snap.get('lifecycle',{})),actions=copy.deepcopy(snap.get('actions',{})),
++                            lidar_diagnostics=copy.deepcopy(snap.get('lidar_diagnostics')),base=dict(base),bridge=dict(bridge))
++                        stop_reason[:]=['定位、传感器或导航状态失效：'+('、'.join(failed) if failed else '详情见任务记录')];return False
++                    watchdog.observe_rotation((snap.get('pose') or {}).get('yaw_rad'))
+                     issue=watchdog.reason()
+                     if issue:stop_reason[:]=[issue];return False
+-                    snap=self.cache.snapshot();status=self.status();r=status['readiness'];base=status['base_control'];bridge=status['bridge']
+-                    age=base.get('feedback_age_s');owner=base.get('owner');bridge_id=bridge.get('source_id')
+-                    if (not r['velocity_bridge_ready'] or base.get('allow_motion') is not True or type(age) not in (int,float) or
+-                            not 0<=age<=.3 or base.get('state') in ('FAULT','ESTOP','OFFLINE') or
+-                            (owner is not None and owner!=bridge_id)):
+-                        stop_reason[:]=['底盘反馈过期、故障或控制权被其他来源占用'];return False
+-                    if owner==bridge_id:saw_bridge_owner[0]=True
+-                    elif saw_bridge_owner[0] and base.get('reason') not in ('零速指令',):
+-                        stop_reason[:]=['底盘控制权已中断'];return False
+-                    if not (r['inputs_ready'] and r['map_loaded'] and r['navigation_nodes_active'] and snap.get('data_ready')):
+-                        stop_reason[:]=['定位、传感器或导航状态失效'];return False
+                     pending=self.interlock.read()
+                     if pending.get('mode')=='pending':return pending.get('epoch')==epoch and pending.get('task_id')==job_id
+                     return self.interlock.heartbeat(epoch,job_id)
+@@ -514,7 +634,10 @@
+                     self.mode='EXECUTING'
+                     self.jobs.update(job_id,'EXECUTING',**progress,reason='导航执行中',goal_uuid=goal_uuid)
+                 result=self.ros.navigate(target,feedback,supervise,lambda:self.interlock.activate(epoch,job_id),accepted)
+-                if result!='SUCCEEDED':terminal=result if result in TERMINAL else 'ABORTED';reason=stop_reason[0] if stop_reason else '导航被取消或未完成';break
++                if result!='SUCCEEDED':
++                    terminal=result if result in TERMINAL else 'ABORTED'
++                    reason=stop_reason[0] if stop_reason else (self._navigation_failure_reason(leg_started) if terminal=='ABORTED' else '导航被取消或未完成')
++                    break
+                 if self.cancel_event.is_set():terminal='CANCELED';reason='用户已请求取消';break
+                 if not self.interlock.hold(epoch,job_id):terminal='CANCELED';reason='导航控制授权已撤销';break
+                 self.active_leg=None
+@@ -527,12 +650,13 @@
+         finally:
+             try:self.interlock.stop(reason)
+             except (OSError,RuntimeError):pass
+-            self.jobs.update(job_id,terminal,wait_token=None,wait_remaining_s=0,reason=reason)
+             with self.lock:
+                 self.active_leg=None
+-                self._settle_localization_after_motion()
+-                if self.active_job==job_id:self.active_job=None
++                retained=self._settle_localization_after_motion()
++                if self.active_job==job_id:self.active_job=None;self.motion_source_id=None
+                 self.mode='NAVIGATION_READY' if self.processes.running('navigation') else 'IDLE'
++            self.jobs.update(job_id,terminal,wait_token=None,wait_remaining_s=0,reason=reason,stop_context=stop_context,
++                             localization_confirmation_retained=retained)
+ 
+     def dispatch(self,op,value):
+         if op=='status':return self.status()
+@@ -548,7 +672,7 @@
+                     raise ValueError('导航任务或模式切换尚未结束')
+                 return {'accepted':True,'localization_confirmation_retained':bool(self.localization.get('operator_confirmed'))}
+         if op=='job':return self.jobs.get(value.get('job_id'))
+-        if op in ('inputs_start','mapping_start','mapping_stop','localization_start','navigation_start','initial_pose','global_localization','preview'):return self._submit(op,value)
++        if op in ('inputs_start','inputs_stop','modes_stop','mapping_start','mapping_stop','localization_start','navigation_start','initial_pose','global_localization','preview'):return self._submit(op,value)
+         if op=='cancel':
+             with self.lock:
+                 self.interlock.stop('用户停止或取消')

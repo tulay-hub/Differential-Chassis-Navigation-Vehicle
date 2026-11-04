@@ -1,0 +1,627 @@
+{
+  "observed_at": 1792986067.835121,
+  "duration_s": 8.004,
+  "read_only": true,
+  "observer_dds_profile": "/home/norco/car_controller/config/lidar_fastdds.xml",
+  "nodes": [
+    {
+      "name": "lidar_frame_bridge_v3",
+      "namespace": "/"
+    },
+    {
+      "name": "dual_lidar_fusion",
+      "namespace": "/"
+    },
+    {
+      "name": "pointcloud_to_laserscan",
+      "namespace": "/"
+    },
+    {
+      "name": "slam_toolbox",
+      "namespace": "/"
+    },
+    {
+      "name": "encoder_imu_io",
+      "namespace": "/"
+    },
+    {
+      "name": "encoder_imu_ekf",
+      "namespace": "/fusion"
+    },
+    {
+      "name": "livox_lidar_publisher",
+      "namespace": "/"
+    }
+  ],
+  "publications": {
+    "/diagnostics": {
+      "types": [
+        "diagnostic_msgs/msg/DiagnosticArray"
+      ],
+      "publishers": [
+        {
+          "node": "/fusion/encoder_imu_ekf",
+          "qos": {
+            "reliability": "RELIABLE",
+            "durability": "VOLATILE",
+            "depth": 0
+          }
+        }
+      ],
+      "category": "downstream"
+    },
+    "/fusion/odom_candidate": {
+      "types": [
+        "nav_msgs/msg/Odometry"
+      ],
+      "publishers": [
+        {
+          "node": "/fusion/encoder_imu_ekf",
+          "qos": {
+            "reliability": "RELIABLE",
+            "durability": "VOLATILE",
+            "depth": 0
+          }
+        }
+      ],
+      "category": "downstream",
+      "sample": {
+        "count": 241,
+        "frame_id": "odom",
+        "child_frame_id": "base_footprint",
+        "hz": 30.09,
+        "age_s": 0.037
+      }
+    },
+    "/fusion/status": {
+      "types": [
+        "std_msgs/msg/String"
+      ],
+      "publishers": [
+        {
+          "node": "/encoder_imu_io",
+          "qos": {
+            "reliability": "RELIABLE",
+            "durability": "VOLATILE",
+            "depth": 0
+          }
+        }
+      ],
+      "category": "downstream",
+      "sample": {
+        "count": 16,
+        "summary": {
+          "healthy": true,
+          "restart_required": false,
+          "wheel_age_s": 0.011702786999649106,
+          "imu_age_s": 0.004583992999869224,
+          "output_topic": "/odom",
+          "publish_tf": true
+        },
+        "hz": 2.0
+      }
+    },
+    "/fusion/wheel_measurement": {
+      "types": [
+        "nav_msgs/msg/Odometry"
+      ],
+      "publishers": [
+        {
+          "node": "/encoder_imu_io",
+          "qos": {
+            "reliability": "RELIABLE",
+            "durability": "VOLATILE",
+            "depth": 0
+          }
+        }
+      ],
+      "category": "downstream",
+      "sample": {
+        "count": 81,
+        "frame_id": "odom",
+        "child_frame_id": "base_footprint",
+        "hz": 10.03,
+        "age_s": 0.055
+      }
+    },
+    "/h7_mapping/diagnostics": {
+      "types": [
+        "diagnostic_msgs/msg/DiagnosticArray"
+      ],
+      "publishers": [
+        {
+          "node": "/dual_lidar_fusion",
+          "qos": {
+            "reliability": "RELIABLE",
+            "durability": "VOLATILE",
+            "depth": 0
+          }
+        }
+      ],
+      "category": "sensor_and_processing"
+    },
+    "/imu/lidar_116": {
+      "types": [
+        "sensor_msgs/msg/Imu"
+      ],
+      "publishers": [
+        {
+          "node": "/encoder_imu_io",
+          "qos": {
+            "reliability": "BEST_EFFORT",
+            "durability": "VOLATILE",
+            "depth": 0
+          }
+        }
+      ],
+      "category": "downstream",
+      "sample": {
+        "count": 599,
+        "frame_id": "base_footprint",
+        "orientation_covariance_first": -1.0,
+        "hz": 74.83,
+        "age_s": 0.011
+      }
+    },
+    "/livox/imu_192_168_1_116": {
+      "types": [
+        "sensor_msgs/msg/Imu"
+      ],
+      "publishers": [
+        {
+          "node": "/livox_lidar_publisher",
+          "qos": {
+            "reliability": "RELIABLE",
+            "durability": "VOLATILE",
+            "depth": 0
+          }
+        }
+      ],
+      "category": "sensor_and_processing",
+      "sample": {
+        "count": 1448,
+        "frame_id": "livox_frame",
+        "orientation_covariance_first": 0.0,
+        "hz": 180.98,
+        "age_s": 0.007
+      }
+    },
+    "/livox/imu_192_168_1_197": {
+      "types": [
+        "sensor_msgs/msg/Imu"
+      ],
+      "publishers": [
+        {
+          "node": "/livox_lidar_publisher",
+          "qos": {
+            "reliability": "RELIABLE",
+            "durability": "VOLATILE",
+            "depth": 0
+          }
+        }
+      ],
+      "category": "sensor_and_processing",
+      "sample": {
+        "count": 1452,
+        "frame_id": "livox_frame",
+        "orientation_covariance_first": 0.0,
+        "hz": 181.35,
+        "age_s": 0.001
+      }
+    },
+    "/livox/lidar_192_168_1_116": {
+      "types": [
+        "sensor_msgs/msg/PointCloud2"
+      ],
+      "publishers": [
+        {
+          "node": "/livox_lidar_publisher",
+          "qos": {
+            "reliability": "RELIABLE",
+            "durability": "VOLATILE",
+            "depth": 0
+          }
+        }
+      ],
+      "category": "sensor_and_processing",
+      "sample": {
+        "count": 80,
+        "frame_id": "livox_frame",
+        "points": 19968,
+        "fields": [
+          "x",
+          "y",
+          "z",
+          "intensity",
+          "tag",
+          "line",
+          "timestamp"
+        ],
+        "bytes": 519168,
+        "hz": 10.0,
+        "age_s": 0.201
+      }
+    },
+    "/livox/lidar_192_168_1_197": {
+      "types": [
+        "sensor_msgs/msg/PointCloud2"
+      ],
+      "publishers": [
+        {
+          "node": "/livox_lidar_publisher",
+          "qos": {
+            "reliability": "RELIABLE",
+            "durability": "VOLATILE",
+            "depth": 0
+          }
+        }
+      ],
+      "category": "sensor_and_processing",
+      "sample": {
+        "count": 80,
+        "frame_id": "livox_frame",
+        "points": 20160,
+        "fields": [
+          "x",
+          "y",
+          "z",
+          "intensity",
+          "tag",
+          "line",
+          "timestamp"
+        ],
+        "bytes": 524160,
+        "hz": 10.03,
+        "age_s": 0.202
+      }
+    },
+    "/livox/points_116": {
+      "types": [
+        "sensor_msgs/msg/PointCloud2"
+      ],
+      "publishers": [
+        {
+          "node": "/lidar_frame_bridge_v3",
+          "qos": {
+            "reliability": "BEST_EFFORT",
+            "durability": "VOLATILE",
+            "depth": 0
+          }
+        }
+      ],
+      "category": "sensor_and_processing",
+      "sample": {
+        "count": 80,
+        "frame_id": "lidar_front_left_scan",
+        "points": 19968,
+        "fields": [
+          "x",
+          "y",
+          "z",
+          "intensity",
+          "tag",
+          "line",
+          "timestamp"
+        ],
+        "bytes": 519168,
+        "hz": 10.03,
+        "age_s": 0.201
+      }
+    },
+    "/livox/points_197": {
+      "types": [
+        "sensor_msgs/msg/PointCloud2"
+      ],
+      "publishers": [
+        {
+          "node": "/lidar_frame_bridge_v3",
+          "qos": {
+            "reliability": "BEST_EFFORT",
+            "durability": "VOLATILE",
+            "depth": 0
+          }
+        }
+      ],
+      "category": "sensor_and_processing",
+      "sample": {
+        "count": 80,
+        "frame_id": "lidar_rear_right_scan",
+        "points": 20160,
+        "fields": [
+          "x",
+          "y",
+          "z",
+          "intensity",
+          "tag",
+          "line",
+          "timestamp"
+        ],
+        "bytes": 524160,
+        "hz": 10.03,
+        "age_s": 0.202
+      }
+    },
+    "/map": {
+      "types": [
+        "nav_msgs/msg/OccupancyGrid"
+      ],
+      "publishers": [
+        {
+          "node": "/slam_toolbox",
+          "qos": {
+            "reliability": "RELIABLE",
+            "durability": "TRANSIENT_LOCAL",
+            "depth": 0
+          }
+        }
+      ],
+      "category": "downstream",
+      "sample": {
+        "count": 4,
+        "frame_id": "map",
+        "width": 157,
+        "height": 161,
+        "resolution_m": 0.05000000074505806,
+        "hz": 0.5,
+        "age_s": 0.902
+      }
+    },
+    "/map_metadata": {
+      "types": [
+        "nav_msgs/msg/MapMetaData"
+      ],
+      "publishers": [
+        {
+          "node": "/slam_toolbox",
+          "qos": {
+            "reliability": "RELIABLE",
+            "durability": "TRANSIENT_LOCAL",
+            "depth": 0
+          }
+        }
+      ],
+      "category": "downstream"
+    },
+    "/odom": {
+      "types": [
+        "nav_msgs/msg/Odometry"
+      ],
+      "publishers": [
+        {
+          "node": "/encoder_imu_io",
+          "qos": {
+            "reliability": "RELIABLE",
+            "durability": "VOLATILE",
+            "depth": 0
+          }
+        }
+      ],
+      "category": "downstream",
+      "sample": {
+        "count": 240,
+        "frame_id": "odom",
+        "child_frame_id": "base_footprint",
+        "hz": 30.1,
+        "age_s": 0.037
+      }
+    },
+    "/points_merged": {
+      "types": [
+        "sensor_msgs/msg/PointCloud2"
+      ],
+      "publishers": [
+        {
+          "node": "/dual_lidar_fusion",
+          "qos": {
+            "reliability": "BEST_EFFORT",
+            "durability": "VOLATILE",
+            "depth": 0
+          }
+        }
+      ],
+      "category": "sensor_and_processing",
+      "sample": {
+        "count": 80,
+        "frame_id": "base_footprint",
+        "points": 32890,
+        "fields": [
+          "x",
+          "y",
+          "z",
+          "intensity",
+          "tag",
+          "line",
+          "timestamp",
+          "sensor_id"
+        ],
+        "bytes": 920920,
+        "hz": 10.05,
+        "age_s": 0.101
+      }
+    },
+    "/points_obstacles": {
+      "types": [
+        "sensor_msgs/msg/PointCloud2"
+      ],
+      "publishers": [
+        {
+          "node": "/dual_lidar_fusion",
+          "qos": {
+            "reliability": "BEST_EFFORT",
+            "durability": "VOLATILE",
+            "depth": 0
+          }
+        }
+      ],
+      "category": "sensor_and_processing",
+      "sample": {
+        "count": 80,
+        "frame_id": "base_footprint",
+        "points": 14941,
+        "fields": [
+          "x",
+          "y",
+          "z",
+          "intensity",
+          "tag",
+          "line",
+          "timestamp",
+          "sensor_id"
+        ],
+        "bytes": 418348,
+        "hz": 10.05,
+        "age_s": 0.101
+      }
+    },
+    "/pose": {
+      "types": [
+        "geometry_msgs/msg/PoseWithCovarianceStamped"
+      ],
+      "publishers": [
+        {
+          "node": "/slam_toolbox",
+          "qos": {
+            "reliability": "RELIABLE",
+            "durability": "VOLATILE",
+            "depth": 0
+          }
+        }
+      ],
+      "category": "downstream"
+    },
+    "/scan_merged": {
+      "types": [
+        "sensor_msgs/msg/LaserScan"
+      ],
+      "publishers": [
+        {
+          "node": "/pointcloud_to_laserscan",
+          "qos": {
+            "reliability": "BEST_EFFORT",
+            "durability": "VOLATILE",
+            "depth": 0
+          }
+        }
+      ],
+      "category": "sensor_and_processing",
+      "sample": {
+        "count": 80,
+        "frame_id": "base_footprint",
+        "rays": 720,
+        "finite_rays": 716,
+        "range_min": 0.5,
+        "range_max": 20.0,
+        "angle_min": -3.1415927410125732,
+        "angle_max": 3.1415927410125732,
+        "hz": 10.05,
+        "age_s": 0.101
+      }
+    },
+    "/slam_toolbox/graph_visualization": {
+      "types": [
+        "visualization_msgs/msg/MarkerArray"
+      ],
+      "publishers": [
+        {
+          "node": "/slam_toolbox",
+          "qos": {
+            "reliability": "RELIABLE",
+            "durability": "VOLATILE",
+            "depth": 0
+          }
+        }
+      ],
+      "category": "downstream"
+    },
+    "/slam_toolbox/scan_visualization": {
+      "types": [
+        "sensor_msgs/msg/LaserScan"
+      ],
+      "publishers": [
+        {
+          "node": "/slam_toolbox",
+          "qos": {
+            "reliability": "RELIABLE",
+            "durability": "VOLATILE",
+            "depth": 0
+          }
+        }
+      ],
+      "category": "downstream"
+    },
+    "/slam_toolbox/update": {
+      "types": [
+        "visualization_msgs/msg/InteractiveMarkerUpdate"
+      ],
+      "publishers": [
+        {
+          "node": "/slam_toolbox",
+          "qos": {
+            "reliability": "RELIABLE",
+            "durability": "VOLATILE",
+            "depth": 0
+          }
+        }
+      ],
+      "category": "downstream"
+    },
+    "/tf": {
+      "types": [
+        "tf2_msgs/msg/TFMessage"
+      ],
+      "publishers": [
+        {
+          "node": "/slam_toolbox",
+          "qos": {
+            "reliability": "RELIABLE",
+            "durability": "VOLATILE",
+            "depth": 0
+          }
+        },
+        {
+          "node": "/slam_toolbox",
+          "qos": {
+            "reliability": "RELIABLE",
+            "durability": "VOLATILE",
+            "depth": 0
+          }
+        },
+        {
+          "node": "/encoder_imu_io",
+          "qos": {
+            "reliability": "RELIABLE",
+            "durability": "VOLATILE",
+            "depth": 0
+          }
+        },
+        {
+          "node": "/fusion/encoder_imu_ekf",
+          "qos": {
+            "reliability": "RELIABLE",
+            "durability": "VOLATILE",
+            "depth": 0
+          }
+        }
+      ],
+      "category": "downstream"
+    }
+  },
+  "base_before": {
+    "process_id": 4167,
+    "state": "DISABLED",
+    "owner": null,
+    "physical_target_rpm": [
+      0.0,
+      0.0
+    ]
+  },
+  "base_after": {
+    "process_id": 4167,
+    "state": "DISABLED",
+    "owner": null,
+    "physical_target_rpm": [
+      0.0,
+      0.0
+    ]
+  }
+}

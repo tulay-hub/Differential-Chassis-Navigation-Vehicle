@@ -1,0 +1,27 @@
+{
+  "candidate": "/home/norco/car_controller/logs/teleop_5m_candidate_20261027T175659",
+  "expected": {
+    "config/web_motion.json": "7cbab3f8987a954036f59ef7b384ce60e77d0955bfac8e9a9d258a6919eda9c8",
+    "car_base/point_goal.py": "3456e863555eb5fa45aa05c15c96eae8384cf639db9cd08278ccf1cb18342ef2",
+    "car_base/web_server.py": "a7e8f0e874b23118ce8683e591d2f301e8d1250afcd0147da439dce346225e1a",
+    "car_base/api_contract.py": "760ea3ee900da398ad39a9ede4d47a83bc7c58e82ce4c012a93fad4b98af3a6f",
+    "web/app.js": "848c2717b28581d4e249ebeaf316510b0566aaf1529d31eb3256149817b042ba",
+    "web/index.html": "3273f184ca225a72cb46fe89cda11f1160b837e9152c8d2fd71d7e04f27842f9",
+    "web/console.js": "62a96bb76a148e3d809f107f63fe656643d4e3a799645808d7230d88d2c85f38",
+    "web/style.css": "4160e71594cc1af861a548d999d215cf8e2fe004405b6b6e5db4afc8b1817654",
+    "docs/api_v1.md": "09dbc431489917d9c13e5013b09ba85e65a506962615dfe6441e064db84f4320",
+    "docs/openapi_v1.json": "8d66a9cb283fc0c7d3eb216b10f5a569352a63b2dbd53956800ccb19b696d198"
+  },
+  "files": {
+    "config/web_motion.json": "6221b6a116d71cb6a94153aa630d9f3da19e96eede5035c724e26d296a3f8551",
+    "car_base/point_goal.py": "1b442ec58189bf5cde893207d0079c21f511afd19f66d8b426174653b422b765",
+    "car_base/web_server.py": "400c08fd118c7a509b78370667e89a5f86ef17702c2457e813d97992c2e53c6f",
+    "car_base/api_contract.py": "c03eecc0246e48e38d724f2caea1bf44e92114909ef6de75b70f0549a2e4086c",
+    "web/app.js": "8746457ee58830a213c8677dac50cc6babb06727c27def78cfc9557a86c187a5",
+    "web/index.html": "bdbe06fd6129c64b46c7ee79f5d52ba3b8d3be516add6d105b3612757ddf5943",
+    "web/console.js": "512a86e169d7b9331d63bb4e16ef44573ddc2529f80533361759bd6e3b660578",
+    "web/style.css": "500078da633e97db1938c334eebd5bb7d0f2a0ead55c3a162a02de15c5836a4f",
+    "docs/api_v1.md": "5b4d845b7c7673ded56fd24d5e4decf2059a6dd2d55bdd346808c79003990d6a",
+    "docs/openapi_v1.json": "5129baccd4af1fe7945f5809b8947dec1c5c3c0c02000556c19ef99470ad287d"
+  }
+}

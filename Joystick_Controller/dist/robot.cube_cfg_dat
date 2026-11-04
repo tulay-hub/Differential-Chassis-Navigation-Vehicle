@@ -1,0 +1,577 @@
+{
+   "agent_customized_cfg" : {
+      "agent" : {
+         "core" : {
+            "module" : {
+               "swarm" : {
+                  "enable" : true
+               }
+            }
+         }
+      },
+      "agent_multi_floor" : {
+         "lora_service" : {
+            "module_type" : "611pro"
+         }
+      }
+   },
+   "base_sys_cfg" : {
+      "bl_version" : {
+         "major" : 0,
+         "minor" : 0,
+         "revision" : 0,
+         "suffix" : ""
+      },
+      "cb_baudrate" : 256000,
+      "cb_pkt_version" : 1,
+      "config_data_version" : {
+         "major" : 0,
+         "minor" : 0,
+         "revision" : 2,
+         "suffix" : "dev"
+      },
+      "customer_name" : "mercury2",
+      "function_limit" : {
+         "break_release" : 0,
+         "ssid_reset" : 0,
+         "user_com" : 0,
+         "user_power" : 0
+      },
+      "manufacture_id" : 255,
+      "manufacture_name" : "slamtec",
+      "mode_type" : 0,
+      "sensor_limit" : {
+         "RFID_high" : 0,
+         "RFID_low" : 0,
+         "dropper_num" : 3,
+         "dropper_type" : 0,
+         "magnetic_num" : 0,
+         "magnetic_type" : 0,
+         "ultra_num" : 6,
+         "ultra_type" : 0
+      },
+      "serial_number" : "000000000000000000000000",
+      "versiontag" : {
+         "build_date" : "Apr 16 2026",
+         "build_time" : "17:03:41",
+         "unified_hwver" : 7,
+         "unified_version" : 84017152,
+         "version_suffix" : "rc"
+      }
+   },
+   "base_user_cfg" : {
+      "base_type" : "MERCURY2",
+      "base_version" : {
+         "major" : 1,
+         "minor" : 0,
+         "revision" : 0,
+         "suffix" : ""
+      },
+      "battery" : {
+         "electric_quantity" : {
+            "electric_quantity_table" : [
+               {
+                  "percentage" : 0,
+                  "voltage" : 17000
+               },
+               {
+                  "percentage" : 5,
+                  "voltage" : 18000
+               },
+               {
+                  "percentage" : 10,
+                  "voltage" : 19760
+               },
+               {
+                  "percentage" : 15,
+                  "voltage" : 20057
+               },
+               {
+                  "percentage" : 20,
+                  "voltage" : 20347
+               },
+               {
+                  "percentage" : 25,
+                  "voltage" : 20666
+               },
+               {
+                  "percentage" : 30,
+                  "voltage" : 20939
+               },
+               {
+                  "percentage" : 35,
+                  "voltage" : 21144
+               },
+               {
+                  "percentage" : 40,
+                  "voltage" : 21365
+               },
+               {
+                  "percentage" : 45,
+                  "voltage" : 21549
+               },
+               {
+                  "percentage" : 50,
+                  "voltage" : 21739
+               },
+               {
+                  "percentage" : 55,
+                  "voltage" : 21956
+               },
+               {
+                  "percentage" : 60,
+                  "voltage" : 22231
+               },
+               {
+                  "percentage" : 65,
+                  "voltage" : 22524
+               },
+               {
+                  "percentage" : 70,
+                  "voltage" : 22809
+               },
+               {
+                  "percentage" : 75,
+                  "voltage" : 23073
+               },
+               {
+                  "percentage" : 80,
+                  "voltage" : 23345
+               },
+               {
+                  "percentage" : 85,
+                  "voltage" : 23654
+               },
+               {
+                  "percentage" : 90,
+                  "voltage" : 24036
+               },
+               {
+                  "percentage" : 95,
+                  "voltage" : 24388
+               },
+               {
+                  "percentage" : 100,
+                  "voltage" : 24675
+               }
+            ],
+            "number" : 21
+         },
+         "internal_resistance" : 40,
+         "loss_resistance" : 30,
+         "low_error" : 5,
+         "low_warning" : 15,
+         "type" : 1
+      },
+      "can_baudrate_set" : 0,
+      "motors" : {
+         "arrange_type" : "differential",
+         "driver1_id" : 1,
+         "driver2_id" : 2,
+         "driver_type" : 7,
+         "i_pid_i" : 0,
+         "i_pid_p" : 0,
+         "number" : 2,
+         "reduction_ratio" : 1,
+         "resolution" : 4096,
+         "v_pid_i" : 0,
+         "v_pid_p" : 0,
+         "wheel_base" : 315.59999999999997,
+         "wheel_diameter" : 170
+      },
+      "periphery" : {
+         "is_enable" : false,
+         "led" : {
+            "type" : 0
+         }
+      },
+      "pmu_enable" : 96,
+      "power_off_timeout" : 10,
+      "power_on_beep_disable" : false,
+      "sensor_hub" : {
+         "channel" : 1,
+         "channel_1_baudrate" : 250000,
+         "channel_2_baudrate" : 250000,
+         "sensor1" : {
+            "RFID_com" : {
+               "high_port_baudrate" : 0,
+               "id" : [ 0, 0 ],
+               "low_port_baudrate" : 0,
+               "mask" : 0,
+               "type" : 0
+            },
+            "bumper" : {
+               "mask" : 0,
+               "number" : 2,
+               "port" : [
+                  {
+                     "id" : 0,
+                     "type" : 1,
+                     "yaw" : 16
+                  },
+                  {
+                     "id" : 1,
+                     "type" : 1,
+                     "yaw" : 345
+                  }
+               ]
+            },
+            "droper" : {
+               "mask" : 0,
+               "number" : 0,
+               "port" : []
+            },
+            "magnetic" : {
+               "mask" : 3,
+               "number" : 2,
+               "port" : [
+                  {
+                     "id" : 2,
+                     "type" : 1,
+                     "yaw" : 30
+                  },
+                  {
+                     "id" : 3,
+                     "type" : 1,
+                     "yaw" : 331
+                  }
+               ]
+            },
+            "ultra" : {
+               "mask" : 0,
+               "number" : 0,
+               "port" : []
+            }
+         },
+         "sensor2" : {
+            "RFID_com" : {
+               "high_port_baudrate" : 0,
+               "id" : [ 0, 0 ],
+               "low_port_baudrate" : 0,
+               "mask" : 0,
+               "type" : 0
+            },
+            "bumper" : {
+               "mask" : 0,
+               "number" : 0,
+               "port" : []
+            },
+            "droper" : {
+               "mask" : 0,
+               "number" : 0,
+               "port" : []
+            },
+            "magnetic" : {
+               "mask" : 0,
+               "number" : 0,
+               "port" : []
+            },
+            "ultra" : {
+               "mask" : 0,
+               "number" : 0,
+               "port" : []
+            }
+         }
+      }
+   },
+   "selected_cube_model_type" : 0,
+   "slamware_common_cfg" : null,
+   "slamware_customized_cfg" : {
+      "base" : {
+         "hardware_version" : 511,
+         "high_moving_speed" : 0.59999999999999998,
+         "low_moving_speed" : 0.40000000000000002,
+         "manufacture_id" : 255,
+         "manufacture_name" : "Slamtec",
+         "max_robot_line_speed" : 1.2,
+         "medium_moving_speed" : 0.5,
+         "model_id" : 1013,
+         "model_name" : "Hermes",
+         "rect_robot_size" : [ 0.46999999999999997, 0.53000000000000003 ],
+         "robot_angular_speed" : 1.2,
+         "robot_angular_speed_ctrl_min" : 0.050000000000000003,
+         "robot_line_speed" : 0.69999999999999996,
+         "robot_line_speed_ctrl_min" : 0.02,
+         "robot_size" : 0.63900000000000001,
+         "sensors" : [
+            {
+               "id" : 0,
+               "installation_pose" : {
+                  "x" : 0.27762199999999998,
+                  "y" : 0.07961,
+                  "yaw" : 0.27929999999999999,
+                  "z" : 0.030499999999999999
+               },
+               "type" : "bumper"
+            },
+            {
+               "id" : 1,
+               "installation_pose" : {
+                  "x" : 0.27762199999999998,
+                  "y" : -0.07961,
+                  "yaw" : -0.27929999999999999,
+                  "z" : 0.030499999999999999
+               },
+               "type" : "bumper"
+            },
+            {
+               "id" : 2,
+               "installation_pose" : {
+                  "x" : 0.24077999999999999,
+                  "y" : 0.13753000000000001,
+                  "yaw" : 0.52795999999999998,
+                  "z" : 0.031
+               },
+               "type" : "magnetic_tape_detector"
+            },
+            {
+               "id" : 3,
+               "installation_pose" : {
+                  "x" : 0.24077999999999999,
+                  "y" : -0.13753000000000001,
+                  "yaw" : -0.52795999999999998,
+                  "z" : 0.031
+               },
+               "type" : "magnetic_tape_detector"
+            }
+         ],
+         "slamware_core_pose" : {
+            "head_up" : true,
+            "yaw" : -1.5708
+         },
+         "wheel_span" : 0.31559999999999999
+      },
+      "docking" : {
+         "backward_docking" : true,
+         "dock_center_line_length" : 0.12,
+         "dock_depth" : 0.072999999999999995,
+         "dock_inner_line_length" : 0.059999999999999998,
+         "dock_length" : 0.29999999999999999,
+         "dock_side_line_length" : 0.051499999999999997,
+         "docking_check_detecting" : true,
+         "docking_method" : "laserpattern",
+         "docking_move_speed" : 0.080000000000000002,
+         "landing_offset" : 0.29999999999999999
+      },
+      "features" : {
+         "has_ir_docking_tower" : false
+      },
+      "health" : {
+         "base_reconnect_as_error" : false,
+         "low_localization_quality_as_error" : false,
+         "reboot_as_error" : true
+      },
+      "lidar" : {
+         "aperture" : [
+            {
+               "size" : 0.31415900000000002,
+               "start" : -2.8623400000000001
+            },
+            {
+               "size" : 1.4660770000000001,
+               "start" : -2.286381
+            },
+            {
+               "size" : 1.117011,
+               "start" : -0.55850500000000003
+            },
+            {
+               "size" : 1.4660770000000001,
+               "start" : 0.82030499999999995
+            },
+            {
+               "size" : 0.31415900000000002,
+               "start" : 2.548181
+            }
+         ],
+         "enable_imu_lidar_compensation" : true,
+         "hibernate_time" : 0,
+         "installation_pose" : {},
+         "radius_filter" : {
+            "enable" : true,
+            "shape" : [
+               [ 0.26500000000000001, 0.23499999999999999 ],
+               [ -0.36499999999999999, 0.23499999999999999 ],
+               [ -0.36499999999999999, -0.23499999999999999 ],
+               [ 0.26500000000000001, -0.23499999999999999 ]
+            ]
+         },
+         "require_angular_compensation" : false,
+         "reverse_installation" : false
+      },
+      "lidar_exs" : [
+         {
+            "aperture" : [
+               {
+                  "size" : 1.7453289999999999,
+                  "start" : -0.87266500000000002
+               }
+            ],
+            "config" : {
+               "baudrate" : 460800,
+               "channel" : "serial",
+               "device" : "/dev/ttyExLaser"
+            },
+            "filter_out_radius" : 0.20000000000000001,
+            "id" : 1,
+            "is_enable" : true,
+            "is_used_as_line_lidar" : true,
+            "max_distance" : 28,
+            "type" : "rplidar"
+         }
+      ],
+      "lights" : {
+         "enable" : true,
+         "light_overrides" : {
+            "charge_full" : {
+               "brightMs" : 0,
+               "brightnessEndColor" : {
+                  "blue" : 0,
+                  "green" : 0,
+                  "red" : 0
+               },
+               "color" : {
+                  "blue" : 255,
+                  "green" : 0,
+                  "red" : 0
+               },
+               "mode" : "AlwaysBright",
+               "offMs" : 0
+            },
+            "charging" : {
+               "brightMs" : 500,
+               "brightnessEndColor" : {
+                  "blue" : 0,
+                  "green" : 0,
+                  "red" : 0
+               },
+               "color" : {
+                  "blue" : 255,
+                  "green" : 0,
+                  "red" : 0
+               },
+               "mode" : "AlwaysBright",
+               "offMs" : 500
+            }
+         },
+         "lights_parameter" : [
+            {
+               "channel" : 0,
+               "left_numbers" : 7,
+               "sum_numbers" : 14
+            }
+         ],
+         "service_enable" : true,
+         "service_sleep_milliseconds" : 300
+      },
+      "line_laser" : {
+         "cliff_wall_center_distance_threshold" : 0.10000000000000001,
+         "enable" : true,
+         "enable_landmark_method" : true,
+         "enable_line_lidar_for_detect_cliff" : true,
+     "extrinsics": [
+         0.9560766955, 0, 0.2931166191, 0.2300000000,
+         0,            1, 0,            0,
+        -0.2931166191, 0, 0.9560766955, 0.1987300000,
+         0,            0, 0,            1
+    ],
+         "gully_minimum_depth" : 0.080000000000000002,
+         "low_obstacle_minimum_height" : 0.025000000000000001,
+         "pos_height" : 0.19872999999999999,
+         "project_gully_minimun_depth_line_width" : 0.20000000000000001,
+         "type" : "RPLIDAR"
+      },
+      "log" : {
+         "global" : {
+            "excludeLogSources" : [
+               "rp.slamware.motionplan.algorithm.local_planner",
+               "rp.slamware.motionplan.algorithm.loccal_planner"
+            ]
+         }
+      },
+      "mapping" : {
+         "amcl" : {
+            "enable_display_fused_scan_debug" : false,
+            "enable_use_cur_icp_res_in_multiframe_joint_localzation" : true,
+            "enable_using_hiddenmap_for_localization" : false,
+            "enable_using_multi_frame_joint_localzation" : true,
+            "lidar_observation_filter" : {
+               "filter_cache_size" : 5
+            }
+         },
+         "enable_build_hiddenmap" : false,
+         "initial_map_area" : {
+            "height" : 150,
+            "width" : 150,
+            "x" : -75,
+            "y" : -75
+         },
+         "local_mapsize" : 180,
+         "map_resolution" : 0.014999999999999999,
+         "pose_fusion_service_parameters" : {
+            "enabled" : false
+         }
+      },
+      "motion_plan" : {
+         "actions" : {
+            "enable_restrict_move_by_motion" : false,
+            "follow_mouse" : {
+               "enable_cancle_action_when_cliff_detected" : true
+            }
+         },
+         "angular_acceleration" : 2.5,
+         "angular_deceleration" : 2.5,
+         "brake_deceleration" : 2.5,
+         "linear_acceleration" : 0.29999999999999999,
+         "linear_deceleration" : 0.90000000000000002,
+         "monitors" : {
+            "sensor_monitor" : {
+               "enabled" : true
+            },
+            "stall_monitor" : {
+               "check_slip_yaw_diff" : -1
+            }
+         },
+         "motion" : {
+            "omega_slow_stop_threshold" : 0.17999999999999999
+         },
+         "precise_move" : {
+            "precise_target_reach_arrival_xy_accuracy" : 0.02,
+            "precise_target_reach_distance_accuracy" : 0.040000000000000001,
+            "precise_target_stop_check_xy_accuracy" : 0.029999999999999999
+         },
+         "precise_yaw" : {
+            "move_to_adjust_yaw_accuracy" : 0.025000000000000001,
+            "move_to_adjust_yaw_angle_speed" : 0.12,
+            "move_to_adjust_yaw_angle_threshold" : 0.34999999999999998,
+            "move_to_adjust_yaw_delay_time_in_ms" : 1500,
+            "move_to_adjust_yaw_min_angle_threshold" : 0.080000000000000002,
+            "move_to_adjust_yaw_speed" : 0.59999999999999998,
+            "move_to_adjust_yaw_total_check_times" : 5
+         },
+         "side_margin" : 0.05000000074505806
+      },
+      "services" : {
+         "graph_localization" : {
+            "amcl_healthy_quality_threshold" : 60,
+            "divergence_angle_threshold_deg" : 5,
+            "divergence_distance_threshold" : 0.20000000000000001,
+            "divergence_sustain_frames" : 5,
+            "enable_extended_map_export" : false,
+            "enabled" : true,
+            "initial_align_max_angular_offset_deg" : 20,
+            "initial_align_max_linear_offset_m" : 0.5,
+            "initial_align_min_response" : 0.29999999999999999,
+            "max_prediction_angle_without_match_deg" : 90,
+            "max_prediction_distance_without_match" : 3,
+            "max_resets_per_minute" : 4,
+            "scan_match_run_queue_weight" : 0.5,
+            "warm_up_frames" : 10
+         },
+         "lidar_calibration" : {
+            "enabled" : true,
+            "keyframe_min_distance" : 1
+         }
+      }
+   }
+}

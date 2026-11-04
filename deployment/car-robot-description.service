@@ -1,0 +1,25 @@
+[Unit]
+Description=Tulay robot description and wheel TF publisher
+After=network-online.target
+Wants=network-online.target
+Wants=car-base-ros2.service
+After=car-base-ros2.service
+
+[Service]
+Type=simple
+User=norco
+Group=norco
+WorkingDirectory=/home/norco/car_controller
+Environment=CAR_ROS_SETUP=/opt/ros/humble/setup.bash
+Environment=ROS_DOMAIN_ID=0
+Environment=ROS_LOCALHOST_ONLY=0
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/bin/bash /home/norco/car_controller/scripts/start_robot_description.sh
+Restart=on-failure
+RestartSec=3
+KillSignal=SIGINT
+TimeoutStopSec=10
+UMask=0022
+
+[Install]
+WantedBy=multi-user.target

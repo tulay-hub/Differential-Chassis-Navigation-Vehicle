@@ -1,0 +1,52 @@
+{
+  "status": "reviewed_candidate_awaiting_deployment_confirmation",
+  "python_tests_passed": 237,
+  "frontend_checks_passed": 76,
+  "isolated_ros_action_test": {
+    "finite_task_map_order": true,
+    "continuous_task_cancel": true,
+    "goal_count": 8,
+    "requires_operator_confirmation": true,
+    "heartbeat_and_cancel": true,
+    "new_confirmation_after_goal": true,
+    "isolated_domain": "205",
+    "input_lifecycle_and_base_simulated": true,
+    "real_hardware_used": false,
+    "motion_commands_sent": false,
+    "stage": "/home/norco/car_controller/logs/h7_ui_task_e2e_test_20261029T102354"
+  },
+  "remote_readonly_precheck_passed": true,
+  "raw_encoder_only_verified": true,
+  "cartographer_has_no_imu_subscription": true,
+  "bundle_rejection_checks": [
+    "incorrect_bundle_hash",
+    "unexpected_archive_member"
+  ],
+  "browser": {
+    "desktop_width": 1440,
+    "desktop_height": 1000,
+    "map_top_px": 457.5,
+    "manual_controls_top_px": 456.5,
+    "alignment_difference_px": 1,
+    "motion_parameters_display": "block",
+    "task_editors": 1,
+    "horizontal_overflow": false,
+    "desktop_screenshot": "ui_drive_desktop_preview.jpg",
+    "narrow_screenshot": "ui_drive_preview.jpg"
+  },
+  "package": {
+    "project_files": 13,
+    "external_files": 1,
+    "bundle_sha256": "e645a6c73e4e36b41019b89abadbb171292587acb46f8e30060ef336b899d592",
+    "bundle_size_bytes": 93265,
+    "deployment_script_sha256": "ed0f63bae3cd60c8191b30a96853c89191715f9b56e668ac311f10aea85e6ac8",
+    "baseline_matches_current_remote": true,
+    "html_ids_unique": true,
+    "openapi_matches_runtime": true,
+    "python_310_syntax_valid": true,
+    "load_bundle_validation_passed": true,
+    "deployed": false
+  },
+  "motion_commands_sent": false,
+  "deployed": false
+}

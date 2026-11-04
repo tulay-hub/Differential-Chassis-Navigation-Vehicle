@@ -1,0 +1,1 @@
+{"fresh": true, "samples": {"/wheel/odom": {"x": -0.5033636722961529, "y": 0.16251240157338515, "stamp_age_s": 0.0501401424407959}, "/odom": {"x": -0.5033636722961529, "y": 0.16251240157338515, "stamp_age_s": 0.05341386795043945}}, "counts": {"/wheel/odom": 40, "/odom": 38}, "motion_commands_sent": false}

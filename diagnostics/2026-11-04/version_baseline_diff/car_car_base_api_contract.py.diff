@@ -1,0 +1,13 @@
+--- local/car_base/api_contract.py
++++ car/car_base/api_contract.py
+@@ -114,10 +114,8 @@
+     for path in ['/api/v1/maps/{map_id}','/api/v1/maps/{map_id}/image']:
+         paths[path]['get']['parameters'].append({'name':'revision','in':'query','schema':{'type':'integer','minimum':1},'description':'省略时读取最新版本'})
+     paths['/api/v1/status']['get']['parameters']=[{'name':'since','in':'query','schema':{'type':'integer','minimum':0,'default':0},'description':'最后收到的轨迹序号'}]
+-    paths['/api/v1/status']['get']['parameters'].append({'name':'trail_limit','in':'query','schema':{'type':'integer','minimum':1,'maximum':256},'description':'可选的轨迹批次上限；网页用128。sequence只确认本批已发送点，trail_more为true时继续获取，不丢弃历史点。省略保持原有完整返回。'})
+     events=paths['/api/v1/events']['get'];events['responses']['200']['content']={'text/event-stream':{'schema':{'type':'string'}}}
+     events['responses']['429']=error
+-    events['parameters']=[dict(p) for p in paths['/api/v1/status']['get']['parameters']]
+     events['description']='event: status；data 为 status 接口数据及 sent_at_ms。每会话最多1条流、全服务最多4条。断流只重连读状态，运动不得自动恢复。'
+     schemas={'Error':{'type':'object','properties':{'error':{'type':'string'}}},
+       'Login':{'type':'object','required':['username','password'],'properties':{'username':{'type':'string'},'password':{'type':'string','format':'password'}}},

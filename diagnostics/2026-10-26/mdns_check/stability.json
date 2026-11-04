@@ -1,0 +1,74 @@
+[
+  {
+    "sample": 1,
+    "time": "2026-10-26T10:54:28+08:00",
+    "addresses": [
+      "192.168.30.66"
+    ],
+    "http_error": "<urlopen error timed out>",
+    "elapsed_ms": 2002.5
+  },
+  {
+    "sample": 2,
+    "time": "2026-10-26T10:54:32+08:00",
+    "addresses": [
+      "10.10.24.203"
+    ],
+    "http_error": "<urlopen error timed out>",
+    "elapsed_ms": 2001.5
+  },
+  {
+    "sample": 3,
+    "time": "2026-10-26T10:54:36+08:00",
+    "addresses": [
+      "10.10.24.203"
+    ],
+    "http": 200,
+    "elapsed_ms": 412.4
+  },
+  {
+    "sample": 4,
+    "time": "2026-10-26T10:54:39+08:00",
+    "addresses": [
+      "10.10.24.203"
+    ],
+    "http": 200,
+    "elapsed_ms": 273.5
+  },
+  {
+    "sample": 5,
+    "time": "2026-10-26T10:54:41+08:00",
+    "addresses": [
+      "10.10.24.203"
+    ],
+    "http": 200,
+    "elapsed_ms": 111.3
+  },
+  {
+    "sample": 6,
+    "time": "2026-10-26T10:54:43+08:00",
+    "addresses": [
+      "10.10.24.203"
+    ],
+    "http": 200,
+    "elapsed_ms": 74.9
+  },
+  {
+    "sample": 7,
+    "time": "2026-10-26T10:54:45+08:00",
+    "addresses": [
+      "10.10.24.203"
+    ],
+    "http": 200,
+    "elapsed_ms": 115.3
+  },
+  {
+    "sample": 8,
+    "time": "2026-10-26T10:54:47+08:00",
+    "addresses": [
+      "10.10.24.203"
+    ],
+    "http": 200,
+    "elapsed_ms": 315.8
+  }
+]

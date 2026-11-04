@@ -1,0 +1,91 @@
+{
+  "status": "deployed",
+  "files": [
+    "web/index.html",
+    "web/style.css",
+    "web/console.js",
+    "web/app.js"
+  ],
+  "frontend_tests": {
+    "input": 23,
+    "odom": 8,
+    "network": 7,
+    "telemetry": 7
+  },
+  "html_unique_ids": 141,
+  "external_runtime_assets": false,
+  "browser_errors": 0,
+  "themes": [
+    "dark",
+    "light"
+  ],
+  "mobile_viewport_tested": {
+    "width": 390,
+    "height": 844,
+    "horizontal_overflow": false
+  },
+  "theme_survives_reload": true,
+  "screenshots_use_simulated_data": true,
+  "candidate": "/home/norco/car_controller/logs/ui_candidate_20261026T141208",
+  "remote_static_http": {
+    "/": 200,
+    "/style.css": 200,
+    "/console.js": 200,
+    "/app.js": 200
+  },
+  "desktop_viewport_tested": {
+    "width": 1280,
+    "height": 720,
+    "map_center_y": 667.9,
+    "vehicle_marker_in_first_screen": true,
+    "horizontal_overflow": false
+  },
+  "parameters_expand_verified": true,
+  "default_theme": "light",
+  "theme_preference_verified": {
+    "initial": "light",
+    "dark_after_reload": "dark",
+    "light_after_reload": "light"
+  },
+  "deployment_receipt": "deployment.json",
+  "backup": "/home/norco/car_controller/logs/source_backups/ui_brand_20261026T142207",
+  "services_restarted": false,
+  "operator_pc_http": {
+    "norco.local": {
+      "/": {
+        "http": 200,
+        "sha256_match": true
+      },
+      "style.css": {
+        "http": 200,
+        "sha256_match": true
+      },
+      "console.js": {
+        "http": 200,
+        "sha256_match": true
+      },
+      "app.js": {
+        "http": 200,
+        "sha256_match": true
+      }
+    },
+    "10.10.24.203": {
+      "/": {
+        "http": 200,
+        "sha256_match": true
+      },
+      "style.css": {
+        "http": 200,
+        "sha256_match": true
+      },
+      "console.js": {
+        "http": 200,
+        "sha256_match": true
+      },
+      "app.js": {
+        "http": 200,
+        "sha256_match": true
+      }
+    }
+  }
+}

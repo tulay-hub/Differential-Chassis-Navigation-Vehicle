@@ -1,0 +1,29 @@
+{
+  "process_id": 2348,
+  "state": "DISABLED",
+  "reason": "停止请求",
+  "enabled": false,
+  "owner": null,
+  "physical_target_rpm": [
+    0.0,
+    -0.0
+  ],
+  "feedback_age_s": 0.042545723999865004,
+  "services": {
+    "car-web-controller.service": {
+      "MainPID": "130496",
+      "NRestarts": "0",
+      "ActiveState": "active"
+    },
+    "car-base-ros2.service": {
+      "MainPID": "996",
+      "NRestarts": "0",
+      "ActiveState": "active"
+    },
+    "car-robot-description.service": {
+      "MainPID": "1004",
+      "NRestarts": "0",
+      "ActiveState": "active"
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "gateway_mode": "NAVIGATION_READY",
+  "inputs_ready": true,
+  "active_job": null,
+  "base": {
+    "state": "DISABLED",
+    "owner": null,
+    "feedback_age_s": 0.04750006700123777
+  },
+  "web_service": "MainPID=478081\nNRestarts=0\nActiveState=active\n",
+  "company_ipv4": "p2p0             UP             10.10.24.172/24 \n"
+}

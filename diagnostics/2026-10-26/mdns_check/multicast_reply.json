@@ -1,0 +1,22 @@
+[
+  {
+    "responder": "192.168.30.66",
+    "a_records": [
+      {
+        "name": "norco.local",
+        "address": "192.168.30.66",
+        "ttl": 10
+      }
+    ]
+  },
+  {
+    "responder": "10.10.24.203",
+    "a_records": [
+      {
+        "name": "norco.local",
+        "address": "10.10.24.203",
+        "ttl": 10
+      }
+    ]
+  }
+]

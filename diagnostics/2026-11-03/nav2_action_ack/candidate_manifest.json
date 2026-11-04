@@ -1,0 +1,41 @@
+{
+  "status": "candidate_not_deployed",
+  "old_ack_timeout_ms": 20,
+  "new_ack_timeout_ms": 1000,
+  "actual_files": 1,
+  "files": {
+    "/home/norco/algorithm_ws/src/bringup/h7_platform_bringup/config/navigation/navigation.yaml": {
+      "sha256": "032faf21368ded259ef6bc7eb387c721f1ab9cf73753b00447f9aaf850e6d769",
+      "realpath": "/home/norco/algorithm_ws/src/bringup/h7_platform_bringup/config/navigation/navigation.yaml"
+    },
+    "/home/norco/algorithm_ws/install/h7_platform_bringup/share/h7_platform_bringup/config/navigation/navigation.yaml": {
+      "sha256": "032faf21368ded259ef6bc7eb387c721f1ab9cf73753b00447f9aaf850e6d769",
+      "realpath": "/home/norco/algorithm_ws/src/bringup/h7_platform_bringup/config/navigation/navigation.yaml"
+    }
+  },
+  "candidate_sha256": "25e1385762b916b09e59d012bbc10b583fe9aca52d927d1f17b46d62e89e50ce",
+  "runtime_query_exit": 0,
+  "yaml_validation": "passed_only_ack_timeout_changed",
+  "live_parameters": {
+    "bt_navigator": {
+      "default_server_timeout": 20,
+      "bt_loop_duration": 20,
+      "wait_for_service_timeout": 1000
+    },
+    "lifecycle_manager_navigation": {
+      "node_names": [
+        "controller_server",
+        "planner_server",
+        "bt_navigator",
+        "velocity_smoother"
+      ]
+    },
+    "manager_commands": {
+      "STARTUP": 0,
+      "RESET": 3,
+      "PAUSE": 1,
+      "RESUME": 2
+    }
+  },
+  "localization_outside_navigation_manager": true
+}

@@ -1,0 +1,184 @@
+{
+  "status": "deployed_verified_no_motion_test",
+  "backup": "/home/norco/car_controller/logs/source_backups/turn_release_20261102T160259",
+  "base_before": {
+    "process_id": 89490,
+    "state": "DISABLED",
+    "reason": "停止请求",
+    "enabled": false,
+    "allow_motion": true,
+    "owner": null,
+    "manual_resume_allowed": true,
+    "configured_limits": {
+      "wheel_rpm": 40.0,
+      "linear_mps": 0.3,
+      "angular_radps": 0.8,
+      "wheel_accel_rpmps": 20.0,
+      "wheel_decel_rpmps": 30.0,
+      "encoder_plausible_rpm": 400.0,
+      "distance_m": 1.0,
+      "angle_rad": 3.141592653589793
+    },
+    "motion_profile": null,
+    "hardware_max_wheel_rpm": 1000,
+    "feedback_age_s": 0.0154439479993016,
+    "feedback_stamp_ns": 1793606578887420367,
+    "physical_target_rpm": [
+      0.0,
+      -0.0
+    ],
+    "physical_feedback_rpm": [
+      0.0,
+      -0.0
+    ],
+    "command_remaining_s": 0,
+    "channel_target_rpm": [
+      0.0,
+      0.0
+    ],
+    "feedback": {
+      "firmware_raw": 26057,
+      "bus_voltage_V": 52.76,
+      "status_hex": "0x0000",
+      "hall_left": 1,
+      "hall_right": 2,
+      "temperature_left_C": 23,
+      "temperature_right_C": 23,
+      "fault_left_hex": "0x0000",
+      "fault_right_hex": "0x0000",
+      "encoder_left_counts": 619807,
+      "encoder_right_counts": -91607,
+      "speed_left_rpm": 0.0,
+      "speed_right_rpm": 0.0,
+      "current_left_A": 0.0,
+      "current_right_A": 0.0,
+      "host_connection_raw": 0,
+      "driver_temperature_C": 26.1
+    },
+    "odometry": {
+      "x_m": 3.2502846348820067,
+      "y_m": -1.5960964205109618,
+      "yaw_rad": -0.87637842254628,
+      "distance_total_m": 118.05072719576582,
+      "unwrapped_yaw_rad": -38.5754902656238,
+      "linear_mps": 0.0,
+      "angular_radps": 0.0,
+      "wheel_positions_rad": [
+        237.69300754925862,
+        35.13084450895998
+      ]
+    },
+    "goal": null,
+    "goal_result": null,
+    "stop_errors": []
+  },
+  "base_after": {
+    "process_id": 160515,
+    "state": "DISABLED",
+    "reason": "等待指令",
+    "enabled": false,
+    "allow_motion": true,
+    "owner": null,
+    "manual_resume_allowed": false,
+    "configured_limits": {
+      "wheel_rpm": 40.0,
+      "linear_mps": 0.3,
+      "angular_radps": 0.8,
+      "wheel_accel_rpmps": 20.0,
+      "wheel_decel_rpmps": 30.0,
+      "encoder_plausible_rpm": 400.0,
+      "distance_m": 1.0,
+      "angle_rad": 3.141592653589793
+    },
+    "motion_profile": null,
+    "hardware_max_wheel_rpm": 1000,
+    "feedback_age_s": 0.00923364499976742,
+    "feedback_stamp_ns": 1793606580134997503,
+    "physical_target_rpm": [
+      0.0,
+      0.0
+    ],
+    "physical_feedback_rpm": [
+      0.0,
+      -0.0
+    ],
+    "command_remaining_s": 0,
+    "channel_target_rpm": [
+      0.0,
+      -0.0
+    ],
+    "feedback": {
+      "firmware_raw": 26057,
+      "bus_voltage_V": 52.76,
+      "status_hex": "0x0000",
+      "hall_left": 1,
+      "hall_right": 2,
+      "temperature_left_C": 23,
+      "temperature_right_C": 23,
+      "fault_left_hex": "0x0000",
+      "fault_right_hex": "0x0000",
+      "encoder_left_counts": 619807,
+      "encoder_right_counts": -91607,
+      "speed_left_rpm": 0.0,
+      "speed_right_rpm": 0.0,
+      "current_left_A": 0.0,
+      "current_right_A": 0.0,
+      "host_connection_raw": 0,
+      "driver_temperature_C": 26.1
+    },
+    "odometry": {
+      "x_m": 3.2502846348820067,
+      "y_m": -1.5960964205109618,
+      "yaw_rad": -0.87637842254628,
+      "distance_total_m": 118.05072719576582,
+      "unwrapped_yaw_rad": -38.5754902656238,
+      "linear_mps": 0.0,
+      "angular_radps": 0.0,
+      "wheel_positions_rad": [
+        237.69300754925862,
+        35.13084450895998
+      ]
+    },
+    "goal": null,
+    "goal_result": null,
+    "stop_errors": []
+  },
+  "services": {
+    "car-base-controller.service": {
+      "MainPID": "160515",
+      "ActiveState": "active",
+      "UnitFileState": "transient"
+    },
+    "car-web-controller.service": {
+      "MainPID": "160525",
+      "ActiveState": "active",
+      "UnitFileState": "enabled"
+    }
+  },
+  "protected_services_unchanged": true,
+  "network_unchanged": true,
+  "map_exports_unchanged": true,
+  "http": [
+    {
+      "origin": "http://192.168.66.1:8080",
+      "root_http": 200,
+      "app_js_matches": true,
+      "unauthenticated_status": 401
+    },
+    {
+      "origin": "http://192.168.30.66:8080",
+      "root_http": 200,
+      "app_js_matches": true,
+      "unauthenticated_status": 401
+    },
+    {
+      "origin": "http://10.10.24.172:8080",
+      "root_http": 200,
+      "app_js_matches": true,
+      "unauthenticated_status": 401
+    }
+  ],
+  "motion_commands_sent": false,
+  "base_internal_odometry_preserved": true,
+  "robot_company_wifi_preserved": true
+}

@@ -1,0 +1,33 @@
+2026-10-22T10:33:53+08:00
+PING 192.168.1.116 (192.168.1.116) from 192.168.1.50 eth2: 56(84) bytes of data.
+64 bytes from 192.168.1.116: icmp_seq=1 ttl=255 time=0.262 ms
+64 bytes from 192.168.1.116: icmp_seq=2 ttl=255 time=1.11 ms
+64 bytes from 192.168.1.116: icmp_seq=3 ttl=255 time=0.489 ms
+64 bytes from 192.168.1.116: icmp_seq=4 ttl=255 time=1.34 ms
+64 bytes from 192.168.1.116: icmp_seq=5 ttl=255 time=0.645 ms
+
+--- 192.168.1.116 ping statistics ---
+5 packets transmitted, 5 received, 0% packet loss, time 816ms
+rtt min/avg/max/mdev = 0.262/0.768/1.336/0.397 ms
+PING 192.168.1.197 (192.168.1.197) from 192.168.1.50 eth2: 56(84) bytes of data.
+64 bytes from 192.168.1.197: icmp_seq=1 ttl=255 time=0.368 ms
+64 bytes from 192.168.1.197: icmp_seq=2 ttl=255 time=1.72 ms
+64 bytes from 192.168.1.197: icmp_seq=3 ttl=255 time=0.556 ms
+64 bytes from 192.168.1.197: icmp_seq=4 ttl=255 time=1.09 ms
+64 bytes from 192.168.1.197: icmp_seq=5 ttl=255 time=0.514 ms
+
+--- 192.168.1.197 ping statistics ---
+5 packets transmitted, 5 received, 0% packet loss, time 814ms
+rtt min/avg/max/mdev = 0.368/0.850/1.721/0.499 ms
+6: eth2: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc pfifo_fast state UP mode DEFAULT group default qlen 1000
+    link/ether 10:0c:29:01:b1:35 brd ff:ff:ff:ff:ff:ff
+    RX:   bytes  packets errors dropped  missed   mcast           
+    14614616700 11190518      0       0       0       7 
+    TX:   bytes  packets errors dropped carrier collsns           
+        2871620     5215      0       0       0       0 
+    altname enP4p65s0
+   1045    2465  0.2  0.7 /usr/bin/python3 -B /home/norco/car_controller/scripts/lidar_frame_bridge.py
+  62862      33  0.0  0.0 timeout --signal=INT --kill-after=5s 90s ros2 run livox_ros_driver2 livox_ros_driver2_node --ros-args -r __node:=livox_lidar_publisher -p xfer_format:=0 -p multi_topic:=1 -p data_src:=0 -p publish_freq:=10.0 -p output_data_type:=0 -p frame_id:=livox_frame -p user_config_path:=/home/norco/ros2_ws/src/livox_ros_driver2/config/MID360s_config.json
+  62882      33  0.7  0.2 /usr/bin/python3 /opt/ros/humble/bin/ros2 run livox_ros_driver2 livox_ros_driver2_node --ros-args -r __node:=livox_lidar_publisher -p xfer_format:=0 -p multi_topic:=1 -p data_src:=0 -p publish_freq:=10.0 -p output_data_type:=0 -p frame_id:=livox_frame -p user_config_path:=/home/norco/ros2_ws/src/livox_ros_driver2/config/MID360s_config.json
+  62885      32 51.9  0.5 /home/norco/ros2_ws/install/livox_ros_driver2/lib/livox_ros_driver2/livox_ros_driver2_node --ros-args -r __node:=livox_lidar_publisher -p xfer_format:=0 -p multi_topic:=1 -p data_src:=0 -p publish_freq:=10.0 -p output_data_type:=0 -p frame_id:=livox_frame -p user_config_path:=/home/norco/ros2_ws/src/livox_ros_driver2/config/MID360s_config.json
+ 10:33:54 up 41 min,  2 users,  load average: 0.69, 0.36, 0.29

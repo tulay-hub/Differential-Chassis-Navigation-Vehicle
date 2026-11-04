@@ -1,0 +1,118 @@
+{
+  "authenticated_api_verified": true,
+  "base_url": "http://10.10.24.178:8080",
+  "catalog_count": 0,
+  "mapping": {
+    "running": false,
+    "data_ready": false,
+    "reasons": [
+      "编码器/IMU 融合未就绪",
+      "融合里程计未就绪",
+      "odom → 底盘 TF不可用",
+      "map → odom 定位不可用",
+      "真实栅格地图未就绪",
+      "扫描未更新或无法变换到地图坐标",
+      "轮径/轮距落地标定未就绪",
+      "本版仅开放真实地图只读查看；导航执行尚未接入"
+    ],
+    "managed_start": false
+  },
+  "pointcloud": {
+    "available": false,
+    "frame_id": "base_footprint",
+    "decimated": true,
+    "reason": "尚无有效的新鲜点云"
+  },
+  "documented_paths_verified": [
+    "/api/v1/maps",
+    "/api/v1/maps/{map_id}/edits",
+    "/api/v1/navigation/pointcloud",
+    "/api/v1/waypoints",
+    "/api/v1/tasks"
+  ],
+  "status_samples": [
+    {
+      "bridge_age_s": 0.043303507000018726,
+      "data_ready": false,
+      "map_received": false,
+      "pose_received": false
+    },
+    {
+      "bridge_age_s": 0.08735656700002892,
+      "data_ready": false,
+      "map_received": false,
+      "pose_received": false
+    },
+    {
+      "bridge_age_s": 0.009978399000033278,
+      "data_ready": false,
+      "map_received": false,
+      "pose_received": false
+    },
+    {
+      "bridge_age_s": 0.08284144799995374,
+      "data_ready": false,
+      "map_received": false,
+      "pose_received": false
+    },
+    {
+      "bridge_age_s": 0.14272234099996695,
+      "data_ready": false,
+      "map_received": false,
+      "pose_received": false
+    },
+    {
+      "bridge_age_s": 0.11010216599993328,
+      "data_ready": false,
+      "map_received": false,
+      "pose_received": false
+    },
+    {
+      "bridge_age_s": 0.18304861699994035,
+      "data_ready": false,
+      "map_received": false,
+      "pose_received": false
+    },
+    {
+      "bridge_age_s": 0.19461420300001464,
+      "data_ready": false,
+      "map_received": false,
+      "pose_received": false
+    },
+    {
+      "bridge_age_s": 0.08862554200004524,
+      "data_ready": false,
+      "map_received": false,
+      "pose_received": false
+    },
+    {
+      "bridge_age_s": 0.15081575299996075,
+      "data_ready": false,
+      "map_received": false,
+      "pose_received": false
+    },
+    {
+      "bridge_age_s": 0.18868746500004363,
+      "data_ready": false,
+      "map_received": false,
+      "pose_received": false
+    },
+    {
+      "bridge_age_s": 0.08310042599998724,
+      "data_ready": false,
+      "map_received": false,
+      "pose_received": false
+    }
+  ],
+  "base": {
+    "state": "DISABLED",
+    "owner": null,
+    "physical_target_rpm": [
+      0.0,
+      -0.0
+    ],
+    "process_id": 4069
+  },
+  "map_writes_sent": false,
+  "motion_commands_sent": false
+}

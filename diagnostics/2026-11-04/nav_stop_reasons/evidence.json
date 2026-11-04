@@ -1,0 +1,265 @@
+{
+  "inputs_unready": {
+    "job": {
+      "job_id": "job-ad55463e722d4b4492eecdbdb88de388",
+      "started_at": 1793758065.5328343,
+      "finished_at": 1793758100.1734664,
+      "point_index": 2,
+      "state": "CANCELED",
+      "reason": "定位、传感器或导航状态失效：ROS 数据连接、地图或定位节点、导航节点或动作服务",
+      "bridge_source_id": "66ea534965b9",
+      "feedback": {
+        "distance_remaining_m": 1.2533040046691895,
+        "number_of_recoveries": 0,
+        "navigation_time_s": 34.360705685,
+        "estimated_time_remaining_s": 8.443575044
+      },
+      "stop_context": {
+        "code": "NAVIGATION_INPUT_UNREADY",
+        "wall_time": 1793758100.0823781,
+        "readiness": {
+          "inputs_ready": false,
+          "map_loaded": false,
+          "navigation_nodes_active": false
+        },
+        "available": false,
+        "data_ready": false,
+        "bridge_age_s": null,
+        "checks": [
+          {
+            "id": "bridge",
+            "label": "ROS 数据连接",
+            "ok": false,
+            "age_s": null
+          }
+        ],
+        "input_timing": {},
+        "snapshot_timing": null,
+        "inputs": {},
+        "pose": null,
+        "lifecycle": {},
+        "actions": {},
+        "lidar_diagnostics": null,
+        "base": {
+          "state": "RUNNING",
+          "reason": "速度控制",
+          "owner": "66ea534965b9",
+          "feedback_age_s": 0.03043978599998809,
+          "allow_motion": true,
+          "communication_error": null
+        },
+        "bridge": {
+          "source_id": "66ea534965b9",
+          "age_s": 0.0033610719999614957
+        }
+      }
+    },
+    "events": [
+      {
+        "event_id": 716,
+        "at_s": 1793758065.4790246,
+        "state": "PENDING"
+      },
+      {
+        "event_id": 717,
+        "at_s": 1793758065.5328484,
+        "state": "GOAL_PENDING",
+        "point_count": 4,
+        "task_name": "导航任务"
+      },
+      {
+        "event_id": 718,
+        "at_s": 1793758065.5390577,
+        "state": "GOAL_PENDING",
+        "reason": "提交导航目标",
+        "point_index": 1,
+        "point_count": 4,
+        "lap": 1,
+        "completed_points": 0,
+        "target_name": "任务点 1",
+        "wait_remaining_s": 0,
+        "task_name": "导航任务"
+      },
+      {
+        "event_id": 719,
+        "at_s": 1793758065.5926776,
+        "state": "EXECUTING",
+        "reason": "导航执行中",
+        "point_index": 1,
+        "point_count": 4,
+        "lap": 1,
+        "completed_points": 0,
+        "target_name": "任务点 1",
+        "wait_remaining_s": 0,
+        "task_name": "导航任务"
+      },
+      {
+        "event_id": 720,
+        "at_s": 1793758065.6950495,
+        "state": "ARRIVED",
+        "reason": "目标已到达",
+        "point_index": 1,
+        "point_count": 4,
+        "lap": 1,
+        "completed_points": 1,
+        "target_name": "任务点 1",
+        "wait_remaining_s": 0,
+        "task_name": "导航任务"
+      },
+      {
+        "event_id": 721,
+        "at_s": 1793758065.7025273,
+        "state": "GOAL_PENDING",
+        "reason": "提交导航目标",
+        "point_index": 2,
+        "point_count": 4,
+        "lap": 1,
+        "completed_points": 1,
+        "target_name": "任务点 2",
+        "wait_remaining_s": 0,
+        "task_name": "导航任务"
+      },
+      {
+        "event_id": 722,
+        "at_s": 1793758065.7609243,
+        "state": "EXECUTING",
+        "reason": "导航执行中",
+        "point_index": 2,
+        "point_count": 4,
+        "lap": 1,
+        "completed_points": 1,
+        "target_name": "任务点 2",
+        "wait_remaining_s": 0,
+        "task_name": "导航任务"
+      },
+      {
+        "event_id": 723,
+        "at_s": 1793758100.1735,
+        "state": "CANCELED",
+        "reason": "定位、传感器或导航状态失效：ROS 数据连接、地图或定位节点、导航节点或动作服务",
+        "point_index": 2,
+        "point_count": 4,
+        "lap": 1,
+        "completed_points": 1,
+        "target_name": "任务点 2",
+        "wait_remaining_s": 0,
+        "task_name": "导航任务"
+      }
+    ]
+  },
+  "owner_interrupted": {
+    "job": {
+      "job_id": "job-564b2216bf93439583854edccf099d9b",
+      "started_at": 1793758050.5626955,
+      "finished_at": 1793758057.2479818,
+      "point_index": 2,
+      "state": "CANCELED",
+      "reason": "底盘控制权已中断",
+      "bridge_source_id": "66ea534965b9",
+      "feedback": {
+        "distance_remaining_m": 3.5211615562438965,
+        "number_of_recoveries": 0,
+        "navigation_time_s": 0.10045992000000001,
+        "estimated_time_remaining_s": 92.23919442
+      },
+      "stop_context": {}
+    },
+    "events": [
+      {
+        "event_id": 708,
+        "at_s": 1793758050.5509727,
+        "state": "PENDING"
+      },
+      {
+        "event_id": 709,
+        "at_s": 1793758050.562701,
+        "state": "GOAL_PENDING",
+        "point_count": 4,
+        "task_name": "导航任务"
+      },
+      {
+        "event_id": 710,
+        "at_s": 1793758050.5662155,
+        "state": "GOAL_PENDING",
+        "reason": "提交导航目标",
+        "point_index": 1,
+        "point_count": 4,
+        "lap": 1,
+        "completed_points": 0,
+        "target_name": "任务点 1",
+        "wait_remaining_s": 0,
+        "task_name": "导航任务"
+      },
+      {
+        "event_id": 711,
+        "at_s": 1793758050.601482,
+        "state": "EXECUTING",
+        "reason": "导航执行中",
+        "point_index": 1,
+        "point_count": 4,
+        "lap": 1,
+        "completed_points": 0,
+        "target_name": "任务点 1",
+        "wait_remaining_s": 0,
+        "task_name": "导航任务"
+      },
+      {
+        "event_id": 712,
+        "at_s": 1793758057.018228,
+        "state": "ARRIVED",
+        "reason": "目标已到达",
+        "point_index": 1,
+        "point_count": 4,
+        "lap": 1,
+        "completed_points": 1,
+        "target_name": "任务点 1",
+        "wait_remaining_s": 0,
+        "task_name": "导航任务"
+      },
+      {
+        "event_id": 713,
+        "at_s": 1793758057.0272112,
+        "state": "GOAL_PENDING",
+        "reason": "提交导航目标",
+        "point_index": 2,
+        "point_count": 4,
+        "lap": 1,
+        "completed_points": 1,
+        "target_name": "任务点 2",
+        "wait_remaining_s": 0,
+        "task_name": "导航任务"
+      },
+      {
+        "event_id": 714,
+        "at_s": 1793758057.1300592,
+        "state": "EXECUTING",
+        "reason": "导航执行中",
+        "point_index": 2,
+        "point_count": 4,
+        "lap": 1,
+        "completed_points": 1,
+        "target_name": "任务点 2",
+        "wait_remaining_s": 0,
+        "task_name": "导航任务"
+      },
+      {
+        "event_id": 715,
+        "at_s": 1793758057.2480075,
+        "state": "CANCELED",
+        "reason": "底盘控制权已中断",
+        "point_index": 2,
+        "point_count": 4,
+        "lap": 1,
+        "completed_points": 1,
+        "target_name": "任务点 2",
+        "wait_remaining_s": 0,
+        "task_name": "导航任务"
+      }
+    ]
+  },
+  "journal": {
+    "car-base-controller.service": "-- No entries --\n",
+    "car-base-ros2.service": "-- No entries --\n",
+    "h7-platform.service": "-- No entries --\n"
+  }
+}

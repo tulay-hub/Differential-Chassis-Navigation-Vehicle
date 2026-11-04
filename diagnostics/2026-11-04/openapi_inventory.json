@@ -1,0 +1,211 @@
+{
+  "info": {
+    "title": "灵心 tulay 底盘 API",
+    "version": "1.0.0",
+    "description": "局域网接口。写请求需要会话 Cookie 与 JSON csrf；手动/里程计点动和地图 Nav2 使用独立互锁。当前未配置实时障碍物保护。"
+  },
+  "paths": {
+    "/api/v1/login": {
+      "post": "登录并取得 Cookie 与 CSRF；不会使能底盘"
+    },
+    "/api/v1/logout": {
+      "post": "注销并释放本会话控制权"
+    },
+    "/api/v1/session": {
+      "get": "恢复会话、能力参数与时钟参考"
+    },
+    "/api/v1/status": {
+      "get": "读取底盘、里程计、增量轨迹与本会话任务"
+    },
+    "/api/v1/health": {
+      "get": "读取结构化健康和数据新鲜度"
+    },
+    "/api/v1/capabilities": {
+      "get": "查询控制能力、导航边界与限制"
+    },
+    "/api/v1/network": {
+      "get": "读取网络与已开放入口"
+    },
+    "/api/v1/openapi.json": {
+      "get": "读取本接口定义"
+    },
+    "/api/v1/events": {
+      "get": "只读状态流；不会延长控制或任务心跳"
+    },
+    "/api/v1/navigation/status": {
+      "get": "读取真实地图、位姿、扫描和导航阻塞原因；只读"
+    },
+    "/api/v1/navigation/pose": {
+      "get": "读取map坐标下的新鲜位姿，过期时返回null"
+    },
+    "/api/v1/maps/current": {
+      "get": "读取真实地图版本、原点、分辨率与尺寸"
+    },
+    "/api/v1/maps/current/image": {
+      "get": "读取指定地图版本的PNG图像"
+    },
+    "/api/v1/navigation/readiness": {
+      "get": "读取网关、地图身份和分项导航就绪状态"
+    },
+    "/api/v1/jobs/{job_id}": {
+      "get": "读取持久化任务状态与结果"
+    },
+    "/api/v1/navigation/goals/{job_id}": {
+      "get": "读取地图导航动作反馈及终态"
+    },
+    "/api/v1/navigation/runs": {
+      "get": "分页读取持久化导航任务记录；只读"
+    },
+    "/api/v1/navigation/runs/{job_id}": {
+      "get": "读取任务计划快照、到点/等待/放行事件及错误停止原因"
+    },
+    "/api/v1/navigation/log": {
+      "get": "读取固定 Nav2 日志尾部，最多64KiB/200行；只读"
+    },
+    "/api/v1/maps": {
+      "get": "地图列表",
+      "post": "保存当前地图副本；不切换机器人定位"
+    },
+    "/api/v1/maps/{map_id}": {
+      "get": "保存地图的元数据"
+    },
+    "/api/v1/maps/importable": {
+      "get": "列出本机地图目录中可导入的 ROS YAML 地图"
+    },
+    "/api/v1/maps/{map_id}/image": {
+      "get": "保存地图图像"
+    },
+    "/api/v1/maps/{map_id}/export": {
+      "get": "导出PNG/YAML及工作区ZIP"
+    },
+    "/api/v1/maps/{map_id}/waypoints": {
+      "get": "地图点位列表"
+    },
+    "/api/v1/maps/{map_id}/tasks": {
+      "get": "地图任务草稿列表"
+    },
+    "/api/v1/mapping/status": {
+      "get": "现有SLAM建图服务状态；不会启动第二个SLAM"
+    },
+    "/api/v1/navigation/pointcloud": {
+      "get": "底盘坐标系降采样XYZ点云"
+    },
+    "/api/v1/maps/archived": {
+      "get": "列出回收站地图，原图像和版本保留"
+    },
+    "/api/v1/mapping/capture": {
+      "post": "固定当前真实地图为待命名快照；不停止建图或发送运动指令"
+    },
+    "/api/v1/mapping/captures/latest": {
+      "get": "读取最近一份尚未命名保存的建图快照"
+    },
+    "/api/v1/mapping/captures/{capture_id}/image": {
+      "get": "读取固定建图快照的PNG图像"
+    },
+    "/api/v1/maps/import": {
+      "post": "导入 ROS 三态地图副本并保留原文件"
+    },
+    "/api/v1/maps/{map_id}/archive": {
+      "post": "将地图移入回收站"
+    },
+    "/api/v1/maps/{map_id}/restore": {
+      "post": "恢复地图，可另设无冲突名称"
+    },
+    "/api/v1/tasks/{task_id}/archive": {
+      "post": "将任务移入回收站"
+    },
+    "/api/v1/tasks/{task_id}/restore": {
+      "post": "恢复任务，可另设无冲突名称"
+    },
+    "/api/v1/inputs/stop": {
+      "post": "停止受管理雷达输入，需先结束算法模式"
+    },
+    "/api/v1/platform/idle": {
+      "post": "结束定位和导航，保留传感器输入"
+    },
+    "/api/v1/inputs/start": {
+      "post": "准备公共传感器输入"
+    },
+    "/api/v1/mapping/start": {
+      "post": "启动受管理建图"
+    },
+    "/api/v1/mapping/stop": {
+      "post": "停止受管理建图"
+    },
+    "/api/v1/localization/start": {
+      "post": "加载登记地图并启动定位"
+    },
+    "/api/v1/localization/initial-pose": {
+      "post": "设置 map 坐标粗定位"
+    },
+    "/api/v1/localization/global": {
+      "post": "请求全局重定位"
+    },
+    "/api/v1/navigation/start": {
+      "post": "启动受管理的 Nav2"
+    },
+    "/api/v1/navigation/preview": {
+      "post": "只规划 map 目标"
+    },
+    "/api/v1/navigation/goals": {
+      "post": "提交 Nav2 地图目标"
+    },
+    "/api/v1/navigation/tasks": {
+      "post": "执行已保存地图任务"
+    },
+    "/api/v1/navigation/tasks/{job_id}/continue": {
+      "post": "仅任务所属网页会话可放行当前人工等待步骤；重复令牌幂等"
+    },
+    "/api/v1/localization/nomotion-update": {
+      "post": "请求 AMCL 静止更新"
+    },
+    "/api/v1/localization/confirm": {
+      "post": "人工核对实车位置并确认"
+    },
+    "/api/v1/navigation/goals/{job_id}/heartbeat": {
+      "post": "刷新任务监督心跳"
+    },
+    "/api/v1/navigation/goals/{job_id}/cancel": {
+      "post": "请求全局停车并撤销导航授权"
+    },
+    "/api/v1/waypoints/{waypoint_id}/archive": {
+      "post": "可恢复地移除点位；引用该点的任务需复核"
+    },
+    "/api/v1/maps/{map_id}/edits": {
+      "post": "保存栅格编辑为新版本；旧版保留"
+    },
+    "/api/v1/maps/{map_id}/rename": {
+      "post": "地图重命名"
+    },
+    "/api/v1/waypoints": {
+      "post": "创建或更新地图点位；不会运动"
+    },
+    "/api/v1/tasks": {
+      "post": "创建或更新任务草稿；不会执行"
+    },
+    "/api/v1/control/acquire": {
+      "post": "申请互斥控制许可"
+    },
+    "/api/v1/control/command": {
+      "post": "发送一次六方向运动指令"
+    },
+    "/api/v1/control/release": {
+      "post": "释放本会话许可并停车"
+    },
+    "/api/v1/control/stop": {
+      "post": "请求全局停车"
+    },
+    "/api/v1/control/estop": {
+      "post": "锁定软件急停"
+    },
+    "/api/v1/control/reset": {
+      "post": "明确解除软件锁定；不自动运动"
+    },
+    "/api/v1/control/point_start": {
+      "post": "启动已申请的选点或路线"
+    },
+    "/api/v1/control/point_heartbeat": {
+      "post": "续期任务监督；序号必须递增"
+    }
+  }
+}

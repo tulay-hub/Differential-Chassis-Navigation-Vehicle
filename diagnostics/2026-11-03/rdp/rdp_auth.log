@@ -1,0 +1,7 @@
+
+[15:13:48:393] [2353761:0023ea63] [INFO][com.freerdp.client.x11] - [xf_pre_connect]: Authentication only. Don't connect to X.
+[15:13:48:406] [2353761:0023ea63] [INFO][com.freerdp.core.proxy] - [proxy_parse_uri]: Parsed proxy configuration: http://127.0.0.1:7890
+[15:13:48:406] [2353761:0023ea63] [ERROR][com.freerdp.core.nego] - [nego_connect]: Failed to connect
+[15:13:48:406] [2353761:0023ea63] [ERROR][com.freerdp.core] - [rdp_client_connect]: ERRCONNECT_SECURITY_NEGO_CONNECT_FAILED [0x0002000C]
+[15:13:48:406] [2353761:0023ea63] [ERROR][com.freerdp.core.connection] - [rdp_client_connect]: Error: protocol security negotiation or connection failure
+[15:13:48:406] [2353761:0023ea63] [ERROR][com.freerdp.core] - [freerdp_connect_begin]: Authentication only, exit status 0

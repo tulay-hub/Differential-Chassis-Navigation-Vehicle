@@ -1,0 +1,8 @@
+{
+  "source_path": "/home/norco/h7_mapping_ws/src/h7_navigation_bringup/config/navigation.yaml",
+  "install_symlink_resolves_to": "/home/norco/h7_mapping_ws/src/h7_navigation_bringup/config/navigation.yaml",
+  "source_sha256": "3df80adef9eacf0c6dcc5f91d24d82e9b0442a8ef02bc4fc53c1b0a56c4e5425",
+  "candidate_sha256": "e225daacbd989acf13624cdaf8c49cf9b3ce2cbcce5ec456ec99a4b860f5d14f",
+  "xy_goal_tolerance": 0.02,
+  "yaw_goal_tolerance": 0.03
+}

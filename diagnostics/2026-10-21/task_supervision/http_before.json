@@ -1,0 +1,66 @@
+[
+  {
+    "status": 200,
+    "elapsed_ms": 69.5
+  },
+  {
+    "status": 200,
+    "elapsed_ms": 39.8
+  },
+  {
+    "error": "TimeoutError",
+    "elapsed_ms": 1001.0
+  },
+  {
+    "status": 200,
+    "elapsed_ms": 914.3
+  },
+  {
+    "status": 200,
+    "elapsed_ms": 108.6
+  },
+  {
+    "status": 200,
+    "elapsed_ms": 144.8
+  },
+  {
+    "status": 200,
+    "elapsed_ms": 120.5
+  },
+  {
+    "status": 200,
+    "elapsed_ms": 459.1
+  },
+  {
+    "error": "TimeoutError",
+    "elapsed_ms": 1964.5
+  },
+  {
+    "error": "TimeoutError",
+    "elapsed_ms": 1000.9
+  },
+  {
+    "error": "TimeoutError",
+    "elapsed_ms": 1001.2
+  },
+  {
+    "error": "TimeoutError",
+    "elapsed_ms": 1000.7
+  },
+  {
+    "status": 200,
+    "elapsed_ms": 1296.8
+  },
+  {
+    "status": 200,
+    "elapsed_ms": 323.2
+  },
+  {
+    "status": 200,
+    "elapsed_ms": 1444.4
+  },
+  {
+    "status": 200,
+    "elapsed_ms": 937.3
+  }
+]

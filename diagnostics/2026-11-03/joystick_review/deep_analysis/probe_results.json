@@ -1,0 +1,45 @@
+{
+  "reference_tests": 55,
+  "reference_tests_passed": true,
+  "simulated_findings": [
+    {
+      "case": "inflight_velocity_after_stop",
+      "observed": [
+        "stop",
+        "old_velocity"
+      ],
+      "boundary": "Simulated transport ordering; physical robot response not tested"
+    },
+    {
+      "case": "failed_action_promoted_by_distance",
+      "accepted": true,
+      "distance_m": 0.25,
+      "yaw_error_rad": 3.141592653589793,
+      "fallback_tolerance_m": 0.3
+    },
+    {
+      "case": "input_error_no_immediate_stop_call",
+      "running_after": false,
+      "stop_calls": 0
+    },
+    {
+      "case": "reversal_bypasses_continuous_slew_bound",
+      "before": 0.5,
+      "after": -0.02,
+      "dt_s": 0.02,
+      "observed_delta": 0.52,
+      "configured_decel_delta": 0.04
+    },
+    {
+      "case": "nonfinite_speed_propagates_to_payload",
+      "json_contains_nan": true
+    },
+    {
+      "case": "nonfinite_bezier_control_point_passes_validation",
+      "validation_accepted": true
+    }
+  ],
+  "network_hardware_subprocess_blocked": true,
+  "gui_mainloop_started": false,
+  "reference_source_modified": false
+}

@@ -1,0 +1,14 @@
+[
+  {
+    "url": "http://192.168.30.66:8080/",
+    "status": 200,
+    "matches_local": true,
+    "sha256": "f307fedd6a55f755f5a2b8b56dad5116854f230bf36fd4f414b6018fe0de7179"
+  },
+  {
+    "url": "http://192.168.30.66:8080/style.css",
+    "status": 200,
+    "matches_local": true,
+    "sha256": "d454eb74cbc10d99ee3683a2a42641d69bd0b5362687feab8763b98fb910d5b3"
+  }
+]

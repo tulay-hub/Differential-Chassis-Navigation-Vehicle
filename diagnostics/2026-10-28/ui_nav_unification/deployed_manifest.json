@@ -1,0 +1,16 @@
+{
+  "web/index.html": "be6c830a6bbb8e5e7e0d7f80b4a4ba1a2d7ac5e4b9c25653082b184ded8423d9",
+  "web/style.css": "2269f49b61ce9671cac1644c893ce7743e46bff4352b3368fd8b48cf47ba9172",
+  "web/app.js": "902e684787a12fbe4fcde0e619f9bd2f14149dd51708d17b09e2fafa1130359e",
+  "web/navigation.js": "b4f691f120a108148b5c76e6397f6d4370fed6b9ef0916b35fc6cf2f8412a6ed",
+  "web/map_manager.js": "3809108d035afa3039f570601427ac00781b2797308a80d855112e6bbeb8469c",
+  "web/h7_gateway_ui.js": "4ed0640f1c7b704863599abbb14a6c960442e56a193991366812cd0d7b67044e",
+  "web/console.js": "31786b0139cee4084d46d26bc78c4cd2ffa2d497cb2e1cf57d8c973f509b8853",
+  "car_base/h7_gateway_runtime.py": "e54013904b52723990d8e03a82ad29d2e525a2ea3a4554b836b09dfb228a3d24",
+  "car_base/h7_motion_interlock.py": "ec40e271e5f97e5819e2a108e5011e583b25ca7f083d7f21c6fa1e106393678f",
+  "car_base/api_contract.py": "18cbdc094f33f9df5fafa422fe39c3d83620f1831383f4f24ce48156e27f9ee7",
+  "docs/api_v1.md": "2f08cd4daffad296ececf04e5982d524a7adec329dcc4e13be7cf6bbdbc710f5",
+  "docs/openapi_v1.json": "8725279f18e7b597957dba9e0130681318748a310ee8abf432a28402fc3d955f",
+  "docs/ui_navigation_workspace_20261029.md": "a4a888c26aa5b60f16a72d3519f4541cccc0d9aa95ba7d5403db8e9aa5b1366a",
+  "/home/norco/h7_mapping_ws/src/h7_navigation_bringup/config/navigation.yaml": "e225daacbd989acf13624cdaf8c49cf9b3ce2cbcce5ec456ec99a4b860f5d14f"
+}

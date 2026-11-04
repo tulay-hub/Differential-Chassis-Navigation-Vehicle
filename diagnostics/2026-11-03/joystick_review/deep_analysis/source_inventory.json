@@ -1,0 +1,86 @@
+{
+  "files": [
+    {
+      "file": "joystick_core.py",
+      "directory_sha256": "f65202d4e27ec3e087b1326c0b5084632b3386b18493cdd0a2074ef338fdecdb",
+      "zip_matches": [
+        {
+          "member": "Joystick_Controller/joystick_core.py",
+          "same": true
+        }
+      ]
+    },
+    {
+      "file": "joystick_controller_demo.py",
+      "directory_sha256": "8445ccc918ad279a10a0ae45c3daaba9d1cafdf35fb7a0e5b137e554b6bc5121",
+      "zip_matches": [
+        {
+          "member": "Joystick_Controller/joystick_controller_demo.py",
+          "same": true
+        }
+      ]
+    },
+    {
+      "file": "joystick_controller_ui.py",
+      "directory_sha256": "da135d3ef312b1760c4821567feafe548d9276ee5d09b4224eae35ead7f100c6",
+      "zip_matches": [
+        {
+          "member": "Joystick_Controller/joystick_controller_ui.py",
+          "same": true
+        }
+      ]
+    },
+    {
+      "file": "demo_mode.py",
+      "directory_sha256": "5418f8210d11f3a3735ae5ab64f71e2fb203936fef51917f05a04f5c59f9cfab",
+      "zip_matches": [
+        {
+          "member": "Joystick_Controller/demo_mode.py",
+          "same": true
+        }
+      ]
+    },
+    {
+      "file": "virtual_track.py",
+      "directory_sha256": "4efdba91e82d0c744b0323f537172db681a05a4781736fe7b4f1ac92fa83def1",
+      "zip_matches": [
+        {
+          "member": "Joystick_Controller/virtual_track.py",
+          "same": true
+        }
+      ]
+    },
+    {
+      "file": "virtual_track_ui.py",
+      "directory_sha256": "991c94e05989cfeee389a9c6a419b4720efa07ccedf3305f24858fe0e93bef21",
+      "zip_matches": [
+        {
+          "member": "Joystick_Controller/virtual_track_ui.py",
+          "same": true
+        }
+      ]
+    },
+    {
+      "file": "virtual_wall.py",
+      "directory_sha256": "7b90287eabfe8abaa5c9bb971772a7f7a1c19303dcb9302e99e254fe899c0d7a",
+      "zip_matches": [
+        {
+          "member": "Joystick_Controller/virtual_wall.py",
+          "same": true
+        }
+      ]
+    },
+    {
+      "file": "virtual_wall_ui.py",
+      "directory_sha256": "43f8fa7fec214c333dc2c578977e994f2c3583b3ccd972fa28af672fc847577a",
+      "zip_matches": [
+        {
+          "member": "Joystick_Controller/virtual_wall_ui.py",
+          "same": true
+        }
+      ]
+    }
+  ],
+  "main_source_lines": 7846,
+  "exe_count": 10
+}

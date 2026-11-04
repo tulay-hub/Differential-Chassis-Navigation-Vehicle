@@ -1,0 +1,96 @@
+{
+  "completed_date": "2026-10-30",
+  "python_tests": 257,
+  "frontend_tests": 89,
+  "javascript_syntax_checked": true,
+  "unique_html_ids": 258,
+  "openapi_matches_source": true,
+  "http_before": {
+    "concurrency": 12,
+    "requests": 36,
+    "median_ms": 4.01,
+    "p95_ms": 1050.63,
+    "max_ms": 1053.54,
+    "all_http_200": true,
+    "real_motion_commands_sent": false
+  },
+  "http_after": {
+    "concurrency": 12,
+    "requests": 36,
+    "median_ms": 4.03,
+    "p95_ms": 5.8,
+    "max_ms": 6.7,
+    "all_http_200": true,
+    "real_motion_commands_sent": false
+  },
+  "isolated_humble": {
+    "humble_byte_diagnostic_level": true,
+    "raw_encoder_without_imu_fusion": true,
+    "cartographer_fallback_with_silent_primary": true,
+    "content_updates_keep_coordinate_reference": true,
+    "future_map_tf_age_s": -0.08509509100025373,
+    "duplicate_odom_blocked": true,
+    "map_publisher_replacement": true,
+    "lifecycle_cleared": true,
+    "nav_action_available": false,
+    "sensor_publishers": [
+      "synthetic_scan"
+    ],
+    "isolated_domain": "177",
+    "real_hardware_used": false,
+    "motion_commands_sent": false,
+    "stage": "/home/norco/car_controller/logs/map_overlay_view_isolated_20261029T160237"
+  },
+  "isolated_nav2": {
+    "real_static_map_planner_avoids_wall": true,
+    "path_points": 137,
+    "maximum_lateral_m": 1.1887017218575124,
+    "position_only_goal_succeeds_without_final_rotation": true,
+    "fixed_heading_remains_enforced": true,
+    "cancel_stops_isolated_goal": true,
+    "isolated_domain": "185",
+    "real_hardware_used": false,
+    "real_motion_commands_sent": false,
+    "isolated_velocity_messages": 1,
+    "stage": "/home/norco/car_controller/logs/map_overlay_nav2_isolated_20261029T161113"
+  },
+  "gui": {
+    "data": "simulated",
+    "current_point_saved_without_heading": true,
+    "task_archive_and_restore": true,
+    "map_restore": true,
+    "manual_point_tab": true,
+    "scan_enabled_by_default": true,
+    "horizontal_overflow": false,
+    "console_errors": 0,
+    "screenshot": "driving_preview_final.jpg"
+  },
+  "package": {
+    "project_files": 19,
+    "external_files": 1,
+    "raw_encoder_boot_link_changes": 1,
+    "bundle_sha256": "05da302240fdafddf1901e07d461e3181f215efe7b72ea2c8dcd4e8e805e05e5",
+    "unique_html_ids": 258,
+    "openapi_matches_source": true,
+    "installed": true,
+    "backup": "/home/norco/car_controller/logs/source_backups/map_overlay_tasks_20261030T103517"
+  },
+  "precheck": {
+    "remote_stage": "/tmp/h7_map_overlay_candidate_05da302240fd",
+    "bundle_sha256": "05da302240fdafddf1901e07d461e3181f215efe7b72ea2c8dcd4e8e805e05e5",
+    "precheck_exit_code": 0,
+    "applied": true,
+    "backup": "/home/norco/car_controller/logs/source_backups/map_overlay_tasks_20261030T103517"
+  },
+  "deployment_status": "deployed_verified",
+  "real_motion_commands_sent": false,
+  "post_install": {
+    "record": "final_acceptance.json",
+    "fresh_odom_samples": 20,
+    "fresh_tf_samples": 20,
+    "sample_count": 20,
+    "scan_merged_publishers": 0,
+    "mainboard_reboot_tested": false,
+    "motion_commands_sent": false
+  }
+}

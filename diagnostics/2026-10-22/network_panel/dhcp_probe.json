@@ -1,0 +1,33 @@
+{
+  "interface": "eth0",
+  "mac": "10:0c:29:01:b1:34",
+  "discover_only": true,
+  "offers": [
+    {
+      "server_mac": "58:b4:bb:bb:1c:ef",
+      "offered_ip": "10.10.24.54",
+      "server": [
+        "10.10.24.1"
+      ],
+      "gateway": [
+        "10.10.24.1"
+      ],
+      "netmask": [
+        "255.255.255.0"
+      ]
+    },
+    {
+      "server_mac": "d8:32:14:e3:d5:60",
+      "offered_ip": "10.10.24.136",
+      "server": [
+        "10.10.24.55"
+      ],
+      "gateway": [
+        "10.10.24.1"
+      ],
+      "netmask": [
+        "255.255.255.0"
+      ]
+    }
+  ]
+}

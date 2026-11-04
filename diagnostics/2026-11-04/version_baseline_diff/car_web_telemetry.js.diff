@@ -1,0 +1,20 @@
+--- local/web/telemetry.js
++++ car/web/telemetry.js
+@@ -27,7 +27,7 @@
+     this.report();
+   }
+   startStream() {
+-    const stream=new window.EventSource('/api/v1/events?since='+this.since()+'&trail_limit=128');
++    const stream=new window.EventSource('/api/v1/events?since='+this.since());
+     this.stream=stream;this.opened=performance.now();
+     stream.addEventListener('status',event=>{
+       if(this.closed || this.stream!==stream)return;
+@@ -56,7 +56,7 @@
+     if(this.busy || now<this.nextPoll){this.report();return;}
+     this.busy=true;const epoch=this.epoch,started=performance.now();
+     try {
+-      const value=await this.request(healthy?'/api/v1/health':'/api/status?since='+this.since()+'&trail_limit=128');
++      const value=await this.request(healthy?'/api/v1/health':'/api/status?since='+this.since());
+       if(this.closed || this.epoch!==epoch)return;
+       const received=performance.now();this.setClock(value,started,received);
+       if(!healthy){this.lastSnapshot=received;this.errors=0;this.snapshot(value,started);}

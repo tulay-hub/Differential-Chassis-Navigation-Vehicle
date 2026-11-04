@@ -1,0 +1,2566 @@
+--- before/car_base/web_server.py
++++ car_base/web_server.py
+@@ -24,6 +24,7 @@
+                          MIN_SUPERVISION_TIMEOUT_S, MAX_SUPERVISION_TIMEOUT_S)
+ from .route_goal import RouteGoal,validate_route,MAX_ROUTE_POINTS,MAX_ROUTE_LOOPS
+ from .network_status import NetworkInfo, lan_address, DEFAULT_PATH as DEFAULT_NETWORK_CONFIG
++from .api_contract import canonical_path, capabilities, health, openapi_document
+ 
+ ROOT = Path(__file__).resolve().parents[1]
+ STATIC = ROOT/"web"
+@@ -81,6 +82,8 @@
+         self.stopped = threading.Event()
+         self.network = NetworkInfo(network_config)
+         self.listener_manager = None
++        self.stream_lock = threading.Lock()
++        self.stream_sessions = set()
+         self.thread = threading.Thread(target=self.monitor, daemon=True)
+ 
+     def start(self):
+@@ -107,7 +110,8 @@
+                 "point_supervision_timeout_s": self.point_cfg["supervision_timeout_s"],
+                 "point_supervision_timeout_min_s": MIN_SUPERVISION_TIMEOUT_S,
+                 "point_supervision_timeout_max_s": MAX_SUPERVISION_TIMEOUT_S,
+-                "map_kind": "wheel_odometry"}
++                "map_kind": "wheel_odometry",
++                "api_version": "1.0.0", "status_stream": "/api/v1/events"}
+ 
+     def login(self, username, password, address):
+         now = time.monotonic()
+@@ -198,10 +202,12 @@
+                 result["web_age_s"] = max(0, time.monotonic()-self.updated)
+                 reset = bool(since > self.sequence or (self.trail and since and since < self.trail[0][0]-1))
+                 points = [list(point) for point in self.trail if reset or point[0] > since]
++                sequence = self.sequence
+             mine = self.lease is not None and self.lease["session"] == identity
+             point = self.point_view(self.lease) if mine and self.lease["target"] is not None else self.last_point(identity)
+         return {"status": result, "trail": points, "trail_reset": reset,
+-                "mine": mine, "metadata": self.metadata(), "point": point}
++                "mine": mine, "metadata": self.metadata(), "point": point, "sequence": sequence,
++                "server_time_ms":time.time()*1000}
+ 
+     def point_view(self, lease):
+         goal = lease.get("goal")
+@@ -515,12 +521,48 @@
+             return False
+         return True
+ 
++    def stream_status(self, identity, since):
++        # One stream per session and four across all listeners, leaving request
++        # slots available for commands even when several clients are watching.
++        with self.app.stream_lock:
++            if identity in self.app.stream_sessions or len(self.app.stream_sessions)>=4:
++                return self.send(429, {'error':'状态推送连接已满，请使用状态查询接口'})
++            self.app.stream_sessions.add(identity)
++        self.close_connection = True
++        try:
++            self.connection.settimeout(1.5)
++            self.send_response(200)
++            self.send_header('Content-Type','text/event-stream; charset=utf-8')
++            self.send_header('Cache-Control','no-store')
++            self.send_header('X-Content-Type-Options','nosniff')
++            self.send_header('X-Accel-Buffering','no')
++            self.send_header('Connection','close')
++            self.end_headers()
++            self.wfile.write(b'retry: 2000\n\n');self.wfile.flush()
++            while not self.app.stopped.is_set() and self.app.session(identity):
++                manager=self.app.listener_manager
++                if manager and hasattr(manager,'is_listening') and not manager.is_listening(self.server.server_address[0]):break
++                value=self.app.status(identity,since)
++                since=value['sequence']
++                value.pop('metadata',None)
++                value['sent_at_ms']=time.time()*1000
++                payload=json.dumps(value,ensure_ascii=False,allow_nan=False).encode()
++                self.wfile.write(b'event: status\ndata: '+payload+b'\n\n');self.wfile.flush()
++                self.app.stopped.wait(.1)
++        except (OSError,ValueError):
++            pass
++        finally:
++            with self.app.stream_lock:self.app.stream_sessions.discard(identity)
++
+     def do_GET(self):
+         try:
+             if not self.network_open():return
+             path = urlsplit(self.path)
++            route = canonical_path(path.path)
+             files = {"/": ("index.html", "text/html; charset=utf-8"),
+                      "/app.js": ("app.js", "text/javascript; charset=utf-8"),
++                     "/telemetry.js": ("telemetry.js", "text/javascript; charset=utf-8"),
++                     "/console.js": ("console.js", "text/javascript; charset=utf-8"),
+                      "/style.css": ("style.css", "text/css; charset=utf-8")}
+             if path.path in files:
+                 name, mime = files[path.path]
+@@ -529,9 +571,18 @@
+             session = self.app.session(identity)
+             if not session:
+                 return self.send(401, {"error": "请先登录"})
+-            if path.path == "/api/session":
+-                return self.send(200, {"csrf": session["csrf"], "metadata": self.app.metadata()})
+-            if path.path == "/api/network":
++            if route == "/api/session":
++                return self.send(200, {"csrf": session["csrf"], "metadata": self.app.metadata(), "server_time_ms":time.time()*1000})
++            if route == '/api/v1/capabilities':
++                return self.send(200, capabilities(self.app.metadata()))
++            if route == '/api/v1/health':
++                return self.send(200, health(self.app.status(identity,self.app.sequence)))
++            if route == '/api/v1/openapi.json':
++                return self.send(200, openapi_document())
++            if route == '/api/v1/events':
++                since=max(0,int(parse_qs(path.query).get('since',['0'])[0]))
++                return self.stream_status(identity,since)
++            if route == "/api/network":
+                 if parse_qs(path.query).get("refresh") == ["1"]:
+                     self.app.network.wake.set()
+                 value = self.app.network.snapshot(self.client_address[0])
+@@ -543,7 +594,7 @@
+                 value['access']['enabled_addresses'] = self.app.network.config().get('enabled_addresses',[])
+                 value['access']['current_address'] = self.server.server_address[0]
+                 return self.send(200, value)
+-            if path.path == "/api/status":
++            if route == "/api/status":
+                 since = int(parse_qs(path.query).get("since", ["0"])[0])
+                 return self.send(200, self.app.status(identity, max(0, since)))
+             return self.send(404, {"error": "地址不存在"})
+@@ -568,13 +619,13 @@
+             value = json.loads(self.rfile.read(size))
+             if not isinstance(value, dict):
+                 raise ValueError("需要JSON对象")
+-            path = urlsplit(self.path).path
++            path = canonical_path(urlsplit(self.path).path)
+             identity = self.identity()
+             if path == "/api/login":
+                 fresh, csrf = self.app.login(value.get("username"), value.get("password"), self.client_address[0])
+                 if identity:
+                     self.app.logout(identity)
+-                return self.send(200, {"csrf": csrf, "metadata": self.app.metadata()},
++                return self.send(200, {"csrf": csrf, "metadata": self.app.metadata(), "server_time_ms":time.time()*1000},
+                                  cookie="car_session="+fresh+"; HttpOnly; SameSite=Strict; Path=/; Max-Age=14400")
+             session = self.app.session(identity)
+             if not session:
+--- before/car_base/api_contract.py
++++ car_base/api_contract.py
+@@ -0,0 +1,118 @@
++"""Versioned public API description and health projection; no hardware I/O."""
++import math
++import time
++
++API_VERSION='1.0.0'
++CONTROL_OPERATIONS=('acquire','command','release','stop','estop','reset','point_start','point_heartbeat')
++
++
++def canonical_path(path):
++    """V1 shares the established ownership, authentication and motion handlers."""
++    aliases={'/api/v1/session':'/api/session','/api/v1/login':'/api/login',
++             '/api/v1/logout':'/api/logout','/api/v1/status':'/api/status',
++             '/api/v1/network':'/api/network'}
++    if path in aliases:return aliases[path]
++    prefix='/api/v1/control/'
++    if path.startswith(prefix) and path[len(prefix):] in CONTROL_OPERATIONS:
++        return '/api/control/'+path[len(prefix):]
++    return path
++
++
++def capabilities(metadata):
++    return {'api_version':API_VERSION,'robot_type':'differential_drive',
++        'authentication':{'type':'session_cookie','login':'/api/v1/login',
++                          'write_protection':'csrf_in_json_body','session_ttl_s':14400},
++        'telemetry':{'snapshot':'/api/v1/status','stream':'/api/v1/events',
++                     'transport':'server_sent_events','maximum_hz':10,'max_streams':4},
++        'motion':{'actions':['forward','backward','spin_left','spin_right','arc_left','arc_right'],
++                  'exclusive_owner':True,'challenge_required':True,'automatic_replay':False,
++                  'limits':metadata['limits'],'max_timed_motion_s':metadata['max_timed_motion_s']},
++        'navigation':{'web_goal_mode':'wheel_odometry','coordinate_frame':'wheel_odometry_local',
++                      'odometry_source':'base_controller_encoder_ipc',
++                      'obstacle_avoidance':False,'map_navigation_api':False,
++                      'position_only_reverse':True,'max_route_points':metadata['max_route_points'],
++                      'note':'网页目标属于底盘编码器局部坐标，不应直接使用融合后的 ROS /odom 或 map 坐标'},
++        'openapi':'/api/v1/openapi.json'}
++
++
++def health(snapshot):
++    status=snapshot['status'];age=status.get('feedback_age_s');web_age=status.get('web_age_s')
++    def fresh(value,limit):return isinstance(value,(int,float)) and math.isfinite(value) and 0<=value<=limit
++    checks=[{'id':'base_connection','label':'底盘连接','ok':status.get('state')!='OFFLINE'},
++            {'id':'feedback_fresh','label':'驱动器反馈新鲜度','ok':fresh(age,.3),'age_s':age},
++            {'id':'web_cache_fresh','label':'网页状态采集','ok':fresh(web_age,.5),'age_s':web_age},
++            {'id':'fault_clear','label':'底盘故障与急停状态','ok':status.get('state') not in ('FAULT','ESTOP','OFFLINE')}]
++    feedback=status.get('feedback') or {}
++    return {'api_version':API_VERSION,'server_time_ms':time.time()*1000,
++            'level':'ok' if all(row['ok'] for row in checks) else 'degraded',
++            'state':status.get('state'),'reason':status.get('reason'),
++            'control':{'owner':status.get('owner'),'mine':snapshot['mine'],
++                       'allow_motion':bool(status.get('allow_motion'))},
++            'checks':checks,'faults':{'left':feedback.get('fault_left_hex'),'right':feedback.get('fault_right_hex')},
++            'navigation':{'mode':'wheel_odometry','obstacle_avoidance':False,
++                          'geometry_ground_calibrated':bool(snapshot['metadata']['geometry'].get('geometry_ground_calibrated'))}}
++
++
++def openapi_document():
++    error={'description':'请求被拒绝或服务不可用','content':{'application/json':{'schema':{'$ref':'#/components/schemas/Error'}}}}
++    def operation(summary,body=None,anonymous=False,response=None):
++        item={'summary':summary,'security':[] if anonymous else [{'sessionCookie':[]}],
++              'responses':{'200':{'description':'成功','content':{'application/json':{'schema':response or {'type':'object'}}}},
++                           '400':error,'401':error,'403':error,'503':error}}
++        if body:item['requestBody']={'required':True,'content':{'application/json':{'schema':{'$ref':'#/components/schemas/'+body}}}}
++        return item
++    paths={
++      '/api/v1/login':{'post':operation('登录并取得 Cookie 与 CSRF；不会使能底盘','Login',True)},
++      '/api/v1/logout':{'post':operation('注销并释放本会话控制权','Csrf')},
++      '/api/v1/session':{'get':operation('恢复会话、能力参数与时钟参考')},
++      '/api/v1/status':{'get':operation('读取底盘、里程计、增量轨迹与本会话任务')},
++      '/api/v1/health':{'get':operation('读取结构化健康和数据新鲜度')},
++      '/api/v1/capabilities':{'get':operation('查询控制能力、导航边界与限制')},
++      '/api/v1/network':{'get':operation('读取网络与已开放入口')},
++      '/api/v1/openapi.json':{'get':operation('读取本接口定义')},
++      '/api/v1/events':{'get':operation('只读状态流；不会延长控制或任务心跳')}}
++    paths['/api/v1/status']['get']['parameters']=[{'name':'since','in':'query','schema':{'type':'integer','minimum':0,'default':0},'description':'最后收到的轨迹序号'}]
++    events=paths['/api/v1/events']['get'];events['responses']['200']['content']={'text/event-stream':{'schema':{'type':'string'}}}
++    events['responses']['429']=error
++    events['description']='event: status；data 为 status 接口数据及 sent_at_ms。每会话最多1条流、全服务最多4条。断流只重连读状态，运动不得自动恢复。'
++    schemas={'Error':{'type':'object','properties':{'error':{'type':'string'}}},
++      'Login':{'type':'object','required':['username','password'],'properties':{'username':{'type':'string'},'password':{'type':'string','format':'password'}}},
++      'Csrf':{'type':'object','required':['csrf'],'properties':{'csrf':{'type':'string'}}},
++      'Target':{'type':'object','required':['x_m','y_m'],'additionalProperties':False,
++                'description':'底盘编码器局部坐标，单位米/弧度；不可直接填入融合后的 ROS /odom 或 map 坐标',
++                'properties':{'x_m':{'type':'number'},'y_m':{'type':'number'},'yaw_rad':{'type':'number','minimum':-math.pi,'maximum':math.pi}}}}
++    def body(name,required,properties):
++        schemas[name]={'type':'object','required':['csrf']+required,'properties':{'csrf':{'type':'string'},**properties}}
++    body('Acquire',[],{'duration_s':{'type':'number','minimum':.2,'maximum':10},'target':{'$ref':'#/components/schemas/Target'},
++        'route':{'type':'array','items':{'$ref':'#/components/schemas/Target'},'maxItems':20},
++        'loops':{'type':'integer','minimum':0,'maximum':20},'supervision_timeout_s':{'type':'number','minimum':.5,'maximum':30}})
++    schemas['Acquire']['description']='duration_s、target、route 互斥。waiting=true 时未取得租约；需等停车后重新申请。'
++    profile={k:{'type':'number','minimum':0,'exclusiveMinimum':True} for k in ('linear_mps','angular_radps','linear_accel_mps2','angular_accel_radps2')}
++    body('Command',['lease','token','action',*profile],{'lease':{'type':'string'},'token':{'type':'string'},
++        'action':{'type':'string','enum':['forward','backward','spin_left','spin_right','arc_left','arc_right']},**profile})
++    schemas['Command']['description']='每次成功返回新 token，下次必须使用。建议70ms周期，许可250ms过期；响应丢失时禁止重试旧命令。速度与加速度上限查询 session.metadata。'
++    body('Release',['lease'],{'lease':{'type':'string'}})
++    body('PointHeartbeat',['lease','goal_token','sequence'],{'lease':{'type':'string'},'goal_token':{'type':'string'},'sequence':{'type':'integer','minimum':0}})
++    body('PointStart',['lease','goal_token','sequence',*profile],{**schemas['PointHeartbeat']['properties'],**profile})
++    for op,title,schema in [('acquire','申请互斥控制许可','Acquire'),('command','发送一次六方向运动指令','Command'),
++        ('release','释放本会话许可并停车','Release'),('stop','请求全局停车','Csrf'),('estop','锁定软件急停','Csrf'),
++        ('reset','明确解除软件锁定；不自动运动','Csrf'),('point_start','启动已申请的选点或路线','PointStart'),
++        ('point_heartbeat','续期任务监督；序号必须递增','PointHeartbeat')]:
++        paths['/api/v1/control/'+op]={'post':operation(title,schema)}
++    schemas['Odometry']={'type':'object','properties':{key:{'type':'number','description':unit} for key,unit in
++        [('x_m','米'),('y_m','米'),('yaw_rad','弧度'),('linear_mps','米/秒'),('angular_radps','弧度/秒'),('distance_total_m','米')]}}
++    schemas['BaseStatus']={'type':'object','properties':{
++        'state':{'type':'string','enum':['DISABLED','RUNNING','STOPPING','FAULT','ESTOP','OFFLINE']},
++        'reason':{'type':'string'},'enabled':{'type':'boolean'},'owner':{'type':'string','nullable':True},
++        'feedback_age_s':{'type':'number','nullable':True,'description':'驱动器反馈年龄，秒'},
++        'web_age_s':{'type':'number','description':'网页缓存年龄，秒'},'odometry':{'$ref':'#/components/schemas/Odometry'},
++        'physical_target_rpm':{'type':'array','items':{'type':'number'},'description':'物理左右轮目标 RPM'},
++        'physical_feedback_rpm':{'type':'array','items':{'type':'number'},'description':'物理左右轮反馈 RPM'}}}
++    schemas['Snapshot']={'type':'object','properties':{'status':{'$ref':'#/components/schemas/BaseStatus'},
++        'mine':{'type':'boolean'},'sequence':{'type':'integer'},'trail_reset':{'type':'boolean'},
++        'trail':{'type':'array','items':{'type':'array','minItems':4,'maxItems':4,'items':{'type':'number'}},'description':'每点 [序号,x_m,y_m,yaw_rad]'},
++        'point':{'type':'object','nullable':True},'metadata':{'type':'object'},'server_time_ms':{'type':'number'}}}
++    paths['/api/v1/status']['get']['responses']['200']['content']['application/json']['schema']={'$ref':'#/components/schemas/Snapshot'}
++    return {'openapi':'3.0.3','info':{'title':'灵心 tulay 底盘 API','version':API_VERSION,
++        'description':'局域网接口。写请求需要会话 Cookie 与 JSON csrf；遥控需要互斥租约及一次性 token。网页选点为编码器局部坐标直达，无障碍规划。'},
++        'servers':[{'url':'/'}],'paths':paths,'components':{'securitySchemes':{'sessionCookie':{'type':'apiKey','in':'cookie','name':'car_session'}},'schemas':schemas}}
+--- before/car_base/api_client.py
++++ car_base/api_client.py
+@@ -0,0 +1,89 @@
++"""Small stdlib HTTP client. Never retries motion or reconnects an old lease."""
++import http.cookiejar
++import json
++import time
++import urllib.error
++import urllib.parse
++import urllib.request
++
++
++class ApiError(RuntimeError):
++    def __init__(self,status,message):
++        super().__init__(message);self.status=status
++
++
++class NoRedirect(urllib.request.HTTPRedirectHandler):
++    def redirect_request(self,*args,**kwargs):return None
++
++
++class CarClient:
++    def __init__(self,url,timeout=1.5):
++        parsed=urllib.parse.urlsplit(url)
++        if parsed.scheme not in ('http','https') or not parsed.hostname or parsed.username or parsed.password or parsed.query or parsed.fragment or parsed.path not in ('','/'):
++            raise ValueError('url must be an HTTP(S) server origin without credentials or a path')
++        self.url=url.rstrip('/');self.timeout=timeout;self.csrf=None;self.lease=None;self.token=None
++        self.http=urllib.request.build_opener(urllib.request.ProxyHandler({}),NoRedirect(),
++            urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
++
++    def request(self,path,body=None):
++        if not path.startswith('/api/v1/') or '..' in path:raise ValueError('expected a v1 API path')
++        headers={};data=None
++        if body is not None:
++            headers['Content-Type']='application/json'
++            data=json.dumps({'csrf':self.csrf,**body},allow_nan=False).encode()
++        try:
++            with self.http.open(urllib.request.Request(self.url+path,data=data,headers=headers),timeout=self.timeout) as response:
++                return json.load(response)
++        except urllib.error.HTTPError as error:
++            try:message=json.load(error).get('error',str(error.code))
++            except (ValueError,AttributeError):message=str(error.code)
++            raise ApiError(error.code,message) from None
++
++    def login(self,username,password):
++        value=self.request('/api/v1/login',{'username':username,'password':password})
++        self.csrf=value['csrf'];return value['metadata']
++
++    def status(self,since=0):return self.request('/api/v1/status?since='+str(int(since)))
++    def health(self):return self.request('/api/v1/health')
++    def capabilities(self):return self.request('/api/v1/capabilities')
++
++    def acquire(self,**options):
++        if self.lease:raise ValueError('release the existing lease first')
++        value=self.request('/api/v1/control/acquire',options)
++        if not value.get('waiting'):self.lease,self.token=value['lease'],value['token']
++        return value
++
++    def command(self,action,linear_mps,angular_radps,linear_accel_mps2,angular_accel_radps2):
++        if not self.lease or not self.token:raise ValueError('no active command lease')
++        token,self.token=self.token,None
++        value=self.request('/api/v1/control/command',{'lease':self.lease,'token':token,'action':action,
++            'linear_mps':linear_mps,'angular_radps':angular_radps,
++            'linear_accel_mps2':linear_accel_mps2,'angular_accel_radps2':angular_accel_radps2})
++        self.token=value['token'];return value
++
++    def release(self):
++        lease,self.lease=self.lease,None;self.token=None
++        if lease:return self.request('/api/v1/control/release',{'lease':lease})
++        return {}
++
++    def stop(self):
++        self.lease=self.token=None
++        return self.request('/api/v1/control/stop',{})
++
++    def jog(self,action,seconds,**profile):
++        if not .2<=seconds<=10:raise ValueError('seconds must be within 0.2..10')
++        if self.acquire(duration_s=seconds).get('waiting'):raise ApiError(409,'底盘尚未停稳，请重新检查后操作')
++        end=time.monotonic()+seconds
++        try:
++            while time.monotonic()<end:
++                start=time.monotonic();self.command(action,**profile)
++                time.sleep(max(0,min(end-time.monotonic(),.07-(time.monotonic()-start))))
++        finally:
++            self.release()
++
++    def close(self):
++        try:self.release()
++        finally:
++            if self.csrf:
++                try:self.request('/api/v1/logout',{})
++                finally:self.csrf=None
+--- before/web/index.html
++++ web/index.html
+@@ -25,11 +25,19 @@
+   <header>
+     <div class="brand"><span class="logo" aria-label="灵心tulay 标识">灵</span><div><b>灵心tulay</b><small>移动机器人控制台</small></div></div>
+     <div class="header-state"><span id="connectionDot" class="dot"></span><span id="connectionLabel">正在连接</span><span class="divider"></span><span id="modeLabel">里程计视图</span></div>
+-    <div class="header-actions"><a class="panel-link network-shortcut" href="#networkPanel">Wi-Fi / 网络</a><button id="stopButton" class="stop-button">■ 停车 <kbd>Space</kbd></button><button id="estopButton" class="danger">软件急停</button><button id="logoutButton" class="icon-button" title="退出登录">退出</button></div>
++    <div class="header-actions"><a class="panel-link network-shortcut" href="#networkPanel" data-workspace-target="network">Wi-Fi / 网络</a><button id="stopButton" class="stop-button">■ 停车 <kbd>Space</kbd></button><button id="estopButton" class="danger">软件急停</button><button id="logoutButton" class="icon-button" title="退出登录">退出</button></div>
+   </header>
+   <main>
+     <div id="previewBanner" class="preview-banner hidden" role="status"><div><b>本地只读预览</b><p>网格和小车为界面示意，当前位置、轨迹及状态需连接小车后读取。遥控和参数设置在本地预览中不可用。</p></div><a href="http://192.168.30.66:8080/">有线控制台 →</a><a href="http://192.168.66.1:8080/">热点控制台 →</a></div>
+-    <div class="page-title"><div><span class="eyebrow">ROBOT WORKSPACE</span><h1>运动控制</h1><p>观察实时轨迹，按住方向控制小车。</p></div><div id="statePill" class="state-pill">等待底盘</div></div>
++    <div class="page-title"><div><span class="eyebrow">ROBOT WORKSPACE</span><h1 id="workspaceTitle">驾驶与任务</h1><p id="workspaceDescription">观察实时轨迹，操作遥控和多点路线。</p></div><div id="statePill" class="state-pill">等待底盘</div></div>
++    <nav class="workspace-nav" aria-label="控制台功能分区" role="tablist">
++      <button class="selected" data-workspace-target="drive" role="tab" aria-selected="true" aria-controls="driveView">驾驶与任务</button>
++      <button data-workspace-target="diagnostics" role="tab" aria-selected="false" aria-controls="diagnosticsPanel">设备诊断</button>
++      <button data-workspace-target="network" role="tab" aria-selected="false" aria-controls="networkPanel">网络设置</button>
++      <button data-workspace-target="api" role="tab" aria-selected="false" aria-controls="apiPanel">API 接入</button>
++    </nav>
++    <div class="connection-strip" aria-label="连接质量"><span><i class="dot"></i><b id="transportMode">等待连接</b></span><span>最近 HTTP 往返 <b id="transportRtt">--</b></span><span>状态间隔 <b id="transportAge">--</b></span><span>推送重连 <b id="transportReconnects">0</b></span><span class="connection-note">显示连接与运动心跳独立</span></div>
++    <div id="driveView" data-workspace-panel="drive">
+     <div class="metrics">
+       <article><span class="metric-icon">X</span><div><small>X 位置</small><b id="xValue">-- <em>m</em></b></div></article>
+       <article><span class="metric-icon">Y</span><div><small>Y 位置</small><b id="yValue">-- <em>m</em></b></div></article>
+@@ -127,7 +135,8 @@
+         </div>
+       </div>
+     </section>
+-    <section id="networkPanel" class="card network-panel" aria-labelledby="networkTitle">
++    </div>
++    <section id="networkPanel" data-workspace-panel="network" class="card network-panel hidden" aria-labelledby="networkTitle">
+       <div class="card-title"><div><h2 id="networkTitle">Wi-Fi 与网络 <span class="tag">控制地址设置</span></h2><p>添加其他网络中的小车控制地址，适用于任意品牌的外接路由器。</p></div><button id="refreshNetwork" type="button">刷新网络</button></div>
+       <div class="network-access"><div><small>小车热点固定入口</small><div class="network-url-row"><input id="networkUrl" aria-label="小车控制地址" value="http://192.168.66.1:8080/" readonly><button id="copyNetworkUrl" type="button">复制地址</button></div><p id="networkAccessHint">连接其他 Wi-Fi 或外接路由器时，请使用下面对应的已开放地址。</p></div><span id="networkConnectionTag" class="tag">等待读取</span></div>
+       <div class="network-access-settings"><h3>已开放的控制网址</h3><div id="networkOpenedUrls" class="network-opened-urls">等待读取监听状态</div>
+@@ -152,9 +161,46 @@
+       </details>
+       <div class="network-guide"><b>换一个路由器，也可以添加新的入口</b><p>先让小车接入该路由器网络，再刷新并添加小车在这个网络中的 IP。操作电脑连接同一网络，打开“已开放的控制网址”即可登录。只有网址出现在已开放列表后才表示监听已生效；能否跨网段访问取决于现场路由。也可以将支持中继的路由器接入小车热点 <strong id="networkRouterTarget">NORCO-CAR</strong>。</p></div>
+     </section>
++    <section id="diagnosticsPanel" data-workspace-panel="diagnostics" class="card engineering-panel hidden">
++      <div class="card-title"><div><h2>底盘健康 <span class="tag">只读检查</span></h2><p id="diagnosticReason">等待状态反馈</p></div><button id="refreshHealth">刷新检查</button></div>
++      <div class="diagnostic-grid">
++        <article><small>底盘状态</small><strong id="diagnosticState">--</strong></article>
++        <article><small>驱动器反馈年龄</small><strong id="diagnosticFeedback">--</strong></article>
++        <article><small>控制权</small><strong id="diagnosticOwner">--</strong></article>
++        <article><small>母线电压</small><strong id="diagnosticVoltage">--</strong></article>
++      </div>
++      <div class="engineering-body"><div id="diagnosticChecks" class="diagnostic-checks">点击“刷新检查”读取详细健康状态。</div><p id="diagnosticUpdated" class="network-muted">健康查询不会使能底盘。</p></div>
++      <div class="engineering-body navigation-readiness"><h3>从底盘遥控到自主导航</h3><p>当前网页的选点和多点路线使用编码器局部坐标。ROS 融合里程计是另一套定位输出，目标坐标不能直接混用；网页尚未接入地图定位与障碍规划。</p>
++        <div class="readiness-grid"><article><b>01 · 底盘与几何</b><span id="diagnosticCalibration">待核对标定</span><small>轮径、轮距、停车距离需要落地测量。</small></article>
++        <article><b>02 · 感知与 TF</b><span>运行导航检查工具核实</span><small>两路点云、时间戳、外参和单一 TF 发布者。</small></article>
++        <article><b>03 · 建图与定位</b><span>需 ROS 运行检查和地图验收</span><small>有效扫描、地图和 map → odom 定位。</small></article>
++        <article><b>04 · 规划与避障</b><span>网页尚未接入</span><small>Nav2、速度仲裁、障碍停车与任务执行。</small></article></div>
++        <p class="network-muted">只读工具：<code>scripts/navigation_preflight.py</code>。软件检查不替代实车避障和急停验收。</p>
++      </div>
++    </section>
++    <section id="apiPanel" data-workspace-panel="api" class="card engineering-panel hidden">
++      <div class="card-title"><div><h2>开放 API <span id="apiVersion" class="tag">v1</span></h2><p>用于自己的上位机、调度程序和数据采集。</p></div><a class="panel-link" href="/api/v1/openapi.json" download="tulay-openapi.json">下载 OpenAPI ↓</a></div>
++      <div class="engineering-body"><small class="eyebrow">当前接口入口</small><code id="apiOrigin" class="api-origin">登录后读取</code>
++        <div class="api-flow"><span>1 · 登录取得会话</span><span>2 · 查询能力与健康</span><span>3 · 申请控制许可</span><span>4 · 定期指令 / 释放</span></div>
++        <div class="api-table-wrap"><table class="api-table"><thead><tr><th>接口</th><th>作用</th></tr></thead><tbody>
++          <tr><td>POST /api/v1/login</td><td>账号登录，返回会话 Cookie 和 CSRF</td></tr>
++          <tr><td>GET /api/v1/capabilities</td><td>能力、速度限制和导航边界</td></tr>
++          <tr><td>GET /api/v1/health</td><td>底盘健康、反馈年龄和控制来源</td></tr>
++          <tr><td>GET /api/v1/status</td><td>里程计、轮速、轨迹与任务状态</td></tr>
++          <tr><td>GET /api/v1/events</td><td>SSE 连续状态推送</td></tr>
++          <tr><td>POST /api/v1/control/acquire</td><td>申请互斥控制许可</td></tr>
++          <tr><td>POST /api/v1/control/command</td><td>六方向动作、速度与加速度</td></tr>
++          <tr><td>POST /api/v1/control/stop</td><td>请求停车</td></tr>
++          <tr><td>POST /api/v1/control/release</td><td>释放本会话控制许可</td></tr>
++        </tbody></table></div>
++        <p class="api-notice">写请求需要 CSRF；运动需要控制许可和每次更新的 token。状态推送不续期运动心跳，断连后不会自动重放动作。</p>
++        <div class="api-example"><b>Python 只读接入示例</b><pre>python3 examples/read_chassis_api.py \
++  --url http://小车IP:8080 --read health</pre><p>运行时输入网页登录密码。完整接口及动作参数可下载 OpenAPI 查看。</p></div>
++      </div>
++    </section>
+     <footer><span>坐标：X 向前、Y 向左；角速度正值左转。里程计存在累计误差。</span><span id="updateLabel">--</span></footer>
+   </main>
+   <div id="toast" class="toast hidden" role="alert"></div>
+ </div>
+-<script src="./app.js"></script>
++<script src="./telemetry.js"></script><script src="./console.js"></script><script src="./app.js"></script>
+ </body></html>
+--- before/web/app.js
++++ web/app.js
+@@ -16,6 +16,7 @@
+ let gridSnap=false, routeEditing=false, routePoints=[], selectedPath=null;
+ let taskSupervisionSeconds=5, pollFailures=0, firstPollErrorAt=null, lastStatusReplyAt=-Infinity;
+ let networkTimer=null, networkBusy=false, networkFormLoaded=false, networkAccessDirty=false;
++let statusChannel=null;
+ const stateNames = {DISABLED:'待命 · 未使能',RUNNING:'运行中',STOPPING:'停车确认中',FAULT:'故障锁定',ESTOP:'软件急停锁定',OFFLINE:'底盘离线'};
+ const number = (value, digits=2) => value === null || value === undefined || !Number.isFinite(Number(value)) ? '--' : Number(value).toFixed(digits);
+ 
+@@ -35,7 +36,9 @@
+       init.method='POST'; init.headers={'Content-Type':'application/json'};
+       init.body=JSON.stringify({csrf,...data});
+     }
++    const started=performance.now();
+     const response=await fetch(path,init), value=await response.json();
++    if(value && typeof value==='object')Object.defineProperty(value,'_transport',{value:{started,received:performance.now()},enumerable:false});
+     if(!response.ok) {
+       if(response.status===401 && path!=='/api/login') showLogin();
+       const error=new Error(value.error || '请求失败');error.status=response.status;throw error;
+@@ -45,6 +48,7 @@
+ }
+ 
+ function showLogin() {
++  statusChannel?.close();statusChannel=null;
+   clearTimeout(networkTimer);
+   stopHeld(); authenticated=false; csrf='';
+   byId('appView').classList.add('hidden'); byId('loginView').classList.remove('hidden');
+@@ -79,6 +83,13 @@
+   resizeMap();
+   networkFormLoaded=false;
+   networkAccessDirty=false;
++  if(window.TulayTelemetry) {
++    statusChannel?.close();
++    statusChannel=new window.TulayTelemetry({request:path=>api(path,null,{timeoutMs:1200}),snapshot:render,
++      failure:statusRefreshFailed,since:()=>sequence,metrics:value=>window.TulayConsole?.connection(value)});
++    statusChannel.configure(value);
++  }
++  window.TulayConsole?.start(metadata);
+   refreshNetwork();
+ }
+ 
+@@ -164,6 +175,9 @@
+ 
+ async function refreshNetwork(force=false) {
+   if(localPreview || !authenticated || networkBusy)return;
++  if(window.TulayConsole && window.TulayConsole.view!=='network' && !force) {
++    clearTimeout(networkTimer);networkTimer=setTimeout(()=>refreshNetwork(),8000);return;
++  }
+   networkBusy=true;clearTimeout(networkTimer);
+   try {renderNetwork(await api('/api/network'+(force?'?refresh=1':''),null,{timeoutMs:2500}));}
+   catch(error) {byId('networkUpdated').textContent='网络信息刷新延迟：'+error.message;}
+@@ -518,6 +532,7 @@
+   const key=event.key.toLowerCase();
+   if(event.code==='Space'){event.preventDefault();if(!event.repeat)globalOperation('stop');return;}
+   if(key==='e'){event.preventDefault();if(!event.repeat)globalOperation('estop');return;}
++  if(window.TulayConsole && window.TulayConsole.view!=='drive')return;
+   if(!keyActions[key])return;
+   event.preventDefault();if(event.repeat || heldKeys.has(key))return;
+   if(active && active.source!=='keyboard')stopHeld();
+@@ -594,6 +609,7 @@
+   byId('reasonLabel').textContent=status.reason || '--';
+   byId('healthDot').className='dot'+(locked || !fresh?' bad':'');
+   byId('faultLabel').textContent='故障码 '+(feedback.fault_left_hex || '--')+' / '+(feedback.fault_right_hex || '--');
++  window.TulayConsole?.update(status,value.mine);
+   byId('feedbackLabel').textContent='反馈 '+number(status.feedback_age_s,3)+' s';
+   byId('ownerLabel').textContent=status.owner ? (value.mine?'本网页控制':'其他来源 '+status.owner) : '无控制来源';
+   paintHeld();
+@@ -629,6 +645,7 @@
+ }
+ 
+ async function poll() {
++  if(authenticated && statusChannel) {statusChannel.tick();setTimeout(poll,100);return;}
+   if(authenticated) {
+     try {const requestedAt=performance.now();render(await api('/api/status?since='+sequence,null,{timeoutMs:1200}),requestedAt);}
+     catch(error) {
+--- before/web/style.css
++++ web/style.css
+@@ -39,3 +39,4 @@
+ .network-access-settings{padding:20px;border-bottom:1px solid var(--line)}.network-access-settings h3{font-size:12px;margin:0 0 12px}.network-opened-urls{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}.network-opened-urls a{font:12px var(--mono);color:var(--teal);background:var(--teal-soft);border:1px solid #c9e7df;border-radius:7px;padding:10px 12px;text-decoration:none}.network-access-settings fieldset{border:0;margin:0;padding:0}.network-access-options{display:grid;grid-template-columns:1fr 1fr;gap:9px}.network-access-option{display:flex;align-items:center;gap:10px;padding:12px;background:#f7f9fa;border:1px solid var(--line);border-radius:8px;cursor:pointer}.network-access-option input{width:16px;height:16px;margin:0;accent-color:var(--teal);flex-shrink:0}.network-access-option b{display:block;font-size:11px;font-weight:600}.network-access-option small{display:block;font:10px var(--mono);color:var(--muted);margin-top:6px;overflow-wrap:anywhere}.network-access-footer{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-top:14px}.network-access-footer p{font-size:10px;color:var(--muted);line-height:1.8}.network-access-footer button{font-size:11px;white-space:nowrap}
+ @media(max-width:780px){.network-access-settings{padding:16px 15px}.network-access-options{grid-template-columns:1fr}.network-access-footer{align-items:flex-start;flex-direction:column}.network-opened-urls a{font-size:11px}}
+ .network-address-add{display:grid;grid-template-columns:auto minmax(140px,1fr) auto;align-items:center;gap:12px}.network-address-add label{font-size:11px;color:var(--muted)}.network-address-add input{margin:0;min-width:0;font:12px var(--mono)}.network-address-add button{font-size:11px;white-space:nowrap}.network-explicit-addresses{display:grid;gap:8px;margin:14px 0}.network-explicit-row{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#f7f9fa;padding:10px 12px;border-radius:7px}.network-explicit-row span{font-size:11px;overflow-wrap:anywhere}.network-explicit-row button{font-size:10px;white-space:nowrap}.network-follow summary{font-size:11px;cursor:pointer;color:var(--muted);margin:18px 0 12px}@media(max-width:600px){.network-address-add{grid-template-columns:1fr}.network-explicit-row{align-items:flex-start;flex-direction:column}}
++.workspace-nav{display:flex;gap:8px;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:0;overflow-x:auto}.workspace-nav button{font-size:12px;padding:12px 21px;border:1px solid transparent;background:transparent;white-space:nowrap;color:var(--muted)}.workspace-nav button.selected{background:var(--teal-soft);border-color:#bedfd5;color:var(--teal);font-weight:700}.connection-strip{display:flex;flex-wrap:wrap;align-items:center;gap:18px;padding:13px 2px 18px;color:var(--muted);font-size:10px}.connection-strip>span{display:flex;align-items:center;gap:6px}.connection-strip b{font:10px var(--mono);color:var(--ink)}.connection-strip .connection-note{margin-left:auto}.engineering-panel{margin-top:0}.engineering-body{padding:22px}.engineering-body+.engineering-body{border-top:1px solid var(--line)}.engineering-body h3{font-size:14px;margin:0 0 10px}.engineering-body p{font-size:11px;line-height:1.9;color:var(--muted)}.diagnostic-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.diagnostic-grid article{padding:22px;min-width:0}.diagnostic-grid article+article{border-left:1px solid var(--line)}.diagnostic-grid small{display:block;font-size:10px;color:var(--muted);margin-bottom:12px}.diagnostic-grid strong{font-size:16px;overflow-wrap:anywhere}.diagnostic-checks{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:11px;color:var(--muted)}.diagnostic-check{display:flex;justify-content:space-between;gap:12px;padding:13px 15px;border-radius:8px;background:#f7f9fa}.diagnostic-check b{font-size:10px}.check-ok b{color:var(--teal)}.check-warn b{color:#aa6b0a}.readiness-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:20px}.readiness-grid article{display:flex;flex-direction:column;gap:10px;background:#f7f9fa;border:1px solid var(--line);border-radius:10px;padding:17px}.readiness-grid b{font-size:12px}.readiness-grid span{font-size:12px;color:#aa6b0a}.readiness-grid small{font-size:10px;line-height:1.8;color:var(--muted)}.api-origin{display:block;margin:12px 0 20px;background:var(--teal-soft);padding:15px;color:var(--teal);border-radius:8px;font:13px var(--mono);overflow-wrap:anywhere}.api-flow{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}.api-flow span{border:1px solid var(--line);border-radius:7px;padding:9px 12px;font-size:10px}.api-table-wrap{overflow:auto}.api-table{border-collapse:collapse;width:100%;font-size:11px;text-align:left}.api-table th{background:#f4f7f8;color:var(--muted);padding:12px 15px}.api-table td{padding:12px 15px;border-bottom:1px solid var(--line)}.api-table td:first-child{font-family:var(--mono);white-space:nowrap;color:var(--teal)}.api-notice{padding:14px 0}.api-example{border:1px solid var(--line);border-radius:10px;padding:18px}.api-example>b{font-size:12px}.api-example pre{overflow:auto;background:#f4f7f8;padding:15px;border-radius:7px;font:11px/1.8 var(--mono);margin:12px 0}.network-panel[data-workspace-panel]{margin-top:0}@media(max-width:780px){.workspace-nav{gap:3px}.workspace-nav button{font-size:11px;padding:10px 12px}.connection-strip{gap:10px;font-size:9px}.connection-strip .connection-note{display:none}.diagnostic-grid{grid-template-columns:1fr 1fr}.diagnostic-grid article{padding:16px}.diagnostic-grid strong{font-size:13px}.diagnostic-grid article:nth-child(3){border-left:0}.engineering-body{padding:16px}.readiness-grid{grid-template-columns:1fr}.diagnostic-checks{grid-template-columns:1fr}.api-table td,.api-table th{padding:10px}.api-origin{font-size:11px}}
+--- before/web/telemetry.js
++++ web/telemetry.js
+@@ -0,0 +1,71 @@
++'use strict';
++// Read-only telemetry transport. Control requests are never replayed here.
++window.TulayTelemetry=class {
++  constructor({request,snapshot,failure,metrics,since}) {
++    Object.assign(this,{request,snapshot,failure,metrics,since});
++    this.closed=false;this.busy=false;this.stream=null;this.epoch=0;
++    this.nextPoll=0;this.nextStream=0;this.errors=0;this.reconnects=0;
++    this.lastSnapshot=-Infinity;this.lastStream=-Infinity;this.lastPing=-Infinity;this.clock=null;this.rtt=null;
++  }
++  configure(value) {
++    this.enabled=value.metadata?.status_stream==='/api/v1/events' && typeof window.EventSource==='function';
++    const t=value._transport;
++    if(t)this.setClock(value,t.started,t.received);
++  }
++  setClock(value,started,received) {
++    this.rtt=Math.max(0,received-started);
++    this.lastPing=received;
++    if(Number.isFinite(value.server_time_ms) && this.rtt<=500)
++      this.clock={server:value.server_time_ms+this.rtt/2,local:received};
++  }
++  closeStream() {if(this.stream)this.stream.close();this.stream=null;}
++  close() {this.closed=true;this.epoch++;this.closeStream();}
++  failedStream(stream) {
++    if(this.stream!==stream)return;
++    this.closeStream();this.reconnects++;this.nextStream=performance.now()+5000;
++    if(performance.now()-this.lastSnapshot>700)this.failure();
++    this.report();
++  }
++  startStream() {
++    const stream=new window.EventSource('/api/v1/events?since='+this.since());
++    this.stream=stream;this.opened=performance.now();
++    stream.addEventListener('status',event=>{
++      if(this.closed || this.stream!==stream)return;
++      try {
++        const value=JSON.parse(event.data),now=performance.now();
++        const age=this.clock.server+(now-this.clock.local)-value.sent_at_ms;
++        if(!Number.isFinite(age) || age>500 || age< -250) {this.failedStream(stream);return;}
++        this.lastStream=this.lastSnapshot=now;this.errors=0;
++        this.snapshot(value,now-Math.max(0,age));this.report();
++      } catch(_) {this.failedStream(stream);}
++    });
++    stream.onerror=()=>this.failedStream(stream);
++  }
++  report() {
++    this.metrics({mode:this.stream && performance.now()-this.lastStream<800?'SSE 持续推送':'HTTP 轮询',
++      rtt_ms:this.rtt,age_ms:Number.isFinite(this.lastSnapshot)?performance.now()-this.lastSnapshot:null,reconnects:this.reconnects});
++  }
++  async tick() {
++    if(this.closed)return;
++    const now=performance.now();
++    if(document.hidden)this.closeStream();
++    if(this.stream && now-this.opened>1500 && now-this.lastStream>800)this.failedStream(this.stream);
++    const healthy=this.stream && now-this.lastStream<800;
++    if(healthy && now-this.lastPing<15000){this.report();return;}
++    if(!document.hidden && this.enabled && !this.stream && this.clock && now>=this.nextStream)this.startStream();
++    if(this.busy || now<this.nextPoll){this.report();return;}
++    this.busy=true;const epoch=this.epoch,started=performance.now();
++    try {
++      const value=await this.request(healthy?'/api/v1/health':'/api/status?since='+this.since());
++      if(this.closed || this.epoch!==epoch)return;
++      const received=performance.now();this.setClock(value,started,received);
++      if(!healthy){this.lastSnapshot=received;this.errors=0;this.snapshot(value,started);}
++      this.nextPoll=received+(document.hidden?1000:100);
++    } catch(error) {
++      if(this.closed || this.epoch!==epoch)return;
++      this.lastPing=performance.now();
++      if(!healthy){this.errors++;this.failure();}
++      this.nextPoll=performance.now()+Math.min(1500,100*2**Math.min(this.errors,4));
++    } finally {this.busy=false;this.report();}
++  }
++};
+--- before/web/console.js
++++ web/console.js
+@@ -0,0 +1,66 @@
++'use strict';
++// Console organization and read-only engineering information.
++window.TulayConsole={
++  view:'drive', metadata:null, healthBusy:false, lastHealthAt:-Infinity,
++  setup() {
++    for(const button of document.querySelectorAll('[data-workspace-target]'))button.addEventListener('click',event=>{
++      event.preventDefault();this.show(button.dataset.workspaceTarget);
++    });
++    document.getElementById('refreshHealth').addEventListener('click',()=>this.refreshHealth());
++    const origin=window.location.origin;
++    document.getElementById('apiOrigin').textContent=window.location.protocol==='file:'?'请通过小车网址登录':origin+'/api/v1';
++  },
++  show(view) {
++    if(!['drive','diagnostics','network','api'].includes(view))return;
++    if(view!=='drive' && typeof active!=='undefined' && active && !active.target)stopHeld();
++    this.view=view;
++    for(const panel of document.querySelectorAll('[data-workspace-panel]'))panel.classList.toggle('hidden',panel.dataset.workspacePanel!==view);
++    for(const button of document.querySelectorAll('button[data-workspace-target]')) {
++      const selected=button.dataset.workspaceTarget===view;button.classList.toggle('selected',selected);button.setAttribute('aria-selected',String(selected));
++    }
++    const titles={drive:['驾驶与任务','观察实时轨迹，操作遥控和多点路线。'],diagnostics:['设备诊断','查看底盘健康、数据新鲜度和导航接入条件。'],network:['网络设置','管理小车在不同网络中的访问地址。'],api:['API 接入','使用版本化接口连接自己的程序。']};
++    document.getElementById('workspaceTitle').textContent=titles[view][0];document.getElementById('workspaceDescription').textContent=titles[view][1];
++    if(view==='drive')setTimeout(()=>resizeMap(),0);
++    if(view==='network' && typeof refreshNetwork==='function')refreshNetwork(true);
++    if(view==='diagnostics')this.refreshHealth();
++  },
++  start(metadata) {
++    this.metadata=metadata;
++    document.getElementById('diagnosticCalibration').textContent=metadata.geometry?.geometry_ground_calibrated?'已确认落地标定':'待落地标定';
++    document.getElementById('apiVersion').textContent=metadata.api_version || '兼容接口';
++  },
++  update(status,mine) {
++    document.getElementById('diagnosticState').textContent=stateNames[status.state] || status.state || '--';
++    document.getElementById('diagnosticFeedback').textContent=Number.isFinite(status.feedback_age_s)?Math.round(status.feedback_age_s*1000)+' ms':'无有效反馈';
++    document.getElementById('diagnosticOwner').textContent=status.owner?(mine?'本网页':'其他控制来源'):'空闲';
++    const voltage=status.feedback?.bus_voltage_V;
++    document.getElementById('diagnosticVoltage').textContent=Number.isFinite(voltage)?voltage.toFixed(1)+' V':'查看驾驶页母线电压';
++    document.getElementById('diagnosticReason').textContent=status.reason || '暂无状态原因';
++    if(this.view==='diagnostics' && performance.now()-this.lastHealthAt>2000)this.refreshHealth();
++  },
++  async refreshHealth() {
++    if(this.healthBusy || typeof authenticated==='undefined' || !authenticated)return;
++    this.healthBusy=true;
++    try {
++      const value=await api('/api/v1/health',null,{timeoutMs:1800});
++      const list=document.getElementById('diagnosticChecks');list.replaceChildren();
++      for(const check of value.checks || []) {
++        const row=document.createElement('div');row.className='diagnostic-check '+(check.ok?'check-ok':'check-warn');
++        const label=document.createElement('span');label.textContent=check.label;
++        const mark=document.createElement('b');mark.textContent=check.ok?'正常':'需检查';row.append(label,mark);list.append(row);
++      }
++      document.getElementById('diagnosticUpdated').textContent='检查时间 '+new Date().toLocaleTimeString();
++    } catch(error) {
++      document.getElementById('diagnosticChecks').textContent='健康检查暂不可用，请查看实时底盘状态。';
++      document.getElementById('diagnosticUpdated').textContent='检查未完成：'+error.message;
++    }
++    finally {this.healthBusy=false;this.lastHealthAt=performance.now();}
++  },
++  connection(value) {
++    document.getElementById('transportMode').textContent=value.mode;
++    document.getElementById('transportRtt').textContent=Number.isFinite(value.rtt_ms)?Math.round(value.rtt_ms)+' ms':'--';
++    document.getElementById('transportAge').textContent=Number.isFinite(value.age_ms)?Math.round(value.age_ms)+' ms':'--';
++    document.getElementById('transportReconnects').textContent=String(value.reconnects);
++  }
++};
++window.TulayConsole.setup();
+--- before/scripts/navigation_preflight.py
++++ scripts/navigation_preflight.py
+@@ -0,0 +1,131 @@
++#!/usr/bin/env python3
++"""Read-only ROS navigation acceptance snapshot. Never publishes motion commands."""
++import argparse
++import json
++import os
++from pathlib import Path
++import sys
++import time
++
++
++def main():
++    parser=argparse.ArgumentParser(description=__doc__)
++    parser.add_argument('--seconds',type=float,default=6)
++    parser.add_argument('--config',type=Path,default=Path(__file__).resolve().parents[1]/'config/base_controller.json')
++    parser.add_argument('--output',type=Path)
++    parser.add_argument('--dds-profile',type=Path,help='仅用于本次观察进程的 Fast DDS 配置')
++    args=parser.parse_args()
++    if not 3<=args.seconds<=30:parser.error('--seconds must be 3..30')
++    if args.dds_profile:
++        if not args.dds_profile.is_file():parser.error('DDS profile does not exist')
++        os.environ['FASTRTPS_DEFAULT_PROFILES_FILE']=str(args.dds_profile.resolve())
++    try:
++        import rclpy
++        from rclpy.qos import QoSProfile,ReliabilityPolicy,DurabilityPolicy,qos_profile_sensor_data
++        from ament_index_python.packages import get_package_prefix,PackageNotFoundError
++        from nav_msgs.msg import Odometry,OccupancyGrid
++        from sensor_msgs.msg import PointCloud2,Imu,LaserScan
++        from tf2_msgs.msg import TFMessage
++        from std_msgs.msg import String
++    except ImportError:
++        parser.error('请先 source /opt/ros/humble/setup.bash，并使用 /usr/bin/python3')
++    cfg=json.loads(args.config.read_text())
++    rclpy.init(args=[]);node=rclpy.create_node('tulay_navigation_preflight')
++    observations={};edges={};subscriptions=[]
++    def receive(topic,msg):
++        now=time.monotonic();entry=observations.setdefault(topic,{'count':0,'first':now})
++        entry['count']+=1;entry['last']=now
++        if hasattr(msg,'header'):
++            entry['frame_id']=msg.header.frame_id
++            entry['stamp_s']=msg.header.stamp.sec+msg.header.stamp.nanosec*1e-9
++        if isinstance(msg,Odometry):entry['child_frame_id']=msg.child_frame_id
++        if isinstance(msg,PointCloud2):entry.update(points=msg.width*msg.height,xyz_fields=all(k in {f.name for f in msg.fields} for k in ('x','y','z')))
++        if isinstance(msg,LaserScan):entry['rays']=len(msg.ranges)
++        if isinstance(msg,OccupancyGrid):entry.update(width=msg.info.width,height=msg.info.height,resolution=msg.info.resolution)
++        if isinstance(msg,String):
++            try:
++                value=json.loads(msg.data)
++                entry['fusion_status']={key:value.get(key) for key in ('healthy','restart_required','wheel_age_s','imu_age_s','output_topic','publish_tf')}
++            except (ValueError,AttributeError):entry['parse_error']=True
++        if isinstance(msg,TFMessage):
++            for tf in msg.transforms:
++                parent,child=tf.header.frame_id.lstrip('/'),tf.child_frame_id.lstrip('/')
++                edge=edges.setdefault((parent,child),{'topic':topic})
++                edge['stamp_s']=tf.header.stamp.sec+tf.header.stamp.nanosec*1e-9
++    def subscribe(topic,kind,qos):
++        subscriptions.append(node.create_subscription(kind,topic,lambda msg,t=topic:receive(t,msg),qos))
++    try:
++        subscribe('/tf',TFMessage,qos_profile_sensor_data)
++        subscribe('/tf_static',TFMessage,QoSProfile(depth=100,durability=DurabilityPolicy.TRANSIENT_LOCAL,reliability=ReliabilityPolicy.RELIABLE))
++        start=time.monotonic()
++        while time.monotonic()-start<1:rclpy.spin_once(node,timeout_sec=.05)
++        graph=dict(node.get_topic_names_and_types())
++        kinds={'nav_msgs/msg/Odometry':Odometry,'sensor_msgs/msg/LaserScan':LaserScan,'nav_msgs/msg/OccupancyGrid':OccupancyGrid}
++        cloud_topics=[]
++        for topic,types in sorted(graph.items()):
++            kind=next((kinds[t] for t in types if t in kinds),None)
++            if kind:
++                qos=QoSProfile(depth=1,durability=DurabilityPolicy.TRANSIENT_LOCAL,reliability=ReliabilityPolicy.RELIABLE) if kind is OccupancyGrid else qos_profile_sensor_data
++                subscribe(topic,kind,qos)
++            if 'sensor_msgs/msg/PointCloud2' in types and not topic.startswith('/livox/lidar_192_'):
++                cloud_topics.append(topic)
++        selected=list(dict.fromkeys(['/livox/points_116','/livox/points_197']+cloud_topics))[:4]
++        for topic in selected:subscribe(topic,PointCloud2,qos_profile_sensor_data)
++        subscribe('/livox/imu_192_168_1_116',Imu,qos_profile_sensor_data)
++        subscribe('/fusion/status',String,10)
++        sample_start=time.monotonic()
++        while time.monotonic()-sample_start<args.seconds:rclpy.spin_once(node,timeout_sec=.05)
++        ros_now=node.get_clock().now().nanoseconds*1e-9
++        for topic,entry in observations.items():
++            span=entry.pop('last')-entry.pop('first')
++            entry['hz']=round((entry['count']-1)/span,2) if span>0 else 0
++            if 'stamp_s' in entry:entry['age_s']=round(ros_now-entry.pop('stamp_s'),3)
++            entry['publishers']=[p.node_name for p in node.get_publishers_info_by_topic(topic)]
++        base=cfg['navigation']['base_frame'];odom_frame=cfg['navigation']['odom_frame']
++        def fresh(entry):return entry.get('count',0)>=3 and -.05<=entry.get('age_s',999)<=.5
++        def reaches(target):
++            visited={base};front=[base]
++            while front:
++                parent=front.pop()
++                for a,b in edges:
++                    if a==parent and b not in visited:visited.add(b);front.append(b)
++            return target.lstrip('/') in visited
++        odoms={t:o for t,o in observations.items() if 'child_frame_id' in o and o['frame_id']==odom_frame and o['child_frame_id']==base}
++        clouds={t:observations.get(t,{}) for t in selected}
++        active_clouds={t:o for t,o in clouds.items() if fresh(o) and o.get('points',0)>0 and o.get('xyz_fields')}
++        scans={t:o for t,o in observations.items() if 'rays' in o and fresh(o) and o['rays']>0}
++        nodes=sorted(name for name,namespace in node.get_node_names_and_namespaces() if name!='tulay_navigation_preflight')
++        packages={}
++        for name in ('nav2_bringup','nav2_collision_monitor','slam_toolbox','robot_localization','pointcloud_to_laserscan'):
++            try:packages[name]=get_package_prefix(name)
++            except PackageNotFoundError:packages[name]=None
++        tf=edges.get((odom_frame,base),{})
++        checks=[
++          {'id':'fusion_health','label':'融合输出健康','ok':observations.get('/fusion/status',{}).get('fusion_status',{}).get('healthy')},
++          {'id':'odometry','label':'底盘里程计数据','ok':any(fresh(o) and o['hz']>=5 for o in odoms.values())},
++          {'id':'odom_tf','label':'odom → 底盘 TF 新鲜且父节点唯一','ok':sum(child==base for parent,child in edges)==1 and -.05<=ros_now-tf.get('stamp_s',0)<=.5},
++          {'id':'tf_authority','label':'每条 TF 的发布者独占性','ok':None,'note':'当前 Humble 回调没有逐消息来源信息，需结合运行配置核验'},
++          {'id':'both_lidars','label':'两台雷达有效点云','ok':all(t in active_clouds for t in ('/livox/points_116','/livox/points_197'))},
++          {'id':'sensor_tf','label':'点云可连接到底盘 TF','ok':bool(active_clouds) and all(reaches(o['frame_id']) for o in active_clouds.values())},
++          {'id':'geometry_calibration','label':'轮径和轮距落地标定','ok':bool(cfg['geometry'].get('geometry_ground_calibrated'))},
++          {'id':'scan','label':'供 2D 建图使用的有效 LaserScan','ok':bool(scans)},
++          {'id':'localization','label':'map → odom 定位变换','ok':('map',odom_frame) in edges and -.05<=ros_now-edges[('map',odom_frame)]['stamp_s']<=.5},
++          {'id':'nav2','label':'Nav2 规划与控制节点','ok':all(any(n==wanted for n in nodes) for wanted in ('planner_server','controller_server','bt_navigator'))},
++          {'id':'collision_monitor','label':'障碍停车监视节点','ok':any('collision_monitor' in n for n in nodes)}]
++        result={'observed_at':time.time(),'duration_s':round(time.monotonic()-sample_start,2),'read_only':True,
++          'dds_profile':str(args.dds_profile) if args.dds_profile else None,
++          'ready_for_navigation':all(c['ok'] for c in checks),'checks':checks,'packages':packages,'nodes':nodes,
++          'topics':observations,'odometry_topics':sorted(odoms),'scan_topics':sorted(scans),
++          'tf_edges':[{'parent':a,'child':b,'topic':e['topic']} for (a,b),e in sorted(edges.items())],
++          'tf_topic_publishers':{topic:[p.node_name for p in node.get_publishers_info_by_topic(topic)] for topic in ('/tf','/tf_static')},
++          'cmd_vel_publishers':[p.node_name for p in node.get_publishers_info_by_topic(cfg['navigation']['cmd_vel_topic'])],
++          'limitations':['本检查不验证传感器实际安装外参精度、急停回路、制动距离或避障效果','节点存在不代表生命周期已激活或运动安全验收通过']}
++        text=json.dumps(result,ensure_ascii=False,indent=2)
++        if args.output:
++            args.output.parent.mkdir(parents=True,exist_ok=True);temp=args.output.with_suffix('.new');temp.write_text(text+'\n');temp.replace(args.output)
++        print(text)
++    finally:
++        node.destroy_node();rclpy.shutdown()
++
++
++if __name__=='__main__':main()
+--- before/examples/read_chassis_api.py
++++ examples/read_chassis_api.py
+@@ -0,0 +1,20 @@
++#!/usr/bin/env python3
++"""Read-only API example. Does not acquire control or enable the chassis."""
++import argparse
++import getpass
++import json
++from pathlib import Path
++import sys
++sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
++from car_base.api_client import CarClient
++
++parser=argparse.ArgumentParser(description=__doc__)
++parser.add_argument('--url',required=True,help='例如 http://192.168.66.1:8080')
++parser.add_argument('--username',default='norco')
++parser.add_argument('--read',choices=['status','health','capabilities'],default='health')
++args=parser.parse_args()
++client=CarClient(args.url)
++try:
++    client.login(args.username,getpass.getpass('网页登录密码（不回显）: '))
++    print(json.dumps(getattr(client,args.read)(),ensure_ascii=False,indent=2))
++finally:client.close()
+--- before/docs/openapi_v1.json
++++ docs/openapi_v1.json
+@@ -0,0 +1,1556 @@
++{
++  "openapi": "3.0.3",
++  "info": {
++    "title": "灵心 tulay 底盘 API",
++    "version": "1.0.0",
++    "description": "局域网接口。写请求需要会话 Cookie 与 JSON csrf；遥控需要互斥租约及一次性 token。网页选点为编码器局部坐标直达，无障碍规划。"
++  },
++  "servers": [
++    {
++      "url": "/"
++    }
++  ],
++  "paths": {
++    "/api/v1/login": {
++      "post": {
++        "summary": "登录并取得 Cookie 与 CSRF；不会使能底盘",
++        "security": [],
++        "responses": {
++          "200": {
++            "description": "成功",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "type": "object"
++                }
++              }
++            }
++          },
++          "400": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          },
++          "401": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          },
++          "403": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          },
++          "503": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          }
++        },
++        "requestBody": {
++          "required": true,
++          "content": {
++            "application/json": {
++              "schema": {
++                "$ref": "#/components/schemas/Login"
++              }
++            }
++          }
++        }
++      }
++    },
++    "/api/v1/logout": {
++      "post": {
++        "summary": "注销并释放本会话控制权",
++        "security": [
++          {
++            "sessionCookie": []
++          }
++        ],
++        "responses": {
++          "200": {
++            "description": "成功",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "type": "object"
++                }
++              }
++            }
++          },
++          "400": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          },
++          "401": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          },
++          "403": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          },
++          "503": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          }
++        },
++        "requestBody": {
++          "required": true,
++          "content": {
++            "application/json": {
++              "schema": {
++                "$ref": "#/components/schemas/Csrf"
++              }
++            }
++          }
++        }
++      }
++    },
++    "/api/v1/session": {
++      "get": {
++        "summary": "恢复会话、能力参数与时钟参考",
++        "security": [
++          {
++            "sessionCookie": []
++          }
++        ],
++        "responses": {
++          "200": {
++            "description": "成功",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "type": "object"
++                }
++              }
++            }
++          },
++          "400": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          },
++          "401": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          },
++          "403": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          },
++          "503": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          }
++        }
++      }
++    },
++    "/api/v1/status": {
++      "get": {
++        "summary": "读取底盘、里程计、增量轨迹与本会话任务",
++        "security": [
++          {
++            "sessionCookie": []
++          }
++        ],
++        "responses": {
++          "200": {
++            "description": "成功",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Snapshot"
++                }
++              }
++            }
++          },
++          "400": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          },
++          "401": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          },
++          "403": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          },
++          "503": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          }
++        },
++        "parameters": [
++          {
++            "name": "since",
++            "in": "query",
++            "schema": {
++              "type": "integer",
++              "minimum": 0,
++              "default": 0
++            },
++            "description": "最后收到的轨迹序号"
++          }
++        ]
++      }
++    },
++    "/api/v1/health": {
++      "get": {
++        "summary": "读取结构化健康和数据新鲜度",
++        "security": [
++          {
++            "sessionCookie": []
++          }
++        ],
++        "responses": {
++          "200": {
++            "description": "成功",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "type": "object"
++                }
++              }
++            }
++          },
++          "400": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          },
++          "401": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          },
++          "403": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          },
++          "503": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          }
++        }
++      }
++    },
++    "/api/v1/capabilities": {
++      "get": {
++        "summary": "查询控制能力、导航边界与限制",
++        "security": [
++          {
++            "sessionCookie": []
++          }
++        ],
++        "responses": {
++          "200": {
++            "description": "成功",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "type": "object"
++                }
++              }
++            }
++          },
++          "400": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          },
++          "401": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          },
++          "403": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          },
++          "503": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          }
++        }
++      }
++    },
++    "/api/v1/network": {
++      "get": {
++        "summary": "读取网络与已开放入口",
++        "security": [
++          {
++            "sessionCookie": []
++          }
++        ],
++        "responses": {
++          "200": {
++            "description": "成功",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "type": "object"
++                }
++              }
++            }
++          },
++          "400": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          },
++          "401": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          },
++          "403": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          },
++          "503": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          }
++        }
++      }
++    },
++    "/api/v1/openapi.json": {
++      "get": {
++        "summary": "读取本接口定义",
++        "security": [
++          {
++            "sessionCookie": []
++          }
++        ],
++        "responses": {
++          "200": {
++            "description": "成功",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "type": "object"
++                }
++              }
++            }
++          },
++          "400": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          },
++          "401": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          },
++          "403": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          },
++          "503": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          }
++        }
++      }
++    },
++    "/api/v1/events": {
++      "get": {
++        "summary": "只读状态流；不会延长控制或任务心跳",
++        "security": [
++          {
++            "sessionCookie": []
++          }
++        ],
++        "responses": {
++          "200": {
++            "description": "成功",
++            "content": {
++              "text/event-stream": {
++                "schema": {
++                  "type": "string"
++                }
++              }
++            }
++          },
++          "400": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          },
++          "401": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          },
++          "403": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          },
++          "503": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          },
++          "429": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          }
++        },
++        "description": "event: status；data 为 status 接口数据及 sent_at_ms。每会话最多1条流、全服务最多4条。断流只重连读状态，运动不得自动恢复。"
++      }
++    },
++    "/api/v1/control/acquire": {
++      "post": {
++        "summary": "申请互斥控制许可",
++        "security": [
++          {
++            "sessionCookie": []
++          }
++        ],
++        "responses": {
++          "200": {
++            "description": "成功",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "type": "object"
++                }
++              }
++            }
++          },
++          "400": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          },
++          "401": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          },
++          "403": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          },
++          "503": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          }
++        },
++        "requestBody": {
++          "required": true,
++          "content": {
++            "application/json": {
++              "schema": {
++                "$ref": "#/components/schemas/Acquire"
++              }
++            }
++          }
++        }
++      }
++    },
++    "/api/v1/control/command": {
++      "post": {
++        "summary": "发送一次六方向运动指令",
++        "security": [
++          {
++            "sessionCookie": []
++          }
++        ],
++        "responses": {
++          "200": {
++            "description": "成功",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "type": "object"
++                }
++              }
++            }
++          },
++          "400": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          },
++          "401": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          },
++          "403": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          },
++          "503": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          }
++        },
++        "requestBody": {
++          "required": true,
++          "content": {
++            "application/json": {
++              "schema": {
++                "$ref": "#/components/schemas/Command"
++              }
++            }
++          }
++        }
++      }
++    },
++    "/api/v1/control/release": {
++      "post": {
++        "summary": "释放本会话许可并停车",
++        "security": [
++          {
++            "sessionCookie": []
++          }
++        ],
++        "responses": {
++          "200": {
++            "description": "成功",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "type": "object"
++                }
++              }
++            }
++          },
++          "400": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          },
++          "401": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          },
++          "403": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          },
++          "503": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          }
++        },
++        "requestBody": {
++          "required": true,
++          "content": {
++            "application/json": {
++              "schema": {
++                "$ref": "#/components/schemas/Release"
++              }
++            }
++          }
++        }
++      }
++    },
++    "/api/v1/control/stop": {
++      "post": {
++        "summary": "请求全局停车",
++        "security": [
++          {
++            "sessionCookie": []
++          }
++        ],
++        "responses": {
++          "200": {
++            "description": "成功",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "type": "object"
++                }
++              }
++            }
++          },
++          "400": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          },
++          "401": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          },
++          "403": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          },
++          "503": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          }
++        },
++        "requestBody": {
++          "required": true,
++          "content": {
++            "application/json": {
++              "schema": {
++                "$ref": "#/components/schemas/Csrf"
++              }
++            }
++          }
++        }
++      }
++    },
++    "/api/v1/control/estop": {
++      "post": {
++        "summary": "锁定软件急停",
++        "security": [
++          {
++            "sessionCookie": []
++          }
++        ],
++        "responses": {
++          "200": {
++            "description": "成功",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "type": "object"
++                }
++              }
++            }
++          },
++          "400": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          },
++          "401": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          },
++          "403": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          },
++          "503": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          }
++        },
++        "requestBody": {
++          "required": true,
++          "content": {
++            "application/json": {
++              "schema": {
++                "$ref": "#/components/schemas/Csrf"
++              }
++            }
++          }
++        }
++      }
++    },
++    "/api/v1/control/reset": {
++      "post": {
++        "summary": "明确解除软件锁定；不自动运动",
++        "security": [
++          {
++            "sessionCookie": []
++          }
++        ],
++        "responses": {
++          "200": {
++            "description": "成功",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "type": "object"
++                }
++              }
++            }
++          },
++          "400": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          },
++          "401": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          },
++          "403": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          },
++          "503": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          }
++        },
++        "requestBody": {
++          "required": true,
++          "content": {
++            "application/json": {
++              "schema": {
++                "$ref": "#/components/schemas/Csrf"
++              }
++            }
++          }
++        }
++      }
++    },
++    "/api/v1/control/point_start": {
++      "post": {
++        "summary": "启动已申请的选点或路线",
++        "security": [
++          {
++            "sessionCookie": []
++          }
++        ],
++        "responses": {
++          "200": {
++            "description": "成功",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "type": "object"
++                }
++              }
++            }
++          },
++          "400": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          },
++          "401": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          },
++          "403": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          },
++          "503": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          }
++        },
++        "requestBody": {
++          "required": true,
++          "content": {
++            "application/json": {
++              "schema": {
++                "$ref": "#/components/schemas/PointStart"
++              }
++            }
++          }
++        }
++      }
++    },
++    "/api/v1/control/point_heartbeat": {
++      "post": {
++        "summary": "续期任务监督；序号必须递增",
++        "security": [
++          {
++            "sessionCookie": []
++          }
++        ],
++        "responses": {
++          "200": {
++            "description": "成功",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "type": "object"
++                }
++              }
++            }
++          },
++          "400": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          },
++          "401": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          },
++          "403": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          },
++          "503": {
++            "description": "请求被拒绝或服务不可用",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/Error"
++                }
++              }
++            }
++          }
++        },
++        "requestBody": {
++          "required": true,
++          "content": {
++            "application/json": {
++              "schema": {
++                "$ref": "#/components/schemas/PointHeartbeat"
++              }
++            }
++          }
++        }
++      }
++    }
++  },
++  "components": {
++    "securitySchemes": {
++      "sessionCookie": {
++        "type": "apiKey",
++        "in": "cookie",
++        "name": "car_session"
++      }
++    },
++    "schemas": {
++      "Error": {
++        "type": "object",
++        "properties": {
++          "error": {
++            "type": "string"
++          }
++        }
++      },
++      "Login": {
++        "type": "object",
++        "required": [
++          "username",
++          "password"
++        ],
++        "properties": {
++          "username": {
++            "type": "string"
++          },
++          "password": {
++            "type": "string",
++            "format": "password"
++          }
++        }
++      },
++      "Csrf": {
++        "type": "object",
++        "required": [
++          "csrf"
++        ],
++        "properties": {
++          "csrf": {
++            "type": "string"
++          }
++        }
++      },
++      "Target": {
++        "type": "object",
++        "required": [
++          "x_m",
++          "y_m"
++        ],
++        "additionalProperties": false,
++        "description": "底盘编码器局部坐标，单位米/弧度；不可直接填入融合后的 ROS /odom 或 map 坐标",
++        "properties": {
++          "x_m": {
++            "type": "number"
++          },
++          "y_m": {
++            "type": "number"
++          },
++          "yaw_rad": {
++            "type": "number",
++            "minimum": -3.141592653589793,
++            "maximum": 3.141592653589793
++          }
++        }
++      },
++      "Acquire": {
++        "type": "object",
++        "required": [
++          "csrf"
++        ],
++        "properties": {
++          "csrf": {
++            "type": "string"
++          },
++          "duration_s": {
++            "type": "number",
++            "minimum": 0.2,
++            "maximum": 10
++          },
++          "target": {
++            "$ref": "#/components/schemas/Target"
++          },
++          "route": {
++            "type": "array",
++            "items": {
++              "$ref": "#/components/schemas/Target"
++            },
++            "maxItems": 20
++          },
++          "loops": {
++            "type": "integer",
++            "minimum": 0,
++            "maximum": 20
++          },
++          "supervision_timeout_s": {
++            "type": "number",
++            "minimum": 0.5,
++            "maximum": 30
++          }
++        },
++        "description": "duration_s、target、route 互斥。waiting=true 时未取得租约；需等停车后重新申请。"
++      },
++      "Command": {
++        "type": "object",
++        "required": [
++          "csrf",
++          "lease",
++          "token",
++          "action",
++          "linear_mps",
++          "angular_radps",
++          "linear_accel_mps2",
++          "angular_accel_radps2"
++        ],
++        "properties": {
++          "csrf": {
++            "type": "string"
++          },
++          "lease": {
++            "type": "string"
++          },
++          "token": {
++            "type": "string"
++          },
++          "action": {
++            "type": "string",
++            "enum": [
++              "forward",
++              "backward",
++              "spin_left",
++              "spin_right",
++              "arc_left",
++              "arc_right"
++            ]
++          },
++          "linear_mps": {
++            "type": "number",
++            "minimum": 0,
++            "exclusiveMinimum": true
++          },
++          "angular_radps": {
++            "type": "number",
++            "minimum": 0,
++            "exclusiveMinimum": true
++          },
++          "linear_accel_mps2": {
++            "type": "number",
++            "minimum": 0,
++            "exclusiveMinimum": true
++          },
++          "angular_accel_radps2": {
++            "type": "number",
++            "minimum": 0,
++            "exclusiveMinimum": true
++          }
++        },
++        "description": "每次成功返回新 token，下次必须使用。建议70ms周期，许可250ms过期；响应丢失时禁止重试旧命令。速度与加速度上限查询 session.metadata。"
++      },
++      "Release": {
++        "type": "object",
++        "required": [
++          "csrf",
++          "lease"
++        ],
++        "properties": {
++          "csrf": {
++            "type": "string"
++          },
++          "lease": {
++            "type": "string"
++          }
++        }
++      },
++      "PointHeartbeat": {
++        "type": "object",
++        "required": [
++          "csrf",
++          "lease",
++          "goal_token",
++          "sequence"
++        ],
++        "properties": {
++          "csrf": {
++            "type": "string"
++          },
++          "lease": {
++            "type": "string"
++          },
++          "goal_token": {
++            "type": "string"
++          },
++          "sequence": {
++            "type": "integer",
++            "minimum": 0
++          }
++        }
++      },
++      "PointStart": {
++        "type": "object",
++        "required": [
++          "csrf",
++          "lease",
++          "goal_token",
++          "sequence",
++          "linear_mps",
++          "angular_radps",
++          "linear_accel_mps2",
++          "angular_accel_radps2"
++        ],
++        "properties": {
++          "csrf": {
++            "type": "string"
++          },
++          "lease": {
++            "type": "string"
++          },
++          "goal_token": {
++            "type": "string"
++          },
++          "sequence": {
++            "type": "integer",
++            "minimum": 0
++          },
++          "linear_mps": {
++            "type": "number",
++            "minimum": 0,
++            "exclusiveMinimum": true
++          },
++          "angular_radps": {
++            "type": "number",
++            "minimum": 0,
++            "exclusiveMinimum": true
++          },
++          "linear_accel_mps2": {
++            "type": "number",
++            "minimum": 0,
++            "exclusiveMinimum": true
++          },
++          "angular_accel_radps2": {
++            "type": "number",
++            "minimum": 0,
++            "exclusiveMinimum": true
++          }
++        }
++      },
++      "Odometry": {
++        "type": "object",
++        "properties": {
++          "x_m": {
++            "type": "number",
++            "description": "米"
++          },
++          "y_m": {
++            "type": "number",
++            "description": "米"
++          },
++          "yaw_rad": {
++            "type": "number",
++            "description": "弧度"
++          },
++          "linear_mps": {
++            "type": "number",
++            "description": "米/秒"
++          },
++          "angular_radps": {
++            "type": "number",
++            "description": "弧度/秒"
++          },
++          "distance_total_m": {
++            "type": "number",
++            "description": "米"
++          }
++        }
++      },
++      "BaseStatus": {
++        "type": "object",
++        "properties": {
++          "state": {
++            "type": "string",
++            "enum": [
++              "DISABLED",
++              "RUNNING",
++              "STOPPING",
++              "FAULT",
++              "ESTOP",
++              "OFFLINE"
++            ]
++          },
++          "reason": {
++            "type": "string"
++          },
++          "enabled": {
++            "type": "boolean"
++          },
++          "owner": {
++            "type": "string",
++            "nullable": true
++          },
++          "feedback_age_s": {
++            "type": "number",
++            "nullable": true,
++            "description": "驱动器反馈年龄，秒"
++          },
++          "web_age_s": {
++            "type": "number",
++            "description": "网页缓存年龄，秒"
++          },
++          "odometry": {
++            "$ref": "#/components/schemas/Odometry"
++          },
++          "physical_target_rpm": {
++            "type": "array",
++            "items": {
++              "type": "number"
++            },
++            "description": "物理左右轮目标 RPM"
++          },
++          "physical_feedback_rpm": {
++            "type": "array",
++            "items": {
++              "type": "number"
++            },
++            "description": "物理左右轮反馈 RPM"
++          }
++        }
++      },
++      "Snapshot": {
++        "type": "object",
++        "properties": {
++          "status": {
++            "$ref": "#/components/schemas/BaseStatus"
++          },
++          "mine": {
++            "type": "boolean"
++          },
++          "sequence": {
++            "type": "integer"
++          },
++          "trail_reset": {
++            "type": "boolean"
++          },
++          "trail": {
++            "type": "array",
++            "items": {
++              "type": "array",
++              "minItems": 4,
++              "maxItems": 4,
++              "items": {
++                "type": "number"
++              }
++            },
++            "description": "每点 [序号,x_m,y_m,yaw_rad]"
++          },
++          "point": {
++            "type": "object",
++            "nullable": true
++          },
++          "metadata": {
++            "type": "object"
++          },
++          "server_time_ms": {
++            "type": "number"
++          }
++        }
++      }
++    }
++  }
++}
+--- before/docs/api_v1.md
++++ docs/api_v1.md
+@@ -0,0 +1,51 @@
++# 灵心 tulay API v1 接入
++
++基础地址为当前已开放的小车地址，如 `http://192.168.66.1:8080`、`http://192.168.30.66:8080` 或上联网地址。仅访问已开放且网络可达的入口。接口定义见 `docs/openapi_v1.json`，登录后也可 GET `/api/v1/openapi.json`。
++
++## 只读调用
++
++在操作电脑项目根目录运行：
++
++```bash
++cd /home/tulay/桌面/car
++python3 examples/read_chassis_api.py --url http://10.10.24.168:8080 --read health
++python3 examples/read_chassis_api.py --url http://10.10.24.168:8080 --read capabilities
++```
++
++网页登录密码在提示时输入，不写入命令行。示例只读，不申请运动许可。开发程序可导入 `from car_base.api_client import CarClient`，随后 `login(username,password)`、`status()`、`health()`、`capabilities()`、`close()`。
++
++## 会话与读接口
++
++POST `/api/v1/login` JSON 为 `username`、`password`，响应设置 `car_session` Cookie 并返回 `csrf`、`metadata`、`server_time_ms`。读接口需要 Cookie；写接口同时需要 JSON 中的 `csrf`。会话最多4小时，重新登录或退出会释放该会话的控制。
++
++| 路径 | 内容 |
++|---|---|
++| GET /api/v1/session | 当前会话、CSRF、限值、档位和动作参数 |
++| GET /api/v1/status?since=N | status、trail、trail_reset、sequence、mine、point、metadata、server_time_ms |
++| GET /api/v1/health | level、state、reason、checks、faults、control、navigation |
++| GET /api/v1/capabilities | 版本、遥控能力、限制、当前导航边界 |
++| GET /api/v1/network | 接口地址和实际监听入口 |
++| GET /api/v1/events?since=N | SSE，事件名称 status；JSON含状态、轨迹及 sent_at_ms，不反复发送metadata |
++
++轨迹点为 `[序号,x米,y米,yaw弧度]`，`trail_reset=true` 时应重建显示轨迹。反馈和网页缓存年龄均以秒表示。`point` 是本会话任务结果，不是全局其他用户任务详情。SSE每会话最多1路、全服务最多4路，满时返回429；可使用普通状态查询。SSE数据不延长控制许可或任务监督。
++
++## 运动调用规则
++
++1. 先读健康与限值，确认状态和场地条件。
++2. POST `/api/v1/control/acquire`；普通遥控可发 `{csrf}`，定时点动附加 `duration_s`（0.2–10）。返回 `waiting=true` 表示尚未获得许可，须等待停稳后再申请。
++3. 成功返回 `lease` 和一次性 `token`。POST `/api/v1/control/command` 的字段为 `csrf,lease,token,action,linear_mps,angular_radps,linear_accel_mps2,angular_accel_radps2`。
++4. action 为 forward/backward/spin_left/spin_right/arc_left/arc_right。建议约70ms发送一次，每次必须使用响应中的新token。许可250ms过期；速度仍受底盘限值和斜坡约束。
++5. 响应丢失/超时后禁止重发旧运动请求。停止发送并释放许可，确认底盘停稳后由调用方明确开始新的任务。
++6. POST `/api/v1/control/release` 携带当前 lease，释放本会话；POST `/api/v1/control/stop` 请求全局停车；estop锁定软件急停，reset明确复位且不自动运动。
++
++SDK `CarClient.jog(action,seconds,**profile)` 用于明确请求的短时运动，自动申请、按时发送、最后释放；不是导航控制器。`command()` 响应丢失时会消费本地令牌，第二次调用不会重发旧令牌。
++
++## 选点与多点
++
++申请许可时传入 `target:{x_m,y_m,yaw_rad?}`，或 `route:[...]` 与 `loops`，二者不能混用，也不能与定时动作混用。0圈表示持续循环。返回 goal_token 后，POST point_start 需含 lease、goal_token、递增sequence及速度/加速度四项；之后 point_heartbeat 需 lease、goal_token、递增sequence。监督间隔建议约200ms，允许超时由 supervision_timeout_s（0.5–30秒）决定。
++
++这些坐标是底盘编码器局部坐标 `wheel_odometry_local`，不是融合后的 ROS `/odom` 或 SLAM `map`；当前没有障碍规划。任务状态通过 status.point 获得。更高层的地图导航将在 Nav2 Action 适配完成后增加独立资源，不能把现有点动接口当作地图导航。
++
++## 错误与兼容性
++
++400 参数/状态不满足，401未登录，403 CSRF或来源拒绝，429推送连接已满，503服务/通信不可用。错误正文保留 `{error:说明}`。旧 `/api/*` 接口继续兼容。所有v1控制请求仍使用同一套互斥与停车机制；没有增加第二个串口拥有者。
+--- before/docs/engineering_review_20261022.md
++++ docs/engineering_review_20261022.md
+@@ -0,0 +1,133 @@
++# 导航底盘工程评审与第一阶段完善
++
++评审日期：2026-10-22。范围：当前 car 工程源码、主控板服务与 6 秒 ROS 只读采样。第一阶段代码已在本地实现和仿真验证，正式部署状态见本文末尾。没有进行新增实车运动测试。
++
++## 当前工程判断
++
++工程已经具备可用的双轮差速底盘控制基础：独占串口、车体速度转换、轮向标定、状态机、加减速限制、反馈/指令超时、停车确认、故障锁定，以及网页、终端、ROS 多来源互斥。应该继续复用这些保护和检修工具。
++
++当前网页的选点/多点功能是编码器局部坐标中的路径跟踪；自主导航还缺地图定位、全局路径规划、局部避障和最终速度保护链路。不能用界面上画出的路线或仅有点云话题来证明导航已经完成。
++
++### 本次实机观测
++
++| 项目 | 实测结果 | 判断 |
++|---|---|---|
++| `/wheel/odom` | 约 9.99 Hz，末条年龄约 121 ms | 编码器里程计有效 |
++| `/odom` | 约 30.06 Hz，末条年龄约 17 ms | 融合里程计有效 |
++| Livox 116 IMU | 约 193.88 Hz | 有惯性数据 |
++| 两路 `/livox/points_*` | 本探针观察到约 5.97 / 6.92 Hz | 点云有效；此数值是当前订阅端采样，不等同驱动器发送率 |
++| `/points_merged`、`/points_obstacles` | 本探针约 3.5 Hz | 已存在另一套双雷达处理节点，后续需评估处理延迟与 CPU |
++| `odom → base_footprint` | 有新鲜 TF，底盘父节点唯一 | 当前帧链可用；逐 TF 发布来源还需配置核验 |
++| `/scan` | 未观察到有效 LaserScan | 2D 建图输入尚未就绪 |
++| `map → odom` | 未观察到 | 未建立地图定位 |
++| Nav2 / Collision Monitor | 未观察到运行节点；所用 Humble 环境未发现对应包 | 尚未接入路径规划与障碍停车 |
++| `slam_toolbox`、`robot_localization`、`pointcloud_to_laserscan` | 已安装 | 安装不代表已启动/验收 |
++| 轮径、轮距 | `geometry_ground_calibrated=false` | 仍需落地标定 |
++| 底盘状态 | 采样前后 PID 4096、DISABLED、无 owner、轮速目标为零 | 只读检查未启动运动 |
++
++实测原始结果：`diagnostics/2026-10-22/engineering_review/navigation_live.json`。点云频率受观察端 QoS/缓冲和当时 CPU 负载影响；单次采样不能作为新掉频故障的定论。使用现有大缓冲 DDS 配置复测，两路点云均约 10.01 Hz、IMU 约 200 Hz，说明观察端配置确实影响测频；两次记录分别保留，未据此修改实机雷达。采样附近的进程快照中 RViz 占用约 389% CPU，应在非调试运行中退出或减少显示负载，并单独做关闭显示前后的对比，再确定瓶颈。
++
++## 本次评审期间发现的实时阻塞项
++
++后续检查发现融合服务在 18:09:55 报告 `Odometry fault latched: input gap over 2s`，其中 wheel_age约0.031s、imu_age约2.021s。随后仅订阅 `/odom` 和 `/tf` 的独立检查没有收到融合输出；因此上表的30Hz是此前采样时刻结果，不能代表当前融合一直正常。原始IMU随后仍能收到约200Hz，故障是一次输入间断后保持锁定，需要排查接收链路并按明确流程恢复，不能自动清锁或仅以节点active判断定位可用。
++
++独立订阅 `/fusion/status` 确认 `healthy=false`、`restart_required=true`；状态报告和融合源码均已核对。
++
++此问题优先于开始Nav2实车导航。网页/API本轮继续读取底盘编码器状态，不会通过重连恢复融合或运动；融合服务未被本轮重新启动或修改。
++
++## 首先要解决的结构问题
++
++### 1. 网页目标坐标与 ROS 融合坐标分开管理
++
++实机的 `car-base-ros2.service` 已通过 drop-in 使用 `/home/norco/encoder_imu_fusion/config/base_controller_encoder.json`：桥接发布 `/wheel/odom`，`publish_tf=false`。融合层再发布 `/odom` 和底盘 TF；EKF 自身配置 `publish_tf=false`，由融合 I/O 层负责最终输出。
++
++网页目前直接读取底盘 IPC 的编码器积分。即使都使用“odom”这个名称，两条轨迹也可能逐渐不同。因此 API 明确使用 `wheel_odometry_local` / `base_controller_encoder_ipc` 描述当前网页目标来源。以后网页地图导航目标必须统一交给 ROS 的 `NavigateToPose` / `NavigateThroughPoses`，不能直接将融合坐标填入现有编码器目标。
++
++### 2. 障碍保护必须覆盖所有控制来源
++
++网页和 CLI 直接走底盘 IPC，当前不经过 ROS `/cmd_vel`。单独在 Nav2 后面加一个 Collision Monitor，不能自动保护网页遥控。建议在最终车体速度入口建立统一的安全许可/速度限制：导航、网页、CLI 的输出都经过它；传感器过期、保护区域内有障碍时应减速或停车。物理急停、驱动器看门狗和软件停车仍分别保留。
++
++### 3. 给融合、建图与显示建立可追踪配置
++
++实机已有独立 `encoder_imu_fusion` 项目和双雷达融合节点，旧 car 文档未完整记录。应记录每个服务的配置文件、输入输出话题、TF 所有者、版本和启动顺序；不要用旧的 car 默认 ROS 参数覆盖当前融合配置。将 RViz 作为调试显示，生产运行不依赖它。
++
++## 本轮已经实现的改进
++
++### 网页连接
++
++- 新增 `web/telemetry.js`：优先使用 10 Hz SSE 状态推送，失败自动转为 HTTP；失败查询退避，后台页面降低读取频率。
++- 按服务端时间与请求往返时间估算推送年龄，拒绝延迟缓冲的旧状态；断开后不重放动作，不恢复旧租约。
++- 定期只读健康探测更新连接延迟。显示 SSE/HTTP、最近 HTTP 往返、状态间隔、推送重连次数。
++- 每个会话最多一条推送、全服务最多四条；其余客户端可以继续状态查询，为控制请求保留处理空间。
++- 仿真 30 个样本：SSE 约 9.98 Hz，JSON/事件有效负载比重复完整快照少约 57%，状态请求数从 30 次变成一条流。该结果不代表 Wi-Fi 射频强度或现场时延已改善。
++
++### API
++
++- `/api/v1/login`、`session`、`logout`，沿用原有会话认证与 CSRF。
++- `/api/v1/status`、`health`、`capabilities`、`network`、`events`、`openapi.json`。
++- `/api/v1/control/{acquire,command,release,stop,estop,reset,point_start,point_heartbeat}` 复用原有控制逻辑。
++- `car_base/api_client.py` 提供标准库 Python 客户端；`examples/read_chassis_api.py` 为只读示例，不会使能底盘。
++- 动作响应丢失后，本地立即丢弃一次性令牌；不会通过重试旧请求恢复运动。
++- API 当前基于局域网会话。独立服务账号、细分权限、令牌吊销与审计属于后续接口治理；没有宣称这些功能已经实现。
++
++### UI 布局
++
++页面分为“驾驶与任务 / 设备诊断 / 网络设置 / API 接入”。固定顶部保留停车与急停。驾驶页保留地图、参数、遥控、轮速、停止原因/故障码和任务；停止原因/故障码仍在任务上方。设备页突出状态、反馈年龄、控制权、母线电压和导航就绪条件；网络页保留任意路由器的地址设置；API 页提供入口、调用流程、接口表和文档下载。
++
++切到非驾驶分区会结束手动遥控，方向键不启动驾驶；已经明确启动的选点任务仍按原有监督规则执行。电池百分比、充电和超声波没有真实来源，界面不生成虚假数据。
++
++### 工程诊断
++
++新增 `scripts/navigation_preflight.py`，只订阅 ROS，不发送速度或使能。报告包括数据年龄/频率、TF 连通性、扫描、定位、Nav2、包与节点清单。Humble 的当前回调无法逐消息取得发布者身份，报告将 TF 独占性标为待核验，不伪造通过。
++
++## 建议实施顺序与验收条件
++
++| 优先级 | 工作 | 验收条件 |
++|---|---|---|
++| P0 | 轮径/轮距落地标定、直线/旋转重复试验、制动距离测量 | 记录实测误差、正反向、不同速度结果；更新标定证据而非只放宽容差 |
++| P0 | 固定传感器外参、时间戳与 TF 发布分工 | 平面和墙体对齐；各边单一发布者；重启后来源不变 |
++| P0 | 最终速度保护覆盖网页、CLI、ROS | 有障碍/传感器失联时三个入口都停车；保护不能被继续心跳覆盖 |
++| P1 | 用双雷达处理结果生成 `/scan`，启动 slam_toolbox 建图 | 地图闭环、墙线稳定、静止不漂移；验证近地/高处障碍是否遗漏 |
++| P1 | 地图保存与加载、定位恢复、Nav2 | `map→odom→base_footprint` 成立；规划器/控制器生命周期有效；低速真实障碍绕行通过 |
++| P1 | 网页对接 ROS 导航 Action | 地图点、朝向、取消、失败原因、定位质量与任务 ID 一致；断线行为明确 |
++| P2 | POI、路线持久化、任务历史、禁行区/限速区 | 绑定地图版本，重启不执行旧动作，地图变更后拒绝旧坐标任务 |
++| P2 | 诊断导出、接口权限/审计、版本打包与回滚 | 日志脱敏；只读账号不能运动；可恢复到已验收版本 |
++| P3 | 超声波补盲、BMS、电量/充电状态、自动回充 | 先接通真实协议与检测，再实现相应策略 |
++
++建议初期 Nav2 控制频率与当前底盘 10 Hz 能力匹配，保持低速验收；不要仅提高上限或控制频率来掩盖串口、定位或跟踪问题。
++
++## 目标架构
++
++```mermaid
++flowchart LR
++  L[双 MID360 点云] --> F[外参变换/过滤/扫描]
++  E[编码器] --> O[轮式里程计]
++  I[IMU] --> EKF[融合里程计与 odom TF]
++  O --> EKF
++  F --> S[SLAM / 地图定位]
++  EKF --> S
++  S --> N[Nav2 路径规划与跟踪]
++  W[网页/API 地图任务] --> A[导航 Action 适配与任务管理]
++  A --> N
++  N --> G[统一速度仲裁与障碍保护]
++  M[网页/CLI 手动遥控] --> G
++  F --> G
++  G --> B[现有底盘状态机与看门狗]
++  B --> D[485 双轮驱动器]
++  B --> T[状态 API / SSE / 诊断]
++```
++
++## 官方参考及采用方式
++
++- [Slamware REST API](https://docs-en.slamtec.com/)：参考能力查询、健康、定位、动作生命周期的资源组织；本项目没有照搬其硬件能力或私有协议。
++- [Foxglove Layouts](https://docs.foxglove.dev/docs/visualization/layouts)：参考按任务组织面板和标签分区；当前仍是本地轻量网页，没有引入云依赖。
++- [Nav2 State Estimation](https://ros-navigation.github.io/mkdocs.nav2.org/rolling/getting_started/navigation_concepts/state_estimation/)：参考 map/odom/底盘坐标链及定位、里程计职责。
++- [Nav2 Collision Monitor](https://ros-navigation.github.io/mkdocs.nav2.org/rolling/configuration_and_development/configuration_guide/core_servers/collision_monitor/configuring_collision_monitor_node/)：参考独立的障碍停车/减速层；采用时必须覆盖本工程绕过 ROS 的手动入口。
++
++Nav2 引用为官方当前文档；实机为 Humble，具体参数和节点接口应以所安装 Humble 版本验证，不直接复制新版参数。
++
++## 验证与部署状态
++
++本地：153 项 Python 单元测试、22 项遥控输入、8 项里程计显示、7 项网络界面和7项推送状态机检查，以及26个 HTTP 控制场景和多入口测试通过。SSE 仿真验收证明只读推送不续期运动，丢失命令后能停车；本机浏览器完成分区和推送展示检查。
++
++实机：完成只读 ROS 和服务采样，未改变底盘、融合、雷达或导航服务。本轮网页/API 改进待明确部署确认，届时仅替换相关代码并重启网页服务。

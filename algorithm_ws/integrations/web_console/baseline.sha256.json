@@ -1,0 +1,6 @@
+{
+  "car_base/web_server.py": "2bd3750573c1f5d8cb6561a59c313bac40ebfcabad3152f7acfd58539ea89635",
+  "web/index.html": "cb3b19d2b0f1da34ae52c8b76a6d02e45279cb097c8e7d8e08e9e662e9664d92",
+  "web/h7_gateway_ui.js": "caf033b9f4c5e1faa51eb0c34455af5b0307dbac6698b4919e7df018ba4d8b6a",
+  "car_base/api_contract.py": "a070d58a4f99c6bf1468734ecf1aee52a3dfcce7d502317ec2c2c815d8324984"
+}

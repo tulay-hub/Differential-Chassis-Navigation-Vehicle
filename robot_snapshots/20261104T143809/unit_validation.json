@@ -1,0 +1,7 @@
+{
+  "tests": 42,
+  "passed": true,
+  "failures": [],
+  "errors": [],
+  "scope": "Simulated controller, reverse point goal and speed limits; no real hardware"
+}

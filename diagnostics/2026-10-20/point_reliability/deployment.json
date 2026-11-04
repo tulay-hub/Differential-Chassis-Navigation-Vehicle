@@ -1,0 +1,9 @@
+{
+  "backup": "/home/norco/car_controller/logs/source_backups/point_reliability_20261020T173241",
+  "before_base_pid": 2196,
+  "after_base_pid": 2196,
+  "state": "DISABLED",
+  "enabled": false,
+  "owner": null,
+  "odometry_preserved": true
+}

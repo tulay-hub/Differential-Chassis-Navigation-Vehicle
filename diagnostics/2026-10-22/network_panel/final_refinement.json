@@ -1,0 +1,49 @@
+{
+  "backup": "/home/norco/car_controller/logs/source_backups/web_network_20261022T160903/final_refinement_162506",
+  "http": {
+    "192.168.66.1": 200,
+    "192.168.30.66": 200,
+    "10.10.24.168": 200
+  },
+  "before": {
+    "process_id": 4096,
+    "state": "DISABLED",
+    "owner": null,
+    "physical_target_rpm": [
+      0.0,
+      -0.0
+    ]
+  },
+  "after": {
+    "process_id": 4096,
+    "state": "DISABLED",
+    "owner": null,
+    "physical_target_rpm": [
+      0.0,
+      -0.0
+    ]
+  },
+  "network_config": {
+    "router_name": "腾达路由器",
+    "router_admin_ip": "10.10.24.55",
+    "router_ssid_24g": "Tenda_E3D560",
+    "router_ssid_5g": "Tenda_E3D560_5G",
+    "router_mode": "repeater",
+    "router_macs": [
+      "d8:32:14:e3:d5:60",
+      "d8:32:14:e3:d5:6b"
+    ],
+    "hotspot_interface": "wlan0",
+    "hotspot_address": "192.168.66.1",
+    "wired_address": "192.168.30.66",
+    "web_port": 8080,
+    "enabled_interface_macs": [
+      "3a:7a:cc:25:ab:8d"
+    ]
+  },
+  "candidate_stop_requested": true,
+  "hashes": {
+    "car_base/web_server.py": "0f2ea7e00e9359ed174189090f38dd531c7c9feeb775a8d74a979f27c3b14d2a",
+    "tests/test_network_status.py": "c952595972e5c85e9e81a555bda4abc02a3b29c7dc4850946028d990b5b6b9ec"
+  }
+}

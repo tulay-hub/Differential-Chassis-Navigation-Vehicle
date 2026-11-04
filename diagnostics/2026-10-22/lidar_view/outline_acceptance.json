@@ -1,0 +1,60 @@
+{
+  "passed": true,
+  "robot_model_removed": true,
+  "all_four_views_verified": true,
+  "rectangle": {
+    "type": 4,
+    "frame": "base_footprint",
+    "frame_locked": true,
+    "points": [
+      [
+        0.325,
+        0.27,
+        0.025
+      ],
+      [
+        0.325,
+        -0.27,
+        0.025
+      ],
+      [
+        -0.35336465,
+        -0.27,
+        0.025
+      ],
+      [
+        -0.35336465,
+        0.27,
+        0.025
+      ],
+      [
+        0.325,
+        0.27,
+        0.025
+      ]
+    ],
+    "length_m": 0.67836465,
+    "width_m": 0.54,
+    "passed": true
+  },
+  "pointclouds": {
+    "/livox/points_116": {
+      "hz": 10.00133499765912,
+      "count": 150
+    },
+    "/livox/points_197": {
+      "hz": 9.99793019494216,
+      "count": 150
+    }
+  },
+  "current_view": {
+    "pid": 397507,
+    "mode": "overview",
+    "config": "/home/norco/car_controller/config/rviz/lidar_overview.rviz",
+    "log": "/home/norco/.cache/norco_car/lidar_view_overview.log",
+    "headless_compatibility": false,
+    "config_sha256": "ea19019ebce3f68ada89af25812aa692dcfeb232b9fb385dee36d77f783ec72a",
+    "outline_pid": 395488
+  },
+  "backup": "/home/norco/car_controller/logs/source_backups/lidar_outline_20261022T145402"
+}

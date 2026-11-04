@@ -1,0 +1,23 @@
+{
+  "snapshot_directory": "/home/tulay/桌面/car/robot_snapshots/20261104T143809",
+  "stamp": "20261104T143809",
+  "mirror_directories": [
+    "car_base",
+    "web",
+    "config",
+    "scripts",
+    "deployment",
+    "tests",
+    "models",
+    "examples"
+  ],
+  "car_root_files": [
+    "README.md",
+    "install_ros_runtime.py"
+  ],
+  "algorithm_directory": "/home/tulay/桌面/car/algorithm_ws",
+  "backup_directory": "/home/tulay/桌面/car/local_backups/before_robot_sync_20261104T143809",
+  "stage_directory": "/home/tulay/桌面/car/tmp/robot_sync_stage_20261104T143809",
+  "archive_verified_files": 2371,
+  "remote_verified": true
+}

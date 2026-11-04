@@ -1,0 +1,412 @@
+--- robot/web/app.js
++++ candidate/web/app.js
+@@ -42,7 +42,7 @@
+     if(value && typeof value==='object')Object.defineProperty(value,'_transport',{value:{started,received:performance.now()},enumerable:false});
+     if(!response.ok) {
+       if(response.status===401 && path!=='/api/login') showLogin();
+-      const error=new Error(value.error || '请求失败');error.status=response.status;throw error;
++      const error=new Error(value.error || '请求失败');error.status=response.status;error.code=value.code;throw error;
+     }
+     return value;
+   } finally {clearTimeout(timeout);}
+@@ -324,7 +324,7 @@
+   updateRouteControls();
+   if(active) {
+     const remaining=active.endsAt ? Math.max(0,(active.endsAt-performance.now())/1000) : null;
+-    byId('controlLabel').textContent=active.phase==='waiting' ? '等待停稳' : active.phase==='starting' ? '正在接入' : active.target ? '选点移动' : active.timed ? '定时运行' : '按住控制';
++    byId('controlLabel').textContent=active.phase==='reconnecting' ? '正在接续控制' : active.phase==='waiting' ? '等待停稳' : active.phase==='starting' ? '正在接入' : active.target ? '选点移动' : active.timed ? '定时运行' : '按住控制';
+     byId('motionCountdown').textContent=active.phase==='waiting' ? '正在减速并确认停稳；松键 / 松开按钮或点击停车可取消。' : active.target ? (({turn:active.point?.travel_direction==='reverse'?'调整倒车方向':'转向对准目标',drive:active.point?.travel_direction==='reverse'?'倒车驶向目标':'前进驶向目标',final_turn:'到点调整朝向',arrived:'已到达'}[active.point?.phase] || '正在接入选点')+' · 剩余距离 '+number(active.point?.distance_m,3)+' m'+(active.target.yaw_rad===undefined?'':' · 到点角差 '+number(active.point?.heading_error_rad*180/Math.PI,1)+'°')+' · 主控板闭环运行') : active.timed ? '剩余 '+(remaining===null?active.duration:remaining).toFixed(1)+' s · 点击停车可提前结束' : '按住运动，松开停车；可直接切换方向。';
+     if(active.point?.route) {
+       const route=active.point.route;
+@@ -360,6 +360,7 @@
+   const ready=Boolean(fresh && status.allow_motion && !other && ['DISABLED','RUNNING','STOPPING'].includes(status.state));
+   canControl=ready && performance.now()-observedAt<=500;
+   if(active && (!ready || (active.phase==='running' && (status.state!=='RUNNING' || !mine)))) {
++    if(ready && !other && status.manual_resume_allowed && recoverHeldManual(active))return;
+     stopHeld();toast(readinessMessage());
+   }
+   paintHeld();
+@@ -370,10 +371,11 @@
+     await pendingRelease;
+     if(active!==state || document.hidden)return;
+     if(performance.now()>state.waitUntil)throw new Error('等待停稳超时，已取消；请重新操作');
+-    state.phase='waiting';paintHeld();
++    state.phase=state.recovering?'reconnecting':(state.target || state.timed || !metadata?.manual_hold_recovery_supported)?'waiting':'starting';paintHeld();
+     const request=state.route ? {route:state.route,loops:state.loops} : state.target ? {target:state.target} : state.timed ? {duration_s:state.duration} : {};
+     if(state.target)request.supervision_timeout_s=state.supervision_timeout_s;
+     if(!state.target && metadata?.manual_sequence_supported)request.manual_sequence=true;
++    if(state.recovering)request.recovery_epoch=state.recovery_epoch;
+     const grant=await api('/api/control/acquire',request,{timeoutMs:state.target?1000:request.manual_sequence?1500:500});
+     if(active!==state || document.hidden) {
+       if(grant.lease)await api('/api/control/release',{lease:grant.lease},{timeoutMs:500}).catch(()=>{});
+@@ -460,12 +462,26 @@
+ }
+ 
+ function startManualStream(state) {
++  state.recovering=false;
++  state.manualGeneration=(state.manualGeneration || 0)+1;
+   state.manualNext=0;state.manualInFlight=0;state.manualAck=-1;state.lastManualAck=performance.now();
+   if(state.timed){
+     state.endsAt=performance.now()+state.duration*1000;
+     state.endTimer=setTimeout(()=>{if(active===state){stopHeld();toast('定时点动已结束，已请求停车');}},state.duration*1000);
+   }
+   manualPump(state);
++}
++
++function recoverHeldManual(state) {
++  if(active!==state || state.timed || state.target || !state.manual_sequence ||
++     !metadata?.manual_hold_recovery_supported || document.hidden || !authenticated)return false;
++  if(state.recovering)return true;
++  state.recovering=true;state.manualGeneration=(state.manualGeneration || 0)+1;
++  clearTimeout(state.timer);
++  if(state.lease)pendingRelease=api('/api/control/release',{lease:state.lease},{timeoutMs:500}).catch(()=>{});
++  // A new acquisition is explicit fresh held input; never reuse an expired token.
++  state.lease=null;state.token=null;state.phase='reconnecting';state.waitUntil=performance.now()+3500;
++  paintHeld();queueAcquire(state);return true;
+ }
+ 
+ function manualPump(state) {
+@@ -474,17 +490,19 @@
+   if(performance.now()-state.lastManualAck>1200){stopHeld();toast('控制回复持续延迟，已请求停车；请检查连接后重新操作');return;}
+   state.timer=setTimeout(()=>manualPump(state),80);
+   if(state.manualInFlight>=4)return;
+-  const sequence=state.manualNext++,startedAt=performance.now();state.manualInFlight++;
++  const sequence=state.manualNext++,startedAt=performance.now(),generation=state.manualGeneration;state.manualInFlight++;
+   api('/api/control/command',{...settings,action:state.action,lease:state.lease,token:state.token,sequence},{timeoutMs:1200})
+     .then(reply=>{
+-      if(active!==state || !reply.accepted || sequence<=state.manualAck)return;
++      if(active!==state || generation!==state.manualGeneration || !reply.accepted || sequence<=state.manualAck)return;
+       state.manualAck=sequence;state.lastManualAck=performance.now();state.phase='running';
+       if(reply.status)updateReadiness(reply.status,true,startedAt);
+       if(active===state)paintHeld();
+     }).catch(error=>{
+-      if(active===state && error.status && error.status<500){stopHeld();toast(error.message);}
++      if(active!==state || generation!==state.manualGeneration)return;
++      if(error.code==='manual_lease_expired' && recoverHeldManual(state))return;
++      if(error.status && error.status<500){stopHeld();toast(error.message);}
+       else if(active===state)byId('connectionLabel').textContent='控制回复延迟，正在确认连接';
+-    }).finally(()=>{state.manualInFlight--;});
++    }).finally(()=>{if(generation===state.manualGeneration)state.manualInFlight--;});
+ }
+ 
+ async function heartbeat(state) {
+--- robot/car_base/web_server.py
++++ candidate/car_base/web_server.py
+@@ -41,6 +41,10 @@
+                "h": ("高速", ManualSpeed(0.25, 0.70))}
+ 
+ 
++class ManualLeaseExpired(ValueError):
++    """Only fresh held input may request a new lease after this response."""
++
++
+ def point_velocity(odom, target, speed, tolerance):
+     """A short odometry-only direct approach; no obstacle avoidance or map localization."""
+     dx, dy = target["x_m"]-odom["x_m"], target["y_m"]-odom["y_m"]
+@@ -83,6 +87,7 @@
+         self.data_lock = threading.Lock()
+         self.sessions, self.attempts = {}, {}
+         self.lease = None
++        self.manual_recovery_epoch = secrets.randbits(48)
+         self.observer = None
+         self.latest = {"state": "OFFLINE", "reason": "正在连接底盘", "enabled": False,
+                        "feedback_age_s": None, "owner": None}
+@@ -117,6 +122,7 @@
+                                   "angular_radps": speed.angular} for key, (label, speed) in WEB_PRESETS.items()},
+                 "command_timeout_s": self.cfg["control"]["command_timeout_s"],
+                 "manual_sequence_supported": True,
++                "manual_hold_recovery_supported": True,
+                 "max_timed_motion_s": MAX_TIMED_MOTION_S,
+                 "max_point_distance_m": self.point_cfg["max_point_distance_m"],
+                 "point_timeout_s": self.point_cfg["max_timeout_s"],
+@@ -318,16 +324,20 @@
+         try:
+             status = client.call("status")
+             if status.get("owner") == client.owner_id:
+-                self.remember_status(client.call("stop"))
++                self.remember_status(client.call("stop", manual_resumable=bool(
++                    lease.get("manual_sequence") and lease["target"] is None and lease["duration_s"] is None)))
+         except (OSError, RuntimeError, ValueError):
+             pass
+         finally:
+             client.__exit__(None, None, None)
+ 
+-    def acquire(self, identity, duration_s=None, target=None, route=None, loops=1, supervision_timeout_s=None, manual_sequence=False):
++    def acquire(self, identity, duration_s=None, target=None, route=None, loops=1, supervision_timeout_s=None, manual_sequence=False, recovery_epoch=None):
+         with self.control_lock:
+             self.check_manual_interlock()
+             supervised = target is not None or route is not None
++            if recovery_epoch is not None and (not manual_sequence or supervised or duration_s is not None or
++                isinstance(recovery_epoch, bool) or not isinstance(recovery_epoch, int) or recovery_epoch != self.manual_recovery_epoch):
++                raise ValueError("已收到明确停车或复位，请松开后重新操作")
+             if not isinstance(manual_sequence, bool) or (manual_sequence and supervised):
+                 raise ValueError("有序手动协议仅适用于手动或定时控制")
+             if supervision_timeout_s is not None and not supervised:
+@@ -368,9 +378,11 @@
+                 raise ValueError("底盘服务版本较旧，请停稳后重新启动服务")
+             if status["feedback_age_s"] is None or status["feedback_age_s"] > 0.3:
+                 raise ValueError("底盘反馈已经过期")
+-            if status["state"] == "STOPPING" and status["owner"] is None:
++            manual_hold = manual_sequence and not supervised and duration_s is None
++            rearm = manual_hold and status.get("manual_resume_allowed", False)
++            if status["state"] == "STOPPING" and status["owner"] is None and not rearm:
+                 return {"waiting": True, "status": status}
+-            if status["state"] != "DISABLED" or status["owner"] is not None:
++            if (status["state"] != "DISABLED" and not (status["state"] == "STOPPING" and rearm)) or status["owner"] is not None:
+                 raise ValueError("底盘处于"+status["state"]+"或被其他来源控制，请先停车")
+             if route is not None:
+                 route=validate_route(route,loops,status["odometry"],self.point_cfg["max_point_distance_m"],self.point_cfg["position_tolerance_m"])
+@@ -393,10 +405,13 @@
+                           "duration_s": duration_s, "target": copy.deepcopy(target), "motion_deadline": None,
+                           "route":copy.deepcopy(route),"loops":loops,
+                           "goal_token":secrets.token_urlsafe(24), "goal":None, "base_started":False,
+-                          "sequence":-1, "manual_sequence":manual_sequence, "last_supervision":now, "max_supervision_gap_s":0}
++                          "sequence":-1, "manual_sequence":manual_sequence, "manual_hold":manual_hold,
++                          "last_supervision":now, "max_supervision_gap_s":0}
+             reply = {"lease": self.lease["id"], "token": self.lease["token"]}
+             if manual_sequence:
+                 reply["manual_sequence"] = True
++            if manual_hold:
++                reply["recovery_epoch"] = self.manual_recovery_epoch
+             if target is not None:
+                 reply["goal_token"] = self.lease["goal_token"]
+                 reply["supervision_timeout_s"] = supervision
+@@ -476,15 +491,17 @@
+         with self.control_lock:
+             lease = self.lease
+             if not lease or lease["session"] != identity or request.get("lease") != lease["id"]:
+-                raise ValueError("控制许可已失效，请松开后重新操作")
++                raise ManualLeaseExpired("控制许可已失效，持续按住可重新接管")
+             if lease["target"] is not None:
+                 self._release("网页脚本版本不一致，请强制刷新后重新选点")
+                 raise ValueError("选点协议已更新，请强制刷新网页后重新选点")
+             if (time.monotonic() >= lease["deadline"] or
+-                (lease["motion_deadline"] is not None and time.monotonic() >= lease["motion_deadline"]) or
+-                not hmac.compare_digest(str(request.get("token", "")), lease["token"])):
++                (lease["motion_deadline"] is not None and time.monotonic() >= lease["motion_deadline"])):
+                 self._release()
+-                raise ValueError("控制消息已过期，旧指令不能恢复运动")
++                raise ManualLeaseExpired("控制消息已过期，旧指令不能恢复运动")
++            if not hmac.compare_digest(str(request.get("token", "")), lease["token"]):
++                self._release()
++                raise ValueError("控制消息已过期或令牌无效，旧指令不能恢复运动")
+             sequenced = lease.get("manual_sequence", False)
+             sequence = request.get("sequence") if sequenced else None
+             if sequenced:
+@@ -510,7 +527,7 @@
+                     if limit is not None:
+                         lease["motion_deadline"] = time.monotonic()+limit
+                 status = lease["client"].call("velocity", v=v, w=w, motion_profile=profile,
+-                                              continuation=lease["started"])
++                                              continuation=lease["started"], manual_rearm=lease.get("manual_hold", False))
+                 self.remember_status(status)
+                 lease["started"] = True
+                 if sequenced:
+@@ -529,7 +546,7 @@
+             return self.point_request(identity,request,start=op=="point_start")
+         if op == "acquire":
+             return self.acquire(identity,request.get("duration_s"),request.get("target"),request.get("route"),
+-                                request.get("loops",1),request.get("supervision_timeout_s"),request.get("manual_sequence",False))
++                                request.get("loops",1),request.get("supervision_timeout_s"),request.get("manual_sequence",False),request.get("recovery_epoch"))
+         if op == "command":
+             return self.command(identity, request)
+         with self.control_lock:
+@@ -539,6 +556,7 @@
+                 return {}
+             if op not in ("stop", "estop", "reset"):
+                 raise ValueError("未知操作")
++            self.manual_recovery_epoch += 1
+             if op in ('stop','estop') and self.motion_interlock.read().get('mode')!='legacy':
+                 try:self.motion_interlock.stop('网页停车请求' if op=='stop' else '网页软件急停')
+                 except (OSError,RuntimeError):pass
+@@ -827,7 +845,7 @@
+                 return self.send(200, result)
+             return self.send(404, {"error": "地址不存在"})
+         except (ValueError, KeyError, TypeError) as error:
+-            self.send(400, {"error": str(error)})
++            self.send(400, {"error": str(error), **({"code":"manual_lease_expired"} if isinstance(error, ManualLeaseExpired) else {})})
+         except (BrokenPipeError, ConnectionResetError):
+             pass
+         except (OSError, RuntimeError):
+--- robot/car_base/controller.py
++++ candidate/car_base/controller.py
+@@ -22,6 +22,7 @@
+         self.feedback = None
+         self.feedback_time = None
+         self.feedback_stamp_ns = None
++        self.manual_resume_allowed = False
+         self.last_tick = None
+         self.stop_started = None
+         self.still_samples = 0
+@@ -30,14 +31,16 @@
+         self.motion_profile = None
+         self.ramp_reference = (0.0, 0.0)
+ 
+-    def _motion_owner(self, owner, now, ttl):
++    def _motion_owner(self, owner, now, ttl, manual_rearm=False):
+         if not self.allow_motion:
+             raise ValueError("当前为只读观察模式；运动需要以 --allow-motion 启动")
+         if self.state in ("FAULT", "ESTOP", "OFFLINE"):
+             raise ValueError("故障或急停锁定，先排查并明确复位")
+         if self.feedback_time is None or now-self.feedback_time > 0.3:
+             raise ValueError("反馈尚未就绪或已经过期")
+-        if self.state == "STOPPING":
++        if self.state == "STOPPING" and not (manual_rearm and self.manual_resume_allowed and
++                not self.stop_errors and self.stop_started is not None and
++                now-self.stop_started <= self.cfg["control"]["stop_timeout_s"]):
+             raise ValueError("正在验证停车，等待 DISABLED 后再发运动指令")
+         if self.owner is not None and self.owner != owner:
+             raise ValueError("运动控制权由另一个连接持有，请先停止")
+@@ -48,8 +51,13 @@
+         if not 0.05 <= ttl <= self.cfg["control"]["command_timeout_s"]:
+             raise ValueError("指令存活时间不在允许范围")
+         self.owner, self.expiry = owner, now+ttl
+-
+-    def velocity(self, v, w, owner, now, ttl=None, continuation=False, motion_profile=None):
++        self.stop_started = None
++        self.still_samples = 0
++        self.manual_resume_allowed = False
++
++    def velocity(self, v, w, owner, now, ttl=None, continuation=False, motion_profile=None, manual_rearm=False):
++        if not isinstance(manual_rearm, bool):
++            raise ValueError("手动接续标记无效")
+         finite(v, w)
+         profile = None
+         if motion_profile is not None:
+@@ -66,7 +74,7 @@
+         if v == w == 0:
+             self.request_stop(now, "零速指令")
+             return
+-        self._motion_owner(owner, now, ttl)
++        self._motion_owner(owner, now, ttl, manual_rearm)
+         self.motion_profile = profile
+         self.goal = None
+         self.goal_result = None
+@@ -150,7 +158,11 @@
+         heading_error = angle_wrap(goal["yaw"]-self.odom.unwrapped_yaw)
+         return output, max(-0.12, min(0.12, 1.5*heading_error))
+ 
+-    def request_stop(self, now, reason="停止请求", goal_candidate=False):
++    def request_stop(self, now, reason="停止请求", goal_candidate=False, manual_resumable=False):
++        if not isinstance(manual_resumable, bool):
++            raise ValueError("手动停车标记无效")
++        self.manual_resume_allowed = bool(not self.goal and
++            (manual_resumable or reason == "指令心跳超时"))
+         if self.goal and not goal_candidate:
+             self.goal_result = {"completed": False, "reason": reason,
+                                 "remaining": self._remaining(self.goal)[0]}
+@@ -249,7 +261,6 @@
+             value = self.hw.read()
+             self.feedback, self.feedback_time = value, now
+             self.odom.update([value["encoder_left_counts"], value["encoder_right_counts"]], now)
+-            # Stamp this acquired feedback once, before any IPC/UI polling.
+             self.feedback_stamp_ns = time.time_ns()
+             self._check_faults()
+             if self.enabled and not 0 < dt <= 0.4:
+@@ -303,6 +314,7 @@
+     def snapshot(self, now):
+         return {"process_id": os.getpid(), "state": self.state, "reason": self.reason, "enabled": self.enabled,
+                 "allow_motion": self.allow_motion, "owner": self.owner,
++                "manual_resume_allowed": self.state in ("STOPPING", "DISABLED") and self.manual_resume_allowed and not self.stop_errors,
+                 "configured_limits": dict(self.cfg["limits"]),
+                 "motion_profile": self.motion_profile,
+                 "hardware_max_wheel_rpm": getattr(self.hw, "max_rpm", None),
+--- robot/car_base/ipc.py
++++ candidate/car_base/ipc.py
+@@ -1,5 +1,6 @@
+ """Local Unix-socket RPC. One server owns the serial port; each client owns its connection."""
+ import json
++import hashlib
+ import logging
+ from logging.handlers import RotatingFileHandler
+ import os
+@@ -11,7 +12,40 @@
+ import time
+ import uuid
+ from .controller import BaseController
+-from .model import action_velocity
++from .model import action_velocity, finite
++
++
++def restore_maintenance_odometry(controller, cfg):
++    """One-use parked pose handoff; never restores enable, ownership or motion."""
++    path=Path(cfg['socket']+'.maintenance-odom.json')
++    if not path.exists():return False
++    info=path.lstat()
++    if (not stat.S_ISREG(info.st_mode) or info.st_uid!=os.geteuid() or
++        stat.S_IMODE(info.st_mode)!=0o600 or info.st_size>32768 or not 0<=time.time()-info.st_mtime<=45):
++        raise ValueError('维护里程计快照权限或时间无效')
++    saved=json.loads(path.read_text())
++    expected=hashlib.sha256(json.dumps(cfg,sort_keys=True).encode()).hexdigest()
++    if saved.get('config_sha256')!=expected:raise ValueError('维护快照配置不一致')
++    state=saved['status'];o=state['odometry']
++    fields=('x_m','y_m','yaw_rad','unwrapped_yaw_rad','distance_total_m')
++    values=[o[k] for k in fields]+list(o['wheel_positions_rad'])
++    if len(o['wheel_positions_rad'])!=2 or any(type(v) not in (int,float) for v in values):
++        raise ValueError('维护快照里程计格式无效')
++    finite(*values)
++    if (state['state']!='DISABLED' or state['owner'] is not None or state['enabled'] or
++        o['distance_total_m']<0 or any(abs(v)>.01 for v in state['physical_target_rpm']) or
++        any(abs(v)>.2 for v in state['physical_feedback_rpm'])):
++        raise ValueError('维护快照并非停稳状态')
++    controller.tick(time.monotonic())
++    feedback=controller.feedback or {}
++    if controller.state!='DISABLED' or any(feedback.get(k)!=state['feedback'][k] for k in ('encoder_left_counts','encoder_right_counts')):
++        raise ValueError('维护期间编码器已变化，禁止恢复旧位姿')
++    odom=controller.odom
++    odom.x,odom.y,odom.yaw,odom.unwrapped_yaw,odom.distance_total=[o[k] for k in fields]
++    odom.wheel_positions=list(o['wheel_positions_rad'])
++    odom.v=odom.w=0.0
++    path.unlink()
++    return True
+ 
+ 
+ class Client:
+@@ -45,6 +79,7 @@
+     def __init__(self, cfg, hardware, allow_motion=False, log_path=None):
+         self.cfg = cfg
+         self.controller = BaseController(cfg, hardware, allow_motion)
++        restore_maintenance_odometry(self.controller,cfg)
+         self.selector = selectors.DefaultSelector()
+         self.clients = {}
+         self.listener = None
+@@ -70,7 +105,7 @@
+         c = self.controller
+         if op == "velocity":
+             c.velocity(request["v"], request["w"], owner, now, request.get("ttl"),
+-                       request.get("continuation", False), request.get("motion_profile"))
++                       request.get("continuation", False), request.get("motion_profile"), request.get("manual_rearm", False))
+         elif op == "action":
+             v, w = action_velocity(request["name"], request.get("speed", 0.03), request.get("turn_rate", 0.1))
+             if request["name"].startswith("arc") and abs(w)*c.g.track/2 > v:
+@@ -83,7 +118,7 @@
+         elif op == "goal_speed":
+             c.goal_speed(request["speed"], owner, now)
+         elif op == "stop":
+-            c.request_stop(now)
++            c.request_stop(now, manual_resumable=request.get("manual_resumable", False))
+         elif op == "estop":
+             c.estop()
+         elif op == "reset":
+--- robot/car_base/api_contract.py
++++ candidate/car_base/api_contract.py
+@@ -27,6 +27,7 @@
+         'motion':{'actions':['forward','backward','spin_left','spin_right','arc_left','arc_right'],
+                   'exclusive_owner':True,'challenge_required':True,'automatic_replay':False,
+                   'manual_sequence_supported':metadata.get('manual_sequence_supported',False),
++                  'manual_hold_recovery_supported':metadata.get('manual_hold_recovery_supported',False),
+                   'limits':metadata['limits'],'max_timed_motion_s':metadata['max_timed_motion_s']},
+         'navigation':{'web_goal_mode':'nav2_map_frame','coordinate_frame':'map',
+                       'odometry_source':'raw_encoder_odom',
+@@ -178,8 +179,9 @@
+     body('Acquire',[],{'duration_s':{'type':'number','minimum':.2,'maximum':10},'target':{'$ref':'#/components/schemas/Target'},
+         'route':{'type':'array','items':{'$ref':'#/components/schemas/Target'},'maxItems':20},
+         'loops':{'type':'integer','minimum':0,'maximum':20},'supervision_timeout_s':{'type':'number','minimum':.5,'maximum':30},
+-        'manual_sequence':{'type':'boolean','description':'手动/定时控制可选的有序命令协议'}})
+-    schemas['Acquire']['description']='duration_s、target、route 互斥。manual_sequence 只用于手动/定时控制。waiting=true 时未取得租约；需等停车后重新申请。'
++        'manual_sequence':{'type':'boolean','description':'手动/定时控制可选的有序命令协议'},
++        'recovery_epoch':{'type':'integer','minimum':0,'description':'仅持续按住恢复时携带上次许可返回的代次；明确停车、复位或服务重启使其失效'}})
++    schemas['Acquire']['description']='duration_s、target、route 互斥。普通按住手动控制可在允许接续的软停车期间申请新许可。定时和点选仍等待停稳；waiting=true时未取得许可。'
+     profile={k:{'type':'number','minimum':0,'exclusiveMinimum':True} for k in ('linear_mps','angular_radps','linear_accel_mps2','angular_accel_radps2')}
+     body('Command',['lease','token','action',*profile],{'lease':{'type':'string'},'token':{'type':'string'},
+         'action':{'type':'string','enum':['forward','backward','spin_left','spin_right','arc_left','arc_right']},

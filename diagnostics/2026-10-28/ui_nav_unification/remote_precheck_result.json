@@ -1,0 +1,121 @@
+{
+  "base": {
+    "state": "DISABLED",
+    "owner": null,
+    "feedback_age_s": 0.03253264500017394,
+    "physical_feedback_rpm": [
+      0.0,
+      -0.0
+    ],
+    "physical_target_rpm": [
+      0.0,
+      -0.0
+    ],
+    "process_id": 4066
+  },
+  "gateway": {
+    "mode": "INPUTS_READY",
+    "active_job": null,
+    "operation_job": null,
+    "managed_processes": {
+      "mapping": false,
+      "localization": false,
+      "navigation": false
+    }
+  },
+  "services": {
+    "h7-web-gateway.service": {
+      "MainPID": "1005",
+      "ActiveState": "active",
+      "UnitFileState": "enabled"
+    },
+    "car-web-controller.service": {
+      "MainPID": "4034",
+      "ActiveState": "active",
+      "UnitFileState": "enabled"
+    },
+    "car-base-controller.service": {
+      "MainPID": "4066",
+      "ActiveState": "active",
+      "UnitFileState": "transient"
+    },
+    "car-base-ros2.service": {
+      "MainPID": "982",
+      "ActiveState": "active",
+      "UnitFileState": "enabled"
+    },
+    "car-navigation-view.service": {
+      "MainPID": "987",
+      "ActiveState": "active",
+      "UnitFileState": "enabled"
+    },
+    "car-raw-encoder-odom.service": {
+      "MainPID": "16071",
+      "ActiveState": "active",
+      "UnitFileState": "static"
+    },
+    "car-robot-description.service": {
+      "MainPID": "995",
+      "ActiveState": "active",
+      "UnitFileState": "enabled"
+    },
+    "car-lidar-frames.service": {
+      "MainPID": "997",
+      "ActiveState": "active",
+      "UnitFileState": "enabled"
+    }
+  },
+  "imu_service": {
+    "MainPID": "0",
+    "ActiveState": "inactive",
+    "UnitFileState": "disabled"
+  },
+  "external_processes": {
+    "16148": {
+      "executable": "livox_ros_driver2_node",
+      "start_ticks": "69933"
+    },
+    "16195": {
+      "executable": "dual_fusion_cpp",
+      "start_ticks": "71096"
+    },
+    "16697": {
+      "executable": "pointcloud_to_laserscan_node",
+      "start_ticks": "71385"
+    },
+    "72894": {
+      "executable": "cartographer_node",
+      "start_ticks": "356848"
+    },
+    "72896": {
+      "executable": "cartographer_occupancy_grid_node",
+      "start_ticks": "356848"
+    },
+    "74678": {
+      "executable": "rviz2",
+      "start_ticks": "366490"
+    }
+  },
+  "nodes": [
+    "/cartographer/h7_cartographer",
+    "/cartographer/h7_cartographer_grid",
+    "/cartographer/transform_listener_impl_55860f8e30",
+    "/cartographer_rviz",
+    "/dual_lidar_fusion",
+    "/h7_web_gateway",
+    "/lidar_frame_bridge_v3",
+    "/livox_lidar_publisher",
+    "/norco_car_base_bridge",
+    "/pointcloud_to_laserscan",
+    "/raw_encoder_odom",
+    "/robot_state_publisher",
+    "/transform_listener_impl_5578adef90",
+    "/transform_listener_impl_5592ef82c0",
+    "/transform_listener_impl_55ac1c6f70",
+    "/tulay_navigation_view"
+  ],
+  "odom_publishers": "Type: nav_msgs/msg/Odometry\n\nPublisher count: 1\n\nNode name: raw_encoder_odom\nNode namespace: /\nTopic type: nav_msgs/msg/Odometry\nEndpoint type: PUBLISHER\nGID: 01.0f.54.26.c7.3e.8e.93.00.00.00.00.00.00.11.03.00.00.00.00.00.00.00.00\nQoS profile:\n  Reliability: RELIABLE\n  History (Depth): UNKNOWN\n  Durability: VOLATILE\n  Lifespan: Infinite\n  Deadline: Infinite\n  Liveliness: AUTOMATIC\n  Liveliness lease duration: Infinite\n\n",
+  "cartographer_node_info": "/cartographer/h7_cartographer\n  Subscribers:\n    /odom: nav_msgs/msg/Odometry\n    /parameter_events: rcl_interfaces/msg/ParameterEvent\n    /points_merged: sensor_msgs/msg/PointCloud2\n  Publishers:\n    /cartographer/constraint_list: visualization_msgs/msg/MarkerArray\n    /cartographer/landmark_poses_list: visualization_msgs/msg/MarkerArray\n    /cartographer/scan_matched_points2: sensor_msgs/msg/PointCloud2\n    /cartographer/submap_list: cartographer_ros_msgs/msg/SubmapList\n    /cartographer/trajectory_node_list: visualization_msgs/msg/MarkerArray\n    /parameter_events: rcl_interfaces/msg/ParameterEvent\n    /rosout: rcl_interfaces/msg/Log\n    /tf: tf2_msgs/msg/TFMessage\n  Service Servers:\n    /cartographer/finish_trajectory: cartographer_ros_msgs/srv/FinishTrajectory\n    /cartographer/get_trajectory_states: cartographer_ros_msgs/srv/GetTrajectoryStates\n    /cartographer/h7_cartographer/describe_parameters: rcl_interfaces/srv/DescribeParameters\n    /cartographer/h7_cartographer/get_parameter_types: rcl_interfaces/srv/GetParameterTypes\n    /cartographer/h7_cartographer/get_parameters: rcl_interfaces/srv/GetParameters\n    /cartographer/h7_cartographer/list_parameters: rcl_interfaces/srv/ListParameters\n    /cartographer/h7_cartographer/set_parameters: rcl_interfaces/srv/SetParameters\n    /cartographer/h7_cartographer/set_parameters_atomically: rcl_interfaces/srv/SetParametersAtomically\n    /cartographer/read_metrics: cartographer_ros_msgs/srv/ReadMetrics\n    /cartographer/start_trajectory: cartographer_ros_msgs/srv/StartTrajectory\n    /cartographer/submap_query: cartographer_ros_msgs/srv/SubmapQuery\n    /cartographer/tf2_frames: tf2_msgs/srv/FrameGraph\n    /cartographer/trajectory_query: cartographer_ros_msgs/srv/TrajectoryQuery\n    /cartographer/write_state: cartographer_ros_msgs/srv/WriteState\n  Service Clients:\n\n  Action Servers:\n\n  Action Clients:\n\n",
+  "remote_files_changed": false,
+  "services_restarted": false
+}

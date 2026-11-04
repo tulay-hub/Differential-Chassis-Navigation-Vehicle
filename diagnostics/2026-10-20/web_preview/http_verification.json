@@ -1,0 +1,20 @@
+{
+  "index.html": {
+    "status": 200,
+    "bytes": 8228,
+    "matches_local": true,
+    "sha256": "ef4d4d5fa039c23f5c2873971282e3a6176b4d3e37c31d0a3521bc72273ebb97"
+  },
+  "app.js": {
+    "status": 200,
+    "bytes": 18781,
+    "matches_local": true,
+    "sha256": "10dd6dfd026d21aa3d0cdef33cf1597ea4be3f0598e57a928a087a221aa1738d"
+  },
+  "style.css": {
+    "status": 200,
+    "bytes": 12991,
+    "matches_local": true,
+    "sha256": "59a8506a130196b96062501f4248656e4eca0acfe703190f749745a8d19f7944"
+  }
+}

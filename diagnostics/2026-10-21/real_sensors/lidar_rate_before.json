@@ -1,0 +1,57 @@
+{
+  "sample_seconds": 8.084772432997852,
+  "sample_utc": "2026-10-21T07:34:33Z",
+  "subscription": "raw serialized, BEST_EFFORT, no XYZ conversion",
+  "topics": {
+    "/livox/lidar_192_168_1_116": {
+      "count": 76,
+      "rate_hz": 9.369969208479851,
+      "last_receive_age_s": 0.000696481998602394,
+      "serialized_bytes": 521881,
+      "largest_header_gap_s": 0.299074177
+    },
+    "/livox/lidar_192_168_1_197": {
+      "count": 77,
+      "rate_hz": 9.739582924125527,
+      "last_receive_age_s": 0.20034000699888566,
+      "serialized_bytes": 469465,
+      "largest_header_gap_s": 0.200354008
+    },
+    "/livox/points_116": {
+      "count": 60,
+      "rate_hz": 7.5630680343287615,
+      "last_receive_age_s": 0.10170792200005963,
+      "serialized_bytes": 566821,
+      "largest_header_gap_s": 0.398140544
+    },
+    "/livox/points_197": {
+      "count": 47,
+      "rate_hz": 5.8214544331460045,
+      "last_receive_age_s": 0.09936444100094377,
+      "serialized_bytes": 569317,
+      "largest_header_gap_s": 0.599985215
+    }
+  },
+  "stamp_overlap": {
+    "116": {
+      "raw_seen": 76,
+      "output_seen": 60,
+      "same_stamps": 56
+    },
+    "197": {
+      "raw_seen": 77,
+      "output_seen": 47,
+      "same_stamps": 45
+    }
+  },
+  "base": {
+    "state": "DISABLED",
+    "enabled": false,
+    "owner": null,
+    "physical_feedback_rpm": [
+      0.0,
+      -0.0
+    ],
+    "feedback_age_s": 0.09024776300066151
+  }
+}

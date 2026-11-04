@@ -1,0 +1,208 @@
+--- robot/web/app.js
++++ candidate/web/app.js
+@@ -305,10 +305,10 @@
+   if(!latestControl || performance.now()-latestControlAt>500)return '等待新鲜的底盘反馈';
+   const {status}=latestControl;
+   if(['ESTOP','FAULT','OFFLINE'].includes(status.state))return (stateNames[status.state] || status.state)+'：'+(status.reason || '请检查后明确复位');
+-  if(status.owner && !latestControl.mine)return '底盘由其他来源控制，请先停车';
++  if(latestControl.other ?? (status.owner && !latestControl.mine))return '底盘由其他来源控制，请先停车';
+   if(!status.allow_motion)return '底盘当前处于只读模式';
+-  if(status.state==='STOPPING')return '当前运动已停止，正在确认停稳；请重新按键继续';
+   if(status.feedback_age_s>0.3 || status.web_age_s>0.5)return '底盘反馈过期，请检查连接';
++  if(status.state==='STOPPING')return '底盘正在减速，保持按住可接续控制';
+   return '当前运动已结束，请重新操作';
+ }
+ 
+@@ -356,11 +356,17 @@
+   if(observedAt<latestControlAt)return;
+   latestControl={status,mine};latestControlAt=observedAt;
+   const fresh=status.feedback_age_s!==null && status.feedback_age_s<=0.3 && (status.web_age_s===undefined || status.web_age_s<=0.5);
+-  const other=Boolean(status.owner && !mine);
++  const ownPreviousOwner=heldManual(active) && status.owner && status.owner===active.manualOwner;
++  const other=Boolean(status.owner && !mine && !ownPreviousOwner);
++  latestControl.other=other;
+   const ready=Boolean(fresh && status.allow_motion && !other && ['DISABLED','RUNNING','STOPPING'].includes(status.state));
+   canControl=ready && performance.now()-observedAt<=500;
+   if(active && (!ready || (active.phase==='running' && (status.state!=='RUNNING' || !mine)))) {
+-    if(ready && !other && status.manual_resume_allowed && recoverHeldManual(active))return;
++    // Display snapshots can lag a successful command. Let the authenticated
++    // command response decide whether this held lease needs recovery or stop.
++    if(ready && heldManual(active) && (['DISABLED','STOPPING'].includes(status.state) || ownPreviousOwner)) {
++      paintHeld();return;
++    }
+     stopHeld();toast(readinessMessage());
+   }
+   paintHeld();
+@@ -375,7 +381,7 @@
+     const request=state.route ? {route:state.route,loops:state.loops} : state.target ? {target:state.target} : state.timed ? {duration_s:state.duration} : {};
+     if(state.target)request.supervision_timeout_s=state.supervision_timeout_s;
+     if(!state.target && metadata?.manual_sequence_supported)request.manual_sequence=true;
+-    if(state.recovering)request.recovery_epoch=state.recovery_epoch;
++    if(state.recovering){request.recovery_epoch=state.recovery_epoch;request.recover_lease=state.recoverLease;}
+     const grant=await api('/api/control/acquire',request,{timeoutMs:state.target?1000:request.manual_sequence?1500:500});
+     if(active!==state || document.hidden) {
+       if(grant.lease)await api('/api/control/release',{lease:grant.lease},{timeoutMs:500}).catch(()=>{});
+@@ -473,15 +479,19 @@
+ }
+ 
+ function recoverHeldManual(state) {
+-  if(active!==state || state.timed || state.target || !state.manual_sequence ||
+-     !metadata?.manual_hold_recovery_supported || document.hidden || !authenticated)return false;
++  if(active!==state || !heldManual(state) || document.hidden || !authenticated)return false;
+   if(state.recovering)return true;
+   state.recovering=true;state.manualGeneration=(state.manualGeneration || 0)+1;
+   clearTimeout(state.timer);
+-  if(state.lease)pendingRelease=api('/api/control/release',{lease:state.lease},{timeoutMs:500}).catch(()=>{});
++  state.recoverLease=state.lease;
+   // A new acquisition is explicit fresh held input; never reuse an expired token.
+   state.lease=null;state.token=null;state.phase='reconnecting';state.waitUntil=performance.now()+3500;
+   paintHeld();queueAcquire(state);return true;
++}
++
++function heldManual(state=active) {
++  return Boolean(state && !state.timed && !state.target && state.manual_sequence &&
++    Number.isSafeInteger(state.recovery_epoch));
+ }
+ 
+ function manualPump(state) {
+@@ -495,6 +505,7 @@
+     .then(reply=>{
+       if(active!==state || generation!==state.manualGeneration || !reply.accepted || sequence<=state.manualAck)return;
+       state.manualAck=sequence;state.lastManualAck=performance.now();state.phase='running';
++      if(reply.status?.owner)state.manualOwner=reply.status.owner;
+       if(reply.status)updateReadiness(reply.status,true,startedAt);
+       if(active===state)paintHeld();
+     }).catch(error=>{
+@@ -652,7 +663,8 @@
+   byId('distanceLabel').textContent=distanceCleared ? '清空后累计距离' : '底盘累计距离';
+   byId('odomTag').textContent=mapFrameActive()?'MAP':displayOrigin ? '本页原点' : 'ODOM';
+   byId('modeLabel').textContent=window.TulayConsole?.modeText?.() || (displayOrigin ? '本页原点视图' : '里程计视图');
+-  byId('frameLabel').textContent=mapFrameActive()?(mapControlAllowed()?'map 坐标 · 已对齐里程计':'map 坐标 · 等待定位对齐'):displayOrigin ? '本页原点 · ROS odom 保持不变' : '编码器里程计 · 底盘坐标';
++  const shownAlignment=mapFrameActive()?window.TulayDriveMap?.view().mapAlignment:null;
++  byId('frameLabel').textContent=mapFrameActive()?(shownAlignment?(shownAlignment.stale?'map 坐标 · 定位更新中，保留显示对齐':'map 坐标 · 已对齐里程计'):'map 坐标 · 等待定位对齐'):displayOrigin ? '本页原点 · ROS odom 保持不变' : '编码器里程计 · 底盘坐标';
+   byId('setOrigin').disabled=!odomFresh || !rawOdom || mapFrameActive();
+   byId('clearTrail').disabled=(!rawOdom && !points.length) || !mapControlAllowed();
+   byId('restoreOdom').disabled=(!displayOrigin && !distanceCleared) || mapFrameActive();
+@@ -755,8 +767,9 @@
+   const now=performance.now();pollFailures++;
+   if(firstPollErrorAt===null)firstPollErrorAt=now;
+   const recent=now-latestControlAt<=500;
+-  if(!recent){odomFresh=false;canControl=false;byId('setOrigin').disabled=true;}
+-  if(active && !active.target){canControl=false;stopHeld();}
++  const commandFresh=heldManual() && active.phase==='running' && now-active.lastManualAck<=500;
++  if(!recent){odomFresh=false;if(!commandFresh)canControl=false;byId('setOrigin').disabled=true;}
++  if(active && !active.target && !commandFresh){canControl=false;stopHeld();}
+   paintHeld();
+   const silence=Number.isFinite(lastStatusReplyAt)?now-lastStatusReplyAt:now-firstPollErrorAt;
+   if(silence>=1500)window.TulayConsole?.updateBattery(null,false);
+--- robot/web/navigation.js
++++ candidate/web/navigation.js
+@@ -197,13 +197,13 @@
+   },
+   transform(point,frame){const c=Math.cos(frame.yaw),s=Math.sin(frame.yaw);return {x:frame.x+c*point[0]-s*point[1],y:frame.y+s*point[0]+c*point[1]};},
+   align(source,target){const yaw=target.yaw_rad-source.yaw_rad,c=Math.cos(yaw),s=Math.sin(yaw);return {x:target.x_m-c*source.x_m+s*source.y_m,y:target.y_m-s*source.x_m-c*source.y_m,yaw};},
+-  alignment(view){
++  alignment(view,requireReady=true){
+     if(this.manualAlignment && (this.manualAlignment.key!==this.savedKey() || this.manualAlignment.process!==view?.process))this.manualAlignment=null;
+     const manual=this.manualAlignment;
+     if(manual && this.frameMode==='map' && view?.fresh && this.image && this.imageMap?.id===this.savedMap?.id && this.imageMap?.revision===this.savedMap?.revision)
+       return {...manual.frame,manual:true};
+     const p=this.value?.pose,elapsed=(performance.now()-(this.receivedAt ?? -Infinity))/1000;
+-    if(this.frameMode!=='map' || !this.value?.data_ready || !this.value?.map || !p || p.frame_id!=='map' || this.transportDelayed ||
++    if(this.frameMode!=='map' || (requireReady && !this.value?.data_ready) || !this.value?.map || !p || p.frame_id!=='map' || this.transportDelayed ||
+        !Number.isFinite(p.age_s) || p.age_s+elapsed>.5 || !view?.fresh)return null;
+     if(this.savedMap && (!this.savedMatches(this.liveValue) || this.imageMap?.id!==this.savedMap.id || this.imageMap?.revision!==this.savedMap.revision))return null;
+     if(!this.image || !this.imageMap || (!this.savedMap && this.imageMap.id))return null;
+@@ -211,10 +211,24 @@
+     return wheel?this.align(p,wheel):null;
+   },
+   displayAlignment(view){
+-    const frame=this.alignment(view),key=this.displayKey(),now=performance.now();
+-    if(frame){this.lastDisplayAlignment={frame,key,process:view.process,at:now};return frame;}
++    const active=this.liveValue?.gateway?.active_map;
++    if(this.savedMap && active && (active.map_id!==this.savedMap.id || active.map_revision!==this.savedMap.revision)){
++      this.lastDisplayAlignment=null;return null;
++    }
++    const frame=this.alignment(view,false),key=this.displayKey(),now=performance.now();
++    if(frame){
++      const previous=this.lastDisplayAlignment,recovering=previous?.key===key && previous.process===view.process && previous.hadGap;
++      const recoveringSince=recovering?(previous.recoveringSince ?? now):null,hadGap=Boolean(recovering && now-recoveringSince<600);
++      this.lastDisplayAlignment={frame,key,process:view.process,at:now,hadGap,recoveringSince};
++      return hadGap?{...frame,stale:true,estimated:true}:frame;
++    }
+     const previous=this.lastDisplayAlignment;
+-    if(previous && previous.key===key && previous.process===view?.process && now-previous.at<=1500)return {...previous.frame,stale:true};
++    // Keep a display-only map/odom relationship across missing localization.
++    // Motion conversion still uses the strict, fresh control alignment above.
++    if(previous && previous.key===key && previous.process===view?.process){
++      previous.hadGap=true;previous.recoveringSince=null;
++      return {...previous.frame,stale:true,estimated:true,staleForMs:now-previous.at};
++    }
+     return null;
+   },
+   canOverlay(){const view=window.TulayDriveMap?.view();return Boolean(view && ('controlAlignment' in view?view.controlAlignment:this.alignment(view)));},
+@@ -266,17 +280,17 @@
+       ctx.fillStyle='#e87330';for(const [x,y] of this.value.scan.points){const s=mapScreen(this.transform([x,y],frame));ctx.fillRect(s[0]-1,s[1]-1,2,2);}
+     }
+     const aligned=this.frameMode==='map' && Boolean(alignment);
+-    const status=alignment?.stale?'显示延迟 · 暂时保留上次对齐，运动仍受新鲜度保护':alignment?.manual?'手动显示对齐 · 编码器 + /scan_merged · 正式导航需真实定位':this.frameMode==='map' && !aligned?(!mapShown?'等待地图数据':this.savedMap && !this.savedMatches(this.liveValue)?'地图未关联当前位置，可手动对齐显示':'地图已显示 · 等待新鲜地图定位与里程计对齐'):this.mode==='grid'?'里程计网格':[
++    const status=alignment?.stale?'定位更新中 · 按上次对齐显示里程计估计，导航等待真实定位':alignment?.manual?'手动显示对齐 · 编码器 + /scan_merged · 正式导航需真实定位':this.frameMode==='map' && !aligned?(!mapShown?'等待地图数据':this.savedMap && !this.savedMatches(this.liveValue)?'地图未关联当前位置，可手动对齐显示':'地图已显示 · 等待新鲜地图定位与里程计对齐'):this.mode==='grid'?'里程计网格':[
+       mapShown?(this.value?.pose?(this.savedMap?'保存地图已对齐':'建图地图已对齐'):'保留上次地图对齐'):'等待地图定位对齐',
+       this.wantsCloud()?(cloudFrame && age<=5?(this.cloud.sources?.join(' + ') || '点云')+' · '+this.cloud.points.length+' 点 · '+(cloudFresh?Math.round(age*1000)+' ms':'点云已过期'):this.cloud && age<=1?'等待里程计与点云对齐':'等待新鲜点云'):null].filter(Boolean).join(' · ');
+     this.byId('driveLayerStatus').textContent=status;
+     const notice=this.byId('mapAlignmentNotice');
+     if(notice){notice.classList.toggle('hidden',!this.savedMap || (aligned && !alignment.manual && !alignment.stale));
+-      this.byId('mapAlignmentHint').textContent=this.pickingAlignment?'在地图上的小车位置按住，向车头方向拖动。仅调整本页显示。':alignment?.manual?'手动显示对齐已启用；导航任务仍需真实定位。':'此地图尚未关联当前位置。可手动对齐查看车体与扫描，或查看当前建图。';
++      this.byId('mapAlignmentHint').textContent=this.pickingAlignment?'在地图上的小车位置按住，向车头方向拖动。仅调整本页显示。':alignment?.stale?'保留上次地图对齐显示里程计估计，当前不代表真实定位已就绪。':alignment?.manual?'手动显示对齐已启用；导航任务仍需真实定位。':'此地图尚未关联当前位置。可手动对齐查看车体与扫描，或查看当前建图。';
+       this.byId('viewCurrentMapping').disabled=!this.liveValue?.map;this.byId('clearDisplayAlignment').disabled=!this.manualAlignment && !this.pickingAlignment;}
+     const cursor=this.byId('navCursor');
+     if(this.frameMode==='map' && /^(保存地图|实时地图) map 坐标 · /.test(cursor.textContent))
+-      cursor.textContent=(this.savedMap?'保存地图':'实时地图')+' map 坐标 · '+(aligned?'定位已对齐，可开启选点':'等待定位关联');
++      cursor.textContent=(this.savedMap?'保存地图':'实时地图')+' map 坐标 · '+(this.canOverlay()?'定位已对齐，可开启选点':aligned?'显示对齐保留，导航等待真实定位':'等待定位关联');
+     if(this.savedMap){this.byId('mapEmpty').classList.toggle('hidden',mapShown);this.byId('mapEmpty').textContent='正在打开保存地图';}
+     return {mapShown,cloudCount,cloudFresh};
+   },
+--- robot/car_base/web_server.py
++++ candidate/car_base/web_server.py
+@@ -331,7 +331,7 @@
+         finally:
+             client.__exit__(None, None, None)
+ 
+-    def acquire(self, identity, duration_s=None, target=None, route=None, loops=1, supervision_timeout_s=None, manual_sequence=False, recovery_epoch=None):
++    def acquire(self, identity, duration_s=None, target=None, route=None, loops=1, supervision_timeout_s=None, manual_sequence=False, recovery_epoch=None, recover_lease=None):
+         with self.control_lock:
+             self.check_manual_interlock()
+             supervised = target is not None or route is not None
+@@ -368,6 +368,11 @@
+                     raise ValueError("到点朝向需在-180至180度之间")
+             now = time.monotonic()
+             if self.lease and now >= self.lease["deadline"]:
++                self._release()
++            if (self.lease and recovery_epoch is not None and self.lease['session']==identity and
++                self.lease.get('manual_hold') and self.lease['id']==recover_lease):
++                # Replace only the exact held lease under the control lock.
++                # Delayed commands/release requests retain the old ID and fail.
+                 self._release()
+             if self.lease:
+                 raise ValueError("已有网页正在控制，请先松开并停车")
+@@ -546,7 +551,7 @@
+             return self.point_request(identity,request,start=op=="point_start")
+         if op == "acquire":
+             return self.acquire(identity,request.get("duration_s"),request.get("target"),request.get("route"),
+-                                request.get("loops",1),request.get("supervision_timeout_s"),request.get("manual_sequence",False),request.get("recovery_epoch"))
++                                request.get("loops",1),request.get("supervision_timeout_s"),request.get("manual_sequence",False),request.get("recovery_epoch"),request.get('recover_lease'))
+         if op == "command":
+             return self.command(identity, request)
+         with self.control_lock:
+--- robot/car_base/api_contract.py
++++ candidate/car_base/api_contract.py
+@@ -180,7 +180,8 @@
+         'route':{'type':'array','items':{'$ref':'#/components/schemas/Target'},'maxItems':20},
+         'loops':{'type':'integer','minimum':0,'maximum':20},'supervision_timeout_s':{'type':'number','minimum':.5,'maximum':30},
+         'manual_sequence':{'type':'boolean','description':'手动/定时控制可选的有序命令协议'},
+-        'recovery_epoch':{'type':'integer','minimum':0,'description':'仅持续按住恢复时携带上次许可返回的代次；明确停车、复位或服务重启使其失效'}})
++        'recovery_epoch':{'type':'integer','minimum':0,'description':'仅持续按住恢复时携带上次许可返回的代次；明确停车、复位或服务重启使其失效'},
++        'recover_lease':{'type':'string','description':'持续按住恢复时携带原许可ID；仅同会话的该许可允许原子替换，不影响其他许可'}})
+     schemas['Acquire']['description']='duration_s、target、route 互斥。普通按住手动控制可在允许接续的软停车期间申请新许可。定时和点选仍等待停稳；waiting=true时未取得许可。'
+     profile={k:{'type':'number','minimum':0,'exclusiveMinimum':True} for k in ('linear_mps','angular_radps','linear_accel_mps2','angular_accel_radps2')}
+     body('Command',['lease','token','action',*profile],{'lease':{'type':'string'},'token':{'type':'string'},

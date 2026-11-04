@@ -1,0 +1,12 @@
+{
+  "source_file": "test05.yaml",
+  "size": [
+    218,
+    223
+  ],
+  "ros_grid_match": true,
+  "source_files_unchanged": true,
+  "domain": "229",
+  "motion_commands_sent": false,
+  "stage": "/home/norco/car_controller/logs/h7_real_map_import_test_20261028T123804"
+}

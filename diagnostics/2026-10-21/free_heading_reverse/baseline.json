@@ -1,0 +1,14 @@
+{
+  "backup": "/home/tulay/\u684c\u9762/car/diagnostics/2026-10-21/free_heading_reverse/before_164156",
+  "sha256": {
+    "car_base/point_goal.py": "3b8d3fb972c0740a335190aaf0700bfd482a3e60773f3456ae451ac4786d2a5a",
+    "car_base/route_goal.py": "33c4e2759c0d91af147a91cbe38fee03d6d27c13eeea02c08aee75a56acd58a1",
+    "car_base/web_server.py": "9eccc88dc1b86e98ea6c2dfee3fb52bb797b34d3c4c58b930e1a6e299329a3c8",
+    "web/app.js": "75fd37f920874bb11d4a4ca06ce89519f0ece6f24eb061c23669e90d4993bb38",
+    "web/index.html": "f307fedd6a55f755f5a2b8b56dad5116854f230bf36fd4f414b6018fe0de7179",
+    "tests/test_point_goal.py": "d4a9220c52bacca549ee5ef2fab667f1ee712140e18a8a499f33692e329b66f3",
+    "tests/test_route_goal.py": "d1663e4a941e7f8c8bff28d71e10dda8ea3b15dc235944aad2d17739f136a412",
+    "tests/test_web_input_control.cjs": "a5dd6d8164e50270ebd48f99d97032dbc80f8203ce4c959fdba76faf4621d1b9",
+    "tests/integration_web_control.py": "424f8c8395a4d15d4c99b909f2bb6a32fd1b53feee64726deae7b14b1b7334a9"
+  }
+}

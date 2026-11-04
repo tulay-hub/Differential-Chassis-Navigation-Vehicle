@@ -1,0 +1,50 @@
+{
+  "status": "prepared_awaiting_application_confirmation",
+  "router_mode_verified": true,
+  "router_mode_candidate": "wisp",
+  "router_current_admin": "10.10.24.50",
+  "router_current_mode": "universal_repeater",
+  "router_mac": "d8:32:14:e3:d5:60",
+  "router_hardware": "V6.0",
+  "router_firmware": "V16.03.61.05_cn",
+  "planned_router_lan": "192.168.30.1/24",
+  "existing_car_control": "192.168.30.66/24",
+  "planned_dhcp_pool": [
+    "192.168.30.100",
+    "192.168.30.200"
+  ],
+  "company_interface": "p2p0",
+  "company_connection_uuid": "d7636546-f6d2-46d3-b7f2-1046cf29abac",
+  "preserve_radar": "192.168.1.50/24",
+  "preserve_hotspot": "192.168.66.1/24",
+  "files": {
+    "avahi-daemon.conf": {
+      "target": "/etc/avahi/avahi-daemon.conf",
+      "baseline_sha256": "61c6bbfe13ba86f17f0a62fdb5eb43617b6786e50a6af28872ae9eb33ac5b988",
+      "candidate_sha256": "1c0aeb8183522de2eeb3975e5b68b1c455c5fd29ab251aa35a56308682a2ac99"
+    },
+    "web_network.json": {
+      "target": "/home/norco/car_controller/config/web_network.json",
+      "baseline_sha256": "64a5d6dcc9a99deb97886748b4588069a0e4d9091b56dd5b45c5776ffb3452e4",
+      "candidate_sha256": "5a79cbfcb2f2213d3eb053d0cb14933497500a8e934a24a71f87d9c7f0cee16e"
+    }
+  },
+  "approval_required_before_apply": true,
+  "applied": false,
+  "router_product": "ac10v6",
+  "mode_source": "/wisp.html and /goform/WifiExtraGet",
+  "configured_lan_before": "192.168.0.1",
+  "router_backup_sha256": "59993a91cd6d3638fcd71afef33209c57776f224299e555baa83cdb13d36cc0c",
+  "helpers": {
+    "readonly_router.py": "9ff36de1301da31d5862052803622f000104496a20050583667ba3b6598578e4",
+    "router_protocol.py": "bf807167a8cf7dce684ca9ab65cb046504d7fc89417eda9d5db624706923edcf",
+    "apply_host_config.py": "cba4697858249d9593e6d5a6eda752b7f5e5052168d7028d80e2f340eeb0e61b",
+    "configure_router_lan.py": "71da314aec2e42a0cae7defb7574f26fa90b5f3ec7f4aa66e0d6fec68d7928d9"
+  },
+  "mode_switch_requires_router_reboot": true,
+  "intermediate_router_address": "192.168.0.1",
+  "company_wifi_must_stay_enabled": true,
+  "operator_connection_may_reconnect": true,
+  "no_motion_commands": true,
+  "company_ip_before": "10.10.24.172"
+}

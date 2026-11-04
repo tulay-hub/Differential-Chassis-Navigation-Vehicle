@@ -1,0 +1,4 @@
+active
+active
+8388608
+/etc/sysctl.d/60-car-lidar-dds.conf:3:net.core.rmem_max = 8388608

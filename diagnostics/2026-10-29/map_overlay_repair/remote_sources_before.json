@@ -1,0 +1,57 @@
+{
+  "/map": {
+    "returncode": 0,
+    "publishers": "Type: nav_msgs/msg/OccupancyGrid\n\nPublisher count: 1\n\nNode name: _NODE_NAME_UNKNOWN_\nNode namespace: _NODE_NAMESPACE_UNKNOWN_\nTopic type: nav_msgs/msg/OccupancyGrid\nEndpoint type: PUBLISHER\nGID: 01.0f.c5.41.20.ca.81.34.00.00.00.00.00.00.1f.03.00.00.00.00.00.00.00.00\nQoS profile:\n  Reliability: RELIABLE\n  History (Depth): UNKNOWN\n  Durability: TRANSIENT_LOCAL\n  Lifespan: Infinite\n  Deadline: Infinite\n  Liveliness: AUTOMATIC\n  Liveliness lease duration: Infinite\n\n"
+  },
+  "/cartographer/map": {
+    "returncode": 0,
+    "publishers": "Type: nav_msgs/msg/OccupancyGrid\n\nPublisher count: 1\n\nNode name: h7_cartographer_grid\nNode namespace: /cartographer\nTopic type: nav_msgs/msg/OccupancyGrid\nEndpoint type: PUBLISHER\nGID: 01.0f.54.26.4b.ed.86.85.00.00.00.00.00.00.14.03.00.00.00.00.00.00.00.00\nQoS profile:\n  Reliability: RELIABLE\n  History (Depth): UNKNOWN\n  Durability: TRANSIENT_LOCAL\n  Lifespan: Infinite\n  Deadline: Infinite\n  Liveliness: AUTOMATIC\n  Liveliness lease duration: Infinite\n\n"
+  },
+  "maps": [
+    {
+      "id": "38ca92e637e54f3f8716e816fb7a3d3e",
+      "name": "test01",
+      "revision": 1,
+      "source_version": "c90979cd48a65815557fb0b84aa197d9bfc8da174fb41a65d57622cb9aa78a59",
+      "source_reference": null,
+      "saved_at_s": 1793245479.1274068,
+      "width": 285,
+      "height": 271,
+      "origin": {
+        "x_m": -6.76,
+        "y_m": -2.83,
+        "yaw_rad": 0.0
+      }
+    },
+    {
+      "id": "8910b57c44ee49f1ae8bff6dc36112cd",
+      "name": "车间地图",
+      "revision": 1,
+      "source_version": "83441d4cbc838c6c7a574661142c1026a6cd94d4828c5b7c26c0f40c909ef330",
+      "source_reference": null,
+      "saved_at_s": 1793082061.0696294,
+      "width": 362,
+      "height": 331,
+      "origin": {
+        "x_m": -7.403325246804463,
+        "y_m": -3.113084235237108,
+        "yaw_rad": 0.0
+      }
+    },
+    {
+      "id": "103aeace5d2645fda2e0442b78cb153e",
+      "name": "test01",
+      "revision": 1,
+      "source_version": "f587b6d5647e250ada4074af854d1d8b79c1745ee6e57f6ea2fabf9192d9c754",
+      "source_reference": null,
+      "saved_at_s": 1793073006.0878115,
+      "width": 285,
+      "height": 271,
+      "origin": {
+        "x_m": -6.756155974537959,
+        "y_m": -2.8303245497819085,
+        "yaw_rad": 0.0
+      }
+    }
+  ]
+}

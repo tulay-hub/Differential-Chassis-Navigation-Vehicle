@@ -1,0 +1,100 @@
+{
+  "checks": [
+    {
+      "id": "fusion_health",
+      "label": "融合输出健康",
+      "ok": false
+    },
+    {
+      "id": "odometry",
+      "label": "底盘里程计数据",
+      "ok": true
+    },
+    {
+      "id": "odom_tf",
+      "label": "odom → 底盘 TF 新鲜且父节点唯一",
+      "ok": false
+    },
+    {
+      "id": "tf_authority",
+      "label": "每条 TF 的发布者独占性",
+      "ok": null,
+      "note": "当前 Humble 回调没有逐消息来源信息，需结合运行配置核验"
+    },
+    {
+      "id": "both_lidars",
+      "label": "两台雷达有效点云",
+      "ok": true
+    },
+    {
+      "id": "sensor_tf",
+      "label": "点云可连接到底盘 TF",
+      "ok": true
+    },
+    {
+      "id": "geometry_calibration",
+      "label": "轮径和轮距落地标定",
+      "ok": false
+    },
+    {
+      "id": "scan",
+      "label": "供 2D 建图使用的有效 LaserScan",
+      "ok": false
+    },
+    {
+      "id": "localization",
+      "label": "map → odom 定位变换",
+      "ok": false
+    },
+    {
+      "id": "nav2",
+      "label": "Nav2 规划与控制节点",
+      "ok": false
+    },
+    {
+      "id": "collision_monitor",
+      "label": "障碍停车监视节点",
+      "ok": false
+    }
+  ],
+  "nodes": [
+    "_ros2cli_daemon_0_da89c0855fba40489a788e072cb12172",
+    "dual_lidar_fusion",
+    "encoder_imu_ekf",
+    "encoder_imu_io",
+    "h7_mapping_rviz",
+    "lidar_frame_bridge_v3",
+    "livox_lidar_publisher",
+    "norco_car_base_bridge",
+    "robot_state_publisher",
+    "transform_listener_impl_5580ea1c70",
+    "transform_listener_impl_55c8529820",
+    "tulay_chassis_outline"
+  ],
+  "odometry_topics": [
+    "/fusion/odom_candidate",
+    "/fusion/wheel_measurement",
+    "/wheel/odom"
+  ],
+  "scan_topics": [],
+  "cmd_vel_publishers": [],
+  "base_before": {
+    "process_id": 4096,
+    "state": "DISABLED",
+    "owner": null,
+    "physical_target_rpm": [
+      0.0,
+      -0.0
+    ]
+  },
+  "base_after": {
+    "process_id": 4096,
+    "state": "DISABLED",
+    "owner": null,
+    "physical_target_rpm": [
+      0.0,
+      -0.0
+    ]
+  }
+}
+{"/fusion/odom_candidate": {"hz": 30.31, "age_s": 0.011, "frame_id": "odom", "points": null}, "/fusion/wheel_measurement": {"hz": 10.13, "age_s": 0.115, "frame_id": "odom", "points": null}, "/livox/imu_192_168_1_116": {"hz": 198.32, "age_s": 0.001, "frame_id": "livox_frame", "points": null}, "/wheel/odom": {"hz": 10.0, "age_s": 0.115, "frame_id": "odom", "points": null}, "/fusion/status": {"hz": 2.0, "age_s": null, "frame_id": null, "points": null}, "/livox/points_116": {"hz": 8.68, "age_s": 0.144, "frame_id": "lidar_front_left_scan", "points": 19968}, "/livox/points_197": {"hz": 8.68, "age_s": 0.143, "frame_id": "lidar_rear_right_scan", "points": 20064}}

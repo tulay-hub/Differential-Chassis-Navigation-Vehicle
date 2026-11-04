@@ -1,0 +1,2 @@
+{"event": "precheck_passed", "apply": true, "logical_paths": 7, "actual_files": 5}
+{"status": "failed_rolled_back", "error": "Wait failed: <urlopen error [Errno 111] Connection refused>", "rollback_errors": [], "backup": "/home/norco/car_controller/logs/source_backups/localization_session_v1_20261103T111014"}

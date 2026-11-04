@@ -1,0 +1,16 @@
+{"event": "fresh_robot_guard_passed"}
+{"event": "switching_to_wisp", "upstream_ssid": "灵心巧手"}
+{"event": "client_reconnecting_to_tenda"}
+{"event": "client_reconnecting_to_tenda"}
+{"event": "client_subnet_ready", "subnet": "192.168.0.0/24", "addresses": ["192.168.0.149"]}
+{"event": "configuring_independent_lan", "address": "192.168.30.1"}
+{"event": "client_reconnecting_to_tenda"}
+{"event": "client_reconnecting_to_tenda"}
+{"event": "client_subnet_ready", "subnet": "192.168.30.0/24", "addresses": ["192.168.30.149"]}
+{"event": "updating_host_mdns"}
+{"event": "client_reconnecting_to_tenda"}
+{"event": "restoring_original_router_backup", "address": "192.168.30.1"}
+{"event": "client_reconnecting_to_tenda"}
+{"event": "client_reconnecting_to_tenda"}
+{"event": "client_subnet_ready", "subnet": "10.10.24.0/24", "addresses": ["10.10.24.198"]}
+{"event": "configuration_failed", "status": "failed", "error": "Command failed: ssh; ssh: connect to host 192.168.30.66 port 22: No route to host\n", "rollback_errors": [], "motion_commands_sent": false}

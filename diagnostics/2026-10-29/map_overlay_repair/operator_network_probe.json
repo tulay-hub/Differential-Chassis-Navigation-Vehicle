@@ -1,0 +1,10 @@
+{
+  "route": {
+    "exit_code": 0,
+    "output": "10.10.24.126 dev wlo1 src 10.10.24.198 uid 1000 \n    cache \n"
+  },
+  "ping": {
+    "exit_code": 0,
+    "output": "PING 10.10.24.126 (10.10.24.126) 56(84) bytes of data.\n64 bytes from 10.10.24.126: icmp_seq=1 ttl=64 time=23.5 ms\n64 bytes from 10.10.24.126: icmp_seq=2 ttl=64 time=6.37 ms\n64 bytes from 10.10.24.126: icmp_seq=3 ttl=64 time=8.87 ms\n64 bytes from 10.10.24.126: icmp_seq=4 ttl=64 time=10.6 ms\n64 bytes from 10.10.24.126: icmp_seq=5 ttl=64 time=11.5 ms\n64 bytes from 10.10.24.126: icmp_seq=6 ttl=64 time=24.5 ms\n64 bytes from 10.10.24.126: icmp_seq=7 ttl=64 time=21.9 ms\n64 bytes from 10.10.24.126: icmp_seq=8 ttl=64 time=14.8 ms\n64 bytes from 10.10.24.126: icmp_seq=9 ttl=64 time=5.00 ms\n64 bytes from 10.10.24.126: icmp_seq=10 ttl=64 time=7.95 ms\n64 bytes from 10.10.24.126: icmp_seq=11 ttl=64 time=12.8 ms\n64 bytes from 10.10.24.126: icmp_seq=12 ttl=64 time=10.9 ms\n\n--- 10.10.24.126 ping statistics ---\n12 packets transmitted, 12 received, 0% packet loss, time 2209ms\nrtt min/avg/max/mdev = 5.004/13.224/24.470/6.370 ms\n"
+  }
+}

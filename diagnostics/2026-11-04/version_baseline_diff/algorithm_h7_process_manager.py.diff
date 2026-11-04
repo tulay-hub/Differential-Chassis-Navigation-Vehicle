@@ -1,0 +1,16 @@
+--- local/car_base/h7_process_manager.py
++++ algorithm/h7_process_manager.py
+@@ -47,7 +47,12 @@
+             if process.poll() is not None:self.processes.pop(name,None);return False
+             try:
+                 if os.getpgid(process.pid)!=process.pid:raise RuntimeError('进程组身份变化，拒绝停止')
+-                os.killpg(process.pid,signal.SIGINT)
++                if name == 'mapping':
++                    # ros2 launch forwards SIGINT to its children. Sending it
++                    # to the whole group as well interrupts DDS teardown twice.
++                    process.send_signal(signal.SIGINT)
++                else:
++                    os.killpg(process.pid,signal.SIGINT)
+                 try:process.wait(timeout=timeout)
+                 except subprocess.TimeoutExpired:
+                     if os.getpgid(process.pid)!=process.pid:raise RuntimeError('进程组身份变化，拒绝停止')

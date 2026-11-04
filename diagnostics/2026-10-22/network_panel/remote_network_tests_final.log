@@ -1,0 +1,19 @@
+test_add_replace_remove_listener_preserves_fixed_entry (test_network_status.DynamicListenerTests) ... {"event": "listener_ready", "host": "127.0.0.1"}
+{"event": "listener_ready", "host": "127.0.0.2"}
+{"event": "listener_ready", "host": "127.0.0.3"}
+ok
+test_access_change_disabled_without_service_option (test_network_status.NetworkApiTests) ... ok
+test_network_information_requires_login (test_network_status.NetworkApiTests) ... ok
+test_password_and_public_admin_address_are_rejected (test_network_status.NetworkApiTests) ... ok
+test_save_requires_csrf_and_preserves_network_addresses (test_network_status.NetworkApiTests) ... ok
+test_access_settings_protect_current_address_and_sensor_interface (test_network_status.NetworkStatusTests) ... ok
+test_collector_handles_missing_wifi_metadata (test_network_status.NetworkStatusTests) ... ok
+test_escaped_wifi_names (test_network_status.NetworkStatusTests) ... ok
+test_only_current_router_lease_in_car_subnet_is_reported (test_network_status.NetworkStatusTests) ... ok
+test_only_rfc1918_addresses_can_be_opened (test_network_status.NetworkStatusTests) ... ok
+test_snapshot_never_runs_network_commands (test_network_status.NetworkStatusTests) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 3.508s
+
+OK

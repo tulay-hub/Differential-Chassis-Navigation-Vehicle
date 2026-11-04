@@ -1,0 +1,545 @@
+{
+  "topics": {
+    "/cmd_vel": {
+      "publishers": [],
+      "subscribers": [
+        "norco_car_base_bridge"
+      ],
+      "messages_5s": 0,
+      "sample": null
+    },
+    "/odom": {
+      "publishers": [
+        "norco_car_base_bridge"
+      ],
+      "subscribers": [],
+      "messages_5s": 51,
+      "sample": {
+        "frame": "odom",
+        "child": "base_footprint",
+        "age_s": 0.074,
+        "xy": [
+          -0.32735210966278366,
+          -0.3366255731440967
+        ],
+        "v": 0.0,
+        "w": 0.0
+      }
+    },
+    "/joint_states": {
+      "publishers": [
+        "norco_car_base_bridge"
+      ],
+      "subscribers": [
+        "robot_state_publisher"
+      ],
+      "messages_5s": 50,
+      "sample": {
+        "names": [
+          "L-DLL",
+          "R-DLL"
+        ],
+        "positions": [
+          -17.956012112595392,
+          16.397871127300526
+        ]
+      }
+    },
+    "/base_controller/status": {
+      "publishers": [
+        "norco_car_base_bridge"
+      ],
+      "subscribers": [],
+      "messages_5s": 50,
+      "sample": null
+    },
+    "/robot_description": {
+      "publishers": [
+        "robot_state_publisher"
+      ],
+      "subscribers": [],
+      "messages_5s": 0,
+      "sample": null
+    },
+    "/tf": {
+      "publishers": [
+        "robot_state_publisher",
+        "norco_car_base_bridge"
+      ],
+      "subscribers": [],
+      "messages_5s": 100,
+      "sample": null
+    },
+    "/tf_static": {
+      "publishers": [
+        "robot_state_publisher"
+      ],
+      "subscribers": [],
+      "messages_5s": 1,
+      "sample": null
+    },
+    "/livox/lidar_192_168_1_116": {
+      "publishers": [],
+      "subscribers": [
+        "lidar_frame_bridge_v3"
+      ],
+      "messages_5s": 0,
+      "sample": null
+    },
+    "/livox/lidar_192_168_1_197": {
+      "publishers": [],
+      "subscribers": [
+        "lidar_frame_bridge_v3"
+      ],
+      "messages_5s": 0,
+      "sample": null
+    },
+    "/livox/points_116": {
+      "publishers": [
+        "lidar_frame_bridge_v3"
+      ],
+      "subscribers": [],
+      "messages_5s": 0,
+      "sample": null
+    },
+    "/livox/points_197": {
+      "publishers": [
+        "lidar_frame_bridge_v3"
+      ],
+      "subscribers": [],
+      "messages_5s": 0,
+      "sample": null
+    }
+  },
+  "tf_edges": [
+    {
+      "parent": "base_footprint",
+      "child": "base_link",
+      "translation": [
+        0.466894,
+        0.025,
+        0.05015
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "topic": "/tf_static"
+    },
+    {
+      "parent": "base_link",
+      "child": "lidar_front_left_link",
+      "translation": [
+        -0.206894,
+        0.19,
+        0.1575
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "topic": "/tf_static"
+    },
+    {
+      "parent": "lidar_front_left_link",
+      "child": "lidar_front_left_scan",
+      "translation": [
+        0.0,
+        0.0,
+        0.045
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "topic": "/tf_static"
+    },
+    {
+      "parent": "base_link",
+      "child": "lidar_rear_right_link",
+      "translation": [
+        -0.726894,
+        -0.24,
+        0.1575
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        1.0,
+        -0.0
+      ],
+      "topic": "/tf_static"
+    },
+    {
+      "parent": "lidar_rear_right_link",
+      "child": "lidar_rear_right_scan",
+      "translation": [
+        0.0,
+        0.0,
+        0.045
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "topic": "/tf_static"
+    },
+    {
+      "parent": "base_link",
+      "child": "ultrasonic_front_center_link",
+      "translation": [
+        -0.161894,
+        -0.025,
+        0.135
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "topic": "/tf_static"
+    },
+    {
+      "parent": "ultrasonic_front_center_link",
+      "child": "ultrasonic_front_center_range",
+      "translation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "topic": "/tf_static"
+    },
+    {
+      "parent": "base_link",
+      "child": "ultrasonic_left_front_link",
+      "translation": [
+        -0.276894,
+        0.225,
+        0.135
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.707107,
+        0.707107
+      ],
+      "topic": "/tf_static"
+    },
+    {
+      "parent": "ultrasonic_left_front_link",
+      "child": "ultrasonic_left_front_range",
+      "translation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "topic": "/tf_static"
+    },
+    {
+      "parent": "base_link",
+      "child": "ultrasonic_left_rear_link",
+      "translation": [
+        -0.656894,
+        0.225,
+        0.135
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.707107,
+        0.707107
+      ],
+      "topic": "/tf_static"
+    },
+    {
+      "parent": "ultrasonic_left_rear_link",
+      "child": "ultrasonic_left_rear_range",
+      "translation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "topic": "/tf_static"
+    },
+    {
+      "parent": "base_link",
+      "child": "ultrasonic_rear_center_link",
+      "translation": [
+        -0.771894,
+        -0.025,
+        0.135
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        1.0,
+        -0.0
+      ],
+      "topic": "/tf_static"
+    },
+    {
+      "parent": "ultrasonic_rear_center_link",
+      "child": "ultrasonic_rear_center_range",
+      "translation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "topic": "/tf_static"
+    },
+    {
+      "parent": "base_link",
+      "child": "ultrasonic_right_front_link",
+      "translation": [
+        -0.276894,
+        -0.275,
+        0.135
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        -0.707107,
+        0.707107
+      ],
+      "topic": "/tf_static"
+    },
+    {
+      "parent": "ultrasonic_right_front_link",
+      "child": "ultrasonic_right_front_range",
+      "translation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "topic": "/tf_static"
+    },
+    {
+      "parent": "base_link",
+      "child": "ultrasonic_right_rear_link",
+      "translation": [
+        -0.656894,
+        -0.275,
+        0.135
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        -0.707107,
+        0.707107
+      ],
+      "topic": "/tf_static"
+    },
+    {
+      "parent": "ultrasonic_right_rear_link",
+      "child": "ultrasonic_right_rear_range",
+      "translation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "topic": "/tf_static"
+    },
+    {
+      "parent": "base_link",
+      "child": "L-name-DLL",
+      "translation": [
+        -0.466894,
+        0.192,
+        0.0325
+      ],
+      "rotation": [
+        0.0,
+        -0.432057,
+        0.0,
+        0.901847
+      ],
+      "topic": "/tf"
+    },
+    {
+      "parent": "base_link",
+      "child": "R-name-DLL",
+      "translation": [
+        -0.466894,
+        -0.242,
+        0.0325
+      ],
+      "rotation": [
+        0.0,
+        0.941091,
+        0.0,
+        -0.338153
+      ],
+      "topic": "/tf"
+    },
+    {
+      "parent": "odom",
+      "child": "base_footprint",
+      "translation": [
+        -0.327352,
+        -0.336626,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        -0.147821,
+        0.989014
+      ],
+      "topic": "/tf"
+    }
+  ],
+  "base": {
+    "state": "DISABLED",
+    "enabled": false,
+    "owner": null,
+    "reason": "停止请求",
+    "feedback_age_s": 0.0837809130007372,
+    "physical_target_rpm": [
+      0.0,
+      -0.0
+    ],
+    "physical_feedback_rpm": [
+      0.0,
+      -0.0
+    ],
+    "odometry": {
+      "x_m": -0.32735210966278366,
+      "y_m": -0.3366255731440967,
+      "yaw_rad": -0.29672892266041706,
+      "distance_total_m": 14.968647814482862,
+      "unwrapped_yaw_rad": -0.29672892266041706,
+      "linear_mps": 0.0,
+      "angular_radps": 0.0,
+      "wheel_positions_rad": [
+        17.956012112595392,
+        16.397871127300526
+      ]
+    }
+  },
+  "remote_configs": {
+    "base_controller.json": {
+      "port": "/dev/ttyVIZ1",
+      "node": 1,
+      "socket": "/tmp/norco_car_base.sock",
+      "geometry": {
+        "track_m": 0.434,
+        "left_diameter_m": 0.1653,
+        "right_diameter_m": 0.1653,
+        "counts_per_turn": 16384,
+        "left_channel": 0,
+        "right_channel": 1,
+        "left_forward_sign": 1,
+        "right_forward_sign": -1,
+        "mapping_confirmed": true,
+        "source": "H7-10 URDF L-DLL/R-DLL y=0.192/-0.242; tire outer diameter mesh=0.165293828 m; user confirmed left positive forward and right positive backward",
+        "geometry_ground_calibrated": false,
+        "original_base_to_axle_midpoint_xyz_m": [
+          -0.466894146462788,
+          -0.025,
+          0.0325
+        ],
+        "wheel_joint_names": [
+          "L-DLL",
+          "R-DLL"
+        ],
+        "physical_forward_to_urdf_joint_sign": [
+          -1,
+          1
+        ]
+      },
+      "limits": {
+        "wheel_rpm": 40.0,
+        "linear_mps": 0.3,
+        "angular_radps": 0.8,
+        "wheel_accel_rpmps": 20.0,
+        "wheel_decel_rpmps": 30.0,
+        "encoder_plausible_rpm": 400.0,
+        "distance_m": 1.0,
+        "angle_rad": 3.141592653589793
+      },
+      "control": {
+        "hz": 10.0,
+        "command_timeout_s": 0.3,
+        "hardware_watchdog_ms": 500,
+        "stop_timeout_s": 3.0,
+        "distance_tolerance_m": 0.005,
+        "angle_tolerance_rad": 0.03,
+        "stall_timeout_s": 2.0,
+        "goal_timeout_s": 90.0
+      },
+      "navigation": {
+        "odom_frame": "odom",
+        "base_frame": "base_footprint",
+        "cmd_vel_topic": "/cmd_vel",
+        "odom_topic": "/odom",
+        "publish_tf": true,
+        "command_timeout_s": 0.2,
+        "covariance_note": "Nominal initial covariance only; not measured or ground-calibrated"
+      }
+    },
+    "web_motion.json": {
+      "supervision_timeout_s": 1.0,
+      "position_tolerance_m": 0.02,
+      "stall_timeout_s": 4.0,
+      "startup_grace_s": 3.0,
+      "turn_enter_rad": 0.35,
+      "turn_exit_rad": 0.035,
+      "distance_progress_m": 0.001,
+      "angle_progress_rad": 0.01,
+      "max_timeout_s": 180.0,
+      "heading_tolerance_rad": 0.05,
+      "final_turn_max_radps": 0.2,
+      "path_lookahead_m": 0.2,
+      "drive_max_radps": 0.2,
+      "drive_min_turn_radius_m": 0.3,
+      "yaw_rate_damping": 0.5,
+      "yaw_rate_filter_s": 0.15,
+      "turn_settle_rate_radps": 0.04
+    }
+  }
+}

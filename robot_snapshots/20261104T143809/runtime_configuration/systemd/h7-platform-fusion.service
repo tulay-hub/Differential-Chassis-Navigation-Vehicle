@@ -1,0 +1,24 @@
+[Unit]
+Description=H7 platform independent fusion component
+PartOf=h7-platform.target h7-platform-lidar.service h7-platform-odometry.service
+After=h7-platform-lidar.service h7-platform-odometry.service car-robot-description.service
+Requires=h7-platform-lidar.service h7-platform-odometry.service car-robot-description.service
+StartLimitIntervalSec=90
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=norco
+Group=norco
+WorkingDirectory=/home/norco/algorithm_ws
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/bin/bash /home/norco/algorithm_ws/scripts/platform/component.sh fusion
+Restart=on-failure
+RestartSec=3
+KillSignal=SIGINT
+KillMode=control-group
+TimeoutStartSec=45
+TimeoutStopSec=15
+
+[Install]
+WantedBy=h7-platform.target

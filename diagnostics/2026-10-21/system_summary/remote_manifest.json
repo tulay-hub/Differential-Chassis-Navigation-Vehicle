@@ -1,0 +1,67 @@
+{
+  "files": {
+    "car_base/controller.py": "1404e80b1ddedac9b608efc4368aa4343dce37a0b115dba52385d6ae218a9428",
+    "car_base/model.py": "ee386f652606125bab734882a7f82fb089d075623c2b5476cc728379fe795993",
+    "car_base/cli.py": "e5147b15979af449ce63374898e4cbfcc8ca2c58e629294ae87f2b50606f9392",
+    "car_base/wifi.py": "58a71ce55186fb81148c7f5b8b7ff96ecc5bcd21d51cd1ef6c042800fac9f68a",
+    "car_base/launcher.py": "735bc10c8e612e4aec4d4c10e86ec183d21ab5a2c188a0fc66adc91c3b39c03f",
+    "car_base/transport.py": "358a426fa3789a4b3ac6fd374be33d5872a1e30b29627550ace43621ad1a6baa",
+    "car_base/point_goal.py": "3b8d3fb972c0740a335190aaf0700bfd482a3e60773f3456ae451ac4786d2a5a",
+    "car_base/web_server.py": "9eccc88dc1b86e98ea6c2dfee3fb52bb797b34d3c4c58b930e1a6e299329a3c8",
+    "car_base/ipc.py": "bfb374496ba7ff25e15a1e81c39351bf061d07fcd71c8a927577f87da0eee6e7",
+    "car_base/__init__.py": "a78432708a58c3b5a30187c340a55b022865c5b87ee42ab10e209515dbc691a5",
+    "car_base/route_goal.py": "33c4e2759c0d91af147a91cbe38fee03d6d27c13eeea02c08aee75a56acd58a1",
+    "car_base/operator.py": "2712f6f8d87d59f2e856cd7a3c7bd42c93b0100e0db3951d174fa81d77bd214e",
+    "car_base/ros_bridge.py": "e4bbf984ab16d99337b673fc87c85912e5b7f208cd30726b350ac59112c8a365",
+    "car_base/hardware.py": "bbabe1a7f891a27e658fc07a0632f8c92db58c1c11956bea6d9c88530f319fd7",
+    "scripts/start_operator.sh": "28bc4d50fea052a81d36529238744fb268c075bea3410f30a41d10cb9b6797c4",
+    "scripts/prepare_navigation_urdf.py": "7584bd88eb2c49da36ac3500d83ecdf64a2433e0639aeaf684a64ee2d1e6c93b",
+    "scripts/zlac_wheel_control.py": "67e770d0ff38ba8dc930c5a26d2055e5bded6f711ffe17b65dc8c8ebfe2b3cae",
+    "scripts/setup_car_web_auth.py": "038a6bd839a05d5ddefce0f34b9f6eee6e3a94b047c37e09de8a152e78be6b64",
+    "scripts/start_vnc_desktop.sh": "557c7403878b39d477f13065c9f571e0c8e80571c9da51f0162c3d91a560b4eb",
+    "scripts/car_base_controller.py": "accc5ab38256d14df58b998136db3b969d9d40c54598667f829856a6b4e6a295",
+    "scripts/car_base_ros2.py": "621959b99f73781a3f0332464831c42eb982093bbe3219b7f9851cbd1fc89b21",
+    "scripts/start_robot_description.sh": "237c68a21818763a1f4f2b0b82409a36c7f0438c4b80c5565aaf822cd7404c61",
+    "scripts/observe_ros2_runtime.py": "8162bcd9c6b955f6098ebaa53e84f574051837d80de745d463dbc3724b3c600b",
+    "scripts/start_base_ros2.sh": "536685da66d0e3c8743ddadc522e32363b745b0cdbfbc4a791426eb40243dc8e",
+    "scripts/ensure_base_service.py": "3f9ddc97f0de13e51a4e1702d95cc09c78e70e9d62ad591fbc871dbf33dbacb7",
+    "scripts/car_base_web.py": "9f853b8064ba781068f85b01cccefc04a7105082ec742fc3e86df2b08f7ebf24",
+    "scripts/start_operator.py": "686c72f66d2ef7a766c7e7a65e077c826dea0fee89c6e733d84b42843f3e641b",
+    "scripts/zlac_readonly_probe.py": "fab90d9cdce1dd585c13e6753fe47a6a01d40261732c318a6ce2a1ac6b9a080d",
+    "scripts/lidar_frame_bridge.py": "3a9edbb50cc68559f839e9238d155a3a5462b18ec9710e66119e1dbaf45e165c",
+    "config/wheel_mapping.json": "34e8c9b514c8d080d6d08e56626f6b396ba70d4540d80e8ec6e2bcc37499641d",
+    "config/lidar_frames_v3.json": "061bf2f2ce86280b3159b6cc041aceab4b801434740be30d3b9b35c9bb0c1155",
+    "config/base_controller.json": "b0c87d7ddded1cae7a81e95d5919f342c2a293449644d5615a5dce802d7e856b",
+    "config/web_motion.json": "4eac0cccd2dac8a53b2bfe0f4b0a20525294b62353f22e52d5cb13dfb0eb3b9f",
+    "config/ros2_bridge.yaml": "37c2085b5597549222b054e48e8bd55f8c854fe0818c00d4c88f134adb60ef34",
+    "deployment/install_ros_runtime.py": "ac79a6fc4c6d2c8aa0323f818e684aed0d91495a1e4007701876f00227566e2b",
+    "deployment/car-base-ros2.service": "e9a270b447685ddb6dc1f2852f843f3e1850acfa6d8be4fd4badbb35d9117985",
+    "deployment/car-web-controller.service": "d4aabe8bce4f2ffb9e27310d28cb027370dd8a204b0939ec31b2e3eea2d46c9d",
+    "deployment/car-robot-description.service": "38559e31aa163153dcda8bf271796ece9e522734bfb5c50a3970544a65803753",
+    "deployment/network/90-norco-car-hotspot": "52b146a96eb8db22894629c475ba41d5d14dd0684ae49a2f6196aa0d5baa6a95",
+    "deployment/network/norco-car-hotspot.service": "d845776c91758f53d0a299c527f248c2c56d960b1888612e17aef441e6ca40a2",
+    "deployment/network/car_hotspot_network.py": "3a230ae64ab7e370c85846bdc3eacd79fea9a05d47a54fa485052a16fa915f1f",
+    "web/index.html": "f307fedd6a55f755f5a2b8b56dad5116854f230bf36fd4f414b6018fe0de7179",
+    "web/app.js": "75fd37f920874bb11d4a4ca06ce89519f0ece6f24eb061c23669e90d4993bb38",
+    "web/style.css": "d454eb74cbc10d99ee3683a2a42641d69bd0b5362687feab8763b98fb910d5b3",
+    "models/h7_10/navigation/h7_10_navigation.urdf": "60bd8a7254db822b4d5e6f12b11f3584cbbb4590113fbac7324a39569f87e829",
+    "models/h7_10/navigation/lidar_v3_joints.json": "53638e8e078790b665f32d2ae52e95c35957b097c2c088864ca4cd0ea5b37afa",
+    "models/h7_10/navigation/README_LIDAR_V3.md": "d918b1d330f017346860884889d826342cb9f7b9b9ec04a6f263491697caa7a0",
+    "models/h7_10/navigation/robot_description.yaml": "98934ee4b5641b587a7d15b9d9c43f9b37f7f131b4678c8e2e4137399b1779af",
+    "models/h7_10/navigation/ultrasonic_v3_joints.json": "dd2211d3beb57a94b95cf148d34abee0c5ce00e7c056376797a391a29fe377ad"
+  },
+  "lidar_frames": {
+    "devices": [
+      {
+        "input": "/livox/lidar_192_168_1_116",
+        "output": "/livox/points_116",
+        "frame": "lidar_front_left_scan"
+      },
+      {
+        "input": "/livox/lidar_192_168_1_197",
+        "output": "/livox/points_197",
+        "frame": "lidar_rear_right_scan"
+      }
+    ]
+  }
+}

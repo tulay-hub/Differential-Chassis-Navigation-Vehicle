@@ -1,0 +1,31 @@
+{
+  "status": "deployed_verified_no_motion_test",
+  "feature": "navigation_ignores_status_bridge_during_run",
+  "files": {
+    "/home/norco/algorithm_ws/src/web/h7_web_gateway/h7_web_gateway/h7_gateway_runtime.py": {
+      "baseline_sha256": "df50f1ffef7fe1915191898184ae600535b1795804c8327ea34232710b9065ca",
+      "candidate_sha256": "7114cfc6c84ffa3c788b7de6a26f55838a681c675f66705f81ad54cc8ceb2289"
+    },
+    "/home/norco/algorithm_ws/build/h7_web_gateway/h7_web_gateway/h7_gateway_runtime.py": {
+      "baseline_sha256": "df50f1ffef7fe1915191898184ae600535b1795804c8327ea34232710b9065ca",
+      "candidate_sha256": "7114cfc6c84ffa3c788b7de6a26f55838a681c675f66705f81ad54cc8ceb2289"
+    }
+  },
+  "actual_file_count": 1,
+  "expected_active_map": {
+    "map_id": "836e555e08ee47efaaa47f00751c2f58",
+    "map_revision": 1,
+    "name": "test1103v2"
+  },
+  "no_motion_requests": true,
+  "validation": {
+    "syntax": "passed",
+    "minimal_logic_checks": 7
+  },
+  "runtime_bridge_age_required": false,
+  "startup_bridge_check_preserved": true,
+  "direct_feedback_guard_preserved": true,
+  "direct_owner_pinned": true,
+  "backup": "/home/norco/car_controller/logs/source_backups/navigation_bridge_policy_20261103T181605",
+  "last_verified_gateway_mode": "EXECUTING"
+}

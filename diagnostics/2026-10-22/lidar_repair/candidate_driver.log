@@ -1,0 +1,37 @@
+[INFO] [1792638295.982038772] [livox_lidar_publisher]: Livox Ros Driver2 Version: 1.2.6
+[INFO] [1792638295.983654558] [livox_lidar_publisher]: Data Source is raw lidar.
+[INFO] [1792638295.983728930] [livox_lidar_publisher]: Config file : /home/norco/ros2_ws/src/livox_ros_driver2/config/MID360s_config.json
+LdsLidar *GetInstance
+config lidar type: 8
+successfully parse base config, counts: 2
+[INFO] [1792638295.985799120] [livox_lidar_publisher]: Init lds lidar success!
+GetFreeIndex key:livox_lidar_1946265792.
+GetFreeIndex key:livox_lidar_3305220288.
+Init queue, real query size:16.
+Lidar[0] storage queue size: 10
+Init queue, real query size:16.
+Lidar[1] storage queue size: 10
+set pcl data type, handle: 1946265792, data type: 1
+set scan pattern, handle: 1946265792, scan pattern: 0
+begin to change work mode to 'Normal', handle: 1946265792
+set pcl data type, handle: 3305220288, data type: 1
+set scan pattern, handle: 3305220288, scan pattern: 0
+begin to change work mode to 'Normal', handle: 3305220288
+successfully set data type, handle: 1946265792, set_bit: 2
+successfully set pattern mode, handle: 1946265792, set_bit: 0
+successfully set lidar attitude, ip: 192.168.1.116
+successfully change work mode, handle: 1946265792
+successfully enable Livox Lidar imu, ip: 192.168.1.116
+successfully set data type, handle: 3305220288, set_bit: 2
+successfully set pattern mode, handle: 3305220288, set_bit: 0
+successfully set lidar attitude, ip: 192.168.1.197
+successfully change work mode, handle: 3305220288
+successfully enable Livox Lidar imu, ip: 192.168.1.197
+[INFO] [1792638298.986434970] [livox_lidar_publisher]: livox/imu_192_168_1_116 publish use imu format
+[INFO] [1792638298.989557753] [livox_lidar_publisher]: livox/lidar_192_168_1_116 publish use PointCloud2 format
+[INFO] [1792638298.999207552] [livox_lidar_publisher]: livox/imu_192_168_1_197 publish use imu format
+[INFO] [1792638299.052151074] [livox_lidar_publisher]: livox/lidar_192_168_1_197 publish use PointCloud2 format
+[INFO] [1792638462.046733430] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+Livox Lidar SDK Deinit completely!
+lddc destory!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+lds destory!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!

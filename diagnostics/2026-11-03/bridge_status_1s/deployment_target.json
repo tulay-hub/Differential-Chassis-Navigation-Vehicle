@@ -1,0 +1,5 @@
+{
+  "host": "192.168.30.66",
+  "staging": "/home/norco/car_controller/logs/deployment_staging/bridge_status_1s_20261103T175320",
+  "apply_executed": true
+}

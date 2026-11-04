@@ -1,0 +1,8 @@
+{
+  "simulation_only": true,
+  "injected_reply_gap_s": 0.32,
+  "old_protocol_http": 400,
+  "old_protocol_reply": {
+    "error": "控制许可已失效，请松开后重新操作"
+  }
+}
