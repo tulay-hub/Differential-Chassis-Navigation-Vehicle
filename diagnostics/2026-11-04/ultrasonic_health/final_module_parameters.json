@@ -1,0 +1,53 @@
+{
+  "parameters": [
+    {
+      "register": "0x200",
+      "request_hex": "01030200000185b2",
+      "response_hex": "01030200017984",
+      "value": 1,
+      "error": null,
+      "elapsed_s": 0.0313
+    },
+    {
+      "register": "0x201",
+      "request_hex": "010302010001d472",
+      "response_hex": "0103020003f845",
+      "value": 3,
+      "error": null,
+      "elapsed_s": 0.032
+    },
+    {
+      "register": "0x202",
+      "request_hex": "0103020200012472",
+      "response_hex": "0103020000b844",
+      "value": 0,
+      "error": null,
+      "elapsed_s": 0.0323
+    },
+    {
+      "register": "0x215",
+      "request_hex": "0103021500019476",
+      "response_hex": "0103020014b84b",
+      "value": 20,
+      "error": null,
+      "elapsed_s": 0.0317
+    },
+    {
+      "register": "0x216",
+      "request_hex": "0103021600016476",
+      "response_hex": "01030200017984",
+      "value": 1,
+      "error": null,
+      "elapsed_s": 0.0319
+    },
+    {
+      "register": "0x228",
+      "request_hex": "01030228000105ba",
+      "response_hex": "0103020000b844",
+      "value": 0,
+      "error": null,
+      "elapsed_s": 0.032
+    }
+  ],
+  "configuration_writes": false
+}

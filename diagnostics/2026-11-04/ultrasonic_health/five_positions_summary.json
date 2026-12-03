@@ -1,0 +1,66 @@
+{
+  "1": {
+    "samples": 97,
+    "valid_modbus": 97,
+    "distance_like_samples": 97,
+    "timeouts": 0,
+    "invalid_codes": {},
+    "min": 771,
+    "max": 776,
+    "median": 774
+  },
+  "2": {
+    "samples": 97,
+    "valid_modbus": 97,
+    "distance_like_samples": 95,
+    "timeouts": 0,
+    "invalid_codes": {
+      "65533": 2
+    },
+    "min": 1000,
+    "max": 1072,
+    "median": 1008
+  },
+  "4": {
+    "samples": 97,
+    "valid_modbus": 97,
+    "distance_like_samples": 97,
+    "timeouts": 0,
+    "invalid_codes": {},
+    "min": 740,
+    "max": 754,
+    "median": 744
+  },
+  "5": {
+    "samples": 97,
+    "valid_modbus": 97,
+    "distance_like_samples": 97,
+    "timeouts": 0,
+    "invalid_codes": {},
+    "min": 655,
+    "max": 864,
+    "median": 670
+  },
+  "7": {
+    "samples": 97,
+    "valid_modbus": 97,
+    "distance_like_samples": 96,
+    "timeouts": 0,
+    "invalid_codes": {
+      "65533": 1
+    },
+    "min": 854,
+    "max": 860,
+    "median": 859.0
+  },
+  "8": {
+    "samples": 97,
+    "valid_modbus": 97,
+    "distance_like_samples": 97,
+    "timeouts": 0,
+    "invalid_codes": {},
+    "min": 874,
+    "max": 876,
+    "median": 876
+  }
+}

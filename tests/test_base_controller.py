@@ -96,6 +96,36 @@ class ControllerTests(unittest.TestCase):
         self.now = 0
         self.c.tick(self.now)
 
+    def test_manual_spin_release_then_straight_brakes_both_wheels(self):
+        profile = {"linear_accel_mps2": 0.12, "angular_accel_radps2": 0.4}
+        for turn in (-0.7, 0.7):
+            for straight in (-0.25, 0.25):
+                with self.subTest(turn=turn, straight=straight):
+                    self.setUp()
+                    self.c.velocity(0, turn, "web", self.now, motion_profile=profile, manual_rearm=True)
+                    self.step(25)
+                    self.c.request_stop(self.now, "松开方向键", manual_resumable=True)
+                    self.step()
+                    self.c.velocity(straight, 0, "web", self.now, motion_profile=profile, manual_rearm=True)
+                    previous = self.c.ramp_reference
+                    self.assertLess(previous[0] * previous[1], 0)
+                    for _ in range(15):
+                        self.step()
+                        current = self.c.ramp_reference
+                        for a, b in zip(previous, current):
+                            if self.c.g.body_velocity(*previous)[1] != 0:
+                                self.assertLessEqual(abs(b), abs(a) + 1e-8)
+                            self.assertLessEqual(abs(b-a), 3.0 + 1e-8)
+                        previous = current
+                        if abs(self.c.g.body_velocity(*current)[1]) < 1e-8:
+                            break
+                    else:
+                        self.fail("两轮没有汇合到直行速度")
+                    self.step(5)
+                    v, w = self.c.g.body_velocity(*self.c.ramp_reference)
+                    self.assertGreater(v * straight, 0)
+                    self.assertAlmostEqual(w, 0)
+
     def step(self, n=1, heartbeat=True):
         for _ in range(n):
             self.now += 0.1

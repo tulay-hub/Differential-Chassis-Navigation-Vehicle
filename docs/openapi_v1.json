@@ -3,7 +3,7 @@
   "info": {
     "title": "灵心 tulay 底盘 API",
     "version": "1.0.0",
-    "description": "局域网接口。写请求需要会话 Cookie 与 JSON csrf；手动/里程计点动和地图 Nav2 使用独立互锁。当前未配置实时障碍物保护。"
+    "description": "局域网接口。写请求需要会话 Cookie 与 JSON csrf；手动/里程计点动和地图 Nav2 使用独立互锁。实时保护状态见 /api/v1/diagnostics/status。"
   },
   "servers": [
     {
@@ -21,7 +21,19 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "type": "object",
+                  "properties": {
+                    "csrf": {
+                      "type": "string"
+                    },
+                    "metadata": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "server_time_ms": {
+                      "type": "number"
+                    }
+                  }
                 }
               }
             }
@@ -58,6 +70,16 @@
           },
           "503": {
             "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "请求体需使用 application/json",
             "content": {
               "application/json": {
                 "schema": {
@@ -93,7 +115,8 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "type": "object",
+                  "maxProperties": 0
                 }
               }
             }
@@ -137,6 +160,16 @@
                 }
               }
             }
+          },
+          "415": {
+            "description": "请求体需使用 application/json",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         },
         "requestBody": {
@@ -165,7 +198,19 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "type": "object",
+                  "properties": {
+                    "csrf": {
+                      "type": "string"
+                    },
+                    "metadata": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "server_time_ms": {
+                      "type": "number"
+                    }
+                  }
                 }
               }
             }
@@ -301,7 +346,453 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "type": "object",
+                  "properties": {
+                    "api_version": {
+                      "type": "string"
+                    },
+                    "state": {
+                      "type": "string"
+                    },
+                    "level": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string"
+                    },
+                    "server_time_ms": {
+                      "type": "number"
+                    },
+                    "checks": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "ok": {
+                            "type": "boolean"
+                          },
+                          "age_s": {
+                            "type": "number",
+                            "nullable": true,
+                            "description": "距该路采样的秒数；未知时为 null"
+                          }
+                        }
+                      }
+                    },
+                    "control": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "faults": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "navigation": {
+                      "type": "object",
+                      "additionalProperties": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ultrasonic": {
+      "get": {
+        "summary": "只读六路超声波快照；距离单位未经探头读回确认",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "online",
+                        "offline",
+                        "degraded",
+                        "stale"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "unit": {
+                      "type": "string"
+                    },
+                    "unit_confirmed": {
+                      "type": "boolean"
+                    },
+                    "sensors": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/UltrasonicReading"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/diagnostics/status": {
+      "get": {
+        "summary": "只读定位、感知、速度保护、控制权与导航状态",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "version": {
+                      "type": "string"
+                    },
+                    "build": {
+                      "type": "string"
+                    },
+                    "available": {
+                      "type": "boolean"
+                    },
+                    "localization": {
+                      "type": "object",
+                      "properties": {
+                        "available": {
+                          "type": "boolean"
+                        },
+                        "age_s": {
+                          "type": "number",
+                          "nullable": true,
+                          "description": "距该路采样的秒数；未知时为 null"
+                        },
+                        "confirmed": {
+                          "type": "boolean"
+                        },
+                        "odom_source": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "perception": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "age_s": {
+                            "type": "number",
+                            "nullable": true,
+                            "description": "距该路采样的秒数；未知时为 null"
+                          },
+                          "state": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "speed_protection": {
+                      "type": "object",
+                      "properties": {
+                        "state": {
+                          "type": "string",
+                          "enum": [
+                            "stopped",
+                            "blocked",
+                            "idle",
+                            "passing",
+                            "slowdown",
+                            "unknown",
+                            "unavailable"
+                          ]
+                        },
+                        "reason": {
+                          "type": "string"
+                        },
+                        "age_s": {
+                          "type": "number",
+                          "nullable": true,
+                          "description": "距该路采样的秒数；未知时为 null"
+                        },
+                        "output": {
+                          "type": "array",
+                          "items": {
+                            "type": "number"
+                          },
+                          "nullable": true
+                        }
+                      }
+                    },
+                    "control": {
+                      "type": "object",
+                      "properties": {
+                        "mode": {
+                          "type": "string"
+                        },
+                        "owner": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "base_state": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "navigation": {
+                      "type": "object",
+                      "properties": {
+                        "active_job": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "state": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "ready": {
+                          "type": "boolean"
+                        },
+                        "reasons": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "point_index": {
+                          "type": "integer",
+                          "nullable": true
+                        },
+                        "point_count": {
+                          "type": "integer",
+                          "nullable": true
+                        },
+                        "target_name": {
+                          "type": "string",
+                          "nullable": true
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "available": true,
+                  "version": "1.0.2",
+                  "speed_protection": {
+                    "state": "stopped",
+                    "reason": "obstacle_in_braking_trajectory",
+                    "age_s": 0.08,
+                    "output": [
+                      0,
+                      0,
+                      0
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/network/router-wifi": {
+      "get": {
+        "summary": "登录后读取当前路由器的双频 Wi-Fi 名称和密码",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "available": {
+                      "type": "boolean"
+                    },
+                    "age_s": {
+                      "type": "number",
+                      "nullable": true,
+                      "description": "距该路采样的秒数；未知时为 null"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "radios": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "band": {
+                            "type": "string"
+                          },
+                          "ssid": {
+                            "type": "string"
+                          },
+                          "password": {
+                            "type": "string",
+                            "format": "password"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "available": false,
+                  "message": "路由器 Wi-Fi 信息暂不可读取",
+                  "radios": []
                 }
               }
             }
@@ -363,7 +854,38 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "type": "object",
+                  "properties": {
+                    "api_version": {
+                      "type": "string"
+                    },
+                    "robot_type": {
+                      "type": "string"
+                    },
+                    "authentication": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "telemetry": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "motion": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "navigation": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "map_workspace": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "openapi": {
+                      "type": "string"
+                    }
+                  }
                 }
               }
             }
@@ -425,7 +947,54 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "type": "object",
+                  "properties": {
+                    "available": {
+                      "type": "boolean"
+                    },
+                    "interfaces": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "addresses": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "role": {
+                            "type": "string"
+                          },
+                          "connected": {
+                            "type": "boolean"
+                          }
+                        }
+                      }
+                    },
+                    "access": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "router": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "hotspot": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "upstream": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "primary_url": {
+                      "type": "string"
+                    }
+                  }
                 }
               }
             }
@@ -473,6 +1042,209 @@
         }
       }
     },
+    "/api/v1/network/settings": {
+      "post": {
+        "summary": "保存路由器手工记录",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "settings": {
+                      "type": "object",
+                      "properties": {
+                        "router_name": {
+                          "type": "string"
+                        },
+                        "router_admin_ip": {
+                          "type": "string"
+                        },
+                        "router_ssid_24g": {
+                          "type": "string"
+                        },
+                        "router_ssid_5g": {
+                          "type": "string"
+                        },
+                        "router_mode": {
+                          "type": "string",
+                          "enum": [
+                            "repeater",
+                            "wisp",
+                            "wired_ap"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "请求体需使用 application/json",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NetworkSettings"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/network/access": {
+      "post": {
+        "summary": "修改开放的本机监听地址或跟随的网卡",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "interface_macs": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "pending": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "请求体需使用 application/json",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NetworkAccess"
+              }
+            }
+          }
+        },
+        "description": "address 使用网络查询返回的本机接口地址。示例地址需替换。"
+      }
+    },
     "/api/v1/openapi.json": {
       "get": {
         "summary": "读取本接口定义",
@@ -487,7 +1259,24 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "type": "object",
+                  "properties": {
+                    "openapi": {
+                      "type": "string"
+                    },
+                    "info": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "paths": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "components": {
+                      "type": "object",
+                      "additionalProperties": true
+                    }
+                  }
                 }
               }
             }
@@ -622,7 +1411,163 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "type": "object",
+                  "properties": {
+                    "available": {
+                      "type": "boolean"
+                    },
+                    "frame_id": {
+                      "type": "string"
+                    },
+                    "map": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "revision": {
+                          "type": "integer"
+                        },
+                        "version": {
+                          "type": "string"
+                        },
+                        "frame_id": {
+                          "type": "string"
+                        },
+                        "width": {
+                          "type": "integer"
+                        },
+                        "height": {
+                          "type": "integer"
+                        },
+                        "resolution_m": {
+                          "type": "number"
+                        },
+                        "origin": {
+                          "type": "object",
+                          "properties": {
+                            "x_m": {
+                              "type": "number"
+                            },
+                            "y_m": {
+                              "type": "number"
+                            },
+                            "yaw_rad": {
+                              "type": "number"
+                            }
+                          }
+                        },
+                        "image_url": {
+                          "type": "string"
+                        }
+                      },
+                      "nullable": true
+                    },
+                    "pose": {
+                      "type": "object",
+                      "properties": {
+                        "x_m": {
+                          "type": "number"
+                        },
+                        "y_m": {
+                          "type": "number"
+                        },
+                        "yaw_rad": {
+                          "type": "number"
+                        },
+                        "frame_id": {
+                          "type": "string"
+                        },
+                        "age_s": {
+                          "type": "number",
+                          "nullable": true,
+                          "description": "距该路采样的秒数；未知时为 null"
+                        }
+                      },
+                      "nullable": true
+                    },
+                    "scan": {
+                      "type": "object",
+                      "additionalProperties": true,
+                      "nullable": true
+                    },
+                    "checks": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    },
+                    "gateway": {
+                      "type": "object",
+                      "properties": {
+                        "available": {
+                          "type": "boolean"
+                        },
+                        "mode": {
+                          "type": "string"
+                        },
+                        "control_epoch": {
+                          "type": "integer",
+                          "nullable": true
+                        },
+                        "operation_job": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "active_job": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "active_map": {
+                          "type": "object",
+                          "additionalProperties": true,
+                          "nullable": true
+                        },
+                        "readiness": {
+                          "type": "object",
+                          "properties": {
+                            "inputs_ready": {
+                              "type": "boolean"
+                            },
+                            "map_loaded": {
+                              "type": "boolean"
+                            },
+                            "localization_converged": {
+                              "type": "boolean"
+                            },
+                            "navigation_nodes_active": {
+                              "type": "boolean"
+                            },
+                            "can_send_goal": {
+                              "type": "boolean"
+                            },
+                            "reasons": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "data_ready": {
+                      "type": "boolean"
+                    },
+                    "navigation_ready": {
+                      "type": "boolean"
+                    },
+                    "reasons": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -699,7 +1644,44 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "type": "object",
+                  "properties": {
+                    "available": {
+                      "type": "boolean"
+                    },
+                    "frame_id": {
+                      "type": "string"
+                    },
+                    "pose": {
+                      "type": "object",
+                      "properties": {
+                        "x_m": {
+                          "type": "number"
+                        },
+                        "y_m": {
+                          "type": "number"
+                        },
+                        "yaw_rad": {
+                          "type": "number"
+                        },
+                        "frame_id": {
+                          "type": "string"
+                        },
+                        "age_s": {
+                          "type": "number",
+                          "nullable": true,
+                          "description": "距该路采样的秒数；未知时为 null"
+                        }
+                      },
+                      "nullable": true
+                    },
+                    "reasons": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -761,7 +1743,62 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "type": "object",
+                  "properties": {
+                    "available": {
+                      "type": "boolean"
+                    },
+                    "bridge_fresh": {
+                      "type": "boolean"
+                    },
+                    "map": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "revision": {
+                          "type": "integer"
+                        },
+                        "version": {
+                          "type": "string"
+                        },
+                        "frame_id": {
+                          "type": "string"
+                        },
+                        "width": {
+                          "type": "integer"
+                        },
+                        "height": {
+                          "type": "integer"
+                        },
+                        "resolution_m": {
+                          "type": "number"
+                        },
+                        "origin": {
+                          "type": "object",
+                          "properties": {
+                            "x_m": {
+                              "type": "number"
+                            },
+                            "y_m": {
+                              "type": "number"
+                            },
+                            "yaw_rad": {
+                              "type": "number"
+                            }
+                          }
+                        },
+                        "image_url": {
+                          "type": "string"
+                        }
+                      },
+                      "nullable": true
+                    }
+                  }
                 }
               }
             }
@@ -897,7 +1934,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/GatewayStatus"
                 }
               }
             }
@@ -959,7 +1996,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/JobResult"
                 }
               }
             }
@@ -1032,7 +2069,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/JobResult"
                 }
               }
             }
@@ -1091,6 +2128,313 @@
         ]
       }
     },
+    "/api/v1/navigation/runs": {
+      "get": {
+        "summary": "分页读取持久化导航任务记录；只读",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "runs": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/JobResult"
+                      }
+                    },
+                    "next_cursor": {
+                      "type": "string",
+                      "nullable": true
+                    }
+                  }
+                },
+                "example": {
+                  "runs": [
+                    {
+                      "job_id": "job-11111111111111111111111111111111",
+                      "kind": "navigate",
+                      "state": "SUCCEEDED",
+                      "created_at": 1700000000,
+                      "finished_at": 1700000012
+                    }
+                  ],
+                  "next_cursor": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "map_id",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/navigation/runs/{job_id}": {
+      "get": {
+        "summary": "读取任务计划快照、到点/等待/放行事件及错误停止原因",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "job": {
+                      "$ref": "#/components/schemas/JobResult"
+                    },
+                    "events": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "event_id": {
+                            "type": "integer"
+                          },
+                          "at_s": {
+                            "type": "number"
+                          },
+                          "state": {
+                            "type": "string"
+                          },
+                          "reason": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "events_truncated": {
+                      "type": "boolean"
+                    }
+                  }
+                },
+                "example": {
+                  "job": {
+                    "job_id": "job-11111111111111111111111111111111",
+                    "kind": "navigate",
+                    "state": "SUCCEEDED"
+                  },
+                  "events": [],
+                  "events_truncated": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^job-[a-f0-9]{32}$"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/navigation/log": {
+      "get": {
+        "summary": "读取固定 Nav2 日志尾部，最多64KiB/200行；只读",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "available": {
+                      "type": "boolean"
+                    },
+                    "source": {
+                      "type": "string"
+                    },
+                    "text": {
+                      "type": "string"
+                    },
+                    "truncated": {
+                      "type": "boolean"
+                    },
+                    "updated_at_s": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "example": {
+                  "available": true,
+                  "source": "navigation.log",
+                  "text": "[INFO] Navigation started",
+                  "truncated": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/maps": {
       "get": {
         "summary": "地图列表",
@@ -1105,7 +2449,15 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "type": "object",
+                  "properties": {
+                    "maps": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/MapInfo"
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -1165,7 +2517,15 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "type": "object",
+                  "properties": {
+                    "map": {
+                      "$ref": "#/components/schemas/MapInfo"
+                    },
+                    "warning": {
+                      "type": "string"
+                    }
+                  }
                 }
               }
             }
@@ -1219,6 +2579,16 @@
                 }
               }
             }
+          },
+          "415": {
+            "description": "请求体需使用 application/json",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         },
         "requestBody": {
@@ -1247,7 +2617,12 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "type": "object",
+                  "properties": {
+                    "map": {
+                      "$ref": "#/components/schemas/MapInfo"
+                    }
+                  }
                 }
               }
             }
@@ -1329,7 +2704,15 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "type": "object",
+                  "properties": {
+                    "maps": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -1548,7 +2931,15 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "type": "object",
+                  "properties": {
+                    "waypoints": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/StoredWaypoint"
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -1621,7 +3012,48 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "type": "object",
+                  "properties": {
+                    "tasks": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "map_id": {
+                            "type": "string"
+                          },
+                          "map_revision": {
+                            "type": "integer"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "loops": {
+                            "type": "integer"
+                          },
+                          "waypoint_ids": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "steps": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "additionalProperties": true
+                            }
+                          },
+                          "needs_review": {
+                            "type": "boolean"
+                          }
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -1707,7 +3139,24 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "type": "object",
+                  "properties": {
+                    "running": {
+                      "type": "boolean"
+                    },
+                    "data_ready": {
+                      "type": "boolean"
+                    },
+                    "reasons": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "managed": {
+                      "type": "boolean"
+                    }
+                  }
                 }
               }
             }
@@ -1769,7 +3218,35 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "type": "object",
+                  "properties": {
+                    "available": {
+                      "type": "boolean"
+                    },
+                    "points": {
+                      "type": "array",
+                      "items": {
+                        "type": "array",
+                        "items": {
+                          "type": "number"
+                        }
+                      }
+                    },
+                    "frame_id": {
+                      "type": "string"
+                    },
+                    "age_s": {
+                      "type": "number",
+                      "nullable": true,
+                      "description": "距该路采样的秒数；未知时为 null"
+                    },
+                    "decimated": {
+                      "type": "boolean"
+                    },
+                    "reason": {
+                      "type": "string"
+                    }
+                  }
                 }
               }
             }
@@ -1831,7 +3308,15 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "type": "object",
+                  "properties": {
+                    "maps": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/MapInfo"
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -1879,9 +3364,9 @@
         }
       }
     },
-    "/api/v1/maps/import": {
+    "/api/v1/mapping/capture": {
       "post": {
-        "summary": "导入 ROS 三态地图副本并保留原文件",
+        "summary": "固定当前真实地图为待命名快照；不停止建图或发送运动指令",
         "security": [
           {
             "sessionCookie": []
@@ -1893,7 +3378,191 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "type": "object",
+                  "properties": {
+                    "capture": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "captured_at_s": {
+                          "type": "number"
+                        },
+                        "map": {
+                          "$ref": "#/components/schemas/MapInfo"
+                        },
+                        "image_url": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "请求体需使用 application/json",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Csrf"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/mapping/captures/latest": {
+      "get": {
+        "summary": "读取最近一份尚未命名保存的建图快照",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "capture": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "captured_at_s": {
+                          "type": "number"
+                        },
+                        "map": {
+                          "$ref": "#/components/schemas/MapInfo"
+                        },
+                        "image_url": {
+                          "type": "string"
+                        }
+                      },
+                      "nullable": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/mapping/captures/{capture_id}/image": {
+      "get": {
+        "summary": "读取固定建图快照的PNG图像",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
                 }
               }
             }
@@ -1939,21 +3608,22 @@
             }
           }
         },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/MapImport"
-              }
+        "parameters": [
+          {
+            "name": "capture_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{32}$"
             }
           }
-        }
+        ]
       }
     },
-    "/api/v1/maps/{map_id}/archive": {
+    "/api/v1/maps/import": {
       "post": {
-        "summary": "将地图移入回收站",
+        "summary": "导入 ROS 三态地图副本并保留原文件",
         "security": [
           {
             "sessionCookie": []
@@ -1965,7 +3635,15 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "type": "object",
+                  "properties": {
+                    "map": {
+                      "$ref": "#/components/schemas/MapInfo"
+                    },
+                    "warning": {
+                      "type": "string"
+                    }
+                  }
                 }
               }
             }
@@ -2002,6 +3680,109 @@
           },
           "503": {
             "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "请求体需使用 application/json",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MapImport"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/maps/{map_id}/archive": {
+      "post": {
+        "summary": "将地图移入回收站",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "archived": {
+                      "type": "boolean"
+                    },
+                    "recoverable": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "请求体需使用 application/json",
             "content": {
               "application/json": {
                 "schema": {
@@ -2048,7 +3829,15 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "type": "object",
+                  "properties": {
+                    "map": {
+                      "$ref": "#/components/schemas/MapInfo"
+                    },
+                    "warning": {
+                      "type": "string"
+                    }
+                  }
                 }
               }
             }
@@ -2085,6 +3874,16 @@
           },
           "503": {
             "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "请求体需使用 application/json",
             "content": {
               "application/json": {
                 "schema": {
@@ -2131,7 +3930,18 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "archived": {
+                      "type": "boolean"
+                    },
+                    "recoverable": {
+                      "type": "boolean"
+                    }
+                  }
                 }
               }
             }
@@ -2168,6 +3978,16 @@
           },
           "503": {
             "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "请求体需使用 application/json",
             "content": {
               "application/json": {
                 "schema": {
@@ -2214,7 +4034,15 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "restored": {
+                      "type": "boolean"
+                    }
+                  }
                 }
               }
             }
@@ -2251,6 +4079,16 @@
           },
           "503": {
             "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "请求体需使用 application/json",
             "content": {
               "application/json": {
                 "schema": {
@@ -2297,7 +4135,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/JobResult"
                 }
               }
             }
@@ -2343,7 +4181,208 @@
             }
           },
           "202": {
-            "description": "任务已提交，通过 job_id 查询最终状态"
+            "description": "任务已提交，通过 job_id 查询最终状态",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobResult"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "请求体需使用 application/json",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/H7Request"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/inputs/stop": {
+      "post": {
+        "summary": "停止受管理雷达输入，需先结束算法模式",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "任务已提交，通过 job_id 查询最终状态",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobResult"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "请求体需使用 application/json",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/H7Request"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/platform/idle": {
+      "post": {
+        "summary": "结束定位和导航，保留传感器输入",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "任务已提交，通过 job_id 查询最终状态",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobResult"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "请求体需使用 application/json",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         },
         "requestBody": {
@@ -2372,7 +4411,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/JobResult"
                 }
               }
             }
@@ -2418,7 +4457,24 @@
             }
           },
           "202": {
-            "description": "任务已提交，通过 job_id 查询最终状态"
+            "description": "任务已提交，通过 job_id 查询最终状态",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobResult"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "请求体需使用 application/json",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         },
         "requestBody": {
@@ -2447,7 +4503,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/JobResult"
                 }
               }
             }
@@ -2493,7 +4549,24 @@
             }
           },
           "202": {
-            "description": "任务已提交，通过 job_id 查询最终状态"
+            "description": "任务已提交，通过 job_id 查询最终状态",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobResult"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "请求体需使用 application/json",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         },
         "requestBody": {
@@ -2522,7 +4595,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/JobResult"
                 }
               }
             }
@@ -2568,7 +4641,24 @@
             }
           },
           "202": {
-            "description": "任务已提交，通过 job_id 查询最终状态"
+            "description": "任务已提交，通过 job_id 查询最终状态",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobResult"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "请求体需使用 application/json",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         },
         "requestBody": {
@@ -2597,7 +4687,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/JobResult"
                 }
               }
             }
@@ -2643,7 +4733,24 @@
             }
           },
           "202": {
-            "description": "任务已提交，通过 job_id 查询最终状态"
+            "description": "任务已提交，通过 job_id 查询最终状态",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobResult"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "请求体需使用 application/json",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         },
         "requestBody": {
@@ -2672,7 +4779,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/JobResult"
                 }
               }
             }
@@ -2718,7 +4825,24 @@
             }
           },
           "202": {
-            "description": "任务已提交，通过 job_id 查询最终状态"
+            "description": "任务已提交，通过 job_id 查询最终状态",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobResult"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "请求体需使用 application/json",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         },
         "requestBody": {
@@ -2747,7 +4871,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/JobResult"
                 }
               }
             }
@@ -2793,7 +4917,24 @@
             }
           },
           "202": {
-            "description": "任务已提交，通过 job_id 查询最终状态"
+            "description": "任务已提交，通过 job_id 查询最终状态",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobResult"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "请求体需使用 application/json",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         },
         "requestBody": {
@@ -2822,7 +4963,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/JobResult"
                 }
               }
             }
@@ -2868,7 +5009,24 @@
             }
           },
           "202": {
-            "description": "任务已提交，通过 job_id 查询最终状态"
+            "description": "任务已提交，通过 job_id 查询最终状态",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobResult"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "请求体需使用 application/json",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         },
         "requestBody": {
@@ -2897,7 +5055,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/JobResult"
                 }
               }
             }
@@ -2943,7 +5101,24 @@
             }
           },
           "202": {
-            "description": "任务已提交，通过 job_id 查询最终状态"
+            "description": "任务已提交，通过 job_id 查询最终状态",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobResult"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "请求体需使用 application/json",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         },
         "requestBody": {
@@ -2972,7 +5147,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/JobResult"
                 }
               }
             }
@@ -3018,7 +5193,24 @@
             }
           },
           "202": {
-            "description": "任务已提交，通过 job_id 查询最终状态"
+            "description": "任务已提交，通过 job_id 查询最终状态",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobResult"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "请求体需使用 application/json",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         },
         "requestBody": {
@@ -3031,12 +5223,12 @@
             }
           }
         },
-        "description": "执行已保存的同地图版本任务，依次提交 NavigateToPose；使用任务草稿的 loops（0 为持续循环，1–20 为有限圈数）。每点成功后关闭速度授权，下一目标接受后重新授权；取消或监督超时会终止循环，不自动恢复。"
+        "description": "按保存的步骤与loops导航；到达成功后关闭该段速度授权，按步骤停留并可等待人工继续。等待期间保留监督；取消、故障或断线超时结束任务，不自动恢复运动。"
       }
     },
-    "/api/v1/localization/nomotion-update": {
+    "/api/v1/navigation/tasks/{job_id}/continue": {
       "post": {
-        "summary": "请求 AMCL 静止更新",
+        "summary": "仅任务所属网页会话可放行当前人工等待步骤；重复令牌幂等",
         "security": [
           {
             "sessionCookie": []
@@ -3048,7 +5240,15 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "type": "object",
+                  "properties": {
+                    "accepted": {
+                      "type": "boolean"
+                    },
+                    "duplicate": {
+                      "type": "boolean"
+                    }
+                  }
                 }
               }
             }
@@ -3085,6 +5285,117 @@
           },
           "503": {
             "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "请求体需使用 application/json",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/H7Continue"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^job-[a-f0-9]{32}$"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/localization/nomotion-update": {
+      "post": {
+        "summary": "请求 AMCL 静止更新",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "accepted": {
+                      "type": "boolean"
+                    },
+                    "duplicate": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "请求体需使用 application/json",
             "content": {
               "application/json": {
                 "schema": {
@@ -3120,7 +5431,12 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "type": "object",
+                  "properties": {
+                    "confirmed": {
+                      "type": "boolean"
+                    }
+                  }
                 }
               }
             }
@@ -3157,6 +5473,16 @@
           },
           "503": {
             "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "请求体需使用 application/json",
             "content": {
               "application/json": {
                 "schema": {
@@ -3192,7 +5518,15 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "type": "object",
+                  "properties": {
+                    "accepted": {
+                      "type": "boolean"
+                    },
+                    "duplicate": {
+                      "type": "boolean"
+                    }
+                  }
                 }
               }
             }
@@ -3229,6 +5563,16 @@
           },
           "503": {
             "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "请求体需使用 application/json",
             "content": {
               "application/json": {
                 "schema": {
@@ -3275,7 +5619,15 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "$ref": "#/components/schemas/BaseStatus"
+                    },
+                    "navigation_cancel_requested": {
+                      "type": "boolean"
+                    }
+                  }
                 }
               }
             }
@@ -3312,6 +5664,16 @@
           },
           "503": {
             "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "请求体需使用 application/json",
             "content": {
               "application/json": {
                 "schema": {
@@ -3358,7 +5720,12 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "type": "object",
+                  "properties": {
+                    "archived": {
+                      "type": "boolean"
+                    }
+                  }
                 }
               }
             }
@@ -3395,6 +5762,16 @@
           },
           "503": {
             "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "请求体需使用 application/json",
             "content": {
               "application/json": {
                 "schema": {
@@ -3441,7 +5818,15 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "type": "object",
+                  "properties": {
+                    "map": {
+                      "$ref": "#/components/schemas/MapInfo"
+                    },
+                    "warning": {
+                      "type": "string"
+                    }
+                  }
                 }
               }
             }
@@ -3488,6 +5873,16 @@
           },
           "409": {
             "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "请求体需使用 application/json",
             "content": {
               "application/json": {
                 "schema": {
@@ -3534,7 +5929,15 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "type": "object",
+                  "properties": {
+                    "map": {
+                      "$ref": "#/components/schemas/MapInfo"
+                    },
+                    "warning": {
+                      "type": "string"
+                    }
+                  }
                 }
               }
             }
@@ -3581,6 +5984,16 @@
           },
           "409": {
             "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "请求体需使用 application/json",
             "content": {
               "application/json": {
                 "schema": {
@@ -3627,7 +6040,12 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "type": "object",
+                  "properties": {
+                    "waypoint": {
+                      "$ref": "#/components/schemas/StoredWaypoint"
+                    }
+                  }
                 }
               }
             }
@@ -3674,6 +6092,16 @@
           },
           "409": {
             "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "请求体需使用 application/json",
             "content": {
               "application/json": {
                 "schema": {
@@ -3709,7 +6137,15 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "type": "object",
+                  "properties": {
+                    "task_id": {
+                      "type": "string"
+                    },
+                    "execution_enabled": {
+                      "type": "boolean"
+                    }
+                  }
                 }
               }
             }
@@ -3763,6 +6199,16 @@
                 }
               }
             }
+          },
+          "415": {
+            "description": "请求体需使用 application/json",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         },
         "requestBody": {
@@ -3791,7 +6237,30 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "type": "object",
+                  "properties": {
+                    "lease": {
+                      "type": "string"
+                    },
+                    "token": {
+                      "type": "string"
+                    },
+                    "waiting": {
+                      "type": "boolean"
+                    },
+                    "status": {
+                      "$ref": "#/components/schemas/BaseStatus"
+                    },
+                    "goal_token": {
+                      "type": "string"
+                    },
+                    "manual_sequence": {
+                      "type": "boolean"
+                    },
+                    "recovery_epoch": {
+                      "type": "integer"
+                    }
+                  }
                 }
               }
             }
@@ -3828,6 +6297,16 @@
           },
           "503": {
             "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "请求体需使用 application/json",
             "content": {
               "application/json": {
                 "schema": {
@@ -3863,7 +6342,21 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "type": "object",
+                  "properties": {
+                    "accepted": {
+                      "type": "boolean"
+                    },
+                    "token": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "$ref": "#/components/schemas/BaseStatus"
+                    },
+                    "sequence": {
+                      "type": "integer"
+                    }
+                  }
                 }
               }
             }
@@ -3900,6 +6393,16 @@
           },
           "503": {
             "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "请求体需使用 application/json",
             "content": {
               "application/json": {
                 "schema": {
@@ -3935,7 +6438,8 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "type": "object",
+                  "maxProperties": 0
                 }
               }
             }
@@ -3972,6 +6476,16 @@
           },
           "503": {
             "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "请求体需使用 application/json",
             "content": {
               "application/json": {
                 "schema": {
@@ -4007,7 +6521,15 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "$ref": "#/components/schemas/BaseStatus"
+                    },
+                    "navigation_cancel_requested": {
+                      "type": "boolean"
+                    }
+                  }
                 }
               }
             }
@@ -4044,6 +6566,16 @@
           },
           "503": {
             "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "请求体需使用 application/json",
             "content": {
               "application/json": {
                 "schema": {
@@ -4079,7 +6611,15 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "$ref": "#/components/schemas/BaseStatus"
+                    },
+                    "navigation_cancel_requested": {
+                      "type": "boolean"
+                    }
+                  }
                 }
               }
             }
@@ -4116,6 +6656,16 @@
           },
           "503": {
             "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "请求体需使用 application/json",
             "content": {
               "application/json": {
                 "schema": {
@@ -4151,7 +6701,15 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "$ref": "#/components/schemas/BaseStatus"
+                    },
+                    "navigation_cancel_requested": {
+                      "type": "boolean"
+                    }
+                  }
                 }
               }
             }
@@ -4188,6 +6746,16 @@
           },
           "503": {
             "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "请求体需使用 application/json",
             "content": {
               "application/json": {
                 "schema": {
@@ -4223,7 +6791,29 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "type": "object",
+                  "properties": {
+                    "point": {
+                      "type": "object",
+                      "properties": {
+                        "state": {
+                          "type": "string"
+                        },
+                        "phase": {
+                          "type": "string"
+                        },
+                        "distance_m": {
+                          "type": "number"
+                        }
+                      }
+                    },
+                    "status": {
+                      "$ref": "#/components/schemas/BaseStatus"
+                    },
+                    "sequence": {
+                      "type": "integer"
+                    }
+                  }
                 }
               }
             }
@@ -4260,6 +6850,16 @@
           },
           "503": {
             "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "请求体需使用 application/json",
             "content": {
               "application/json": {
                 "schema": {
@@ -4295,7 +6895,29 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "type": "object",
+                  "properties": {
+                    "point": {
+                      "type": "object",
+                      "properties": {
+                        "state": {
+                          "type": "string"
+                        },
+                        "phase": {
+                          "type": "string"
+                        },
+                        "distance_m": {
+                          "type": "number"
+                        }
+                      }
+                    },
+                    "status": {
+                      "$ref": "#/components/schemas/BaseStatus"
+                    },
+                    "sequence": {
+                      "type": "integer"
+                    }
+                  }
                 }
               }
             }
@@ -4332,6 +6954,16 @@
           },
           "503": {
             "description": "请求被拒绝或服务不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "请求体需使用 application/json",
             "content": {
               "application/json": {
                 "schema": {
@@ -4368,6 +7000,10 @@
         "properties": {
           "error": {
             "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "description": "部分错误附带的机器可读代码"
           }
         }
       },
@@ -4440,6 +7076,10 @@
           },
           "source_map_id": {
             "type": "string"
+          },
+          "source_capture_id": {
+            "type": "string",
+            "description": "停止建图前保留的完整快照ID，与source_map_id互斥"
           },
           "request_id": {
             "type": "string"
@@ -4579,6 +7219,20 @@
               "station",
               "charge"
             ]
+          },
+          "auto_name": {
+            "type": "boolean",
+            "default": false,
+            "description": "新建时由服务端事务内分配本地图唯一的任务点序号；请求重试应复用同一个id。"
+          },
+          "create_only": {
+            "type": "boolean",
+            "default": false,
+            "description": "只新建，已有同id且内容一致时幂等返回；不覆盖不同内容。"
+          },
+          "expected_edit_token": {
+            "type": "string",
+            "description": "修改已有点位时必须使用上次读取返回的edit_token；冲突409，刷新后重新编辑。"
           }
         }
       },
@@ -4619,6 +7273,33 @@
             "minimum": 0,
             "maximum": 20,
             "description": "每圈按点位顺序执行；1–20 为圈数，0 为持续循环，受监督心跳及逐点超时保护"
+          },
+          "steps": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 20,
+            "description": "与waypoint_ids逐一对应；省略则到点直接继续",
+            "items": {
+              "type": "object",
+              "required": [
+                "waypoint_id"
+              ],
+              "properties": {
+                "waypoint_id": {
+                  "type": "string"
+                },
+                "wait_s": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 3600,
+                  "default": 0
+                },
+                "require_continue": {
+                  "type": "boolean",
+                  "default": false
+                }
+              }
+            }
           }
         }
       },
@@ -5048,6 +7729,22 @@
           }
         }
       },
+      "H7Continue": {
+        "type": "object",
+        "required": [
+          "csrf",
+          "wait_token"
+        ],
+        "properties": {
+          "csrf": {
+            "type": "string"
+          },
+          "wait_token": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{32}$"
+          }
+        }
+      },
       "Acquire": {
         "type": "object",
         "required": [
@@ -5085,9 +7782,18 @@
           "manual_sequence": {
             "type": "boolean",
             "description": "手动/定时控制可选的有序命令协议"
+          },
+          "recovery_epoch": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "仅持续按住恢复时携带上次许可返回的代次；明确停车、复位或服务重启使其失效"
+          },
+          "recover_lease": {
+            "type": "string",
+            "description": "持续按住恢复时携带原许可ID；仅同会话的该许可允许原子替换，不影响其他许可"
           }
         },
-        "description": "duration_s、target、route 互斥。manual_sequence 只用于手动/定时控制。waiting=true 时未取得租约；需等停车后重新申请。"
+        "description": "duration_s、target、route 互斥。普通按住手动控制可在允许接续的软停车期间申请新许可。定时和点选仍等待停稳；waiting=true时未取得许可。"
       },
       "Command": {
         "type": "object",
@@ -5355,6 +8061,310 @@
           "server_time_ms": {
             "type": "number"
           }
+        }
+      },
+      "JobResult": {
+        "type": "object",
+        "properties": {
+          "job_id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "request_id": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "number"
+          },
+          "finished_at": {
+            "type": "number"
+          },
+          "point_index": {
+            "type": "integer"
+          },
+          "point_count": {
+            "type": "integer"
+          },
+          "target_name": {
+            "type": "string"
+          },
+          "lap": {
+            "type": "integer"
+          },
+          "feedback": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "stop_context": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      },
+      "MapInfo": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer"
+          },
+          "version": {
+            "type": "string"
+          },
+          "frame_id": {
+            "type": "string"
+          },
+          "width": {
+            "type": "integer"
+          },
+          "height": {
+            "type": "integer"
+          },
+          "resolution_m": {
+            "type": "number"
+          },
+          "origin": {
+            "type": "object",
+            "properties": {
+              "x_m": {
+                "type": "number"
+              },
+              "y_m": {
+                "type": "number"
+              },
+              "yaw_rad": {
+                "type": "number"
+              }
+            }
+          },
+          "image_url": {
+            "type": "string"
+          }
+        }
+      },
+      "StoredWaypoint": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "map_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          },
+          "yaw": {
+            "type": "number",
+            "nullable": true
+          },
+          "kind": {
+            "type": "string"
+          },
+          "edit_token": {
+            "type": "string"
+          }
+        }
+      },
+      "UltrasonicReading": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "channel": {
+            "type": "integer"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "no_echo",
+              "interference",
+              "timeout",
+              "error",
+              "invalid",
+              "offline",
+              "stale",
+              "waiting"
+            ]
+          },
+          "raw": {
+            "type": "integer",
+            "nullable": true
+          },
+          "distance_cm_estimate": {
+            "type": "number",
+            "nullable": true,
+            "description": "仅有效时按毫米原始值换算的估算厘米值"
+          },
+          "age_s": {
+            "type": "number",
+            "nullable": true,
+            "description": "距该路采样的秒数；未知时为 null"
+          }
+        }
+      },
+      "GatewayStatus": {
+        "type": "object",
+        "properties": {
+          "available": {
+            "type": "boolean"
+          },
+          "mode": {
+            "type": "string"
+          },
+          "control_epoch": {
+            "type": "integer",
+            "nullable": true
+          },
+          "operation_job": {
+            "type": "string",
+            "nullable": true
+          },
+          "active_job": {
+            "type": "string",
+            "nullable": true
+          },
+          "active_map": {
+            "type": "object",
+            "additionalProperties": true,
+            "nullable": true
+          },
+          "readiness": {
+            "type": "object",
+            "properties": {
+              "inputs_ready": {
+                "type": "boolean"
+              },
+              "map_loaded": {
+                "type": "boolean"
+              },
+              "localization_converged": {
+                "type": "boolean"
+              },
+              "navigation_nodes_active": {
+                "type": "boolean"
+              },
+              "can_send_goal": {
+                "type": "boolean"
+              },
+              "reasons": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "NetworkSettings": {
+        "type": "object",
+        "properties": {
+          "csrf": {
+            "type": "string"
+          },
+          "router_name": {
+            "type": "string"
+          },
+          "router_admin_ip": {
+            "type": "string"
+          },
+          "router_ssid_24g": {
+            "type": "string"
+          },
+          "router_ssid_5g": {
+            "type": "string"
+          },
+          "router_mode": {
+            "type": "string",
+            "enum": [
+              "repeater",
+              "wisp",
+              "wired_ap"
+            ]
+          }
+        },
+        "required": [
+          "csrf",
+          "router_name",
+          "router_admin_ip",
+          "router_ssid_24g",
+          "router_ssid_5g",
+          "router_mode"
+        ]
+      },
+      "NetworkAccess": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "csrf": {
+                "type": "string"
+              },
+              "interface_macs": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "csrf",
+              "interface_macs"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "csrf": {
+                "type": "string"
+              },
+              "action": {
+                "type": "string",
+                "enum": [
+                  "add",
+                  "remove"
+                ]
+              },
+              "address": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "csrf",
+              "action",
+              "address"
+            ]
+          }
+        ],
+        "example": {
+          "csrf": "<登录响应的 csrf>",
+          "action": "add",
+          "address": "192.0.2.10"
         }
       }
     }

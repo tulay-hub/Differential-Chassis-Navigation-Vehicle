@@ -20,8 +20,17 @@ window.TulayTaskLog={
   },
   async loadHistory(more=false){
     const serial=++this.serial,cursor=more?this.cursor:null;
-    const value=await api('/api/v1/navigation/runs?limit=20'+(cursor?'&cursor='+encodeURIComponent(cursor):''),null,{timeoutMs:2000,priority:'low'});
+    let value;
+    try{
+      value=await api('/api/v1/navigation/runs?limit=20'+(cursor?'&cursor='+encodeURIComponent(cursor):''),null,{timeoutMs:4000,priority:'low'});
+    }catch(error){
+      if(serial!==this.serial || !this.isOpen())return;
+      this.historyError='任务列表：'+error.message;
+      await this.refreshDetails();
+      return;
+    }
     if(serial!==this.serial || !this.isOpen())return;
+    this.historyError='';
     const previous=this.selected,rows=more?[...this.runs,...(value.runs || [])]:(value.runs || []);
     this.runs=[...new Map(rows.map(row=>[row.job_id,row])).values()];this.cursor=value.next_cursor;
     this.byId('moreNavigationRuns').disabled=!this.cursor;
@@ -37,11 +46,11 @@ window.TulayTaskLog={
     if(this.refreshing || !this.isOpen())return;
     this.refreshing=true;const selected=this.selected,serial=this.serial;
     try{
-      const requests=[api('/api/v1/navigation/log',null,{timeoutMs:2000,priority:'low'})];
-      if(selected)requests.push(api('/api/v1/navigation/runs/'+selected,null,{timeoutMs:2000,priority:'low'}));
+      const requests=[api('/api/v1/navigation/log',null,{timeoutMs:4000,priority:'low'})];
+      if(selected)requests.push(api('/api/v1/navigation/runs/'+selected,null,{timeoutMs:4000,priority:'low'}));
       const values=await Promise.allSettled(requests);
       if(serial!==this.serial || !this.isOpen() || selected!==this.selected)return;
-      const errors=[];
+      const errors=this.historyError?[this.historyError]:[];
       if(values[0].status==='fulfilled'){
         const log=values[0].value;this.byId('navRawLog').textContent=log.text || '日志为空';
         this.byId('navRawLogSource').textContent=(log.source || '')+(log.truncated?' · 最近片段':'');

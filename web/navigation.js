@@ -95,6 +95,24 @@ window.TulayNavigation={
     if(saved && current)return saved===current && this.savedMap.frame_id===value.map.frame_id;
     return Boolean(this.savedMap?.source_version && value?.map?.version===this.savedMap.source_version);
   },
+  trailMapKey(){
+    if(this.savedMap)return this.savedKey();
+    const ref=this.liveValue?.map?.source_reference;
+    return ref?'live:'+ref:'';
+  },
+  recordMapTrail(){
+    // Only the map pose matters for drawing. Scan and control readiness
+    // still gate navigation, not the history of a valid measured position.
+    const pose=this.value?.pose;
+    const key=this.trailMapKey();
+    if(!key || this.frameMode!=='map' || this.transportDelayed || !this.value?.map ||
+       pose?.frame_id!=='map' || ![pose.x_m,pose.y_m,pose.age_s].every(Number.isFinite))return;
+    if(this.savedMap && !this.savedMatches(this.liveValue))return;
+    const sampledAt=this.receivedAt-pose.age_s*1000;
+    const age=performance.now()-sampledAt;
+    if(age < -250 || age > 500)return;
+    window.TulayDriveMap?.recordLocalizedPose?.(key,pose,sampledAt);
+  },
   confirmedLocalizationFresh(){
     const gateway=this.liveValue?.gateway,p=this.value?.pose;
     const elapsed=(performance.now()-(this.receivedAt ?? -Infinity))/1000;
@@ -186,8 +204,16 @@ window.TulayNavigation={
       }
       window.TulayH7?.update(value.gateway);
       if(this.value.pose){this.lastPose={...this.value.pose};this.lastPoseAt=received;}
+      this.recordMapTrail();
+      if(!this.savedMap && !this.encoderOnly && value.gateway?.readiness?.map_loaded)
+        void window.TulayMapManager?.restoreWorkspace(value.gateway.active_map);
       this.paint(this.value);this.loadMap(this.value.map);window.TulayDriveMap?.navigationChanged();this.draw();
-    }catch(error){if(epoch===this.epoch){this.transportDelayed=true;this.draw();this.paint(this.value);}}
+    }catch(error){
+      if(epoch===this.epoch){
+        this.transportDelayed=true;
+        this.draw();this.paint(this.value);
+      }
+    }
     finally{clearTimeout(timeout);this.busy=false;if(this.active)this.timer=setTimeout(()=>this.poll(),Math.max(80,this.pollDelay()-(performance.now()-started)));}
   },
   paint(value){
@@ -321,7 +347,11 @@ window.TulayNavigation={
     const status=confirmed && (alignment?.stale || !aligned)?'AMCL 定位已确认 · 网页里程计对齐更新中':alignment?.stale?'定位数据或显示对齐更新中 · 保留上次位置估计':alignment?.manual?'手动显示对齐 · 正式导航需 AMCL 定位':this.frameMode==='map' && !aligned?(!mapShown?'等待地图数据':this.savedMap && !this.savedMatches(this.liveValue)?'地图未关联当前位置，请加载地图定位':'地图已显示 · 等待新鲜地图定位与里程计对齐'):this.mode==='grid'?'里程计网格':[
       mapShown?(this.value?.pose?(this.savedMap?'保存地图已对齐':'建图地图已对齐'):'保留上次地图对齐'):'等待地图定位对齐',
       this.wantsCloud()?(cloudFrame && age<=5?(this.cloud.sources?.join(' + ') || '点云')+' · '+this.cloud.points.length+' 点 · '+(cloudFresh?Math.round(age*1000)+' ms':'点云已过期'):this.cloud && age<=1?'等待里程计与点云对齐':'等待新鲜点云'):null].filter(Boolean).join(' · ');
-    this.byId('driveLayerStatus').textContent=status;
+    const overlay=this.savedMap && window.TulayConsole?.savedMapOverlayText?.(view);
+    const layerStatus=overlay==='定位叠加' && mapShown && this.mode!=='grid'
+      ? '保存地图 · 定位叠加' : status;
+    const layerLabel=this.byId('driveLayerStatus');
+    if(layerLabel.textContent!==layerStatus)layerLabel.textContent=layerStatus;
     this.byId('viewCurrentMapping').disabled=!this.liveValue?.map;this.byId('clearDisplayAlignment').disabled=!this.manualAlignment && !this.pickingAlignment;
     const cursor=this.byId('navCursor');
     if(this.frameMode==='map' && /^(保存地图|实时地图) map 坐标 · /.test(cursor.textContent))

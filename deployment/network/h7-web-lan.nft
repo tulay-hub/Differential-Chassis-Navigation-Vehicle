@@ -1,0 +1,11 @@
+# Replace only the H7 web access table. Leave the uplink and other services alone.
+add table inet h7_web_lan
+flush table inet h7_web_lan
+
+table inet h7_web_lan {
+    chain ingress {
+        type filter hook input priority filter; policy accept;
+        iifname "eth0" ip saddr 192.168.30.0/24 ip daddr 192.168.30.66 tcp dport 8080 accept
+        tcp dport 8080 reject with tcp reset
+    }
+}

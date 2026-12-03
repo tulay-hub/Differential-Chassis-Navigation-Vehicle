@@ -1,0 +1,529 @@
+{
+  "tested_at": "2026-11-04T15:57:24.828076+08:00",
+  "port": "/dev/serial/by-id/usb-FTDI_FT232R_USB_UART_BH00C1OG-if00-port0",
+  "device": "/dev/ttyUSB0",
+  "function_code": 3,
+  "configuration_writes": false,
+  "motor_commands_sent": false,
+  "attempts": [
+    {
+      "baud": 9600,
+      "address": 1,
+      "parameters": [
+        {
+          "register": "0x200",
+          "request_hex": "01030200000185b2",
+          "response_hex": "01030200017984",
+          "value": 1,
+          "error": null,
+          "elapsed_s": 0.0302,
+          "cycle": 1
+        },
+        {
+          "register": "0x201",
+          "request_hex": "010302010001d472",
+          "response_hex": "0103020003f845",
+          "value": 3,
+          "error": null,
+          "elapsed_s": 0.032,
+          "cycle": 1
+        },
+        {
+          "register": "0x202",
+          "request_hex": "0103020200012472",
+          "response_hex": "0103020000b844",
+          "value": 0,
+          "error": null,
+          "elapsed_s": 0.0318,
+          "cycle": 1
+        }
+      ],
+      "channels": [
+        {
+          "register": "0x106",
+          "request_hex": "01030106000165f7",
+          "response_hex": "0103020307f976",
+          "value": 775,
+          "error": null,
+          "elapsed_s": 0.128,
+          "channel": 1,
+          "cycle": 1
+        },
+        {
+          "register": "0x107",
+          "request_hex": "0103010700013437",
+          "response_hex": "010302041ffb4c",
+          "value": 1055,
+          "error": null,
+          "elapsed_s": 0.1255,
+          "channel": 2,
+          "cycle": 1
+        },
+        {
+          "register": "0x108",
+          "request_hex": "0103010800010434",
+          "response_hex": "0103020000b844",
+          "value": 0,
+          "error": null,
+          "elapsed_s": 0.2215,
+          "channel": 3,
+          "cycle": 1
+        },
+        {
+          "register": "0x109",
+          "request_hex": "01030109000155f4",
+          "response_hex": "01030202e4b96f",
+          "value": 740,
+          "error": null,
+          "elapsed_s": 0.1256,
+          "channel": 4,
+          "cycle": 1
+        },
+        {
+          "register": "0x10a",
+          "request_hex": "0103010a0001a5f4",
+          "response_hex": "0103020295794b",
+          "value": 661,
+          "error": null,
+          "elapsed_s": 0.1257,
+          "channel": 5,
+          "cycle": 1
+        },
+        {
+          "register": "0x10b",
+          "request_hex": "0103010b0001f434",
+          "response_hex": "0103020000b844",
+          "value": 0,
+          "error": null,
+          "elapsed_s": 0.2214,
+          "channel": 6,
+          "cycle": 1
+        },
+        {
+          "register": "0x10c",
+          "request_hex": "0103010c000145f5",
+          "response_hex": "010302fffd3835",
+          "value": 65533,
+          "error": null,
+          "elapsed_s": 0.0617,
+          "channel": 7,
+          "cycle": 1
+        },
+        {
+          "register": "0x10d",
+          "request_hex": "0103010d00011435",
+          "response_hex": "010302036a389b",
+          "value": 874,
+          "error": null,
+          "elapsed_s": 0.1255,
+          "channel": 8,
+          "cycle": 1
+        },
+        {
+          "register": "0x106",
+          "request_hex": "01030106000165f7",
+          "response_hex": "0103020308b972",
+          "value": 776,
+          "error": null,
+          "elapsed_s": 0.1096,
+          "channel": 1,
+          "cycle": 2
+        },
+        {
+          "register": "0x107",
+          "request_hex": "0103010700013437",
+          "response_hex": "0103020420bb5c",
+          "value": 1056,
+          "error": null,
+          "elapsed_s": 0.1255,
+          "channel": 2,
+          "cycle": 2
+        },
+        {
+          "register": "0x108",
+          "request_hex": "0103010800010434",
+          "response_hex": "0103020000b844",
+          "value": 0,
+          "error": null,
+          "elapsed_s": 0.2217,
+          "channel": 3,
+          "cycle": 2
+        },
+        {
+          "register": "0x109",
+          "request_hex": "01030109000155f4",
+          "response_hex": "01030202e4b96f",
+          "value": 740,
+          "error": null,
+          "elapsed_s": 0.1257,
+          "channel": 4,
+          "cycle": 2
+        },
+        {
+          "register": "0x10a",
+          "request_hex": "0103010a0001a5f4",
+          "response_hex": "01030202917888",
+          "value": 657,
+          "error": null,
+          "elapsed_s": 0.1257,
+          "channel": 5,
+          "cycle": 2
+        },
+        {
+          "register": "0x10b",
+          "request_hex": "0103010b0001f434",
+          "response_hex": "0103020000b844",
+          "value": 0,
+          "error": null,
+          "elapsed_s": 0.2216,
+          "channel": 6,
+          "cycle": 2
+        },
+        {
+          "register": "0x10c",
+          "request_hex": "0103010c000145f5",
+          "response_hex": "0103020357f94a",
+          "value": 855,
+          "error": null,
+          "elapsed_s": 0.1255,
+          "channel": 7,
+          "cycle": 2
+        },
+        {
+          "register": "0x10d",
+          "request_hex": "0103010d00011435",
+          "response_hex": "010302036bf95b",
+          "value": 875,
+          "error": null,
+          "elapsed_s": 0.0616,
+          "channel": 8,
+          "cycle": 2
+        },
+        {
+          "register": "0x106",
+          "request_hex": "01030106000165f7",
+          "response_hex": "0103020308b972",
+          "value": 776,
+          "error": null,
+          "elapsed_s": 0.1257,
+          "channel": 1,
+          "cycle": 3
+        },
+        {
+          "register": "0x107",
+          "request_hex": "0103010700013437",
+          "response_hex": "0103020420bb5c",
+          "value": 1056,
+          "error": null,
+          "elapsed_s": 0.1095,
+          "channel": 2,
+          "cycle": 3
+        },
+        {
+          "register": "0x108",
+          "request_hex": "0103010800010434",
+          "response_hex": "010302ffffb9f4",
+          "value": 65535,
+          "error": null,
+          "elapsed_s": 0.2216,
+          "channel": 3,
+          "cycle": 3
+        },
+        {
+          "register": "0x109",
+          "request_hex": "01030109000155f4",
+          "response_hex": "01030202e578af",
+          "value": 741,
+          "error": null,
+          "elapsed_s": 0.1096,
+          "channel": 4,
+          "cycle": 3
+        },
+        {
+          "register": "0x10a",
+          "request_hex": "0103010a0001a5f4",
+          "response_hex": "01030202923889",
+          "value": 658,
+          "error": null,
+          "elapsed_s": 0.1096,
+          "channel": 5,
+          "cycle": 3
+        },
+        {
+          "register": "0x10b",
+          "request_hex": "0103010b0001f434",
+          "response_hex": "010302ffffb9f4",
+          "value": 65535,
+          "error": null,
+          "elapsed_s": 0.2214,
+          "channel": 6,
+          "cycle": 3
+        },
+        {
+          "register": "0x10c",
+          "request_hex": "0103010c000145f5",
+          "response_hex": "0103020359788e",
+          "value": 857,
+          "error": null,
+          "elapsed_s": 0.1256,
+          "channel": 7,
+          "cycle": 3
+        },
+        {
+          "register": "0x10d",
+          "request_hex": "0103010d00011435",
+          "response_hex": "010302036bf95b",
+          "value": 875,
+          "error": null,
+          "elapsed_s": 0.0615,
+          "channel": 8,
+          "cycle": 3
+        },
+        {
+          "register": "0x106",
+          "request_hex": "01030106000165f7",
+          "response_hex": "0103020308b972",
+          "value": 776,
+          "error": null,
+          "elapsed_s": 0.1257,
+          "channel": 1,
+          "cycle": 4
+        },
+        {
+          "register": "0x107",
+          "request_hex": "0103010700013437",
+          "response_hex": "010302041e3a8c",
+          "value": 1054,
+          "error": null,
+          "elapsed_s": 0.1098,
+          "channel": 2,
+          "cycle": 4
+        },
+        {
+          "register": "0x108",
+          "request_hex": "0103010800010434",
+          "response_hex": "010302ffffb9f4",
+          "value": 65535,
+          "error": null,
+          "elapsed_s": 0.2214,
+          "channel": 3,
+          "cycle": 4
+        },
+        {
+          "register": "0x109",
+          "request_hex": "01030109000155f4",
+          "response_hex": "01030202e4b96f",
+          "value": 740,
+          "error": null,
+          "elapsed_s": 0.1097,
+          "channel": 4,
+          "cycle": 4
+        },
+        {
+          "register": "0x10a",
+          "request_hex": "0103010a0001a5f4",
+          "response_hex": "0103020295794b",
+          "value": 661,
+          "error": null,
+          "elapsed_s": 0.1254,
+          "channel": 5,
+          "cycle": 4
+        },
+        {
+          "register": "0x10b",
+          "request_hex": "0103010b0001f434",
+          "response_hex": "010302ffffb9f4",
+          "value": 65535,
+          "error": null,
+          "elapsed_s": 0.2216,
+          "channel": 6,
+          "cycle": 4
+        },
+        {
+          "register": "0x10c",
+          "request_hex": "0103010c000145f5",
+          "response_hex": "010302035a388f",
+          "value": 858,
+          "error": null,
+          "elapsed_s": 0.1096,
+          "channel": 7,
+          "cycle": 4
+        },
+        {
+          "register": "0x10d",
+          "request_hex": "0103010d00011435",
+          "response_hex": "010302036bf95b",
+          "value": 875,
+          "error": null,
+          "elapsed_s": 0.0615,
+          "channel": 8,
+          "cycle": 4
+        },
+        {
+          "register": "0x106",
+          "request_hex": "01030106000165f7",
+          "response_hex": "0103020308b972",
+          "value": 776,
+          "error": null,
+          "elapsed_s": 0.0616,
+          "channel": 1,
+          "cycle": 5
+        },
+        {
+          "register": "0x107",
+          "request_hex": "0103010700013437",
+          "response_hex": "0103020420bb5c",
+          "value": 1056,
+          "error": null,
+          "elapsed_s": 0.1256,
+          "channel": 2,
+          "cycle": 5
+        },
+        {
+          "register": "0x108",
+          "request_hex": "0103010800010434",
+          "response_hex": "010302ffffb9f4",
+          "value": 65535,
+          "error": null,
+          "elapsed_s": 0.2216,
+          "channel": 3,
+          "cycle": 5
+        },
+        {
+          "register": "0x109",
+          "request_hex": "01030109000155f4",
+          "response_hex": "01030202e2396d",
+          "value": 738,
+          "error": null,
+          "elapsed_s": 0.1256,
+          "channel": 4,
+          "cycle": 5
+        },
+        {
+          "register": "0x10a",
+          "request_hex": "0103010a0001a5f4",
+          "response_hex": "0103020295794b",
+          "value": 661,
+          "error": null,
+          "elapsed_s": 0.1096,
+          "channel": 5,
+          "cycle": 5
+        },
+        {
+          "register": "0x10b",
+          "request_hex": "0103010b0001f434",
+          "response_hex": "010302ffffb9f4",
+          "value": 65535,
+          "error": null,
+          "elapsed_s": 0.2215,
+          "channel": 6,
+          "cycle": 5
+        },
+        {
+          "register": "0x10c",
+          "request_hex": "0103010c000145f5",
+          "response_hex": "010302035cb88d",
+          "value": 860,
+          "error": null,
+          "elapsed_s": 0.1098,
+          "channel": 7,
+          "cycle": 5
+        },
+        {
+          "register": "0x10d",
+          "request_hex": "0103010d00011435",
+          "response_hex": "010302036cb899",
+          "value": 876,
+          "error": null,
+          "elapsed_s": 0.1255,
+          "channel": 8,
+          "cycle": 5
+        },
+        {
+          "register": "0x106",
+          "request_hex": "01030106000165f7",
+          "response_hex": "0103020308b972",
+          "value": 776,
+          "error": null,
+          "elapsed_s": 0.1256,
+          "channel": 1,
+          "cycle": 6
+        },
+        {
+          "register": "0x107",
+          "request_hex": "0103010700013437",
+          "response_hex": "0103020420bb5c",
+          "value": 1056,
+          "error": null,
+          "elapsed_s": 0.1256,
+          "channel": 2,
+          "cycle": 6
+        },
+        {
+          "register": "0x108",
+          "request_hex": "0103010800010434",
+          "response_hex": "010302ffffb9f4",
+          "value": 65535,
+          "error": null,
+          "elapsed_s": 0.2216,
+          "channel": 3,
+          "cycle": 6
+        },
+        {
+          "register": "0x109",
+          "request_hex": "01030109000155f4",
+          "response_hex": "01030202e2396d",
+          "value": 738,
+          "error": null,
+          "elapsed_s": 0.1097,
+          "channel": 4,
+          "cycle": 6
+        },
+        {
+          "register": "0x10a",
+          "request_hex": "0103010a0001a5f4",
+          "response_hex": "0103020295794b",
+          "value": 661,
+          "error": null,
+          "elapsed_s": 0.1252,
+          "channel": 5,
+          "cycle": 6
+        },
+        {
+          "register": "0x10b",
+          "request_hex": "0103010b0001f434",
+          "response_hex": "010302ffffb9f4",
+          "value": 65535,
+          "error": null,
+          "elapsed_s": 0.2217,
+          "channel": 6,
+          "cycle": 6
+        },
+        {
+          "register": "0x10c",
+          "request_hex": "0103010c000145f5",
+          "response_hex": "0103020358b94e",
+          "value": 856,
+          "error": null,
+          "elapsed_s": 0.1256,
+          "channel": 7,
+          "cycle": 6
+        },
+        {
+          "register": "0x10d",
+          "request_hex": "0103010d00011435",
+          "response_hex": "010302036cb899",
+          "value": 876,
+          "error": null,
+          "elapsed_s": 0.1257,
+          "channel": 8,
+          "cycle": 6
+        }
+      ],
+      "passive_hex": "",
+      "identity_confirmed": true
+    }
+  ],
+  "identity_confirmed": true,
+  "received_bytes": 357
+}

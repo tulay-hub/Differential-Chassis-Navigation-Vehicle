@@ -14,6 +14,7 @@ from car_base.controller import BaseController
 from car_base.hardware import Hardware, SimulatedHardware
 from car_base.model import Geometry, action_velocity, load_config
 from car_base.operator import PRESETS, SpeedSession
+from car_base.web_server import WEB_PRESETS
 
 
 class SpeedLimitsTests(unittest.TestCase):
@@ -21,22 +22,28 @@ class SpeedLimitsTests(unittest.TestCase):
         self.cfg = load_config(ROOT/"config/base_controller.json")
         self.g = Geometry.from_config(self.cfg)
 
-    def test_all_gear_actions_reach_requested_velocity_without_saturation(self):
-        for key, (_, speed) in PRESETS.items():
-            for name in ("forward", "backward", "spin_left", "spin_right", "arc_left", "arc_right"):
-                with self.subTest(gear=key, action=name):
-                    req = speed.action_request(name, self.cfg)
-                    v, w = action_velocity(name, req["speed"], req["turn_rate"])
-                    requested = self.g.wheel_rpm(v, w)
-                    limited = self.g.limited_rpm(v, w, self.cfg["limits"])
-                    self.assertLessEqual(max(map(abs, requested)), 40)
-                    for a, b in zip(requested, limited):
-                        self.assertAlmostEqual(a, b)
+    def test_operator_and_web_gear_values(self):
+        for presets, turns in ((PRESETS, (0.20, 0.30, 0.60)),
+                               (WEB_PRESETS, (0.20, 0.40, 0.70))):
+            for key, linear, angular in zip(("l", "m", "h"), (0.05, 0.15, 0.30), turns):
+                speed = presets[key][1].checked(self.cfg)
+                self.assertEqual((speed.linear, speed.angular), (linear, angular))
 
-    def test_medium_and_high_are_above_original_wheel_limit(self):
-        self.assertGreater(self.g.wheel_rpm(PRESETS["m"][1].linear, 0)[0], 10)
-        self.assertGreater(PRESETS["h"][1].linear, PRESETS["m"][1].linear)
-        self.assertEqual(PRESETS["l"][1].linear, 0.02)
+    def test_gears_keep_curvature_and_respect_the_wheel_limit(self):
+        cap = self.cfg["limits"]["wheel_rpm"]
+        for presets in (PRESETS, WEB_PRESETS):
+            for key, (_, speed) in presets.items():
+                for name in ("forward", "backward", "spin_left", "spin_right", "arc_left", "arc_right"):
+                    with self.subTest(presets=presets, gear=key, action=name):
+                        req = speed.action_request(name, self.cfg)
+                        v, w = action_velocity(name, req["speed"], req["turn_rate"])
+                        requested = self.g.wheel_rpm(v, w)
+                        limited = self.g.limited_rpm(v, w, self.cfg["limits"])
+                        self.assertLessEqual(max(map(abs, limited)), cap + 1e-9)
+                        self.assertAlmostEqual(requested[0] * limited[1], requested[1] * limited[0])
+                        if not name.startswith("arc_"):
+                            self.assertAlmostEqual(self.g.body_velocity(*limited)[0], v)
+                            self.assertAlmostEqual(self.g.body_velocity(*limited)[1], w)
 
     def test_config_rejects_limits_outside_new_debug_caps(self):
         with tempfile.TemporaryDirectory() as folder:

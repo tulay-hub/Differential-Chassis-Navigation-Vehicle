@@ -1,0 +1,136 @@
+{
+  "file": "/home/tulay/桌面/car/diagnostics/2026-11-04/ultrasonic_health/fresh_162455.json",
+  "tested_at": "2026-11-04T16:24:56.762226+08:00",
+  "duration_s": 20.591,
+  "parameters": {
+    "0x200": 1,
+    "0x201": 3,
+    "0x202": 0
+  },
+  "channels": {
+    "1": {
+      "samples": 18,
+      "valid_modbus": 18,
+      "valid_numeric": 18,
+      "timeouts": 0,
+      "invalid": {},
+      "min": 769,
+      "max": 772,
+      "median": 769.0,
+      "latest": 769,
+      "health_relevant": true,
+      "position": "right_front",
+      "position_confirmed": true
+    },
+    "2": {
+      "samples": 18,
+      "valid_modbus": 18,
+      "valid_numeric": 18,
+      "timeouts": 0,
+      "invalid": {},
+      "min": 993,
+      "max": 1002,
+      "median": 999.0,
+      "latest": 1000,
+      "health_relevant": true,
+      "position": "front_center",
+      "position_confirmed": true
+    },
+    "3": {
+      "samples": 18,
+      "valid_modbus": 18,
+      "valid_numeric": 0,
+      "timeouts": 0,
+      "invalid": {
+        "0xffff": 18
+      },
+      "min": null,
+      "max": null,
+      "median": null,
+      "latest": 65535,
+      "health_relevant": false,
+      "usage": "unused_confirmed_by_user",
+      "health_status": "expected_no_distance"
+    },
+    "4": {
+      "samples": 18,
+      "valid_modbus": 18,
+      "valid_numeric": 18,
+      "timeouts": 0,
+      "invalid": {},
+      "min": 719,
+      "max": 750,
+      "median": 738.0,
+      "latest": 738,
+      "health_relevant": true,
+      "position": "left_front",
+      "position_confirmed": true
+    },
+    "5": {
+      "samples": 18,
+      "valid_modbus": 18,
+      "valid_numeric": 18,
+      "timeouts": 0,
+      "invalid": {},
+      "min": 672,
+      "max": 676,
+      "median": 673.0,
+      "latest": 673,
+      "health_relevant": true,
+      "position": "left_rear",
+      "position_confirmed": true
+    },
+    "6": {
+      "samples": 18,
+      "valid_modbus": 18,
+      "valid_numeric": 0,
+      "timeouts": 0,
+      "invalid": {
+        "0xffff": 18
+      },
+      "min": null,
+      "max": null,
+      "median": null,
+      "latest": 65535,
+      "health_relevant": false,
+      "usage": "unused_confirmed_by_user",
+      "health_status": "expected_no_distance"
+    },
+    "7": {
+      "samples": 18,
+      "valid_modbus": 18,
+      "valid_numeric": 17,
+      "timeouts": 0,
+      "invalid": {
+        "0xfffd": 1
+      },
+      "min": 854,
+      "max": 856,
+      "median": 854,
+      "latest": 854,
+      "health_relevant": true,
+      "position": "rear_center",
+      "position_confirmed": true
+    },
+    "8": {
+      "samples": 18,
+      "valid_modbus": 18,
+      "valid_numeric": 18,
+      "timeouts": 0,
+      "invalid": {},
+      "min": 872,
+      "max": 874,
+      "median": 874.0,
+      "latest": 872,
+      "health_relevant": true,
+      "position": "right_rear",
+      "position_confirmed": true
+    }
+  },
+  "unused_channels": [
+    3,
+    6
+  ],
+  "unused_channels_confirmed_by_user": true,
+  "position_mapping_confirmed": true
+}

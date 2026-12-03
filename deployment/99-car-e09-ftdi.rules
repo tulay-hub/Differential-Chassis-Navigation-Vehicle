@@ -1,0 +1,2 @@
+# Flush short E09 Modbus replies promptly on the dedicated FT232R adapter.
+ACTION=="add|bind", SUBSYSTEM=="usb-serial", ATTRS{idVendor}=="0403", ATTRS{idProduct}=="6001", ATTRS{serial}=="BH00C1OG", ATTR{latency_timer}=="?*", ATTR{latency_timer}="8"

@@ -44,9 +44,9 @@ class ManualSpeed:
         return {"op": "action", "name": name, "speed": self.linear, "turn_rate": rate}
 
 
-PRESETS = {"l": ("低速", ManualSpeed(0.02, 0.08)),
-           "m": ("中速", ManualSpeed(0.10, 0.30)),
-           "h": ("高速", ManualSpeed(0.20, 0.60))}
+PRESETS = {"l": ("低速", ManualSpeed(0.05, 0.20)),
+           "m": ("中速", ManualSpeed(0.15, 0.30)),
+           "h": ("高速", ManualSpeed(0.30, 0.60))}
 
 
 class SpeedSession:

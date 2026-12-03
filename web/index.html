@@ -2,30 +2,17 @@
 <html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>灵心tulay · 小车控制台</title><link rel="stylesheet" href="./style.css?v=1.0.0-task-point-sync-body">
+  <title>灵心tulay · 小车控制台</title><link rel="stylesheet" href="./style.css?v=1.0.2-floating-panels">
 </head>
 <body>
 <section id="loginView" class="login-view">
   <div class="login-brand"><span class="logo" aria-label="灵心tulay 标识"><svg class="brand-mark" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M12 10v20h18M19 10v13h11M26 10v6h4"/><circle cx="12" cy="10" r="2"/><circle cx="19" cy="10" r="2"/><circle cx="26" cy="10" r="2"/></svg></span><span>灵心tulay <small>LINKERBOT · MOBILE ROBOT</small></span></div>
-  <div class="login-visual" aria-hidden="true">
+  <div class="login-visual">
     <span class="visual-kicker"><i></i> THE ROBOT WORKSPACE</span>
     <h2>感知每一刻<br><em>掌握每一步。</em></h2>
     <p>将状态、轨迹与任务，收拢于同一个工作空间。</p>
     <div class="robot-illustration">
-      <svg viewBox="0 0 620 360" fill="none">
-        <g class="illustration-grid"><path d="M30 230 310 68l280 162-280 162zM80 258 360 96M130 287 410 125M180 316 460 154M230 345 510 183M30 230 310 392M80 201 360 363M130 172 410 334M180 143 460 305M230 114 510 276"/></g>
-        <ellipse class="illustration-shadow" cx="318" cy="272" rx="175" ry="49"/>
-        <g class="illustration-wheel"><path d="M151 191v51c0 15 22 29 40 29 12 0 21-8 21-20v-49M424 175v51c0 15 22 29 40 29 12 0 21-8 21-20v-49"/><ellipse cx="181" cy="201" rx="31" ry="18"/><ellipse cx="454" cy="185" rx="31" ry="18"/><path d="m163 219 28 16m247-32 28 16"/></g>
-        <path class="illustration-side" d="m169 158 151 88 155-90v49l-155 89-151-88z"/>
-        <path class="illustration-top" d="m169 158 151-88 155 86-155 90z"/>
-        <path class="illustration-detail" d="m198 157 122-70 123 69-123 72zM320 246v48m-122-90 97 56m50 0 101-58"/>
-        <path class="illustration-accent" d="m233 157 87-50 88 49-88 51z"/>
-        <path class="illustration-core" d="m276 155 44-26 44 25-44 26z"/>
-        <path class="illustration-detail" d="m275 155 45 26 44-27M320 180v27"/>
-        <path class="illustration-line" d="m213 136-61-35H73m344 94 66 38h63M320 109V38"/>
-        <circle class="illustration-point" cx="213" cy="136" r="4"/><circle class="illustration-point" cx="417" cy="195" r="4"/><circle class="illustration-point" cx="320" cy="109" r="4"/>
-        <g class="illustration-label"><text x="68" y="92">LIDAR / PERCEPTION</text><text x="452" y="252">MOTION / CONTROL</text><text x="327" y="42">ROBOT BASE</text></g>
-      </svg>
+      <canvas id="loginField" role="img" aria-label="H7 底盘线场图：LIDAR / PERCEPTION、ROBOT BASE、MOTION / CONTROL"></canvas>
     </div>
     <div class="visual-specs"><span><b>01</b>实时状态</span><span><b>02</b>运动控制</span><span><b>03</b>任务协同</span></div>
   </div>
@@ -45,17 +32,20 @@
 </section>
 <div id="appView" class="app hidden">
   <header>
-    <div class="brand"><span class="logo" aria-label="灵心tulay 标识"><svg class="brand-mark" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M12 10v20h18M19 10v13h11M26 10v6h4"/><circle cx="12" cy="10" r="2"/><circle cx="19" cy="10" r="2"/><circle cx="26" cy="10" r="2"/></svg></span><div><b>灵心tulay <span class="app-version" aria-label="软件版本">v1.0.0</span></b><small>LINKERBOT · ROBOT CONTROL</small></div></div>
-    <div class="header-state"><span id="connectionDot" class="dot"></span><span id="connectionLabel">正在连接</span><span class="divider"></span><span id="modeLabel">ROS地图 / 点云</span></div>
+    <div class="brand"><span class="logo" aria-label="灵心tulay 标识"><svg class="brand-mark" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M12 10v20h18M19 10v13h11M26 10v6h4"/><circle cx="12" cy="10" r="2"/><circle cx="19" cy="10" r="2"/><circle cx="26" cy="10" r="2"/></svg></span><div><b>灵心tulay <span class="app-version" aria-label="软件版本">v1.0.2</span></b><small>LINKERBOT · ROBOT CONTROL</small></div></div>
+    <div class="header-connection">
+      <div class="header-state"><span id="connectionDot" class="dot"></span><span id="connectionLabel">正在连接</span><span class="divider"></span><span id="modeLabel">ROS地图 / 点云</span></div>
+      <div class="connection-readings" role="group" aria-label="连接质量"><span><i class="dot"></i><b id="transportMode">等待连接</b></span><span>最近 HTTP 往返 <b id="transportRtt">--</b></span><span>状态间隔 <b id="transportAge">--</b></span><span>推送重连 <b id="transportReconnects">0</b></span></div>
+    </div>
     <div class="header-actions">
-      <div id="batteryIndicator" class="header-battery" data-level="unknown" role="meter" aria-label="电池电量（电压估算）" aria-valuemin="0" aria-valuemax="100" aria-valuetext="等待电压数据" title="等待电压数据；按40V=0%、58.4V=100%估算">
+      <div id="batteryIndicator" class="header-battery" data-level="unknown" role="meter" aria-label="电量" aria-valuemin="0" aria-valuemax="100" aria-valuetext="等待电压数据" title="充电或行驶时可能有偏差">
         <span class="battery-icon" aria-hidden="true"><span id="batteryFill"></span></span><span class="battery-caption">电量</span><b id="batteryPercent">--%</b>
       </div>
-      <button id="themeToggle" class="theme-toggle" type="button" title="切换到深色模式" aria-label="切换界面主题"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><span id="themeToggleLabel">深色模式</span></button><a class="panel-link network-shortcut" href="#networkPanel" data-workspace-target="network">Wi-Fi / 网络</a><button id="stopButton" class="stop-button">■ 停车 <kbd>Space</kbd></button><button id="estopButton" class="danger">软件急停</button><button id="logoutButton" class="icon-button" title="退出登录">退出</button></div>
+      <button id="themeToggle" class="theme-toggle" type="button" title="切换到深色模式" aria-label="切换界面主题"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><span id="themeToggleLabel">深色模式</span></button><button id="stopButton" class="stop-button"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6h12v12H6z"/></svg> 停车 <kbd>Space</kbd></button><button id="estopButton" class="danger">软件急停</button><button id="logoutButton" class="icon-button" title="退出登录">退出</button></div>
+    <span id="statePill" class="state-pill">等待底盘</span>
   </header>
   <main>
-    <div id="previewBanner" class="preview-banner hidden" role="status"><div><b>本地只读预览</b><p>网格和小车为界面示意，当前位置、轨迹及状态需连接小车后读取。遥控和参数设置在本地预览中不可用。</p></div><a href="http://192.168.30.66:8080/">有线控制台 →</a><a href="http://192.168.66.1:8080/">热点控制台 →</a></div>
-    <div class="page-title"><div><span class="eyebrow">MOBILE ROBOT / WORKSPACE</span><h1 id="workspaceTitle">驾驶与任务</h1><p id="workspaceDescription">地图、遥控与导航任务集中操作。</p></div><div id="statePill" class="state-pill">等待底盘</div></div>
+    <div id="previewBanner" class="preview-banner hidden" role="status"><div><b>本地只读预览</b><p>示意地图 · 实车遥控已禁用</p></div><a href="http://192.168.30.66:8080/">有线控制台 →</a><a href="http://192.168.66.1:8080/">热点控制台 →</a></div>
     <nav class="workspace-nav" aria-label="控制台功能分区" role="tablist"><div class="nav-caption">WORKSPACE <span>工作空间</span></div>
       <button class="workspace-tab selected" data-workspace-target="drive" role="tab" aria-selected="true" aria-controls="driveView" title="驾驶与任务"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 8h16v10H4zM8 4h8v4M8 18v3m8-3v3M8 12h.01M16 12h.01M9 15h6"/></svg></span><span class="nav-copy">驾驶与任务<small aria-hidden="true">DRIVE WORKSPACE</small></span></button>
       <button class="workspace-tab" data-workspace-target="navigation" role="tab" aria-selected="false" aria-controls="navigationPanel" title="地图与任务管理"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16M15 5v16"/></svg></span><span class="nav-copy">地图与任务管理<small aria-hidden="true">MAP &amp; TASKS</small></span></button>
@@ -65,20 +55,18 @@
       <div class="nav-device"><span class="device-emblem" aria-hidden="true">H7</span><div><b>移动底盘</b><small>DIFFERENTIAL DRIVE</small></div></div>
       <div class="nav-footer"><span>当前访问入口</span><b id="sidebarAddress">norco.local:8080</b><small>LOCAL NETWORK · 本地连接</small></div>
     </nav>
-    <div class="connection-strip" aria-label="连接质量"><span><i class="dot"></i><b id="transportMode">等待连接</b></span><span>最近 HTTP 往返 <b id="transportRtt">--</b></span><span>状态间隔 <b id="transportAge">--</b></span><span>推送重连 <b id="transportReconnects">0</b></span><span class="connection-note">显示连接与运动心跳独立</span></div>
     <div id="driveView" data-workspace-panel="drive">
     <div class="workspace drive-workspace">
       <section id="driveMapWorkspace" class="card unified-drive-map">
         <div class="drive-map-heading"><div><h2><span id="navViewTitle">驾驶地图</span><span id="odomTag" class="tag">实时</span><span id="navViewTag" class="tag">点云 / 地图</span></h2><p id="navMapInfo">正在读取地图</p></div>
-          <details class="map-tool-menu nav-status-menu"><summary><span id="h7NavStatus">等待连接</span><span class="menu-chevron">⌄</span></summary><div class="map-tool-popover status-popover"><b>导航状态</b><p id="h7NavReasons">等待 ROS 网关</p></div></details>
+          <details class="map-tool-menu nav-status-menu"><summary><span id="h7NavStatus">等待连接</span><span class="menu-chevron">⌄</span></summary><div class="map-tool-popover status-popover"><div class="map-menu-heading"><b>导航状态</b><button type="button" class="map-menu-close" aria-label="关闭导航状态">关闭</button></div><p id="h7NavReasons">等待 ROS 网关</p></div></details>
         </div>
         <div class="drive-map-toolbar">
-          <div class="map-primary-tools"><button id="openMap" type="button">打开地图</button><button id="saveMap" type="button">保存地图</button>
-            <details id="mappingTools" class="map-tool-menu"><summary>建图 <span class="menu-chevron">⌄</span></summary><div class="map-tool-popover mapping-popover"><b>建图流程</b><p>准备传感器 → 开始建图 → 遥控采集 → 停止建图 → 命名保存</p><button id="prepareNavInputs" type="button">1 · 准备传感器</button><button id="startMapping" type="button">2 · 开始建图</button><button id="stopMapping" type="button">3 · 停止建图，保留结果</button><button id="viewCurrentMapping" type="button">查看当前建图</button><p id="mappingResultHint">停止后仍可从“保存地图”保存本次结果。</p><details class="workflow-advanced"><summary>其他建图操作</summary><button id="restartMapping" type="button">重新建图</button><button id="stopNavModes" type="button">结束定位／导航模式</button><button id="stopNavInputs" type="button">停止传感器输入</button></details></div></details>
+          <div class="map-primary-tools"><button id="openMap" type="button"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 18V5h6l3 3h7v3 M3 19l3-8h15l-3 8z"/></svg>打开地图</button><button id="saveMap" type="button"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 3h13l3 3v15H4z M8 3v6h8V3 M8 20v-7h8v7"/></svg>保存地图</button>
+            <details id="mappingTools" class="map-tool-menu"><summary>建图 <span class="menu-chevron">⌄</span></summary><div class="map-tool-popover mapping-popover"><div class="map-menu-heading"><b>建图流程</b><button type="button" class="map-menu-close" aria-label="关闭建图流程">关闭</button></div><p>准备传感器 → 开始建图 → 遥控采集 → 停止建图 → 命名保存</p><button id="prepareNavInputs" type="button">1 · 准备传感器</button><button id="startMapping" type="button">2 · 开始建图</button><button id="stopMapping" type="button">3 · 停止建图，保留结果</button><button id="viewCurrentMapping" type="button">查看当前建图</button><p id="mappingResultHint">停止后仍可从“保存地图”保存本次结果。</p><details class="workflow-advanced"><summary>其他建图操作</summary><button id="restartMapping" type="button">重新建图</button><button id="stopNavModes" type="button">结束定位／导航模式</button><button id="stopNavInputs" type="button">停止传感器输入</button></details></div></details>
             <details id="localizationTools" class="map-tool-menu"><summary>定位 <span class="menu-chevron">⌄</span></summary>
-              <div class="map-tool-popover localization-popover">
-                <b>地图定位</b>
-                <p class="localization-flow">首次加载地图 → 定位并确认 → 连续导航；位置不准时再手动重新定位</p>
+              <div class="map-tool-popover localization-popover"><div class="map-menu-heading"><b>地图定位</b><button type="button" class="map-menu-close" aria-label="关闭地图定位">关闭</button></div>
+                <p class="localization-flow">首次加载地图 → 定位并确认 → 自动启动导航；位置不准时再手动重新定位</p>
                 <div class="localization-state" role="status" aria-live="polite"><strong id="localizationStatusText">第 1 步：加载地图并定位</strong><p id="localizationStatusDetail">等待读取定位状态</p></div>
                 <button id="loadLocalization" type="button">1. 加载地图并定位（开启 AMCL）</button>
                 <section class="localization-option"><b>2A. 知道大概位置：粗定位</b>
@@ -93,19 +81,27 @@
 
               </div>
             </details>
-            <details id="mapViewTools" class="map-tool-menu"><summary>视图 <span class="menu-chevron">⌄</span></summary><div class="map-tool-popover view-popover"><label>背景<select id="mapRenderMode" aria-label="地图背景"><option value="cloud" selected>点云 + 地图</option><option value="map">仅地图</option><option value="grid">仅网格</option></select></label><div class="navigation-layers"><label><input id="navShowScan" type="checkbox" checked> 二维扫描</label><label><input id="navShowRobot" type="checkbox" checked> 车体与轨迹</label></div><button id="alignDisplayMenu" type="button">手动对齐显示</button><button id="applyDisplayAlignment" type="button">按定位输入坐标仅对齐显示</button><button id="clearDisplayAlignment" type="button">清除手动显示对齐</button><button id="encoderView" type="button">里程计视图</button><div class="odometry-actions" aria-label="里程计显示设置"><button id="clearTrail" disabled>清空轨迹 / 距离</button><button id="setOrigin" disabled>当前位置设为原点</button><button id="restoreOdom" disabled>恢复 odom 显示</button></div><p id="displayHint">显示原点设置只影响本页。</p></div></details>
+            <details id="mapViewTools" class="map-tool-menu"><summary>视图 <span class="menu-chevron">⌄</span></summary><div class="map-tool-popover view-popover"><div class="map-menu-heading"><b>地图视图</b><button type="button" class="map-menu-close" aria-label="关闭地图视图">关闭</button></div><label>背景<select id="mapRenderMode" aria-label="地图背景"><option value="cloud" selected>点云 + 地图</option><option value="map">仅地图</option><option value="grid">仅网格</option></select></label><div class="navigation-layers"><label><input id="navShowScan" type="checkbox" checked> 二维扫描</label><label><input id="navShowRobot" type="checkbox" checked> 车体与轨迹</label></div><button id="alignDisplayMenu" type="button">手动对齐显示</button><button id="applyDisplayAlignment" type="button">按定位输入坐标仅对齐显示</button><button id="clearDisplayAlignment" type="button">清除手动显示对齐</button><button id="encoderView" type="button">里程计视图</button><div class="odometry-actions" aria-label="里程计显示设置"><button id="clearTrail" disabled>清空轨迹 / 距离</button><button id="setOrigin" disabled>当前位置设为原点</button><button id="restoreOdom" disabled>恢复 odom 显示</button></div><p id="displayHint">显示原点设置只影响本页。</p></div></details>
           </div>
           <div class="map-selection-tools"><button id="mapGoalToggle" aria-pressed="false" disabled>地图加点</button><button id="navFitMap" type="button" title="显示全部地图">全图</button><button id="returnLiveMap" class="hidden" type="button">实时视图</button></div>
+        </div>
+        <div class="viewer-dock" role="group" aria-label="地图工作台面板">
+          <button type="button" data-viewer-panel="viewerRemote" aria-controls="viewerRemote" aria-expanded="false"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8h10a4 4 0 0 1 4 4l1 4a2 2 0 0 1-3 2l-3-3H8l-3 3a2 2 0 0 1-3-2l1-4a4 4 0 0 1 4-4zM8 10v4m-2-2h4m5 0h.01m3 0h.01"/></svg>遥控</button>
+          <button type="button" data-viewer-panel="viewerMotion" aria-controls="viewerMotion" aria-expanded="false"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16M8 4v4m8 2v4m-6 2v4"/></svg>运动参数</button>
+          <button type="button" data-viewer-panel="viewerStatus" aria-controls="viewerStatus" aria-expanded="false"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-6 4 12 3-6h4"/></svg>底盘状态</button>
+          <button type="button" data-viewer-panel="driveTaskSlot" aria-controls="driveTaskSlot" aria-expanded="false"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h13M8 12h13M8 19h13M3 5h.01M3 12h.01M3 19h.01"/></svg>导航任务</button>
         </div>
         <div id="saveMapPanel" class="map-inline-form hidden"><label>保存来源<select id="saveMapSource"></select></label><label>地图名称<input id="saveMapName" maxlength="80" value="车间地图"></label><button id="confirmSaveMap" class="primary" type="button">保存地图</button><button id="cancelSaveMap" type="button">取消</button><p id="saveMapSourceHint" class="map-source-hint"></p></div>
         <div id="openMapPanel" class="map-inline-form hidden"><label>已保存地图<select id="driveMapSelect"></select></label><button id="confirmOpenMap" class="primary" type="button">打开地图</button><label>主控板 ROS 地图<select id="rosMapSelect"></select></label><button id="importRosMap" type="button">导入副本</button><button id="cancelOpenMap" type="button">关闭</button></div>
 
         <div class="drive-map-body"><div class="drive-map-surface">
-          <div class="map-container" id="mapContainer"><canvas id="map" aria-label="导航地图、点云与任务点"></canvas><div class="map-legend"><span class="legend-line"></span>轨迹<span class="legend-car"></span>车体<span class="legend-task"></span>导航任务</div><div class="map-tools" aria-label="地图视图工具"><button id="zoomIn" title="放大">+</button><button id="zoomOut" title="缩小">−</button><button id="centerMap" title="跟随小车">◎</button><button id="fitMap" title="显示全轨迹">⊡</button></div><div id="mapEmpty" class="map-empty">等待地图数据</div><div class="map-bottom"><span id="mapScale">网格 1 m</span><span id="mapGoalHint">地图选点只编辑任务</span></div></div>
+          <div class="map-container" id="mapContainer"><canvas id="map" aria-label="导航地图、点云与任务点"></canvas><div class="map-legend"><span class="legend-line"></span><span id="driveTrailLegend">编码器轨迹</span><span class="legend-car"></span>车体<span class="legend-task"></span>导航任务</div><div class="map-tools" aria-label="地图视图工具"><button id="zoomIn" title="放大" aria-label="放大"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14 M12 5v14"/></svg></button><button id="zoomOut" title="缩小" aria-label="缩小"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/></svg></button><button id="centerMap" title="跟随小车" aria-label="跟随小车"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v3m0 12v3M3 12h3m12 0h3 M18 12a6 6 0 1 1-12 0 6 6 0 0 1 12 0z"/></svg></button><button id="fitMap" title="显示全轨迹" aria-label="显示全轨迹"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9V4h5 M15 4h5v5 M20 15v5h-5 M9 20H4v-5"/></svg></button><button id="rotateDriveMap" type="button" title="顺时针旋转地图 90°（当前 0°）" aria-label="顺时针旋转地图 90°（当前 0°）"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 5v5h-5 M20 10a8 8 0 1 0 0 5"/></svg></button></div><div id="mapEmpty" class="map-empty">等待地图数据</div><div class="map-bottom"><span id="mapScale">网格 1 m</span><span id="mapGoalHint">地图选点只编辑任务</span></div></div>
           <div class="map-status"><span><i class="dot"></i><span id="feedbackLabel">等待反馈</span></span><span id="frameLabel">等待坐标</span><span id="ownerLabel">无控制来源</span></div>
           <div class="unified-map-footer"><span id="navCursor">点击地图查看坐标</span><span id="driveLayerStatus">等待点云与地图</span><span id="navMapVersion">地图版本 --</span><span id="navViewUpdated">尚未更新</span></div>
         </div>
-      <aside class="controls">
+            <div class="viewer-panels">
+      <aside id="viewerMotion" class="viewer-panel controls" aria-label="运动参数" hidden>
+        <div class="viewer-panel-actions" data-panel-handle><b>运动参数</b><button type="button" data-close-viewer-panel>收起面板</button></div>
         <section class="card parameters">
           <div class="card-title"><div><h2>运动参数</h2><p>设置速度、加速度和档位</p></div><span id="presetName" class="tag">低速</span></div>
           <div class="presets"><button data-preset="l" class="selected">低速</button><button data-preset="m">中速</button><button data-preset="h">高速</button></div>
@@ -118,6 +114,9 @@
           <button id="applySettings" class="secondary full">应用参数</button>
           <p id="limitLabel" class="field-hint">正在读取底盘限值</p>
         </section>
+      </aside>
+      <aside id="viewerRemote" class="viewer-panel controls" aria-label="手动遥控" hidden>
+        <div class="viewer-panel-actions" data-panel-handle><b>手动遥控</b><button type="button" data-close-viewer-panel>收起面板</button></div>
         <section class="card remote">
           <div class="card-title"><div><h2>手动遥控</h2><p id="remoteHint">按住运动，松开停车</p></div><span id="controlLabel" class="mini-status">待命</span></div>
           <div class="control-modes" aria-label="遥控方式"><button data-control-mode="hold" class="selected">按住控制</button><button data-control-mode="timed">定时点动</button><button data-control-mode="point">到点移动</button></div>
@@ -125,21 +124,20 @@
           <div id="timedFields" class="timed-fields hidden"><label>运行时长 <span>秒</span><input id="motionDuration" type="number" min="0.2" max="10" step="0.1" value="2"></label><small>点击方向启动；从首条指令计时，到时请求停车，减速另计。</small></div>
           <div id="motionCountdown" class="motion-countdown" aria-live="polite">方向键 / WASD 按住控制；前进 + 左右键可差速转向。</div>
           <div id="manualDriveGrid" class="drive-grid">
-            <button data-drive="arc_left" aria-label="差速左转"><b>↖</b><small>差速左转 <kbd>Q</kbd></small></button>
-            <button data-drive="forward" aria-label="前进"><b>↑</b><small>前进 <kbd>W</kbd></small></button>
-            <button data-drive="arc_right" aria-label="差速右转"><b>↗</b><small>差速右转 <kbd>C</kbd></small></button>
-            <button data-drive="spin_left" aria-label="原地左转"><b>↶</b><small>原地左转 <kbd>A</kbd></small></button>
-            <button id="padStop" class="pad-stop" aria-label="停车"><b>■</b><small>停车</small></button>
-            <button data-drive="spin_right" aria-label="原地右转"><b>↷</b><small>原地右转 <kbd>D</kbd></small></button>
-            <span></span><button data-drive="backward" aria-label="后退"><b>↓</b><small>后退 <kbd>S</kbd></small></button><span></span>
+            <button data-drive="arc_left" aria-label="差速左转"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18 20v-4A9 9 0 0 0 9 7H4 M9 2 4 7l5 5"/></svg><small>差速左转 <kbd>Q</kbd></small></button>
+            <button data-drive="forward" aria-label="前进"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20V4 M5 11l7-7 7 7"/></svg><small>前进 <kbd>W</kbd></small></button>
+            <button data-drive="arc_right" aria-label="差速右转"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 20v-4a9 9 0 0 1 9-9h5 M15 2l5 5-5 5"/></svg><small>差速右转 <kbd>E</kbd></small></button>
+            <button data-drive="spin_left" aria-label="原地左转"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 11a8 8 0 1 1 1 6 M4 5v6h6 M12 12h.01"/></svg><small>原地左转 <kbd>A</kbd></small></button>
+            <button id="padStop" class="pad-stop" aria-label="停车"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6h12v12H6z"/></svg><small>停车</small></button>
+            <button data-drive="spin_right" aria-label="原地右转"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 11a8 8 0 1 0-1 6 M20 5v6h-6 M12 12h.01"/></svg><small>原地右转 <kbd>D</kbd></small></button>
+            <span></span><button data-drive="backward" aria-label="后退"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16 M5 13l7 7 7-7"/></svg><small>后退 <kbd>S</kbd></small></button><span></span>
           </div>
           <div class="remote-note">遥控尚未接入障碍物保护，请观察周围。失焦或断线自动请求停车；软件急停不能替代物理急停。</div>
           <button id="resetButton" class="text-button full">明确解除软件锁定</button>
         </section>
       </aside>
-        </div>
-      </section>
-    </div>
+      <aside id="viewerStatus" class="viewer-panel" aria-label="底盘状态" hidden>
+        <div class="viewer-panel-actions" data-panel-handle><b>底盘状态</b><button type="button" data-close-viewer-panel>收起面板</button></div>
     <section id="encoderMetrics" class="telemetry compact-telemetry" aria-label="底盘实时状态">
       <article class="card"><small>里程计 X</small><strong id="xValue">-- m</strong></article>
       <article class="card"><small>里程计 Y</small><strong id="yValue">-- m</strong></article>
@@ -151,7 +149,9 @@
       <article class="card"><small>母线电压</small><strong><span id="voltage">--</span> <em>V</em></strong><span>驱动器温度 <b id="temperature">--</b> °C</span></article>
     </section>
     <section class="card health"><div><span id="healthDot" class="dot"></span><b id="reasonLabel">等待底盘连接</b></div><span id="faultLabel">故障码 -- / --</span></section>
-    <div id="driveTaskSlot">
+      </aside>
+    <aside id="driveTaskSlot" class="viewer-panel viewer-task" aria-label="导航任务" hidden>
+        <div class="viewer-panel-actions" data-panel-handle><b>导航任务</b><button type="button" data-close-viewer-panel>收起面板</button></div>
     <section id="taskPanel" class="card navigation-task-panel" aria-labelledby="taskTitle">
       <div class="card-title"><div><h2 id="taskTitle">导航任务 <span id="taskMapBadge" class="tag">未选择地图</span></h2><p id="routeSummary">打开保存地图后，在地图上添加导航点。</p></div><div class="task-header-actions"><button id="newMapTask" type="button">新任务</button><a class="panel-link" href="#mapContainer" id="taskReturnToMap">返回地图 ↑</a></div></div>
       <div class="goal-heading-panel"><b>新目标的到点朝向</b><div class="task-settings-fields"><label>到点要求<select id="goalHeadingMode"><option value="none" selected>不指定朝向，只到位置</option><option value="fixed">指定最终朝向</option><option value="free">采用当前车头朝向</option></select></label><label>最终朝向 / °<input id="goalYaw" type="number" min="-180" max="180" step="1" value="0" disabled></label><button id="useCurrentHeading" type="button">使用当前朝向</button></div><p id="goalHeadingHint">不指定朝向：只要求到达位置；指定朝向：到点后还需匹配填写的角度。已有点可单独编辑。</p></div>
@@ -171,10 +171,14 @@
         </div>
       </div>
       <details id="navigationTaskSettings" class="navigation-task-settings"><summary>任务设置 <span>连接监督与超时</span></summary><div class="task-settings-fields"><label>断线监督 / 秒<input id="pointSupervisionSeconds" type="number" min="1" max="30" step="0.5" value="5"></label><label>单点最长 / 秒<input id="navGoalTimeout" type="number" min="30" max="3600" step="10" value="600"></label><label>无进展 / 秒<input id="navProgressTimeout" type="number" min="10" max="600" step="10" value="120"></label></div><p id="pointSupervisionHint">超过所设时间未收到网页监督消息时取消任务。</p></details>
-      <div class="navigation-preparation"><span id="navigationPreparationHint">执行前需加载地图、确认定位并启动 Nav2。</span><div class="popover-actions"><span id="navigationEngineStatus">导航未启动</span><button id="openNavigationPreparation" type="button">查看定位步骤</button><button id="startNav2" type="button">启动导航</button></div></div>
+      <div class="navigation-preparation"><span id="navigationPreparationHint">首次确认定位后自动启动 Nav2。显示「导航就绪」后可执行任务。</span><div class="popover-actions"><span id="navigationEngineStatus">导航未启动</span><button id="openNavigationPreparation" type="button">查看定位步骤</button><button id="startNav2" type="button">启动导航</button></div></div>
       <div class="navigation-task-footer"><div><b id="h7GoalLabel">尚未选择导航点</b><p id="navigationTaskStatus">点击地图只添加任务点，执行需明确操作。</p></div><div class="task-execution-actions"><button id="openNavigationLog" type="button">导航日志</button><button id="continueTask" class="primary hidden" type="button" disabled>继续当前点</button><button id="previewNavGoal" type="button" disabled>预览当前点</button><button id="executeNavGoal" class="primary" type="button" disabled>执行导航任务</button><button id="cancelNavGoal" type="button" disabled>取消任务</button></div></div>
       <p class="navigation-task-note">Nav2 按地图障碍物规划绕行；实时障碍物层尚未接入。0 次为持续循环，可随时取消。</p>
     </section>
+    </aside>
+      </div>
+        </div>
+      </section>
     </div>
     </div>
     <section id="networkPanel" data-workspace-panel="network" class="card network-panel hidden" aria-labelledby="networkTitle">
@@ -188,10 +192,10 @@
       <div class="network-grid">
         <article><span class="eyebrow">UPLINK · 上联网</span><h3 id="networkUplinkSsid">--</h3><p id="networkUplinkInfo">等待小车网络状态</p><small>小车用于访问公司网络／互联网的连接</small></article>
         <article><span class="eyebrow">HOTSPOT · 小车热点</span><h3 id="networkHotspotSsid">--</h3><p id="networkHotspotInfo">等待小车网络状态</p><small>连接此热点后，可使用上方固定入口</small></article>
-        <article><span class="eyebrow">ROUTER · 外接路由器记录</span><h3 id="networkRouterName">外接路由器</h3><p id="networkRouterStatus">等待读取网络记录</p><p id="networkRouterWifi">--</p><a id="networkRouterAdmin" target="_blank" rel="noopener noreferrer">打开路由器管理页 ↗</a></article>
+        <article class="router-wifi-live"><h3>当前路由器 Wi-Fi</h3><div id="routerWifiLive">等待读取</div><p id="routerWifiUpdated" class="network-muted"></p><button id="refreshRouterWifi" type="button">刷新 Wi-Fi 信息</button></article>
       </div>
       <div class="network-details"><h3>主控板接口地址</h3><div id="networkInterfaces" class="network-interfaces">等待读取</div><p id="networkUpdated" class="network-muted">网络信息独立更新，不影响遥控刷新。</p></div>
-      <details class="network-record"><summary>路由器设置记录</summary><p>保存名称、管理地址和接入方案，便于换设备时查找。这里不会修改路由器网络，也不保存 Wi-Fi 或管理员密码。</p>
+      <details class="network-record"><summary>手工保存的路由器记录</summary><h3 id="networkRouterName">外接路由器</h3><p id="networkRouterStatus">等待读取网络记录</p><p id="networkRouterWifi">--</p><a id="networkRouterAdmin" target="_blank" rel="noopener noreferrer">打开记录中的管理页 ↗</a><p>保存名称、管理地址和接入方案，便于换设备时查找。这里不会修改路由器网络，也不保存 Wi-Fi 或管理员密码。</p>
         <form id="networkForm"><fieldset id="networkFields" disabled><div class="network-form-grid">
           <label>路由器名称<input id="routerName" maxlength="64" required></label>
           <label>管理 IP 地址<input id="routerAdminIp" placeholder="例如 192.168.66.2" required></label>
@@ -222,41 +226,54 @@
       <div class="card-title"><div><h2>底盘健康 <span class="tag">只读检查</span></h2><p id="diagnosticReason">等待状态反馈</p></div><button id="refreshHealth">刷新检查</button></div>
       <div class="diagnostic-grid">
         <article><small>底盘状态</small><strong id="diagnosticState">--</strong></article>
-        <article title="距离最近一次有效驱动器反馈经过的时间，以毫秒显示；不是通信往返耗时。"><small>距上次驱动反馈</small><strong id="diagnosticFeedback">--</strong></article>
+        <article><small>驱动反馈新鲜度</small><details class="feedback-detail"><summary><strong id="diagnosticFeedback">等待反馈</strong></summary><p id="diagnosticFeedbackDetail">等待有效反馈采样</p></details></article>
         <article><small>控制权</small><strong id="diagnosticOwner">--</strong></article>
         <article><small>母线电压</small><strong id="diagnosticVoltage">--</strong></article>
       </div>
       <div class="engineering-body"><div id="diagnosticChecks" class="diagnostic-checks">点击“刷新检查”读取详细健康状态。</div><p id="diagnosticUpdated" class="network-muted">健康查询不会使能底盘。</p></div>
-      <div class="engineering-body navigation-readiness"><h3>实时导航数据状态</h3><p id="diagnosticNavigation">等待ROS导航数据检查</p><div id="diagnosticNavigationChecks" class="diagnostic-checks"></div><p>驾驶页显示真实地图与点云；编码器检修视图的选点仍使用局部坐标，不能直接填写地图坐标。</p>
-        <div class="readiness-grid"><article><b>01 · 底盘与几何</b><span id="diagnosticCalibration">待核对标定</span><small>轮径、轮距、停车距离需要落地测量。</small></article>
-        <article><b>02 · 感知与 TF</b><span>运行导航检查工具核实</span><small>两路点云、时间戳、外参和单一 TF 发布者。</small></article>
-        <article><b>03 · 建图与定位</b><span>需 ROS 运行检查和地图验收</span><small>有效扫描、地图和 map → odom 定位。</small></article>
-        <article><b>04 · 规划与避障</b><span>网页尚未接入</span><small>Nav2、速度仲裁、障碍停车与任务执行。</small></article></div>
-        <p class="network-muted">只读工具：<code>scripts/navigation_preflight.py</code>。软件检查不替代实车避障和急停验收。</p>
-      </div>
+      <div class="engineering-body runtime-diagnostic-section"><div class="runtime-diagnostic-heading"><h3>运行状态诊断</h3><p id="runtimeDiagnosticUpdated" class="network-muted">等待读取运行状态</p></div><div id="runtimeDiagnosticCards" class="runtime-diagnostic-grid" aria-live="polite"></div></div>
+      <section class="engineering-body ultrasonic-panel" aria-labelledby="ultrasonicTitle">
+        <div class="ultrasonic-heading"><div><h3 id="ultrasonicTitle">六方位超声波 <span class="tag">实时读取</span></h3><p>从车后面向车头观察，检测探头到障碍物的距离。</p></div><span id="ultrasonicConnection" class="ultrasonic-connection" role="status">等待读取</span></div>
+        <div class="ultrasonic-diagram" aria-label="小车六方位超声波测距示意图">
+          <article class="ultrasonic-reading us-front" data-ultrasonic="front"><small>前中 · 接口 2</small><strong>--</strong><span>等待数据</span></article>
+          <article class="ultrasonic-reading us-left-front" data-ultrasonic="left_front"><small>左前 · 接口 4</small><strong>--</strong><span>等待数据</span></article>
+          <article class="ultrasonic-reading us-left-rear" data-ultrasonic="left_rear"><small>左后 · 接口 5</small><strong>--</strong><span>等待数据</span></article>
+          <div class="ultrasonic-car" role="img" aria-label="小车俯视图，车头向上"><svg viewBox="0 0 180 240" aria-hidden="true">
+            <rect class="us-wheel" x="18" y="66" width="16" height="46" rx="6"/><rect class="us-wheel" x="146" y="66" width="16" height="46" rx="6"/>
+            <rect class="us-wheel" x="18" y="143" width="16" height="36" rx="6"/><rect class="us-wheel" x="146" y="143" width="16" height="36" rx="6"/>
+            <rect class="us-body" x="32" y="34" width="116" height="172" rx="21"/><rect class="us-top" x="43" y="46" width="94" height="148" rx="14"/>
+            <path class="us-detail" d="M62 85h56M62 156h56M90 140V94m-13 13 13-13 13 13"/><text class="us-label" x="90" y="180" text-anchor="middle">车头 ↑</text>
+            <circle class="us-sensor" cx="90" cy="34" r="5"/><circle class="us-sensor" cx="90" cy="206" r="5"/>
+            <circle class="us-sensor" cx="32" cy="80" r="5"/><circle class="us-sensor" cx="32" cy="162" r="5"/>
+            <circle class="us-sensor" cx="148" cy="80" r="5"/><circle class="us-sensor" cx="148" cy="162" r="5"/>
+          </svg></div>
+          <article class="ultrasonic-reading us-right-front" data-ultrasonic="right_front"><small>右前 · 接口 1</small><strong>--</strong><span>等待数据</span></article>
+          <article class="ultrasonic-reading us-right-rear" data-ultrasonic="right_rear"><small>右后 · 接口 8</small><strong>--</strong><span>等待数据</span></article>
+          <article class="ultrasonic-reading us-rear" data-ultrasonic="rear"><small>后中 · 接口 7</small><strong>--</strong><span>等待数据</span></article>
+        </div>
+        <p class="ultrasonic-note">距离暂按原始值为毫米估算，探头单位和精度待核实；无回波或过期数据不会显示为距离。此处仅供诊断，尚未接入避障。</p>
+      </section>
+      <div class="engineering-body"><details class="system-build"><summary>系统信息</summary><p>网页版本 <b>v1.0.2</b> · 构建 <b>20261123.1</b></p><p>后端 API <span id="systemApiVersion">等待读取</span></p></details></div>
     </section>
     <section id="apiPanel" data-workspace-panel="api" class="card engineering-panel hidden">
       <div class="card-title"><div><h2>开放 API <span id="apiVersion" class="tag">v1</span></h2><p>用于自己的上位机、调度程序和数据采集。</p></div><a class="panel-link" href="/api/v1/openapi.json" download="tulay-openapi.json">下载 OpenAPI ↓</a></div>
       <div class="engineering-body"><small class="eyebrow">当前接口入口</small><code id="apiOrigin" class="api-origin">登录后读取</code>
-        <div class="api-flow"><span>1 · 登录取得会话</span><span>2 · 查询能力与健康</span><span>3 · 申请控制许可</span><span>4 · 定期指令 / 释放</span></div>
-        <div class="api-table-wrap"><table class="api-table"><thead><tr><th>接口</th><th>作用</th></tr></thead><tbody>
-          <tr><td>POST /api/v1/login</td><td>账号登录，返回会话 Cookie 和 CSRF</td></tr>
-          <tr><td>GET /api/v1/capabilities</td><td>能力、速度限制和导航边界</td></tr>
-          <tr><td>GET /api/v1/health</td><td>底盘健康、反馈新鲜度和控制来源</td></tr>
-          <tr><td>GET /api/v1/status</td><td>里程计、轮速、轨迹与任务状态</td></tr>
-          <tr><td>GET /api/v1/events</td><td>SSE 连续状态推送</td></tr>
-          <tr><td>POST /api/v1/control/acquire</td><td>申请互斥控制许可</td></tr>
-          <tr><td>POST /api/v1/control/command</td><td>六方向动作、速度与加速度</td></tr>
-          <tr><td>POST /api/v1/control/stop</td><td>请求停车</td></tr>
-          <tr><td>POST /api/v1/control/release</td><td>释放本会话控制许可</td></tr>
-        </tbody></table></div>
-        <p class="api-notice">写请求需要 CSRF；运动需要控制许可和每次更新的 token。状态推送不续期运动心跳，断连后不会自动重放动作。</p>
-        <div class="api-example"><b>Python 只读接入示例</b><pre>python3 examples/read_chassis_api.py \
-  --url http://小车IP:8080 --read health</pre><p>运行时输入网页登录密码。完整接口及动作参数可下载 OpenAPI 查看。</p></div>
+        <div class="api-guide-tools"><label>查找接口 <input id="apiFilter" type="search" placeholder="输入路径、方法或用途"></label><span id="apiCount" role="status"></span><button id="apiCatalogReload" type="button">刷新目录</button></div>
+        <div class="api-table-wrap"><table class="api-table"><thead><tr><th>接口</th><th>用途</th><th>调用</th></tr></thead><tbody id="apiCatalog"></tbody></table></div>
       </div>
     </section>
     <footer><span>坐标：X 向前、Y 向左；角速度正值左转。里程计存在累计误差。</span><span id="updateLabel">--</span></footer>
   </main>
+  <dialog id="apiDemoDialog" class="api-demo-dialog" aria-labelledby="apiDemoTitle">
+    <div class="api-demo-head"><strong id="apiDemoTitle"></strong><button id="apiDemoClose" type="button">关闭</button></div>
+    <div class="api-demo-body"><p id="apiDemoSummary"></p><pre id="apiDemoParams"></pre>
+      <details id="apiDemoSetup"><summary>准备 Python 会话（安装 requests 后登录一次）</summary><pre id="apiDemoLogin"></pre></details>
+      <div id="apiDemoRequest"><h3>请求 JSON</h3><pre id="apiDemoJson"></pre>
+        <details id="apiDemoFieldsPanel"><summary>请求字段与可选参数</summary><pre id="apiDemoFields"></pre></details></div>
+      <h3>Python 调用示例</h3><p>替换示例 ID 和令牌，连续操作复用同一登录会话。</p><pre id="apiDemoCode"></pre>
+      <h3 id="apiDemoStatus"></h3><pre id="apiDemoResponse"></pre>
+    </div>
+  </dialog>
   <dialog id="navigationLogDialog" class="nav-log-dialog" aria-labelledby="navLogTitle">
     <div class="nav-log-header"><div><h2 id="navLogTitle">导航日志与停止原因</h2><p>任务记录 · 到点等待 · 人工放行 · Nav2 运行日志</p></div><button id="closeNavigationLog" type="button" aria-label="关闭导航日志">关闭</button></div>
     <div class="nav-log-toolbar"><label>执行记录<select id="navRunSelect" aria-label="选择导航执行记录"></select></label><button id="refreshNavigationLog" type="button">刷新</button><button id="moreNavigationRuns" type="button" disabled>更早记录</button></div>
@@ -267,6 +284,7 @@
   </dialog>
   <div id="toast" class="toast hidden" role="alert"></div>
 </div>
-<script src="./telemetry.js"></script><script src="./console.js"></script><script src="./app.js?v=1.0.0-task-point-sync-body"></script><script src="./navigation.js?v=1.0.0-task-point-sync-body"></script><script src="./map_manager.js?v=1.0.0-task-point-sync-body"></script><script src="./h7_gateway_ui.js?v=1.0.0-task-point-sync-body"></script>
-<script src="./task_log.js?v=1.0.0-task-point-sync-body"></script>
+<script src="./login_field.js?v=1.0.2-indigo-labels"></script>
+<script src="./diagnostics.js?v=1.0.1-compact-diagnostics"></script><script src="./telemetry.js?v=1.0.2-sse-recovery"></script><script src="./console.js?v=1.0.2-sse-recovery"></script><script src="./app.js?v=1.0.2-trail-sync"></script><script src="./ultrasonic.js?v=1.0.0-250ms"></script><script src="./navigation.js?v=1.0.2-trail-sync"></script><script src="./map_manager.js?v=1.0.2-reuse-map-tasks"></script><script src="./h7_gateway_ui.js?v=1.0.2-auto-nav-start"></script>
+<script src="./api_guide.js"></script><script src="./task_log.js?v=1.0.0-task-point-sync-body"></script>
 </body></html>

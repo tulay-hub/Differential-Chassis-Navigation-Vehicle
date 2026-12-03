@@ -1,0 +1,24 @@
+[Unit]
+Description=Restore car SSIDs on the vehicle Huawei AX6 repeater
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=norco
+Group=norco
+RuntimeDirectory=car-router-wifi
+RuntimeDirectoryMode=0700
+LoadCredential=router.json:/etc/car-router-ssid/router.json
+ExecStart=/usr/bin/python3 -u -B /usr/local/libexec/ax6_ssid_guard.py --apply
+Restart=on-failure
+RestartSec=120
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

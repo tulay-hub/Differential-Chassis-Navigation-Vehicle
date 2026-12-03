@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "status": "user_confirmed_physical_interface_mapping",
+  "confirmed_at": "2026-11-04T16:31:32.787766+08:00",
+  "confirmation_evidence": "User checked actual E09 interfaces and test order",
+  "port": "/dev/serial/by-id/usb-FTDI_FT232R_USB_UART_BH00C1OG-if00-port0",
+  "baudrate": 9600,
+  "module_address": 1,
+  "unused_channels": [
+    3,
+    6
+  ],
+  "distance_unit_confirmed_by_readback": false,
+  "deployed": false,
+  "devices": [
+    {
+      "channel": 1,
+      "position": "right_front",
+      "label": "右前",
+      "register": "0x0106",
+      "topic": "/ultrasonic/right_front",
+      "frame": "ultrasonic_right_front_range"
+    },
+    {
+      "channel": 2,
+      "position": "front_center",
+      "label": "前中",
+      "register": "0x0107",
+      "topic": "/ultrasonic/front_center",
+      "frame": "ultrasonic_front_center_range"
+    },
+    {
+      "channel": 4,
+      "position": "left_front",
+      "label": "左前",
+      "register": "0x0109",
+      "topic": "/ultrasonic/left_front",
+      "frame": "ultrasonic_left_front_range"
+    },
+    {
+      "channel": 5,
+      "position": "left_rear",
+      "label": "左后",
+      "register": "0x010A",
+      "topic": "/ultrasonic/left_rear",
+      "frame": "ultrasonic_left_rear_range"
+    },
+    {
+      "channel": 7,
+      "position": "rear_center",
+      "label": "后中",
+      "register": "0x010C",
+      "topic": "/ultrasonic/rear_center",
+      "frame": "ultrasonic_rear_center_range"
+    },
+    {
+      "channel": 8,
+      "position": "right_rear",
+      "label": "右后",
+      "register": "0x010D",
+      "topic": "/ultrasonic/right_rear",
+      "frame": "ultrasonic_right_rear_range"
+    }
+  ]
+}

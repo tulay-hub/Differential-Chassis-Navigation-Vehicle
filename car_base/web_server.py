@@ -31,14 +31,17 @@ from .map_store import MapStore,MapWorkspaceAPI,MapConflict,DEFAULT_STORE
 from .h7_gateway_client import GatewayClient,GatewayUnavailable,GatewayError
 from .h7_motion_interlock import MotionInterlock
 from .ros_map_import import import_ros_map,list_ros_maps
+from .ultrasonic_data import read_snapshot as read_ultrasonic_snapshot
+from .navigation_logs import read_navigation_record
+from .diagnostic_status import diagnostic_snapshot, router_wifi_snapshot
 
 ROOT = Path(__file__).resolve().parents[1]
 STATIC = ROOT/"web"
 DEFAULT_AUTH = Path.home()/".config/norco_car/web_auth.json"
 MAX_TIMED_MOTION_S = 10.0
-WEB_PRESETS = {"l": ("低速", ManualSpeed(0.03, 0.12)),
-               "m": ("中速", ManualSpeed(0.13, 0.40)),
-               "h": ("高速", ManualSpeed(0.25, 0.70))}
+WEB_PRESETS = {"l": ("低速", ManualSpeed(0.05, 0.20)),
+               "m": ("中速", ManualSpeed(0.15, 0.40)),
+               "h": ("高速", ManualSpeed(0.30, 0.70))}
 
 
 class ManualLeaseExpired(ValueError):
@@ -686,9 +689,13 @@ class Handler(BaseHTTPRequestHandler):
             path = urlsplit(self.path)
             route = canonical_path(path.path)
             files = {"/": ("index.html", "text/html; charset=utf-8"),
+                     "/login_field.js": ("login_field.js", "text/javascript; charset=utf-8"),
                      "/app.js": ("app.js", "text/javascript; charset=utf-8"),
                      "/telemetry.js": ("telemetry.js", "text/javascript; charset=utf-8"),
                      "/console.js": ("console.js", "text/javascript; charset=utf-8"),
+                     "/api_guide.js": ("api_guide.js", "text/javascript; charset=utf-8"),
+                     "/diagnostics.js": ("diagnostics.js", "text/javascript; charset=utf-8"),
+                     "/ultrasonic.js": ("ultrasonic.js", "text/javascript; charset=utf-8"),
                      "/navigation.js": ("navigation.js", "text/javascript; charset=utf-8"),
                      "/map_manager.js": ("map_manager.js", "text/javascript; charset=utf-8"),
                      "/h7_gateway_ui.js": ("h7_gateway_ui.js", "text/javascript; charset=utf-8"),
@@ -709,6 +716,20 @@ class Handler(BaseHTTPRequestHandler):
                 value=health(self.app.status(identity,self.app.sequence))
                 value['navigation']['live']=self.app.navigation.snapshot(self.app.cfg['geometry'].get('geometry_ground_calibrated'))
                 return self.send(200,value)
+            if route == '/api/v1/ultrasonic':
+                return self.send(200,read_ultrasonic_snapshot())
+            if route == '/api/v1/diagnostics/status':
+                gateway = self.app.gateway_status()
+                job = None
+                if gateway.get('active_job'):
+                    try:
+                        job = self.app.gateway.call('job', {'job_id': gateway['active_job']})
+                    except (GatewayUnavailable, GatewayError):
+                        job = None
+                return self.send(200, diagnostic_snapshot(
+                    self.app.navigation.folder, self.app.status(identity, self.app.sequence), gateway, job))
+            if route == '/api/v1/network/router-wifi':
+                return self.send(200, router_wifi_snapshot())
             if route=='/api/v1/navigation/readiness':
                 return self.send(200,self.app.gateway_status())
             if route=='/api/v1/mapping/status':
@@ -721,12 +742,12 @@ class Handler(BaseHTTPRequestHandler):
             run_match=re.fullmatch(r'/api/v1/navigation/runs/(job-[a-f0-9]{32})',route)
             if route in ('/api/v1/navigation/runs','/api/v1/navigation/log') or run_match:
                 try:
-                    if run_match:return self.send(200,self.app.gateway.call('run_detail',{'job_id':run_match.group(1)}))
-                    if route.endswith('/log'):return self.send(200,self.app.gateway.call('navigation_log',{}))
+                    if run_match:return self.send(200,read_navigation_record(self.app.gateway,'run_detail',{'job_id':run_match.group(1)}))
+                    if route.endswith('/log'):return self.send(200,read_navigation_record(self.app.gateway,'navigation_log',{}))
                     query=parse_qs(path.query);raw=query.get('limit',['20'])[0]
                     if not raw.isdigit():raise ValueError('记录条数无效')
-                    return self.send(200,self.app.gateway.call('run_history',{'limit':int(raw),'cursor':query.get('cursor',[None])[0],'map_id':query.get('map_id',[None])[0]}))
-                except GatewayUnavailable:return self.send(503,{'error':'ROS 网关未连接'})
+                    return self.send(200,read_navigation_record(self.app.gateway,'run_history',{'limit':int(raw),'cursor':query.get('cursor',[None])[0],'map_id':query.get('map_id',[None])[0]}))
+                except GatewayUnavailable as error:return self.send(503,{'error':str(error)})
                 except (GatewayError,ValueError) as error:return self.send(400,{'error':str(error)})
             job_match=re.fullmatch(r'/api/v1/(?:jobs|navigation/goals)/(job-[a-f0-9]{32})',route)
             if job_match:

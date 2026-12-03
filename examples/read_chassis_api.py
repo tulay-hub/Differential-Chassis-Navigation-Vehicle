@@ -11,7 +11,7 @@ from car_base.api_client import CarClient
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--url',required=True,help='例如 http://192.168.66.1:8080')
 parser.add_argument('--username',default='norco')
-parser.add_argument('--read',choices=['status','health','capabilities'],default='health')
+parser.add_argument('--read',choices=['status','health','capabilities','diagnostics','ultrasonic','navigation_log'],default='health')
 args=parser.parse_args()
 client=CarClient(args.url)
 try:

@@ -43,7 +43,11 @@ window.TulayH7={
     this.byId('confirmLocalization').disabled=Boolean(loc?.operator_confirmed) || issues.length>0;
     this.byId('confirmLocalization').textContent=loc?.operator_confirmed?'本地图位姿已确认':'3. 核对并确认实车位姿';
     this.byId('confirmLocalization').title=issues.join('；');
-    this.byId('startNav2').disabled=busy || !r?.localization_converged;
+    const start=this.byId('startNav2');
+    const ready=r?.navigation_nodes_active===true;
+    const starting=state?.mode==='STARTING_NAVIGATION' || Boolean(this.navStartPending);
+    start.disabled=starting || ready || busy || !loc?.operator_confirmed || !r?.localization_converged;
+    start.textContent=starting?'正在启动导航':ready?'导航已启动':'启动导航';
   },
   async refreshLocalization(){
     const state=await api('/api/v1/navigation/readiness');
@@ -55,6 +59,7 @@ window.TulayH7={
   },
   update(gateway){
     this.gateway=gateway;
+    this.gatewayReceivedAt=performance.now();
     const active=gateway?.active_map,key=active?active.map_id+':'+active.map_revision:'';
     if(key!==this.identityKey){this.identityKey=key;this.path=null;this.pickingInitial=false;this.initialDraft=null;}
     const manager=window.TulayMapManager,point=manager?.points.find(p=>p.id===manager.steps[manager.selectedStep]);
@@ -76,7 +81,10 @@ window.TulayH7={
     this.byId('mappingResultHint').textContent=this.mappingCaptureError || (manager?.pendingCapture?'本次建图结果已保留，停止后可命名保存。':'停止建图会先保留本次结果，之后仍可保存。');
     const running=Boolean(gateway?.managed_processes?.mapping);
     this.byId('stopMapping').disabled=!running || busy;this.byId('startMapping').disabled=!gateway?.available || running || busy;
-    this.byId('navigationEngineStatus').textContent=r?.can_send_goal?'导航就绪':r?.navigation_nodes_active?'导航服务已启动':'完成定位后启动导航';
+    this.byId('navigationEngineStatus').textContent=gateway?.mode==='STARTING_NAVIGATION' || this.navStartPending
+      ? '正在检查输入并启动 Nav2…'
+      : r?.can_send_goal?'导航就绪':r?.navigation_nodes_active?'导航服务已启动'
+      : loc?.operator_confirmed?'导航未启动，可手动重试':'确认定位后自动启动';
     const stopInputs=this.byId('stopNavInputs');
     if(stopInputs)stopInputs.disabled=Boolean(gateway?.active_job || gateway?.operation_job || ['mapping','localization','navigation'].some(n=>gateway?.managed_processes?.[n]));
     manager?.refreshControls();
@@ -147,12 +155,36 @@ window.TulayH7={
   async load(){
     const identity=this.mapIdentity(),state=await api('/api/v1/navigation/readiness');
     if(state.active_map?.map_id===identity.map_id && state.active_map?.map_revision===identity.map_revision && state.readiness?.map_loaded){
-      this.update(state);toast('当前地图定位会话已加载，无需重复定位；位置不正确时可手动重新定位');return;
+      this.update(state);
+      if(state.localization?.operator_confirmed && state.readiness.localization_converged)
+        await this.navStart({identity,state});
+      else toast('当前地图定位会话已加载，请核对并确认位姿');
+      return;
     }
     this.goal=null;this.path=null;this.initialDraft=null;
     await this.submit('/api/v1/localization/start',identity);
   },
-  async navStart(){const {identity}=await this.current();await this.submit('/api/v1/navigation/start',identity);},
+  async navStart(prepared){
+    if(this.navStartPending)return;
+    this.navStartPending=true;
+    this.byId('startNav2').disabled=true;
+    this.byId('navigationEngineStatus').textContent='正在检查输入并启动 Nav2…';
+    try{
+      const {identity,state}=prepared || await this.current();
+      const selected=this.mapIdentity();
+      if(selected.map_id!==identity.map_id || selected.map_revision!==identity.map_revision)
+        throw new Error('地图已切换，请在当前地图确认定位');
+      if(state.readiness?.navigation_nodes_active){toast('导航已就绪，可选择任务执行');return;}
+      if(state.mode==='STARTING_NAVIGATION')return;
+      if(state.active_job || state.operation_job)throw new Error('请等待当前操作结束后再启动导航');
+      if(!state.localization?.operator_confirmed || !state.readiness?.localization_converged)
+        throw new Error('请等待定位数据就绪后再启动导航');
+      await this.submit('/api/v1/navigation/start',identity);
+    }finally{
+      this.navStartPending=false;
+      if(this.gateway)this.updateLocalization(this.gateway);
+    }
+  },
   async pickInitial(){
     await this.current();window.TulayMapManager?.setPicking(false);window.TulayDriveMap?.cancelManualPointSelection?.();
     if(window.TulayNavigation)window.TulayNavigation.pickingAlignment=false;
@@ -185,7 +217,12 @@ window.TulayH7={
     if(reasons.length)throw new Error('暂不能确认实车位姿：'+reasons.join('；'));
     if(!window.confirm('已在实车和地图上核对位置、车头方向及雷达贴合？确认后才允许地图导航。'))return;
     await api('/api/v1/localization/confirm',{...identity,observed:true,request_id:this.requestId()});
-    await this.refreshLocalization();toast('实车位姿已确认；可启动导航或执行已准备的导航任务');
+    try{
+      const state=await this.refreshLocalization();
+      await this.navStart({identity,state});
+    }catch(error){
+      toast('位姿已确认，自动启动未完成：'+error.message+'。可用「启动导航」重试。');
+    }
   },
   chooseGoal(pose){
     const map=this.mapIdentity();this.goal={...pose,...map};this.path=null;
@@ -220,7 +257,7 @@ window.TulayH7={
   },
   showPreparation(reason){
     window.TulayConsole?.show('drive');this.byId('localizationTools').open=true;
-    this.byId('navigationTaskStatus').textContent=reason || '请依次加载地图、设置并确认位姿、启动 Nav2。';
+    this.byId('navigationTaskStatus').textContent=reason || '请先加载地图并确认位姿，确认后会自动启动 Nav2。';
     this.byId('driveMapWorkspace').scrollIntoView?.({block:'start',behavior:'smooth'});
   },
   async cancel(){
@@ -270,12 +307,45 @@ window.TulayH7={
     bind('continueTask',()=>this.continueTask());
     document.addEventListener('visibilitychange',()=>{if(document.hidden)this.onHidden();});window.addEventListener('pagehide',()=>this.onHidden());
     const menus=[...document.querySelectorAll('.map-tool-menu')];
-    const fitMenu=menu=>{
-      const popover=menu.querySelector('.map-tool-popover');
-      if(popover && window.innerHeight){popover.style.maxHeight=Math.max(180,Math.min(window.innerHeight*.75,window.innerHeight-menu.getBoundingClientRect().bottom-16))+'px';popover.style.overflowY='auto';}
-    };
-    for(const menu of menus)menu.addEventListener('toggle',()=>{if(menu.open){for(const other of menus)if(other!==menu)other.open=false;fitMenu(menu);}});
-    window.addEventListener('resize',()=>{for(const menu of menus)if(menu.open)fitMenu(menu);});
+    function fitMenu(menu) {
+      const panel = menu.querySelector('.map-tool-popover');
+      const trigger = menu.querySelector('summary').getBoundingClientRect();
+      const viewport = document.documentElement;
+      const margin = 8;
+      const ceiling = Math.ceil(document.querySelector('.app > header').getBoundingClientRect().bottom) + margin;
+      const floor = viewport.clientHeight - margin;
+      const compact = viewport.clientWidth <= 900 || viewport.clientHeight <= 520;
+      const below = Math.max(trigger.bottom + margin, ceiling);
+      const top = compact || floor - below < 160 ? ceiling : below;
+      const anchor = menu.classList.contains('nav-status-menu') ? trigger.right - panel.offsetWidth : trigger.left;
+      panel.style.left = Math.max(margin, Math.min(anchor, viewport.clientWidth - panel.offsetWidth - margin)) + 'px';
+      panel.style.top = Math.round(top) + 'px';
+      panel.style.maxHeight = Math.max(1, floor - top) + 'px';
+    }
+    function closeMenu(menu) {
+      menu.open = false;
+      menu.querySelector('summary').focus({preventScroll:true});
+    }
+    for (const menu of menus) {
+      menu.querySelector('.map-menu-close').addEventListener('click', () => closeMenu(menu));
+      menu.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && menu.open) {
+          event.preventDefault();
+          closeMenu(menu);
+        }
+      });
+      menu.addEventListener('toggle', () => {
+        if (!menu.open) return;
+        for (const other of menus) if (other !== menu) other.open = false;
+        fitMenu(menu);
+      });
+    }
+    function refitOpenMenu() {
+      const open = menus.find(menu => menu.open);
+      if (open) fitMenu(open);
+    }
+    window.addEventListener('resize', refitOpenMenu);
+    window.addEventListener('scroll', refitOpenMenu, {passive:true});
     document.addEventListener('pointerdown',event=>{for(const menu of menus)if(menu.open && !menu.contains(event.target))menu.open=false;});
     this.update(null);
   }

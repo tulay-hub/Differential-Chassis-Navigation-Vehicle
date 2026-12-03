@@ -1,0 +1,21 @@
+[Unit]
+Description=Read-only E09 ultrasonic collector for vehicle diagnostics
+After=local-fs.target
+
+[Service]
+Type=simple
+User=norco
+Group=norco
+SupplementaryGroups=dialout
+WorkingDirectory=/home/norco/car_controller
+RuntimeDirectory=car-ultrasonic
+RuntimeDirectoryMode=0700
+UMask=0077
+ExecStart=/usr/bin/python3 -u -B /home/norco/car_controller/scripts/ultrasonic_bridge.py --poll-gap-ms 5
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

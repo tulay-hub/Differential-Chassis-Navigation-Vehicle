@@ -1,0 +1,142 @@
+{
+  "recorded_at": "2026-11-04T16:23:36.317752+08:00",
+  "overall": "All six connected channels communicate and show obstruction response; interface-position mapping confirmed by user; output unit and precision still require validation.",
+  "port": "/dev/serial/by-id/usb-FTDI_FT232R_USB_UART_BH00C1OG-if00-port0",
+  "device": "/dev/ttyUSB0",
+  "baud": 9600,
+  "address": 1,
+  "function_code": 3,
+  "connected_channels": [
+    1,
+    2,
+    4,
+    5,
+    7,
+    8
+  ],
+  "no_valid_measurement_channels": [
+    3,
+    6
+  ],
+  "sample_count": 1800,
+  "valid_modbus_responses": 1800,
+  "timeouts": 0,
+  "valid_numeric_readings": 1789,
+  "no_echo_readings": 11,
+  "same_frequency_interference_readings": 0,
+  "unit_confirmed_by_readback": false,
+  "position_mapping_confirmed": true,
+  "configuration_writes": false,
+  "motor_commands_sent": false,
+  "ros_driver_started": false,
+  "channels": {
+    "1": {
+      "inferred_position": "right_front",
+      "position_confirmed": true,
+      "samples": 300,
+      "valid_modbus": 300,
+      "valid_numeric_readings": 298,
+      "timeouts": 0,
+      "invalid_codes": {
+        "0xfffd": 2
+      },
+      "near_min_raw": 61,
+      "near_min_time_s": 18.362,
+      "restored_median_raw": 771.0,
+      "obstruction_response_observed": true,
+      "position": "right_front",
+      "position_confirmation": "user_physical_check"
+    },
+    "2": {
+      "inferred_position": "front_center",
+      "position_confirmed": true,
+      "samples": 300,
+      "valid_modbus": 300,
+      "valid_numeric_readings": 297,
+      "timeouts": 0,
+      "invalid_codes": {
+        "0xfffd": 3
+      },
+      "near_min_raw": 119,
+      "near_min_time_s": 4.318,
+      "restored_median_raw": 958,
+      "obstruction_response_observed": true,
+      "position": "front_center",
+      "position_confirmation": "user_physical_check"
+    },
+    "4": {
+      "inferred_position": "left_front",
+      "position_confirmed": true,
+      "samples": 300,
+      "valid_modbus": 300,
+      "valid_numeric_readings": 299,
+      "timeouts": 0,
+      "invalid_codes": {
+        "0xfffd": 1
+      },
+      "near_min_raw": 21,
+      "near_min_time_s": 9.084,
+      "restored_median_raw": 742,
+      "obstruction_response_observed": true,
+      "position": "left_front",
+      "position_confirmation": "user_physical_check"
+    },
+    "5": {
+      "inferred_position": "left_rear",
+      "position_confirmed": true,
+      "samples": 300,
+      "valid_modbus": 300,
+      "valid_numeric_readings": 299,
+      "timeouts": 0,
+      "invalid_codes": {
+        "0xfffd": 1
+      },
+      "near_min_raw": 32,
+      "near_min_time_s": 13.835,
+      "restored_median_raw": 664,
+      "obstruction_response_observed": true,
+      "position": "left_rear",
+      "position_confirmation": "user_physical_check"
+    },
+    "7": {
+      "inferred_position": "rear_center",
+      "position_confirmed": true,
+      "samples": 300,
+      "valid_modbus": 300,
+      "valid_numeric_readings": 296,
+      "timeouts": 0,
+      "invalid_codes": {
+        "0xfffd": 4
+      },
+      "near_min_raw": 10,
+      "near_min_time_s": 6.094,
+      "restored_median_raw": 859,
+      "obstruction_response_observed": true,
+      "position": "rear_center",
+      "position_confirmation": "user_physical_check"
+    },
+    "8": {
+      "inferred_position": "right_rear",
+      "position_confirmed": true,
+      "samples": 300,
+      "valid_modbus": 300,
+      "valid_numeric_readings": 300,
+      "timeouts": 0,
+      "invalid_codes": {},
+      "near_min_raw": 36,
+      "near_min_time_s": 20.649,
+      "restored_median_raw": 875,
+      "obstruction_response_observed": true,
+      "position": "right_rear",
+      "position_confirmation": "user_physical_check"
+    }
+  },
+  "unused_channels": [
+    3,
+    6
+  ],
+  "unused_channels_confirmed_by_user": true,
+  "no_valid_measurement_channels_meaning": "Channels 3 and 6 are intentionally unused, as confirmed by the user; absence of distance data is expected and excluded from sensor health evaluation.",
+  "position_mapping_confirmation": "User physically checked actual interfaces and obstruction order",
+  "position_mapping_confirmed_at": "2026-11-04T16:31:32.787766+08:00"
+}

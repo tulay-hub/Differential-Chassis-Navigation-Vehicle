@@ -47,6 +47,15 @@ class CarClient:
     def health(self):return self.request('/api/v1/health')
     def capabilities(self):return self.request('/api/v1/capabilities')
 
+    def diagnostics(self):
+        return self.request('/api/v1/diagnostics/status')
+
+    def ultrasonic(self):
+        return self.request('/api/v1/ultrasonic')
+
+    def navigation_log(self):
+        return self.request('/api/v1/navigation/log')
+
     def acquire(self,**options):
         if self.lease:raise ValueError('release the existing lease first')
         value=self.request('/api/v1/control/acquire',options)

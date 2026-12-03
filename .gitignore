@@ -14,3 +14,7 @@
 **/.pytest_cache/
 **/.mypy_cache/
 **/.DS_Store
+
+# Runtime workspace databases and private workstation observations.
+/data/
+/diagnostics/2026-11-06/rdp_wired/

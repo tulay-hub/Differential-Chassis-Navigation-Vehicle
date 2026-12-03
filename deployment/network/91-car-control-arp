@@ -1,0 +1,29 @@
+#!/usr/bin/python3
+"""Keep address resolution on the NIC that owns each vehicle control address."""
+
+from pathlib import Path
+import sys
+
+
+CONTROL_MACS = {"10:0c:29:01:b1:34", "3a:7a:cc:25:ab:8d"}
+
+
+def apply(interface, event, sys_root=Path("/sys/class/net"),
+          proc_root=Path("/proc/sys/net/ipv4/conf")):
+    if event not in ("up", "dhcp4-change", "reapply"):
+        return
+    if not interface or "/" in interface or interface in (".", ".."):
+        return
+    try:
+        mac = (sys_root / interface / "address").read_text().strip().lower()
+    except OSError:
+        return
+    if mac not in CONTROL_MACS:
+        return
+    for name, value in (("arp_ignore", "1"), ("arp_announce", "2")):
+        (proc_root / interface / name).write_text(value + "\n")
+
+
+if __name__ == "__main__":
+    if len(sys.argv) == 3:
+        apply(sys.argv[1], sys.argv[2])

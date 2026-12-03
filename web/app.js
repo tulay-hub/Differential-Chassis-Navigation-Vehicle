@@ -4,11 +4,15 @@ const byId = (id) => document.getElementById(id);
 let csrf = '', metadata = null, authenticated = false, active = null, sequence = 0, baseProcess = null;
 let settings = {linear_mps:0.03, angular_radps:0.12, linear_accel_mps2:0.12, angular_accel_radps2:0.4};
 let points = [], pose = null, canControl = false, toastTimer = null;
+let localizedTrail = [], localizedTrailKey = null, previousLocalizedPose = null;
+let animatedDrivePose = null;
+const MAP_TRAIL_MAX_GAP_MS = 1500;
 let rawOdom = null, displayOrigin = null, distanceOffset = 0, distanceCleared = false, trailFloor = 0, odomFresh = false;
 let odomHistory=[],rawOdomObservedAt=-Infinity,liveCamera=null;
 let camera = {x:0,y:0,scale:95,follow:true,fitted:false}, dragging = null;
+let mapQuarterTurns = 0;
 const driveButtons = [...document.querySelectorAll('[data-drive]')];
-const keyActions = {w:'forward',s:'backward',a:'spin_left',d:'spin_right',q:'arc_left',c:'arc_right',
+const keyActions = {w:'forward',s:'backward',a:'spin_left',d:'spin_right',q:'arc_left',e:'arc_right',
   arrowup:'forward',arrowdown:'backward',arrowleft:'spin_left',arrowright:'spin_right'};
 let latestControl=null, latestControlAt=-Infinity, acquireChain=Promise.resolve(), pendingRelease=Promise.resolve();
 let controlMode='hold', mapSelect=false, selectedTarget=null;
@@ -638,9 +642,8 @@ window.addEventListener('keydown',(event)=>{
   if(!authenticated || ['INPUT','TEXTAREA','SELECT'].includes(event.target.tagName) || event.target.isContentEditable)return;
   const key=event.key.toLowerCase();
   if(event.code==='Space'){event.preventDefault();if(!event.repeat)globalOperation('stop');return;}
-  if(key==='e'){event.preventDefault();if(!event.repeat)globalOperation('estop');return;}
   if(window.TulayConsole && window.TulayConsole.view!=='drive')return;
-  if(!keyActions[key])return;
+  if(!keyActions[key] || byId('viewerRemote')?.hidden)return;
   event.preventDefault();if(event.repeat || heldKeys.has(key))return;
   if(active && active.source!=='keyboard')stopHeld();
   heldKeys.set(key,keyActions[key]);
@@ -665,6 +668,69 @@ function displayPosition(x, y, yaw=0) {
   return {x:c*dx+s*dy,y:-s*dx+c*dy,yaw:Math.atan2(Math.sin(angle),Math.cos(angle))};
 }
 
+function clearLocalizedTrail() {
+  localizedTrail = [];
+  localizedTrailKey = null;
+  previousLocalizedPose = null;
+}
+
+function recordLocalizedPose(key, pose, sampledAt) {
+  if(!key || !pose || ![pose.x_m,pose.y_m,sampledAt].every(Number.isFinite))return;
+  if(key!==localizedTrailKey) {
+    clearLocalizedTrail();
+    localizedTrailKey=key;
+  }
+  const previous=previousLocalizedPose;
+  if(previous && sampledAt<=previous.at)return;
+  const gap=previous ? sampledAt-previous.at : Infinity;
+  const maxSpeed=metadata?.limits?.linear_mps ?? 0.30;
+  // Keep short gaps connected, without drawing across a long outage or relocation.
+  const start=!previous || gap>MAP_TRAIL_MAX_GAP_MS ||
+    Math.hypot(pose.x_m-previous.x,pose.y_m-previous.y)>maxSpeed*gap/1000+0.12;
+  const point={x:pose.x_m,y:pose.y_m,at:sampledAt,start};
+  previousLocalizedPose=point;
+  const last=localizedTrail.at(-1);
+  if(!start && last && Math.hypot(point.x-last.x,point.y-last.y)<0.012)return;
+  localizedTrail.push(point);
+  if(localizedTrail.length>3000)localizedTrail.shift();
+}
+
+function displayedTrail() {
+  if(mapFrameActive())return localizedTrailKey===window.TulayNavigation?.trailMapKey?.()?localizedTrail:[];
+  return points.map(p=>displayPosition(p[1],p[2]));
+}
+
+function driveDisplayPose(view) {
+  if(mapFrameActive()) {
+    const aligned=rawOdom && view.mapAlignment && view.toDisplay(rawOdom.x_m,rawOdom.y_m,rawOdom.yaw_rad);
+    if(aligned)return aligned;
+    const nav=window.TulayNavigation;
+    const p=nav?.confirmedLocalizationFresh?.()?nav.value.pose:null;
+    return p?{x:p.x_m,y:p.y_m,yaw:p.yaw_rad}:null;
+  }
+  return pose || (localPreview?{x:0,y:0,yaw:0}:null);
+}
+
+// Display interpolation only. Neither the recorded trail nor command coordinates use it.
+function animateDrivePose(target, now=performance.now()) {
+  if(!target){animatedDrivePose=null;return null;}
+  const key=mapFrameActive()?window.TulayNavigation?.displayKey?.():'odom';
+  const previous=animatedDrivePose;
+  if(!previous || previous.key!==key || now-previous.at>500 ||
+      Math.hypot(target.x-previous.x,target.y-previous.y)>0.45) {
+    return animatedDrivePose={...target,key,at:now,moving:false};
+  }
+  const yaw=target.yaw-previous.yaw;
+  const angle=Math.atan2(Math.sin(yaw),Math.cos(yaw));
+  const moving=Math.hypot(target.x-previous.x,target.y-previous.y)>0.001 || Math.abs(angle)>0.003;
+  const blend=moving?1-Math.exp(-Math.max(0,now-previous.at)/85):1;
+  return animatedDrivePose={
+    x:previous.x+(target.x-previous.x)*blend,
+    y:previous.y+(target.y-previous.y)*blend,
+    yaw:previous.yaw+angle*blend,key,at:now,moving
+  };
+}
+
 function paintOdometry() {
   pose=rawOdom ? displayPosition(rawOdom.x_m,rawOdom.y_m,rawOdom.yaw_rad) : null;
   const values={xValue:[pose?.x,'m',3],yValue:[pose?.y,'m',3],
@@ -673,18 +739,20 @@ function paintOdometry() {
   for(const [id,[value,unit,digits]] of Object.entries(values))byId(id).textContent=number(value,digits)+' '+unit;
   byId('distanceLabel').textContent=distanceCleared ? '清空后累计距离' : '底盘累计距离';
   byId('odomTag').textContent=mapFrameActive()?'MAP':displayOrigin ? '本页原点' : 'ODOM';
-  byId('modeLabel').textContent=window.TulayConsole?.modeText?.() || (displayOrigin ? '本页原点视图' : '里程计视图');
+  const mode=window.TulayConsole?.modeText?.() || (displayOrigin ? '本页原点视图' : '里程计视图');
+  const modeLabel=byId('modeLabel');
+  if(modeLabel.textContent!==mode)modeLabel.textContent=mode;
   const shownAlignment=mapFrameActive()?window.TulayDriveMap?.view().mapAlignment:null;
   byId('frameLabel').textContent=mapFrameActive()?(shownAlignment?(shownAlignment.stale?'map 坐标 · 定位更新中，保留显示对齐':'map 坐标 · 已对齐里程计'):'map 坐标 · 等待定位对齐'):displayOrigin ? '本页原点 · ROS odom 保持不变' : '编码器里程计 · 底盘坐标';
   byId('setOrigin').disabled=!odomFresh || !rawOdom || mapFrameActive();
+  const legend=byId('driveTrailLegend');
+  if(legend)legend.textContent=mapFrameActive()?'定位轨迹':'编码器轨迹';
   byId('clearTrail').disabled=(!rawOdom && !points.length) || !mapControlAllowed();
   byId('restoreOdom').disabled=(!displayOrigin && !distanceCleared) || mapFrameActive();
   updateGoalHeadingControls();
   updateRouteControls();
   if(mapControlAllowed()){
-    const shown=mapFrameActive() && rawOdom?window.TulayDriveMap.view().toDisplay(rawOdom.x_m,rawOdom.y_m,rawOdom.yaw_rad):pose;
-    if(shown && camera.follow){camera.x=shown.x;camera.y=shown.y;}
-    else if(camera.fitted)fitTrail();
+    if(camera.fitted)fitTrail(camera.scale);
   }
 }
 
@@ -693,7 +761,7 @@ function clearDisplay(setOrigin=false) {
   if(!rawOdom || (setOrigin && !odomFresh)) {toast('请等待新鲜的实车里程计数据');return;}
   if(setOrigin)displayOrigin={x:rawOdom.x_m,y:rawOdom.y_m,yaw:rawOdom.yaw_rad};
   distanceOffset=rawOdom.distance_total_m;distanceCleared=true;
-  points=[];trailFloor=sequence;
+  points=[];trailFloor=sequence;clearLocalizedTrail();animatedDrivePose=null;
   camera.follow=true;camera.fitted=false;
   paintOdometry();drawMap();
   toast(setOrigin ? '当前位置和朝向已设为本页原点；轨迹、显示距离已清零，ROS 里程计保持不变' : '已清空本页轨迹和显示距离，坐标保持不变');
@@ -708,7 +776,7 @@ function render(value, observedAt=performance.now()) {
   if(processChanged) {
     if(baseProcess!==null){selectedPath=null;selectedTarget=null;toast('底盘里程计已重置，显示轨迹已清除');}
     points=[];sequence=0;trailFloor=0;displayOrigin=null;distanceOffset=0;distanceCleared=false;rawOdom=null;
-    baseProcess=status.process_id;odomHistory=[];window.TulayNavigation?.resetFrame();
+    baseProcess=status.process_id;odomHistory=[];clearLocalizedTrail();animatedDrivePose=null;window.TulayNavigation?.resetFrame();
     if(!mapFrameActive() && mapControlAllowed()){camera.follow=true;camera.fitted=false;}
   }
   const fresh=status.feedback_age_s!==null && status.feedback_age_s<=0.3 && status.web_age_s<=0.5 && performance.now()-observedAt<=500;
@@ -716,8 +784,11 @@ function render(value, observedAt=performance.now()) {
   updateReadiness(status,value.mine,observedAt);
   byId('connectionDot').className='dot'+(fresh?'':' warn');
   byId('connectionLabel').textContent=fresh?'实时连接':status.state==='OFFLINE'?'网页已连接 · 底盘离线':'网页已连接 · 反馈延迟';
-  byId('statePill').textContent=stateNames[status.state] || status.state;
-  byId('statePill').classList.toggle('bad',locked || !fresh);
+  if(window.TulayConsole?.updateMotionBadge)window.TulayConsole.updateMotionBadge(status,fresh);
+  else {
+    byId('statePill').textContent=stateNames[status.state] || status.state;
+    byId('statePill').classList.toggle('bad',locked || !fresh);
+  }
   byId('reasonLabel').textContent=status.reason || '--';
   byId('healthDot').className='dot'+(locked || !fresh?' bad':'');
   byId('faultLabel').textContent='故障码 '+(feedback.fault_left_hex || '--')+' / '+(feedback.fault_right_hex || '--');
@@ -783,7 +854,10 @@ function statusRefreshFailed() {
   if(active && !active.target && !commandFresh){canControl=false;stopHeld();}
   paintHeld();
   const silence=Number.isFinite(lastStatusReplyAt)?now-lastStatusReplyAt:now-firstPollErrorAt;
-  if(silence>=1500)window.TulayConsole?.updateBattery(null,false);
+  if(silence>=1500){
+    window.TulayConsole?.updateBattery(null,false);
+    if(latestControl?.status)window.TulayConsole?.updateMotionBadge?.(latestControl.status,false);
+  }
   if(pollFailures===1 && silence<1500)return;
   const disconnected=pollFailures>=3 && silence>=3000;
   byId('connectionDot').className='dot'+(disconnected?' bad':' warn');
@@ -791,11 +865,34 @@ function statusRefreshFailed() {
 }
 
 const canvas=byId('map'), context=canvas.getContext('2d');
+
+// Map drawing uses a rotated viewport. Convert pointer offsets back into that
+// viewport before applying the usual screen-to-map projection.
+function mapViewport(width, height) {
+  return mapQuarterTurns % 2 ? {width:height, height:width} : {width, height};
+}
+
+function mapPointerOffset(x, y) {
+  switch (mapQuarterTurns) {
+    case 1: return [y, -x];
+    case 2: return [-x, -y];
+    case 3: return [-y, x];
+    default: return [x, y];
+  }
+}
+
 function mapFrameActive(){return Boolean(window.TulayNavigation?.frameMode==='map' || window.TulayNavigation?.savedMap);}
 function mapControlAllowed(){return !mapFrameActive() || window.TulayNavigation?.canOverlay?.()===true;}
 window.TulayDriveMap={
   motionActive(){return Boolean(active);},
-  cancelManualPointSelection(){manualPointPicking=false;if(active?.source==='manual-point')stopHeld();byId('manualPointToggle').textContent='开启点选直达';},
+  cancelManualPointSelection(){
+    manualPointPicking=false;
+    if(active?.source==='manual-point')stopHeld();
+    const button=byId('manualPointToggle');
+    button.textContent='开启点选直达';
+    button.setAttribute('aria-pressed','false');
+    drawMap();
+  },
   poseAt(at){
     if(!odomFresh || performance.now()-rawOdomObservedAt>500 || !odomHistory.length || !Number.isFinite(at))return null;
     const first=odomHistory[0],last=odomHistory.at(-1);
@@ -818,6 +915,7 @@ window.TulayDriveMap={
   },
   changeFrame(offline){
     if(active){toast('请先停车，再打开或切换保存地图');return false;}
+    previousLocalizedPose=null;animatedDrivePose=null;
     manualPointPicking=false;byId('manualPointToggle').textContent='开启点选直达';byId('manualPointToggle').setAttribute('aria-pressed','false');
     pointSelectionSerial++;mapSelect=false;dragging=null;if(window.TulayMapManager)window.TulayMapManager.picking=false;
     byId('mapGoalToggle').textContent='地图加点';byId('mapGoalToggle').setAttribute('aria-pressed','false');
@@ -830,11 +928,13 @@ window.TulayDriveMap={
   fitRawPoints(values){this.fitDisplayPoints(values.map(p=>this.view().toDisplay(p[0],p[1])).filter(Boolean).map(p=>[p.x,p.y]));},
   fitDisplayPoints(values){
     if(!values.length)return;
-    const xs=values.map(p=>p[0]),ys=values.map(p=>p[1]),b=canvas.getBoundingClientRect();
+    const xs=values.map(p=>p[0]),ys=values.map(p=>p[1]);
+    const bounds=canvas.getBoundingClientRect(),b=mapViewport(bounds.width,bounds.height);
     if(b.width<100 || b.height<100)return;
     const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
     camera={x:(minX+maxX)/2,y:(minY+maxY)/2,scale:Math.max(2,Math.min(800,(b.width-60)/Math.max(.5,maxX-minX),(b.height-60)/Math.max(.5,maxY-minY))),follow:false,fitted:false};drawMap();
   },
+  recordLocalizedPose,
   navigationChanged(){
     if(mapFrameActive() && active?.target && !mapControlAllowed()){stopHeld();toast('地图定位已失效，选点已请求停车');}
     paintOdometry();
@@ -846,7 +946,7 @@ function resizeMap() {
   if(bounds.width<=0 || bounds.height<=0)return;
   const width=Math.max(1,Math.round(bounds.width*ratio)),height=Math.max(1,Math.round(bounds.height*ratio));
   if(canvas.width!==width)canvas.width=width;if(canvas.height!==height)canvas.height=height;
-  if(camera.fitted)fitTrail();
+  if(camera.fitted)fitTrail(camera.scale);
   drawMap();
 }
 let mapDrawPending=false,mapDrawLast=-Infinity;
@@ -861,86 +961,118 @@ function drawMap() {
 function paintMap() {
   const bounds=canvas.getBoundingClientRect();if(bounds.width<=0 || bounds.height<=0)return;
   const palette=window.TulayConsole?.mapPalette() || {grid:"#dae4e8",axis:"#a3b7bf",label:"#8a9ea5",path:"#8d9b64",route:"#c98c42",routeFill:"#fff9ed",routeText:"#8c591e",trail:"#2caa91",start:"#fff",target:"#d38b28",targetFill:"#d38b2820",heading:"#bd7418",aura:"#087f7a13",wheel:"#2d4f59",car:"#087f7a",carStroke:"#fff",carArrow:"#c3ede4"};
-  const ratio=window.devicePixelRatio || 1,w=canvas.width/ratio,h=canvas.height/ratio;
-  context.setTransform(ratio,0,0,ratio,0,0);context.clearRect(0,0,w,h);
-  const project=(x,y)=>[w/2+(x-camera.x)*camera.scale,h/2-(y-camera.y)*camera.scale];
-  const view=window.TulayDriveMap.view(),offline=mapFrameActive() && !view.mapAlignment,showRobot=window.TulayNavigation?.byId?.('navShowRobot')?.checked!==false;
-  const shown=(x,y,yaw=0)=>view.toDisplay(x,y,yaw);
-  window.TulayNavigation?.renderBackground(context,view,project,w,h);
+  const ratio=window.devicePixelRatio || 1;
+  const width=canvas.width/ratio,height=canvas.height/ratio;
+  const {width:w,height:h}=mapViewport(width,height);
+  context.setTransform(ratio,0,0,ratio,0,0);
+  context.clearRect(0,0,width,height);
   const step=gridStep();
-  context.lineWidth=1;context.strokeStyle=palette.grid;
-  const left=camera.x-w/2/camera.scale, right=camera.x+w/2/camera.scale;
-  const bottom=camera.y-h/2/camera.scale, top=camera.y+h/2/camera.scale;
-  context.beginPath();
-  for(let x=Math.floor(left/step)*step;x<=right;x+=step){const [sx]=project(x,0);context.moveTo(sx,0);context.lineTo(sx,h);}
-  for(let y=Math.floor(bottom/step)*step;y<=top;y+=step){const [,sy]=project(0,y);context.moveTo(0,sy);context.lineTo(w,sy);}
-  context.stroke();
-  const [ox,oy]=project(0,0);context.strokeStyle=palette.axis;context.setLineDash([5,5]);context.beginPath();
-  context.moveTo(0,oy);context.lineTo(w,oy);context.moveTo(ox,0);context.lineTo(ox,h);context.stroke();context.setLineDash([]);
-  context.fillStyle=palette.label;context.font='10px sans-serif';
-  if(ox>=0 && ox<w && oy>=0 && oy<h){context.fillText('0, 0',ox+7,oy+14);}
-  context.fillText('+X',w-33,Math.min(h-30,Math.max(75,oy-7)));
-  context.fillText('+Y',Math.min(w-50,Math.max(20,ox+7)),75);
-  if(!offline && selectedPath) {
-    context.save();context.setLineDash([7,5]);context.strokeStyle=palette.path;context.lineWidth=1.5;context.beginPath();
-    selectedPath.forEach((p,i)=>{const q=shown(p[0],p[1]);const [x,y]=project(q.x,q.y);i?context.lineTo(x,y):context.moveTo(x,y);});context.stroke();context.restore();
-  }
-  if(!offline && showRobot && points.length) {
-    context.lineWidth=2.3;context.strokeStyle=palette.trail;context.lineJoin='round';context.lineCap='round';context.beginPath();
-    points.forEach((p,i)=>{const q=shown(p[1],p[2]);const [x,y]=project(q.x,q.y);i?context.lineTo(x,y):context.moveTo(x,y);});context.stroke();
-    const first=shown(points[0][1],points[0][2]);const [x,y]=project(first.x,first.y);context.fillStyle=palette.start;context.strokeStyle=palette.trail;context.beginPath();context.arc(x,y,4,0,Math.PI*2);context.fill();context.stroke();
-  }
-  if(!offline && selectedTarget) {
-    const target=shown(selectedTarget.x_m,selectedTarget.y_m);
-    const [tx,ty]=project(target.x,target.y);
-    context.strokeStyle=palette.target;context.fillStyle=palette.targetFill;context.lineWidth=2;
-    context.beginPath();context.arc(tx,ty,10,0,Math.PI*2);context.fill();context.stroke();
-    context.beginPath();context.moveTo(tx-16,ty);context.lineTo(tx+16,ty);context.moveTo(tx,ty-16);context.lineTo(tx,ty+16);context.stroke();
-    if(selectedTarget.yaw_rad!==undefined) {
-      const heading=shown(selectedTarget.x_m,selectedTarget.y_m,selectedTarget.yaw_rad).yaw;
-      context.save();context.translate(tx,ty);context.rotate(-heading);context.strokeStyle=palette.heading;context.fillStyle=palette.heading;
-      context.beginPath();context.moveTo(0,0);context.lineTo(31,0);context.stroke();
-      context.beginPath();context.moveTo(31,0);context.lineTo(22,-5);context.lineTo(22,5);context.closePath();context.fill();context.restore();
+  let animating=false;
+  context.save();
+  try {
+    if(mapQuarterTurns) {
+      context.translate(width/2,height/2);
+      context.rotate(mapQuarterTurns*Math.PI/2);
+      context.translate(-w/2,-h/2);
     }
+    const view=window.TulayDriveMap.view(),offline=mapFrameActive() && !view.mapAlignment,showRobot=window.TulayNavigation?.byId?.('navShowRobot')?.checked!==false;
+    const displayPose=animateDrivePose(driveDisplayPose(view));
+    animating=Boolean(displayPose?.moving && (showRobot || camera.follow));
+    if(displayPose && camera.follow){camera.x=displayPose.x;camera.y=displayPose.y;}
+    const project=(x,y)=>[w/2+(x-camera.x)*camera.scale,h/2-(y-camera.y)*camera.scale];
+    const shown=(x,y,yaw=0)=>view.toDisplay(x,y,yaw);
+    window.TulayNavigation?.renderBackground(context,view,project,w,h);
+    context.lineWidth=1;context.strokeStyle=palette.grid;
+    const left=camera.x-w/2/camera.scale, right=camera.x+w/2/camera.scale;
+    const bottom=camera.y-h/2/camera.scale, top=camera.y+h/2/camera.scale;
+    context.beginPath();
+    for(let x=Math.floor(left/step)*step;x<=right;x+=step){const [sx]=project(x,0);context.moveTo(sx,0);context.lineTo(sx,h);}
+    for(let y=Math.floor(bottom/step)*step;y<=top;y+=step){const [,sy]=project(0,y);context.moveTo(0,sy);context.lineTo(w,sy);}
+    context.stroke();
+    const [ox,oy]=project(0,0);context.strokeStyle=palette.axis;context.setLineDash([5,5]);context.beginPath();
+    context.moveTo(0,oy);context.lineTo(w,oy);context.moveTo(ox,0);context.lineTo(ox,h);context.stroke();context.setLineDash([]);
+    context.fillStyle=palette.label;context.font='10px sans-serif';
+    if(ox>=0 && ox<w && oy>=0 && oy<h){context.fillText('0, 0',ox+7,oy+14);}
+    context.fillText('+X',w-33,Math.min(h-30,Math.max(75,oy-7)));
+    context.fillText('+Y',Math.min(w-50,Math.max(20,ox+7)),75);
+    if(!offline && selectedPath) {
+      context.save();context.setLineDash([7,5]);context.strokeStyle=palette.path;context.lineWidth=1.5;context.beginPath();
+      selectedPath.forEach((p,i)=>{const q=shown(p[0],p[1]);const [x,y]=project(q.x,q.y);i?context.lineTo(x,y):context.moveTo(x,y);});context.stroke();context.restore();
+    }
+    const trail=displayedTrail();
+    if(showRobot && trail.length) {
+      context.lineWidth=2.3;context.strokeStyle=palette.trail;context.lineJoin='round';context.lineCap='round';context.beginPath();
+      trail.forEach((p,i)=>{
+        const [x,y]=project(p.x,p.y);
+        if(!i || p.start)context.moveTo(x,y);else context.lineTo(x,y);
+      });
+      context.stroke();
+      const [x,y]=project(trail[0].x,trail[0].y);
+      context.fillStyle=palette.start;context.beginPath();context.arc(x,y,4,0,Math.PI*2);context.fill();context.stroke();
+    }
+    if(!offline && selectedTarget) {
+      const target=shown(selectedTarget.x_m,selectedTarget.y_m);
+      const [tx,ty]=project(target.x,target.y);
+      context.strokeStyle=palette.target;context.fillStyle=palette.targetFill;context.lineWidth=2;
+      context.beginPath();context.arc(tx,ty,10,0,Math.PI*2);context.fill();context.stroke();
+      context.beginPath();context.moveTo(tx-16,ty);context.lineTo(tx+16,ty);context.moveTo(tx,ty-16);context.lineTo(tx,ty+16);context.stroke();
+      if(selectedTarget.yaw_rad!==undefined) {
+        const heading=shown(selectedTarget.x_m,selectedTarget.y_m,selectedTarget.yaw_rad).yaw;
+        context.save();context.translate(tx,ty);context.rotate(-heading);context.strokeStyle=palette.heading;context.fillStyle=palette.heading;
+        context.beginPath();context.moveTo(0,0);context.lineTo(31,0);context.stroke();
+        context.beginPath();context.moveTo(31,0);context.lineTo(22,-5);context.lineTo(22,5);context.closePath();context.fill();context.restore();
+      }
 
-  }
-  const displayPose=mapFrameActive() && rawOdom?shown(rawOdom.x_m,rawOdom.y_m,rawOdom.yaw_rad):pose || (localPreview ? {x:0,y:0,yaw:0} : null);
-  if(!offline && showRobot && displayPose) {
-    const [x,y]=project(displayPose.x,displayPose.y);
-    // Physical outer envelope, including wheels: X forward 0.70 m, Y left 0.55 m.
-    const length=0.70*camera.scale,width=0.55*camera.scale;
-    context.save();context.translate(x,y);context.rotate(-displayPose.yaw);
-    context.globalAlpha=odomFresh?1:.4;
-    context.fillStyle=palette.wheel;context.fillRect(-length*.35,-width/2,length*.6,width*.13);context.fillRect(-length*.35,width*.37,length*.6,width*.13);
-    context.fillStyle=palette.car;context.strokeStyle=palette.carStroke;context.lineWidth=2;context.beginPath();
-    context.roundRect(-length/2,-width*.36,length,width*.72,Math.min(length*.15,width*.18));context.fill();context.stroke();
-    context.fillStyle=palette.carArrow;context.beginPath();context.moveTo(length*.30,0);context.lineTo(-length*.03,-width*.16);context.lineTo(-length*.03,width*.16);context.closePath();context.fill();
+    }
+    if(showRobot && displayPose) {
+      const [x,y]=project(displayPose.x,displayPose.y);
+      // Physical outer envelope, including wheels: X forward 0.70 m, Y left 0.55 m.
+      const length=0.70*camera.scale,width=0.55*camera.scale;
+      context.save();context.translate(x,y);context.rotate(-displayPose.yaw);
+      context.globalAlpha=odomFresh?1:.4;
+      context.fillStyle=palette.wheel;context.fillRect(-length*.35,-width/2,length*.6,width*.13);context.fillRect(-length*.35,width*.37,length*.6,width*.13);
+      context.fillStyle=palette.car;context.strokeStyle=palette.carStroke;context.lineWidth=2;context.beginPath();
+      context.roundRect(-length/2,-width*.36,length,width*.72,Math.min(length*.15,width*.18));context.fill();context.stroke();
+      context.fillStyle=palette.carArrow;context.beginPath();context.moveTo(length*.30,0);context.lineTo(-length*.03,-width*.16);context.lineTo(-length*.03,width*.16);context.closePath();context.fill();
+      context.restore();
+    }
+    if(mapFrameActive())window.TulayH7?.renderOverlay(context,project);
+  } finally {
     context.restore();
   }
-  if(mapFrameActive())window.TulayH7?.renderOverlay(context,project);
   byId('mapScale').textContent='网格 '+step+' m';
   byId('snapGrid').textContent=gridSnap?'网格吸附：开（'+step+' m）':'网格吸附：关';
+  if(animating && typeof requestAnimationFrame==='function')drawMap();
 }
 new ResizeObserver(resizeMap).observe(byId('mapContainer'));
+const rotateDriveMap=byId('rotateDriveMap');
+rotateDriveMap.addEventListener('click',()=>{
+  mapQuarterTurns=(mapQuarterTurns+1)%4;
+  dragging=null;
+  const label='顺时针旋转地图 90°（当前 '+mapQuarterTurns*90+'°）';
+  rotateDriveMap.title=label;
+  rotateDriveMap.setAttribute('aria-label',label);
+  drawMap();
+});
 byId('zoomIn').addEventListener('click',()=>{camera.fitted=false;camera.scale=Math.min(800,camera.scale*1.4);drawMap();});
 byId('zoomOut').addEventListener('click',()=>{camera.fitted=false;camera.scale=Math.max(10,camera.scale/1.4);drawMap();});
-byId('centerMap').addEventListener('click',()=>{if(!mapControlAllowed()){window.TulayNavigation?.fit();return;}camera.follow=true;camera.fitted=false;const p=mapFrameActive() && rawOdom?window.TulayDriveMap.view().toDisplay(rawOdom.x_m,rawOdom.y_m,rawOdom.yaw_rad):pose;if(p){camera.x=p.x;camera.y=p.y;}drawMap();});
-function fitTrail() {
-  if(!points.length)return;
-  const shown=points.map(p=>window.TulayDriveMap.view().toDisplay(p[1],p[2])).filter(Boolean);
+byId('centerMap').addEventListener('click',()=>{if(!mapControlAllowed()){window.TulayNavigation?.fit();return;}camera.follow=true;camera.fitted=false;const p=driveDisplayPose(window.TulayDriveMap.view());if(p){camera.x=p.x;camera.y=p.y;}drawMap();});
+function fitTrail(maxScale = 500) {
+  const shown=displayedTrail();
   if(!shown.length)return;
   const xs=shown.map(p=>p.x),ys=shown.map(p=>p.y);
   const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
-  const bounds=canvas.getBoundingClientRect();
+  const rect=canvas.getBoundingClientRect();
+  const bounds=mapViewport(rect.width,rect.height);
   if(bounds.width<100 || bounds.height<100)return;
   camera.x=(minX+maxX)/2;camera.y=(minY+maxY)/2;camera.follow=false;
-  camera.scale=Math.min(500,Math.max(10,Math.min((bounds.width-100)/Math.max(1,maxX-minX),(bounds.height-100)/Math.max(1,maxY-minY))));
+  camera.scale=Math.min(maxScale,Math.max(10,Math.min((bounds.width-100)/Math.max(1,maxX-minX),(bounds.height-100)/Math.max(1,maxY-minY))));
 }
 byId('fitMap').addEventListener('click',()=>{if(!mapControlAllowed()){window.TulayNavigation?.fit();return;}camera.fitted=true;fitTrail();drawMap();});
 byId('clearTrail').addEventListener('click',()=>clearDisplay());
 byId('setOrigin').addEventListener('click',()=>clearDisplay(true));
 byId('restoreOdom').addEventListener('click',()=>{
-  displayOrigin=null;distanceOffset=0;distanceCleared=false;camera.follow=true;camera.fitted=false;
+  displayOrigin=null;distanceOffset=0;distanceCleared=false;camera.follow=true;camera.fitted=false;animatedDrivePose=null;
   paintOdometry();drawMap();toast('已恢复底盘 odom 坐标和累计距离；已清空的显示轨迹不会恢复');
 });
 function gridStep() {
@@ -974,8 +1106,9 @@ byId('useCurrentHeading').addEventListener('click',()=>{
 byId('mapGoalToggle').addEventListener('click',()=>window.TulayMapManager?.setPicking(!window.TulayMapManager.picking));
 function displayPointFromCanvas(clientX,clientY) {
   const bounds=canvas.getBoundingClientRect();
-  let x=camera.x+(clientX-bounds.left-bounds.width/2)/camera.scale;
-  let y=camera.y-(clientY-bounds.top-bounds.height/2)/camera.scale;
+  const [dx,dy]=mapPointerOffset(clientX-bounds.left-bounds.width/2,clientY-bounds.top-bounds.height/2);
+  let x=camera.x+dx/camera.scale;
+  let y=camera.y-dy/camera.scale;
   if(gridSnap){const step=gridStep();x=Math.round(x/step)*step;y=Math.round(y/step)*step;}
   return {x,y};
 }
@@ -988,7 +1121,12 @@ canvas.addEventListener('pointermove',event=>{
   if(!dragging)return;
   if(Math.hypot(event.clientX-dragging.x,event.clientY-dragging.y)>6)dragging.moved=true;
   if(dragging.initial)return;
-  if(dragging.moved){camera.follow=false;camera.fitted=false;camera.x=dragging.cx-(event.clientX-dragging.x)/camera.scale;camera.y=dragging.cy+(event.clientY-dragging.y)/camera.scale;drawMap();}
+  if(dragging.moved){
+    const [dx,dy]=mapPointerOffset(event.clientX-dragging.x,event.clientY-dragging.y);
+    camera.follow=false;camera.fitted=false;
+    camera.x=dragging.cx-dx/camera.scale;camera.y=dragging.cy+dy/camera.scale;
+    drawMap();
+  }
 });
 canvas.addEventListener('pointerup',async event=>{
   const press=dragging;dragging=null;
@@ -1028,7 +1166,7 @@ function openLocalPreview() {
   byId('appView').classList.remove('hidden');
   byId('previewBanner').classList.remove('hidden');
   byId('logoutButton').classList.add('hidden');
-  for(const element of document.querySelectorAll('.header-actions button, .controls button, .controls input')) {
+  for(const element of document.querySelectorAll('.header-actions button, .controls button:not([data-close-viewer-panel]), .controls input')) {
     element.disabled=true;
     element.title='本地只读预览，请连接小车控制台后使用';
   }

@@ -126,6 +126,25 @@ class NetworkApiTests(unittest.TestCase):
         self.assertEqual(self.call('GET','/api/network')[0],401)
         self.login();self.assertEqual(self.call('GET','/api/network')[0],200)
 
+    def test_diagnostic_and_router_wifi_reads_require_a_session(self):
+        for route in ('/api/v1/diagnostics/status', '/api/v1/network/router-wifi'):
+            self.assertEqual(self.call('GET', route)[0], 401)
+        self.login()
+        fixture = {'available': True, 'radios': [
+            {'band': '2.4GHz', 'ssid': 'car', 'password': 'fixture-only'},
+            {'band': '5GHz', 'ssid': 'car', 'password': 'fixture-only'},
+        ]}
+        with patch('car_base.web_server.router_wifi_snapshot', return_value=fixture):
+            code, value = self.call('GET', '/api/v1/network/router-wifi')
+        self.assertEqual(code, 200)
+        self.assertEqual(value['radios'][0]['ssid'], 'car')
+        with patch.object(self.app, 'gateway_status', return_value={'available': False}), \
+             patch.object(self.app, 'status', return_value={'status': {'state': 'DISABLED'}}):
+            code, value = self.call('GET', '/api/v1/diagnostics/status')
+        self.assertEqual(code, 200)
+        self.assertEqual(value['version'], '1.0.2')
+        self.assertEqual(value['speed_protection']['state'], 'unavailable')
+
     def test_save_requires_csrf_and_preserves_network_addresses(self):
         self.login()
         self.assertEqual(self.call('POST','/api/network/settings',{'csrf':'wrong',**self.record()})[0],403)

@@ -39,14 +39,19 @@ window.TulayMapManager={
     this.byId('refreshWaypoints').addEventListener('click',()=>this.attempt(()=>this.refreshWorkspace()));
     this.byId('managedMapSelect').addEventListener('change',()=>this.attempt(()=>this.open(this.byId('managedMapSelect').value)));
     this.byId('viewManagedOnDrive').addEventListener('click',()=>this.showOnDrive());
-    this.byId('taskReturnToMap').addEventListener('click',event=>{event.preventDefault();this.showOnDrive();});
+    this.byId('taskReturnToMap').addEventListener('click',event=>{
+      event.preventDefault();
+      if(window.TulayConsole?.view==='drive'){
+        if(window.TulayConsole.hideViewerPanel?.('driveTaskSlot'))this.byId('driveMapWorkspace').scrollIntoView({block:'nearest'});
+      }else this.showOnDrive();
+    });
     this.byId('fitManagedMap').addEventListener('click',()=>this.fit());
     this.byId('mapEditTool').addEventListener('change',()=>{this.picking=false;this.pendingPoint=null;this.refreshControls();this.draw();});
     this.byId('undoMapStroke').addEventListener('click',()=>{this.strokes.pop();this.draw();});
     this.byId('commitMapEdits').addEventListener('click',()=>this.attempt(async()=>{
       if(!this.map || !this.strokes.length)throw new Error('请先使用画笔编辑地图');
       const value=await api('/api/v1/maps/'+this.map.id+'/edits',{expected_revision:this.map.revision,strokes:this.strokes});
-      this.strokes=[];await this.refreshCatalog();await this.open(value.map.id,value.map.revision);toast('地图已保存为新版本，请复核导航任务');
+      this.strokes=[];await this.refreshCatalog();await this.open(value.map.id,value.map.revision);toast('地图已保存为新版本');
     }));
     this.byId('renameManagedMap').addEventListener('click',()=>this.attempt(async()=>{
       if(!this.map)throw new Error('请先打开地图');
@@ -87,11 +92,33 @@ window.TulayMapManager={
     this.syncTimer=setInterval(()=>{if(!document.hidden && typeof authenticated!=='undefined' && authenticated && this.map)this.attempt(()=>this.refreshWorkspace({quiet:true}));},5000);
   },
   applyDriveSource(){window.TulayNavigation.activate();this.attempt(()=>this.restoreWorkspace());setTimeout(()=>resizeMap(),0);},
-  async restoreWorkspace(){
+  async restoreWorkspace(activeMap=null){
     if(this.map || this.restorePromise)return this.restorePromise;
-    let last;try{last=JSON.parse(localStorage.getItem('tulay-last-task-map') || 'null');}catch(_){return;}
-    if(!last?.id || !Number.isInteger(last.revision))return;
-    this.restorePromise=this.open(last.id,last.revision,true).catch(error=>{toast('上次地图无法恢复：'+error.message);}).finally(()=>{this.restorePromise=null;});return this.restorePromise;
+    if(activeMap && performance.now()<(this.restoreRetryAt || 0))return;
+    let last;try{last=JSON.parse(localStorage.getItem('tulay-last-task-map') || 'null');}catch(_){}
+    const candidate=activeMap?{id:activeMap.map_id,revision:activeMap.map_revision}:null;
+    const valid=map=>Boolean(map && /^[a-f0-9]{32}$/.test(map.id) && Number.isInteger(map.revision));
+    const preferred=valid(last)?last:candidate;
+    if(!valid(preferred))return;
+    // A failed restore must not prevent retrying the robot's current map.
+    this.restorePromise=(async()=>{
+      try{
+        return await this.open(preferred.id,preferred.revision,true);
+      }catch(error){
+        if(error.status===404 && valid(candidate) && this.key(preferred)!==this.key(candidate)){
+          return this.open(candidate.id,candidate.revision,true);
+        }
+        if(error.status===404 && preferred===last){
+          try{localStorage.removeItem('tulay-last-task-map');}catch(_){}
+        }
+        throw error;
+      }
+    })().catch(error=>{
+      this.restoreRetryAt=performance.now()+5000;
+      if(!activeMap)toast('上次地图无法恢复：'+error.message);
+    })
+      .finally(()=>{this.restorePromise=null;});
+    return this.restorePromise;
   },
   draftKey(){return 'tulay-navigation-draft:'+this.key();},
   rememberDraft(){
@@ -118,18 +145,27 @@ window.TulayMapManager={
       const [p,t]=await Promise.all([api('/api/v1/maps/'+this.map.id+'/waypoints',null,{priority:'low'}),api('/api/v1/maps/'+this.map.id+'/tasks',null,{priority:'low'})]);
       if(key!==this.key() || serial!==this.openSerial || mutation!==this.workspaceMutation || this.pointWrites || this.savePromise)return;
       const changed=JSON.stringify(this.points)!==JSON.stringify(p.waypoints) || JSON.stringify(this.tasks)!==JSON.stringify(t.tasks);
-      const priorTask=this.tasks.find(t=>t.id===this.taskId);
+      let draftChanged=false;
       this.points=p.waypoints;this.tasks=t.tasks;
       if(this.taskId && !this.taskDirty && !this.editingBlocked()){
         const task=this.tasks.find(t=>t.id===this.taskId);
-        if(!task){this.taskId=null;this.taskDirty=true;}
-        else if(JSON.stringify(task)!==JSON.stringify(priorTask))this.applyTask(task);
+        if(!task){this.taskId=null;this.taskDirty=true;draftChanged=true;}
+        else {
+          const serverSteps=task.waypoint_ids.map((id,i)=>({
+            wait_s:task.steps?.[i]?.wait_s ?? 0,require_continue:task.steps?.[i]?.require_continue ?? false
+          }));
+          if(JSON.stringify(this.steps)!==JSON.stringify(task.waypoint_ids) ||
+             JSON.stringify(this.steps.map((_,i)=>this.arrivalOptions(i)))!==JSON.stringify(serverSteps) ||
+             this.byId('mapTaskName').value!==task.name || Number(this.byId('mapTaskLoops').value)!==task.loops){
+            this.applyTask(task);draftChanged=true;
+          }
+        }
       }
-      if(changed){this.paintPoints();this.paintTasks();this.paintSteps();this.draw();window.TulayDriveMap?.draw();}
+      if(changed || draftChanged){this.paintPoints();this.paintTasks();this.paintSteps();this.draw();window.TulayDriveMap?.draw();}
       if(!quiet){this.newPoint();toast('点位库与任务列表已刷新，可重新选择并编辑');}
     }catch(error){if(!quiet)throw error;}finally{this.syncBusy=false;}
   },
-  activate(){this.active=true;if(this.picking)this.byId('mapEditTool').value='point';this.resize();this.attempt(async()=>{await this.refreshCatalog();if(!this.map && this.maps.length)await this.open(this.maps[0].id);});},
+  activate(){this.active=true;this.fitOnResize=true;if(this.picking)this.byId('mapEditTool').value='point';this.resize();this.attempt(async()=>{await this.refreshCatalog();if(!this.map && this.maps.length)await this.open(this.maps[0].id);});},
   deactivate(){this.active=false;},
   showOnDrive(){
     if(!this.map){toast('请先打开保存地图');return;}
@@ -252,7 +288,11 @@ window.TulayMapManager={
   selectAt(p,scale){
     if(!this.map || !Number.isFinite(scale) || scale<=0)return false;
     const hit=this.points.map(point=>({point,d:Math.hypot(point.x-p.x,point.y-p.y)*scale})).filter(v=>v.d<=14).sort((a,b)=>a.d-b.d)[0];
-    if(!hit)return false;this.selectPoint(hit.point.id);this.byId('taskPanel').scrollIntoView?.({block:'nearest',behavior:'smooth'});return true;
+    if(!hit)return false;
+    this.selectPoint(hit.point.id);
+    if(window.TulayConsole?.view==='drive')window.TulayConsole.showViewerPanel?.('driveTaskSlot');
+    else this.byId('taskPanel').scrollIntoView?.({block:'nearest',behavior:'smooth'});
+    return true;
   },
   enqueuePoint(action){
     this.workspaceMutation=(this.workspaceMutation || 0)+1;
@@ -407,7 +447,7 @@ window.TulayMapManager={
   },
   paintTasks(){
     const list=this.byId('mapTaskList');list.replaceChildren();if(!this.tasks.length){list.textContent='暂无已保存任务';return;}
-    for(const task of this.tasks){const row=document.createElement('div');row.className='task-list-row';const button=this.button(task.name+(task.needs_review?' · 需复核':''),()=>{
+    for(const task of this.tasks){const row=document.createElement('div');row.className='task-list-row';const button=this.button(task.name+(task.review_reason==='missing_waypoints'?' · 缺少点位':task.needs_review?' · 地图坐标已变更':''),()=>{
       if(this.locked())throw new Error('任务执行中不能切换任务');
       if(this.taskDirty && !window.confirm('是否放弃当前任务的未保存更改？'))return;
       this.applyTask(task);this.paintSteps();this.paintTasks();this.draw();
@@ -469,10 +509,11 @@ window.TulayMapManager={
     }this.draw();
   },
   resize(){const b=this.canvas.getBoundingClientRect();if(b.width<=0 || b.height<=0)return;const d=window.devicePixelRatio || 1;
-    if(this.canvas.width!==Math.round(b.width*d))this.canvas.width=Math.round(b.width*d);if(this.canvas.height!==Math.round(b.height*d))this.canvas.height=Math.round(b.height*d);this.draw();},
-  fit(){if(!this.map)return;const m=this.map,b=this.canvas.getBoundingClientRect(),w=m.width*m.resolution_m,h=m.height*m.resolution_m,a=m.origin.yaw_rad;
+    if(this.canvas.width!==Math.round(b.width*d))this.canvas.width=Math.round(b.width*d);if(this.canvas.height!==Math.round(b.height*d))this.canvas.height=Math.round(b.height*d);
+    if(this.active && this.fitOnResize && this.map){this.fit();return;}this.draw();},
+  fit(){if(!this.map)return;const m=this.map,b=this.canvas.getBoundingClientRect();if(b.width<=30 || b.height<=30){this.fitOnResize=true;return;}this.fitOnResize=false;const w=m.width*m.resolution_m,h=m.height*m.resolution_m,a=m.origin.yaw_rad;
     this.camera.x=m.origin.x_m+Math.cos(a)*w/2-Math.sin(a)*h/2;this.camera.y=m.origin.y_m+Math.sin(a)*w/2+Math.cos(a)*h/2;
-    this.camera.scale=Math.max(2,Math.min((b.width-30)/(Math.abs(Math.cos(a))*w+Math.abs(Math.sin(a))*h),(b.height-30)/(Math.abs(Math.sin(a))*w+Math.abs(Math.cos(a))*h),800));this.draw();},
+    this.camera.scale=Math.max(.001,Math.min((b.width-30)/(Math.abs(Math.cos(a))*w+Math.abs(Math.sin(a))*h),(b.height-30)/(Math.abs(Math.sin(a))*w+Math.abs(Math.cos(a))*h),800));this.draw();},
   draw(){
     if(!this.ctx)return;const b=this.canvas.getBoundingClientRect();if(b.width<=0 || b.height<=0)return;
     const ctx=this.ctx,d=window.devicePixelRatio || 1,w=b.width,h=b.height,s=this.camera.scale;ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);

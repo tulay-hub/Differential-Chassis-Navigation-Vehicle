@@ -1,4 +1,5 @@
 """Versioned public API description and health projection; no hardware I/O."""
+from .api_responses import complete_responses
 import math
 import time
 
@@ -10,7 +11,8 @@ def canonical_path(path):
     """V1 shares the established ownership, authentication and motion handlers."""
     aliases={'/api/v1/session':'/api/session','/api/v1/login':'/api/login',
              '/api/v1/logout':'/api/logout','/api/v1/status':'/api/status',
-             '/api/v1/network':'/api/network'}
+             '/api/v1/network':'/api/network', '/api/v1/network/settings':'/api/network/settings',
+             '/api/v1/network/access':'/api/network/access'}
     if path in aliases:return aliases[path]
     prefix='/api/v1/control/'
     if path.startswith(prefix) and path[len(prefix):] in CONTROL_OPERATIONS:
@@ -76,8 +78,13 @@ def openapi_document():
       '/api/v1/session':{'get':operation('恢复会话、能力参数与时钟参考')},
       '/api/v1/status':{'get':operation('读取底盘、里程计、增量轨迹与本会话任务')},
       '/api/v1/health':{'get':operation('读取结构化健康和数据新鲜度')},
+      '/api/v1/ultrasonic':{'get':operation('只读六路超声波快照；距离单位未经探头读回确认')},
+      '/api/v1/diagnostics/status':{'get':operation('只读定位、感知、速度保护、控制权与导航状态')},
+      '/api/v1/network/router-wifi':{'get':operation('登录后读取当前路由器的双频 Wi-Fi 名称和密码')},
       '/api/v1/capabilities':{'get':operation('查询控制能力、导航边界与限制')},
       '/api/v1/network':{'get':operation('读取网络与已开放入口')},
+      '/api/v1/network/settings':{'post':operation('保存路由器手工记录','NetworkSettings')},
+      '/api/v1/network/access':{'post':operation('修改开放的本机监听地址或跟随的网卡','NetworkAccess')},
       '/api/v1/openapi.json':{'get':operation('读取本接口定义')},
       '/api/v1/events':{'get':operation('只读状态流；不会延长控制或任务心跳')}}
     for path,summary in [('/api/v1/navigation/status','读取真实地图、位姿、扫描和导航阻塞原因；只读'),
@@ -154,8 +161,6 @@ def openapi_document():
     pose={'type':'object','required':['x_m','y_m','yaw_rad'],'properties':{'x_m':{'type':'number'},'y_m':{'type':'number'},'yaw_rad':{'type':'number','minimum':-math.pi,'maximum':math.pi}}}
     navigation_pose={'type':'object','required':['x_m','y_m'],'properties':{**pose['properties'],'yaw_rad':{'type':'number','minimum':-math.pi,'maximum':math.pi,'nullable':True,'description':'省略或 null 表示只到位置，不要求最终朝向'}}}
     body('H7Request',['request_id'],req)
-    paths['/api/v1/inputs/stop']={'post':operation('停止受管理雷达输入，需先结束算法模式','H7Request')}
-    paths['/api/v1/platform/idle']={'post':operation('结束定位和导航，保留传感器输入','H7Request')}
     body('H7MappingStart',['request_id'],{**req,'reset':{'type':'boolean','default':False}})
     body('H7MapRequest',['request_id','map_id','map_revision'],{**req,**map_identity})
     body('H7PoseRequest',['request_id','map_id','map_revision','pose'],{**req,**map_identity,'pose':navigation_pose})
@@ -168,7 +173,9 @@ def openapi_document():
                 'no_progress_timeout_s':{'type':'number','minimum':10,'maximum':600,'default':120}}
     body('H7GoalRequest',['request_id','map_id','map_revision','pose','control_epoch'],{**req,**map_identity,'pose':navigation_pose,'control_epoch':{'type':'integer'},**nav_limits})
     body('H7TaskRequest',['request_id','map_id','map_revision','task_id','control_epoch'],{**req,**map_identity,'task_id':{'type':'string'},'control_epoch':{'type':'integer'},**nav_limits})
-    for path,title,schema in [('/api/v1/inputs/start','准备公共传感器输入','H7Request'),('/api/v1/mapping/start','启动受管理建图','H7MappingStart'),
+    for path,title,schema in [('/api/v1/inputs/start','准备公共传感器输入','H7Request'),
+        ('/api/v1/inputs/stop','停止受管理雷达输入，需先结束算法模式','H7Request'),
+        ('/api/v1/platform/idle','结束定位和导航，保留传感器输入','H7Request'),('/api/v1/mapping/start','启动受管理建图','H7MappingStart'),
         ('/api/v1/mapping/stop','停止受管理建图','H7Request'),('/api/v1/localization/start','加载登记地图并启动定位','H7MapRequest'),
         ('/api/v1/localization/initial-pose','设置 map 坐标粗定位','H7InitialPose'),('/api/v1/localization/global','请求全局重定位','H7MapRequest'),
         ('/api/v1/navigation/start','启动受管理的 Nav2','H7MapRequest'),('/api/v1/navigation/preview','只规划 map 目标','H7PoseRequest'),
@@ -227,6 +234,7 @@ def openapi_document():
         'trail':{'type':'array','items':{'type':'array','minItems':4,'maxItems':4,'items':{'type':'number'}},'description':'每点 [序号,x_m,y_m,yaw_rad]'},
         'point':{'type':'object','nullable':True},'metadata':{'type':'object'},'server_time_ms':{'type':'number'}}}
     paths['/api/v1/status']['get']['responses']['200']['content']['application/json']['schema']={'$ref':'#/components/schemas/Snapshot'}
+    complete_responses(paths, schemas)
     return {'openapi':'3.0.3','info':{'title':'灵心 tulay 底盘 API','version':API_VERSION,
-        'description':'局域网接口。写请求需要会话 Cookie 与 JSON csrf；手动/里程计点动和地图 Nav2 使用独立互锁。当前未配置实时障碍物保护。'},
+        'description':'局域网接口。写请求需要会话 Cookie 与 JSON csrf；手动/里程计点动和地图 Nav2 使用独立互锁。实时保护状态见 /api/v1/diagnostics/status。'},
         'servers':[{'url':'/'}],'paths':paths,'components':{'securitySchemes':{'sessionCookie':{'type':'apiKey','in':'cookie','name':'car_session'}},'schemas':schemas}}

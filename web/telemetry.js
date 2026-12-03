@@ -1,11 +1,17 @@
 'use strict';
 // Read-only telemetry transport. Control requests are never replayed here.
+const SSE_FRAME_MAX_AGE_MS = 500;
+const SSE_HTTP_FALLBACK_MS = 800;
+const SSE_IDLE_TIMEOUT_MS = 1500;
+const SSE_STALE_TIMEOUT_MS = 3000;
 window.TulayTelemetry=class {
   constructor({request,snapshot,failure,metrics,since}) {
     Object.assign(this,{request,snapshot,failure,metrics,since});
     this.closed=false;this.busy=false;this.stream=null;this.epoch=0;
     this.nextPoll=0;this.nextStream=0;this.errors=0;this.reconnects=0;
-    this.lastSnapshot=-Infinity;this.lastStream=-Infinity;this.lastPing=-Infinity;this.clock=null;this.rtt=null;
+    this.lastSnapshot=-Infinity;this.lastStream=-Infinity;this.lastStreamReceipt=-Infinity;
+    this.lastReconnectReason=null;
+    this.lastPing=-Infinity;this.clock=null;this.rtt=null;
   }
   configure(value) {
     this.enabled=value.metadata?.status_stream==='/api/v1/events' && typeof window.EventSource==='function';
@@ -20,8 +26,9 @@ window.TulayTelemetry=class {
   }
   closeStream() {if(this.stream)this.stream.close();this.stream=null;}
   close() {this.closed=true;this.epoch++;this.closeStream();}
-  failedStream(stream) {
+  failedStream(stream,reason) {
     if(this.stream!==stream)return;
+    this.lastReconnectReason=reason;
     this.closeStream();this.reconnects++;this.nextStream=performance.now()+5000;
     if(performance.now()-this.lastSnapshot>700)this.failure();
     this.report();
@@ -29,28 +36,39 @@ window.TulayTelemetry=class {
   startStream() {
     const stream=new window.EventSource('/api/v1/events?since='+this.since());
     this.stream=stream;this.opened=performance.now();
+    this.lastStream=this.lastStreamReceipt=-Infinity;
     stream.addEventListener('status',event=>{
       if(this.closed || this.stream!==stream)return;
-      try {
-        const value=JSON.parse(event.data),now=performance.now();
-        const age=this.clock.server+(now-this.clock.local)-value.sent_at_ms;
-        if(!Number.isFinite(age) || age>500 || age< -250) {this.failedStream(stream);return;}
-        this.lastStream=this.lastSnapshot=now;this.errors=0;
-        this.snapshot(value,now-Math.max(0,age));this.report();
-      } catch(_) {this.failedStream(stream);}
+      let value;
+      try {value=JSON.parse(event.data);} catch(_) {return;}
+      if(!value?.status || !Number.isFinite(value.sent_at_ms))return;
+      const now=performance.now();
+      this.lastStreamReceipt=now;
+      const age=this.clock.server+(now-this.clock.local)-value.sent_at_ms;
+      if(!Number.isFinite(age) || age>SSE_FRAME_MAX_AGE_MS || age< -250)return;
+      this.lastStream=this.lastSnapshot=now;this.errors=0;
+      this.snapshot(value,now-Math.max(0,age));this.report();
     });
-    stream.onerror=()=>this.failedStream(stream);
+    stream.onerror=()=>this.failedStream(stream,'connection_error');
   }
   report() {
-    this.metrics({mode:this.stream && performance.now()-this.lastStream<800?'SSE 持续推送':'HTTP 轮询',
-      rtt_ms:this.rtt,age_ms:Number.isFinite(this.lastSnapshot)?performance.now()-this.lastSnapshot:null,reconnects:this.reconnects});
+    const now=performance.now();
+    const streaming=this.stream && now-this.lastStream<SSE_HTTP_FALLBACK_MS;
+    this.metrics({mode:streaming?'SSE 持续推送':this.stream?'HTTP 补状态':'HTTP 轮询',
+      rtt_ms:this.rtt,age_ms:Number.isFinite(this.lastSnapshot)?now-this.lastSnapshot:null,
+      reconnects:this.reconnects,reconnect_reason:this.lastReconnectReason});
   }
   async tick() {
     if(this.closed)return;
     const now=performance.now();
     if(document.hidden)this.closeStream();
-    if(this.stream && now-this.opened>1500 && now-this.lastStream>800)this.failedStream(this.stream);
-    const healthy=this.stream && now-this.lastStream<800;
+    if(this.stream){
+      if(now-Math.max(this.opened,this.lastStreamReceipt)>=SSE_IDLE_TIMEOUT_MS)
+        this.failedStream(this.stream,'stream_idle');
+      else if(now-Math.max(this.opened,this.lastStream)>=SSE_STALE_TIMEOUT_MS)
+        this.failedStream(this.stream,'frames_stale');
+    }
+    const healthy=this.stream && now-this.lastStream<SSE_HTTP_FALLBACK_MS;
     if(healthy && now-this.lastPing<15000){this.report();return;}
     if(!document.hidden && this.enabled && !this.stream && this.clock && now>=this.nextStream)this.startStream();
     if(this.busy || now<this.nextPoll){this.report();return;}
@@ -59,12 +77,14 @@ window.TulayTelemetry=class {
       const value=await this.request(healthy?'/api/v1/health':'/api/status?since='+this.since());
       if(this.closed || this.epoch!==epoch)return;
       const received=performance.now();this.setClock(value,started,received);
-      if(!healthy){this.lastSnapshot=received;this.errors=0;this.snapshot(value,started);}
+      if(!healthy && this.lastStream<started){
+        this.lastSnapshot=received;this.errors=0;this.snapshot(value,started);
+      }
       this.nextPoll=received+(document.hidden?1000:100);
     } catch(error) {
       if(this.closed || this.epoch!==epoch)return;
       this.lastPing=performance.now();
-      if(!healthy){this.errors++;this.failure();}
+      if(!healthy && this.lastStream<started){this.errors++;this.failure();}
       this.nextPoll=performance.now()+Math.min(1500,100*2**Math.min(this.errors,4));
     } finally {this.busy=false;this.report();}
   }

@@ -34,7 +34,23 @@ if p.parent!=root or not re.fullmatch(r'webmap_[a-f0-9]{32}_r[0-9]{4,}\.yaml',p.
 PY
     exec ros2 launch h7_platform_bringup localization.launch.py map:="$2" ;;
   navigation)
-    python3 "$H7_PLATFORM_ROOT/scripts/platform/verify_localization.py" --seconds 8 --require-pose
+    sudo -n systemctl start h7-platform-perception.service
+    # Both preflight programs only observe ROS. Preserve their full windows and
+    # require both results before checking the command interface and launching.
+    checks_dir=$(mktemp -d)
+    ros2 run h7_perception preflight >"$checks_dir/perception" 2>&1 &
+    perception_check=$!
+    python3 "$H7_PLATFORM_ROOT/scripts/platform/verify_localization.py" --seconds 8 --require-pose >"$checks_dir/localization" 2>&1 &
+    localization_check=$!
+    trap 'kill "$perception_check" "$localization_check" 2>/dev/null || true; rm -rf -- "$checks_dir"; exit 143' TERM INT
+    checks_failed=0
+    wait "$perception_check" || checks_failed=1
+    wait "$localization_check" || checks_failed=1
+    trap - TERM INT
+    cat "$checks_dir/perception" "$checks_dir/localization"
+    rm -f "$checks_dir/perception" "$checks_dir/localization"
+    rmdir "$checks_dir"
+    (( checks_failed == 0 )) || exit 1
     python3 "$H7_PLATFORM_ROOT/scripts/platform/guard.py" navigation
     exec ros2 launch h7_platform_bringup navigation.launch.py ;;
 esac

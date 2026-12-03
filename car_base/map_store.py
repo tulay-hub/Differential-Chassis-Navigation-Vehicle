@@ -309,7 +309,21 @@ class MapStore:
                 task=dict(row);task['waypoint_ids']=json.loads(task.pop('points'))
                 options={r['step_index']:r for r in db.execute('SELECT * FROM task_step_options WHERE task_id=?',(task['id'],)) if 0<=r['step_index']<len(task['waypoint_ids']) and r['waypoint_id']==task['waypoint_ids'][r['step_index']]}
                 task['steps']=normalize_steps(task['waypoint_ids'],[{'waypoint_id':identity,'wait_s':options[i]['wait_s'] if i in options else 0,'require_continue':bool(options[i]['require_continue']) if i in options else False} for i,identity in enumerate(task['waypoint_ids'])])
-                task['needs_review']=task['map_revision']!=meta['revision'] or not set(task['waypoint_ids'])<=valid;task['execution_enabled']=False;result.append(task)
+                missing=not set(task['waypoint_ids'])<=valid
+                if task['map_revision']!=meta['revision']:
+                    # Waypoints belong to the map frame. A brush edit changes cells,
+                    # so a task can use the new revision if its geometry is identical.
+                    previous=db.execute('SELECT meta FROM versions WHERE map_id=? AND revision=?',
+                                        (identity,task['map_revision'])).fetchone()
+                    if previous is not None:
+                        earlier=json.loads(previous['meta'])
+                        geometry=('frame_id','origin','resolution_m','width','height')
+                        if all(key in earlier and earlier[key]==meta[key] for key in geometry):
+                            task['map_revision']=meta['revision']
+                task['needs_review']=missing or task['map_revision']!=meta['revision']
+                task['review_reason']='missing_waypoints' if missing else 'map_geometry' if task['needs_review'] else None
+                task['execution_enabled']=False
+                result.append(task)
             return result
 
     def save_task(self,value):

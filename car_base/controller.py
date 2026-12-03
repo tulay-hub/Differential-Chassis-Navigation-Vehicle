@@ -239,8 +239,16 @@ class BaseController:
     def _ramp(self, desired, dt):
         # One interpolation factor retains the wheel-speed ratio of the transition.
         previous_rpm = self.ramp_reference
-        desired = tuple(0.0 if a*b < 0 else b for a, b in zip(previous_rpm, desired))
-        if self.manual_turn_braking and self.motion_profile is not None and self.state == 'RUNNING':
+        manual_braking = self.manual_turn_braking and self.motion_profile is not None and self.state == "RUNNING"
+        straight = desired[0] * desired[1] > 0 and abs(self.g.body_velocity(*desired)[1]) < 1e-9
+        reversing_wheel = any(previous * target < 0 for previous, target in zip(previous_rpm, desired))
+        if manual_braking and straight and reversing_wheel:
+            # When leaving a spin, brake both wheels before building straight
+            # speed. Accelerating the forward wheel early carries yaw into travel.
+            desired = (0.0, 0.0)
+        else:
+            desired = tuple(0.0 if a*b < 0 else b for a, b in zip(previous_rpm, desired))
+        if manual_braking:
             _,previous_w=self.g.body_velocity(*previous_rpm)
             target_v,target_w=self.g.body_velocity(*desired)
             if previous_w*target_w<0:

@@ -1,0 +1,20 @@
+[Unit]
+Description=Publish the reachable H7 IPv4 address through Avahi
+Wants=avahi-daemon.service
+After=avahi-daemon.service
+PartOf=avahi-daemon.service
+
+[Service]
+Type=simple
+User=norco
+Group=norco
+ExecStart=/usr/bin/python3 -u -B /usr/local/libexec/norco_mdns.py
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+
+[Install]
+WantedBy=multi-user.target

@@ -4,12 +4,14 @@
 
 ## 只读调用
 
+登录网页并打开「API 接入」。按路径、方法或用途搜索接口，点击每行右侧的「使用示例」查看 Python 调用、请求 JSON 和响应格式。打开示例只读取接口说明。PNG、ZIP 和 SSE 接口分别展示文件保存或流式读取方法。使用有状态接口时，从自己的会话取得地图 ID、版本、许可或等待令牌。
+
 在操作电脑项目根目录运行：
 
 ```bash
 cd /home/tulay/桌面/car
-python3 examples/read_chassis_api.py --url http://10.10.24.203:8080 --read health
-python3 examples/read_chassis_api.py --url http://10.10.24.203:8080 --read capabilities
+python3 examples/read_chassis_api.py --url http://norco.local:8080 --read diagnostics
+python3 examples/read_chassis_api.py --url http://norco.local:8080 --read navigation_log
 ```
 
 网页登录密码在提示时输入，不写入命令行。示例只读，不申请运动许可。开发程序可导入 `from car_base.api_client import CarClient`，随后 `login(username,password)`、`status()`、`health()`、`capabilities()`、`close()`。
@@ -23,6 +25,11 @@ POST `/api/v1/login` JSON 为 `username`、`password`，响应设置 `car_sessio
 | GET /api/v1/session | 当前会话、CSRF、限值、档位和动作参数 |
 | GET /api/v1/status?since=N | status、trail、trail_reset、sequence、mine、point、metadata、server_time_ms |
 | GET /api/v1/health | level、state、reason、checks、faults、control、navigation |
+| GET /api/v1/diagnostics/status | 读取 `speed_protection.state`、安全门原因、输出速度及数据年龄 |
+| GET /api/v1/ultrasonic | 六路 `sensors` 的状态、数据年龄和估算距离，见 `unit_confirmed` |
+| GET /api/v1/navigation/runs?limit=20 | 按新到旧列出任务，使用 `next_cursor` 查询下一页 |
+| GET /api/v1/navigation/runs/{job_id} | 单次导航的状态、停止原因及已保存的步骤事件 |
+| GET /api/v1/navigation/log | 导航进程最近的运行日志，可跨任务。指定任务的停止原因应查该任务详情 |
 | GET /api/v1/capabilities | 版本、遥控能力、限制、当前导航边界 |
 | GET /api/v1/network | 接口地址和实际监听入口 |
 | GET /api/v1/events?since=N | SSE，事件名称 status；JSON含状态、轨迹及 sent_at_ms，不反复发送metadata |
