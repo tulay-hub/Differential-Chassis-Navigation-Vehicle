@@ -4,9 +4,8 @@
 
 ## GitHub 展示资料
 
-- 现有私有备份仓库：`tulay-hub/h7-agv-car`。
+- 私有备份仓库：`tulay-hub/h7-wheeled-dual-arm-robot`。
 - 建议展示名称：**H7 轮式双臂机器人｜ROS 2 移动底盘与自主导航**。
-- 如另建可公开搜索的工程仓库，建议 slug：`h7-wheeled-dual-arm-robot`。
 - 建议 GitHub About 简介：**H7 轮式双臂机器人的 ROS 2 Humble 移动底盘：双轮差速、双雷达 SLAM、AMCL / Nav2 自主导航、Web 控制台与 Python SDK。Wheeled dual-arm robot mobile base.**
 - 建议 Topics：`wheeled-dual-arm-robot`、`mobile-manipulator`、`ros2`、`ros2-humble`、`nav2`、`slam`、`cartographer`、`amcl`、`differential-drive`、`agv`、`lidar`、`robotics-sdk`。
 
@@ -30,8 +29,8 @@
 
 ```bash
 git lfs install
-git clone https://github.com/tulay-hub/h7-agv-car.git
-cd h7-agv-car
+git clone --branch codex/h7-project-backup-20261203 https://github.com/tulay-hub/h7-wheeled-dual-arm-robot.git
+cd h7-wheeled-dual-arm-robot
 git lfs pull
 ```
 
