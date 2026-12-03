@@ -17,3 +17,6 @@
 *.tar.gz filter=lfs diff=lfs merge=lfs -text
 *.so filter=lfs diff=lfs merge=lfs -text
 *.stl filter=lfs diff=lfs merge=lfs -text
+
+# Runtime recovery archive
+robot_snapshots/20261203-live-restore/h7-deployed-runtime.tar.zst filter=lfs diff=lfs merge=lfs -text

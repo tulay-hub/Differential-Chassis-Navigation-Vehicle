@@ -1,0 +1,23 @@
+{
+  "archive": "h7-deployed-runtime.tar.zst",
+  "sha256": "0511846fd4d7933aeedcb00c2de004dc0e2f0341035d9ed20f338ef58422ac9f",
+  "bytes": 914276882,
+  "entries": 59556,
+  "database_counts": {
+    "sqlite/h7_gateway/jobs.sqlite3": {
+      "jobs": 843,
+      "job_events": 1268
+    },
+    "sqlite/map_workspace/workspace.sqlite3": {
+      "maps": 16,
+      "versions": 19,
+      "waypoints": 51,
+      "tasks": 16
+    }
+  },
+  "external_install_links": [],
+  "credential_pattern_hits": [
+    "opt/ros/humble/include/dds/ddsi/ddsi_cfgelems.h"
+  ],
+  "credential_pattern_review": "The only match is the literal PrivateKey example marker in the Cyclone DDS configuration documentation header. No credential files were included by the allowlisted capture. This is not an exhaustive secret audit."
+}
