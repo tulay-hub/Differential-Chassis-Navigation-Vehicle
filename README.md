@@ -1,4 +1,4 @@
-# H7 轮式双臂机器人｜ROS 2 移动底盘、SLAM 与 Nav2 自主导航
+# H7 差速底盘｜ROS 2 移动底盘、SLAM 与 Nav2 自主导航
 
 **H7 Wheeled Dual-Arm Robot — ROS 2 Mobile Base, SLAM, Nav2 & Web SDK**
 
